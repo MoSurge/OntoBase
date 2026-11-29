@@ -3,6 +3,7 @@ members = [
     "crates/ontobase-id",
     "crates/ontobase-traits",
     "crates/ontobase-runtime",
+    "crates/ontobase-storage-local",
 ]
 resolver = "3"
 
@@ -15,6 +16,9 @@ repository = "https://github.com/MoSurge/OntoBase"
 
 [workspace.dependencies]
 async-trait = "0.1"
+arc-swap = "1"
+crossbeam-skiplist = "0.1"
+fjall = { version = "=3.1.13", default-features = false }
 blake3 = "1"
 bytes = "1"
 fsst = { package = "fsst-rs", version = "0.7" }
