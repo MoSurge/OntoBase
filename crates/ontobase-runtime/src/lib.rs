@@ -59,7 +59,8 @@ impl OntoBase {
         match decision.enforce(req.action().risk, req.taint()) {
             ActionGateDecision::Allow => self.plugins.action_runtime.invoke(req, ctx).await,
             ActionGateDecision::HitlApprovalRequired => Ok(ActionOutcome::ApprovalRequired),
-            ActionGateDecision::Deny => Err(Error::PermissionDenied),
+            // Deny also covers decisions introduced by newer policy plugins.
+            _ => Err(Error::PermissionDenied),
         }
     }
 }

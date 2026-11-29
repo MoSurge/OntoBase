@@ -23,12 +23,15 @@ pub struct BranchName {
 pub struct SnapshotView {
     pub branch: BranchName,
     pub commit: CommitEpoch,
-    pub valid_at: TimestampNs,
+    /// Some(t) selects the valid-time slice at t. None includes every valid
+    /// interval visible at this branch and transaction commit.
+    pub valid_at: Option<TimestampNs>,
 }
 
 /// Physical type of a column or a predicate value. Decimal precision is 38,
 /// and the scale comes from the predicate or column's schema.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ValueType {
     Node,
     Int64,

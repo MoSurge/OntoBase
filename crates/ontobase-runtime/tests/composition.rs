@@ -142,6 +142,7 @@ struct Actions(AtomicUsize);
 #[async_trait]
 impl ActionRuntime for Actions {
     async fn invoke(&self, req: ActionInvocation, _: &AuthContext) -> Result<ActionOutcome> {
+        assert_eq!(req.idempotency_key(), "request-42");
         self.0.fetch_add(1, Ordering::Relaxed);
         Ok(ActionOutcome::Completed(req.into_input()))
     }
@@ -151,7 +152,7 @@ struct Federation;
 
 #[async_trait]
 impl FederationProvider for Federation {
-    fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle> {
+    async fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle> {
         Ok(TableHandle {
             mapping: mapping.clone(),
             provider: "mock".into(),
@@ -187,7 +188,7 @@ fn context() -> AuthContext {
                 name: "main".into(),
             },
             commit: CommitEpoch(42),
-            valid_at: TimestampNs(10),
+            valid_at: Some(TimestampNs(10)),
         },
         principal: "reader".into(),
         namespace: "sales".into(),
@@ -201,6 +202,7 @@ fn action(name: &str, taint: TrustTier) -> ActionInvocation {
             name: name.into(),
             risk: ActionRisk::AutoCommit,
         },
+        "request-42".into(),
         Arc::from([42]),
         TrustTier::UserDirect,
         [taint],
@@ -225,12 +227,18 @@ fn six_injected_plugins_serve_the_public_runtime() {
             .await
             .unwrap();
         assert_eq!(committed, CommitEpoch(42));
-        let overlay = engine
-            .storage()
-            .l0_delta_overlay(ctx.snapshot.clone())
-            .await
-            .unwrap();
-        assert_eq!(overlay.snapshot, ctx.snapshot);
+        for valid_at in [ctx.snapshot.valid_at, None] {
+            let view = SnapshotView {
+                valid_at,
+                ..ctx.snapshot.clone()
+            };
+            let overlay = engine
+                .storage()
+                .l0_delta_overlay(view.clone())
+                .await
+                .unwrap();
+            assert_eq!(overlay.snapshot, view);
+        }
         assert_eq!(
             engine
                 .catalog()
@@ -250,6 +258,7 @@ fn six_injected_plugins_serve_the_public_runtime() {
         let table = engine
             .federation()
             .resolve_table_provider(&VirtualMappingId("m".into()))
+            .await
             .unwrap();
         assert_eq!(table.resource.as_ref(), "orders");
         assert_eq!(table.columns[0].name.as_ref(), "total");

@@ -58,6 +58,7 @@ pub struct ActionSpec {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ActionGateDecision {
     Allow,
     HitlApprovalRequired,
@@ -81,6 +82,7 @@ impl ActionGateDecision {
 #[derive(Debug, Clone)]
 pub struct ActionInvocation {
     action: ActionSpec,
+    idempotency_key: Arc<str>,
     input: Arc<[u8]>,
     taint: TrustTier,
 }
@@ -89,12 +91,14 @@ impl ActionInvocation {
     /// Include the origin of the request and every fact or passage used to choose it.
     pub fn new(
         action: ActionSpec,
+        idempotency_key: Arc<str>,
         input: Arc<[u8]>,
         origin: TrustTier,
         context: impl IntoIterator<Item = TrustTier>,
     ) -> Self {
         Self {
             action,
+            idempotency_key,
             input,
             taint: context.into_iter().fold(origin, TrustTier::combine),
         }
@@ -102,6 +106,11 @@ impl ActionInvocation {
 
     pub fn action(&self) -> &ActionSpec {
         &self.action
+    }
+
+    /// Caller-supplied key shared by all attempts at this logical action.
+    pub fn idempotency_key(&self) -> &str {
+        &self.idempotency_key
     }
 
     pub fn input(&self) -> &[u8] {
@@ -118,6 +127,7 @@ impl ActionInvocation {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ActionOutcome {
     Completed(Arc<[u8]>),
     ApprovalRequired,
@@ -162,6 +172,7 @@ mod tests {
                 name: "update".into(),
                 risk: ActionRisk::AutoCommit,
             },
+            "update-42".into(),
             Arc::from([]),
             TrustTier::UserDirect,
             [TrustTier::ExternalUntrusted, TrustTier::SystemVerified],

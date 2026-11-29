@@ -24,5 +24,5 @@ pub struct TableHandle {
 
 #[async_trait]
 pub trait FederationProvider: Send + Sync {
-    fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle>;
+    async fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle>;
 }
