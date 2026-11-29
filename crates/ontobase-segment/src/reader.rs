@@ -4,9 +4,9 @@ use crate::{
 };
 use SegmentError::{Checksum, Invalid};
 use ontobase_traits::{
-    Confidence, EncodedValue, FactHandle, FactId, FactKind, FactRecord, LocalOrdinal, NodeId,
-    PolicyTagSet, PredId, PropsRef, RoaringBitmap, SegmentId, TenantId, TimestampNs, TrustTier,
-    UnifiedSegment, ValidInterval,
+    Bytes, Confidence, EncodedValue, FactHandle, FactId, FactKind, FactRecord, LocalOrdinal,
+    NodeId, PolicyTagSet, PredId, PropsRef, RoaringBitmap, SegmentId, TenantId, TimestampNs,
+    TrustTier, UnifiedSegment, ValidInterval,
 };
 use std::{ops::Range, sync::Arc};
 
@@ -65,6 +65,7 @@ fn policy(mut bytes: &[u8]) -> SegmentResult<(Arc<str>, Arc<PolicyTagSet>)> {
 /// never hashes or materializes node, CSR or modality payloads.
 pub struct SegmentReader<'a> {
     id: SegmentId,
+    contents: &'a Bytes,
     layout: Layout<'a>,
 }
 /// Live node/Passage ordinals belonging to one immutable content address.
@@ -88,17 +89,35 @@ impl<'a> SegmentReader<'a> {
     pub fn open(segment: &'a UnifiedSegment) -> SegmentResult<Self> {
         Self::from_layout(layout(&segment.contents, false)?, segment)
     }
-    fn from_layout(layout: Layout<'a>, segment: &UnifiedSegment) -> SegmentResult<Self> {
+    fn from_layout(layout: Layout<'a>, segment: &'a UnifiedSegment) -> SegmentResult<Self> {
         if layout.header.node_count != segment.node_count {
             return Err(Invalid("catalog node count"));
         }
         Ok(Self {
             id: segment.id,
+            contents: &segment.contents,
             layout,
         })
     }
     pub fn header(&self) -> SegmentHeader {
         self.layout.header
+    }
+    /// Return a shared, bounded section from an advertised modality. Opaque
+    /// blocks on a Sprint 3 graph-only segment are never interpreted as a modality.
+    pub fn extension(&self, kind: u32) -> Option<ExtensionBlock> {
+        if self.layout.header.capabilities & capability(kind)? == 0 {
+            return None;
+        }
+        let entries = &self.layout.extensions;
+        let pos = entries
+            .binary_search_by_key(&kind, |entry| entry.kind)
+            .ok()?;
+        let entry = &entries[pos];
+        Some(ExtensionBlock {
+            kind,
+            count: entry.count,
+            bytes: self.contents.slice(entry.range.clone()),
+        })
     }
     pub fn ordinal(&self, id: NodeId) -> SegmentResult<Option<LocalOrdinal>> {
         Ok(self
@@ -299,6 +318,10 @@ pub fn verify(segment: &UnifiedSegment) -> SegmentResult<()> {
     }
     let reader = SegmentReader::from_layout(layout(&segment.contents, true)?, segment)?;
     reader.check_nodes()?;
+    if reader.header().capabilities != GRAPH {
+        crate::search_fields::validate(segment, &reader)
+            .map_err(|e| SegmentError::Search(Box::new(e)))?;
+    }
     let count = reader.layout.section(EDGES).count;
     let mut coverage = vec![0u8; count];
     for (dir, bit) in [(Direction::Out, 1), (Direction::In, 2)] {

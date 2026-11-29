@@ -189,8 +189,85 @@ pub struct DeltaAdjacencyView {
     pub changes: Arc<[EdgeDelta]>,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct CompactionOptions {
+    /// Initial target for level-zero runs. Levels grow by a factor of two.
+    pub target_segment_bytes: usize,
+    pub max_nodes: usize,
+    pub max_edges: usize,
+    pub max_changes: usize,
+}
+impl Default for CompactionOptions {
+    fn default() -> Self {
+        Self {
+            target_segment_bytes: 16 * 1024 * 1024,
+            max_nodes: 10_000_000,
+            max_edges: 50_000_000,
+            max_changes: 10_000_000,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct CompactionReport {
+    pub snapshot: crate::SemanticSnapshot,
+    pub read_segments: usize,
+    pub written_segments: usize,
+    pub reused_segments: usize,
+    /// True for the one-time bootstrap of a legacy journal or uncertified set.
+    pub migrated: bool,
+}
+
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Seal changes through a pinned head and atomically publish the resulting segment set.
+    async fn compact(
+        &self,
+        _branch: &BranchName,
+        _options: CompactionOptions,
+    ) -> Result<CompactionReport> {
+        Err(Error::Unsupported {
+            operation: "incremental segment compaction",
+        })
+    }
+    /// Publish graph and search-field changes under the same commit.
+    async fn apply_multimodal(
+        &self,
+        writes: WriteBatch,
+        media: crate::MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
+        if media.nodes.is_empty() && media.fields.is_empty() {
+            return self.apply_batch(writes, opts).await;
+        }
+        Err(Error::Unsupported {
+            operation: "multimodal writes",
+        })
+    }
+    /// Node and field versions since the segment checkpoint, in commit order.
+    async fn media_delta(
+        &self,
+        _view: &SnapshotView,
+        _checkpoint: CommitEpoch,
+    ) -> Result<crate::MediaBatch> {
+        Err(Error::Unsupported {
+            operation: "multimodal overlay",
+        })
+    }
+    /// Graph-only plugins derive liveness entirely from the immutable bitmap.
+    async fn node_liveness(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<BTreeMap<NodeId, bool>> {
+        match self.media_delta(view, checkpoint).await {
+            Ok(batch) => Ok(batch.nodes.into_iter().collect()),
+            Err(Error::Unsupported {
+                operation: "multimodal overlay",
+            }) => Ok(BTreeMap::new()),
+            Err(error) => Err(error),
+        }
+    }
     /// Commit the entire batch atomically; a failed write leaves the head unchanged.
     async fn apply_batch(&self, batch: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch>;
     async fn scan_spo(&self, range: SpoRange, snapshot: SnapshotView) -> Result<FactStream>;

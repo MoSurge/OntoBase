@@ -109,11 +109,52 @@ fn wal_writer_subprocess() {
         branch: branch.clone(),
         expected_head: Some(CommitEpoch(1)),
     };
-    block_on(store.apply_batch(mutation(2, branch.tenant), opts)).unwrap();
+    let batch = mutation(2, branch.tenant);
+    let fact = batch.changes[0].fact.clone();
+    let media = MediaBatch {
+        nodes: vec![(fact.subject, true)],
+        fields: vec![
+            FieldChange {
+                fact: fact.clone(),
+                model_id: 0,
+                format: FieldFormat::Text,
+                value: Some(FieldValue::Text("durable document".into())),
+            },
+            FieldChange {
+                fact,
+                model_id: 1,
+                format: FieldFormat::Dense {
+                    dim: 2,
+                    bit_width: 3,
+                    metric: VectorMetric::SquaredL2,
+                },
+                value: Some(FieldValue::Dense(Arc::from([1.0, -1.0]))),
+            },
+        ],
+    };
+    block_on(store.apply_multimodal(batch, media, opts)).unwrap();
     panic!("child did not reach the requested failpoint");
 }
 
 async fn verify(store: &LocalStorage, view: SnapshotView, expected: u64) {
+    let media = store.media_delta(&view, CommitEpoch(0)).await.unwrap();
+    if expected == 2 {
+        assert_eq!(
+            media.nodes,
+            [(NodeId::Entity(EntityId::new(1, 2).unwrap()), true)]
+        );
+        assert_eq!(media.fields.len(), 2);
+        assert_eq!(
+            media.fields[0].value,
+            Some(FieldValue::Text("durable document".into()))
+        );
+        assert_eq!(
+            media.fields[1].value,
+            Some(FieldValue::Dense(Arc::from([1.0, -1.0])))
+        );
+    } else {
+        assert!(media.nodes.is_empty() && media.fields.is_empty());
+    }
     let predicate = PredId::new(7);
     let object = EncodedValue::node(NodeId::Entity(EntityId::new(1, 1).unwrap()));
     let streams = [

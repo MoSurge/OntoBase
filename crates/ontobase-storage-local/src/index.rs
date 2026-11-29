@@ -1,6 +1,7 @@
 use std::{
     ops::Bound,
     pin::Pin,
+    sync::atomic::{AtomicU64, Ordering},
     task::{Context, Poll},
 };
 
@@ -106,6 +107,7 @@ fn primary_version(scope: &Scope, row: fjall::KvPair) -> Result<(CommitEpoch, Fa
 }
 
 pub(crate) struct Indexes {
+    pub(crate) full_spo_scans: AtomicU64,
     spo: Keyspace,
     pos: Keyspace,
     osp: Keyspace,
@@ -119,6 +121,7 @@ impl Indexes {
                 .map_err(|e| backend("open index", e))
         };
         Ok(Self {
+            full_spo_scans: AtomicU64::default(),
             spo: open("CF_SPO")?,
             pos: open("CF_POS")?,
             osp: open("CF_OSP")?,
@@ -187,6 +190,7 @@ impl Indexes {
         snapshot: &Snapshot,
         scope: &Scope,
     ) -> impl Iterator<Item = Result<(CommitEpoch, FactChange)>> {
+        self.full_spo_scans.fetch_add(1, Ordering::Relaxed);
         let rows = snapshot.prefix(&self.spo, scope);
         let scope = *scope;
         rows.map(move |row| {
@@ -226,6 +230,9 @@ impl Indexes {
         range: SpoRange,
         view: &SnapshotView,
     ) -> Result<FactStream> {
+        if matches!(range.start, Bound::Unbounded) && matches!(range.end, Bound::Unbounded) {
+            self.full_spo_scans.fetch_add(1, Ordering::Relaxed);
+        }
         let bounds = bounds(scope, range.start, range.end, |key| {
             tuple(scope, Order::Spo, &key)
         });

@@ -70,6 +70,63 @@ fn nodes(layouts: &[Layout<'_>]) -> SegmentResult<()> {
     Ok(())
 }
 
+// Sprint 3 pure graph sets may agree on a shared owner. Search fields and
+// their ordinal-based authorization require one physical owner per node.
+fn unique_search_owners(layouts: &[Layout<'_>]) -> SegmentResult<()> {
+    if layouts.len() < 2 || layouts.iter().all(|l| l.header.capabilities == 3) {
+        return Ok(());
+    }
+    let mut ranges = layouts
+        .iter()
+        .map(|l| l.section(NODES).data.as_chunks::<8>().0)
+        .filter(|nodes| !nodes.is_empty())
+        .collect::<Vec<_>>();
+    ranges.sort_unstable_by_key(|nodes| nodes[0]);
+    // Normal compacted runs are disjoint. Read only the two range endpoints
+    // in that case. Legacy/imported interleaving needs a merge of the overlap.
+    for (i, &left) in ranges.iter().enumerate() {
+        let high = left[left.len() - 1];
+        for &right in &ranges[i + 1..] {
+            if right[0] > high {
+                break;
+            }
+            let a = left.partition_point(|n| *n < right[0]);
+            let b = right.partition_point(|n| *n <= high);
+            let mut l = left[a..].iter().peekable();
+            let mut r = right[..b].iter().peekable();
+            while let (Some(x), Some(y)) = (l.peek(), r.peek()) {
+                match x.cmp(y) {
+                    std::cmp::Ordering::Less => {
+                        l.next();
+                    }
+                    std::cmp::Ordering::Greater => {
+                        r.next();
+                    }
+                    std::cmp::Ordering::Equal => {
+                        return Err(SegmentError::Invalid(
+                            "duplicate node ownership in multimodal manifest",
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn check_search_owners(
+    segments: &[std::sync::Arc<UnifiedSegment>],
+) -> SegmentResult<()> {
+    if segments.len() < 2 {
+        return Ok(());
+    }
+    let layouts = segments
+        .iter()
+        .map(|s| layout(&s.contents, false))
+        .collect::<SegmentResult<Vec<_>>>()?;
+    unique_search_owners(&layouts)
+}
+
 fn identity(section: Section<'_>, row: usize) -> SegmentResult<EdgeKey> {
     let meta = section.record(row, EDGE_WIDTH)?;
     let node =
@@ -170,6 +227,7 @@ pub fn verify_graph_set(segments: &[UnifiedSegment]) -> SegmentResult<()> {
         tenant = Some(l.header.tenant);
         layouts.push(l);
     }
+    unique_search_owners(&layouts)?;
     nodes(&layouts)?;
     edges(&layouts)
 }

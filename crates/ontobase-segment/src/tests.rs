@@ -205,6 +205,164 @@ fn writer_rejects_ambiguous_edges_foreign_tenants_and_duplicate_nodes() {
     verify(&encode_segment(TENANT, &[], &[]).unwrap()).unwrap();
 }
 
+fn sprint3_fixture() -> UnifiedSegment {
+    let contents = Bytes::from_static(include_bytes!(
+        "../tests/fixtures/sprint3-3546e78-graph.oseg"
+    ));
+    let hash =
+        blake3::Hash::from_hex("2790c152c89639347e427b7c249db1ba02a6e232368ba4b9c985fbc991392f1d")
+            .unwrap();
+    UnifiedSegment {
+        id: SegmentId(*hash.as_bytes()),
+        node_count: 2,
+        contents,
+    }
+}
+
+#[test]
+fn sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint() {
+    let seg = sprint3_fixture();
+    verify(&seg).unwrap();
+    let reader = SegmentReader::open(&seg).unwrap();
+    assert_eq!(reader.header().capabilities, 0x03);
+    assert_eq!(reader.header().tenant, TENANT);
+    assert_eq!(reader.node(LocalOrdinal(0)).unwrap(), node(1));
+    assert!(reader.is_alive(LocalOrdinal(0)).unwrap());
+    assert!(!reader.is_alive(LocalOrdinal(1)).unwrap());
+    for (ord, dir, ids) in [
+        (LocalOrdinal(0), Direction::Out, [3, 4, 2, 1]),
+        (LocalOrdinal(1), Direction::In, [6, 4, 2, 5]),
+    ] {
+        let rows = reader
+            .neighbors(ord, dir)
+            .unwrap()
+            .collect::<SegmentResult<Vec<_>>>()
+            .unwrap();
+        assert_eq!(
+            rows.iter()
+                .map(|f| f.handle.id.sequence())
+                .collect::<Vec<_>>(),
+            ids
+        );
+        assert!(
+            rows.iter()
+                .all(|f| f.handle.trust == TrustTier::ExternalUntrusted
+                    && f.handle.policy_tags.contains("regulated"))
+        );
+    }
+    assert!(
+        reader
+            .extension(format::ExtensionBlock::VECTOR_META)
+            .is_none()
+    );
+}
+
+fn group(kinds: std::ops::RangeInclusive<u32>) -> Vec<format::ExtensionBlock> {
+    kinds
+        .map(|kind| format::ExtensionBlock {
+            kind,
+            count: 1,
+            bytes: Bytes::from_static(b"payload for directory boundary tests"),
+        })
+        .collect()
+}
+
+fn sign_directory(raw: &mut [u8]) {
+    let count = u16::from_be_bytes(raw[6..8].try_into().unwrap()) as usize;
+    let hash = blake3::Hasher::new()
+        .update(&raw[..32])
+        .update(&raw[64..64 * (1 + count)])
+        .finalize();
+    raw[32..64].copy_from_slice(hash.as_bytes());
+}
+
+#[test]
+fn optional_groups_round_trip_share_the_original_bytes_and_retain_owners() {
+    use crate::writer::attach_extensions;
+    let base = sprint3_fixture();
+    let vectors = vector::encode_fields(
+        2,
+        &[vector::VectorField {
+            spec: vector::VectorSpec {
+                predicate: PredId::new(1),
+                model_id: 0,
+                dim: 2,
+                bit_width: 2,
+                metric: VectorMetric::SquaredL2,
+            },
+            rows: vec![vector::VectorRow {
+                ordinal: LocalOrdinal(0),
+                valid_start: TimestampNs(0),
+                values: &[1., 2.],
+            }],
+        }],
+    )
+    .unwrap();
+    let documents = text::build_text_blocks(2, &[(LocalOrdinal(0), "shared file bytes")]).unwrap();
+    let vector = attach_extensions(&base, vectors.clone()).unwrap();
+    let text = attach_extensions(&base, documents.clone()).unwrap();
+    assert_eq!(inspect(&vector.contents).unwrap().capabilities, 0x07);
+    assert_eq!(inspect(&text.contents).unwrap().capabilities, 0x0b);
+    let packed = attach_extensions(&vector, documents.clone()).unwrap();
+    verify(&packed).unwrap();
+    assert_ne!(base.id, packed.id);
+    let reverse = attach_extensions(&text, vectors.clone()).unwrap();
+    assert_eq!(reverse.id, packed.id);
+    let reader = SegmentReader::open(&packed).unwrap();
+    assert_eq!(reader.header().capabilities, 0x0f);
+    for (i, kind) in (0x100..=0x104).chain(0x180..=0x182).enumerate() {
+        let entry = 64 * (1 + 10 + i);
+        let pos =
+            u64::from_be_bytes(packed.contents[entry + 8..entry + 16].try_into().unwrap()) as usize;
+        let block = reader.extension(kind).unwrap();
+        assert_eq!(
+            block.count,
+            vectors
+                .iter()
+                .chain(&documents)
+                .find(|b| b.kind == kind)
+                .unwrap()
+                .count
+        );
+        assert_eq!(pos % 64, 0);
+        assert_eq!(block.bytes.as_ptr(), packed.contents[pos..].as_ptr());
+    }
+    assert!(reader.extension(0x17f).is_none());
+    let slice = reader.extension(0x181).unwrap().bytes;
+    drop(packed);
+    assert_eq!(
+        slice,
+        documents.iter().find(|b| b.kind == 0x181).unwrap().bytes
+    );
+}
+
+#[test]
+fn directory_rejects_invalid_capability_combinations_offsets_and_duplicates() {
+    use crate::writer::attach_extensions;
+    let base = sprint3_fixture();
+    assert!(attach_extensions(&base, group(0x100..=0x103)).is_err());
+    assert!(attach_extensions(&base, group(0x200..=0x200)).is_err());
+    let text = attach_extensions(&base, group(0x180..=0x182)).unwrap();
+    assert!(attach_extensions(&text, group(0x180..=0x182)).is_err());
+    for invalid in [0, 1, 2, 0x10 | 3, 0x07, 0x0f] {
+        let mut raw = text.contents.to_vec();
+        raw[12..16].copy_from_slice(&u32::to_be_bytes(invalid));
+        sign_directory(&mut raw);
+        assert!(inspect(&raw).is_err(), "caps={invalid:#x}");
+    }
+    for (field, value) in [(8, 1u64), (16, u64::MAX)] {
+        let mut raw = text.contents.to_vec();
+        let at = 64 * 11 + field;
+        raw[at..at + 8].copy_from_slice(&value.to_be_bytes());
+        sign_directory(&mut raw);
+        assert!(inspect(&raw).is_err());
+    }
+    let mut raw = text.contents.to_vec();
+    raw[64 * 12..64 * 12 + 4].copy_from_slice(&0x180u32.to_be_bytes());
+    sign_directory(&mut raw);
+    assert!(inspect(&raw).is_err());
+}
+
 #[test]
 fn manifest_requires_matching_cross_segment_projections_and_node_liveness() {
     let source = [(node(1), true)];
