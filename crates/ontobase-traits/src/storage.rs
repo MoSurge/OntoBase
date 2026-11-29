@@ -204,6 +204,16 @@ pub trait StorageBackend: Send + Sync {
     ) -> Result<Option<Bytes>>;
     /// Intern a UTF-8 value in this branch's durable 0x30 dictionary.
     async fn intern_text(&self, branch: &BranchName, text: &str) -> Result<u64>;
+    /// Return one stable ID per input in order, including repeated inputs.
+    /// Backends may override this to commit atomically. The default can persist
+    /// a prefix if an individual insertion fails.
+    async fn intern_texts(&self, branch: &BranchName, texts: &[&str]) -> Result<Vec<u64>> {
+        let mut ids = Vec::with_capacity(texts.len());
+        for &text in texts {
+            ids.push(self.intern_text(branch, text).await?);
+        }
+        Ok(ids)
+    }
     async fn resolve_text(&self, branch: &BranchName, id: u64) -> Result<String>;
     async fn open_segment(&self, seg_id: SegmentId) -> Result<Arc<UnifiedSegment>>;
     /// Capture unflushed graph changes for the same snapshot used to read immutable segments.

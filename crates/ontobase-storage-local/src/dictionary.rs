@@ -1,7 +1,8 @@
 //! Branch-local immutable dictionary rows and their WAL-backed codec manifest.
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
+use crossbeam_skiplist::SkipMap;
 use fjall::{Database, Keyspace, PersistMode};
 use ontobase_id::dictionary::{
     DictionaryError, DictionaryRow, FSST_VERSION, RAW_VERSION, SymbolTable, TRAINING_BYTES,
@@ -18,11 +19,12 @@ const HEADER: usize = 4 + 1 + 4 + 8;
 const CHECKSUM: usize = 32;
 const MAX_ROW_BYTES: usize = u32::MAX as usize;
 
-/// Contains at most one immutable codec per distinct persisted table. Forks
-/// whose tables have the same content share the reconstructed compressor.
 pub(crate) struct DictionaryStore {
     space: Keyspace,
-    tables: Mutex<HashMap<[u8; 32], Arc<SymbolTable>>>,
+    /// Readers consult only the scope index. V1 never changes once published.
+    active: SkipMap<Box<[u8]>, Arc<SymbolTable>>,
+    /// Forks with identical symbols share a compressor, even after a cold start.
+    tables: SkipMap<[u8; 32], Arc<SymbolTable>>,
 }
 
 #[derive(Default)]
@@ -79,7 +81,8 @@ impl DictionaryStore {
     pub(crate) fn new(space: Keyspace) -> Self {
         Self {
             space,
-            tables: Mutex::default(),
+            active: SkipMap::new(),
+            tables: SkipMap::new(),
         }
     }
 
@@ -89,6 +92,18 @@ impl DictionaryStore {
 
     pub(crate) fn validate(&self, prefix: &[u8]) -> Result<()> {
         self.load_manifest(prefix).map(|_| ())
+    }
+
+    fn cached_table(&self, prefix: &[u8]) -> Option<Arc<SymbolTable>> {
+        self.active.get(prefix).map(|entry| entry.value().clone())
+    }
+
+    /// Publish a newly trained table only after its manifest is durable.
+    fn cache_table(&self, prefix: &[u8], table: &Arc<SymbolTable>) {
+        let digest = *blake3::hash(&table.to_bytes()).as_bytes();
+        let shared = self.tables.get_or_insert(digest, table.clone());
+        self.active
+            .get_or_insert(prefix.into(), shared.value().clone());
     }
 
     fn load_manifest(&self, prefix: &[u8]) -> Result<Manifest> {
@@ -128,17 +143,15 @@ impl DictionaryStore {
             FSST_VERSION => {
                 let table_bytes = &body[HEADER..];
                 let digest = *blake3::hash(table_bytes).as_bytes();
-                let mut cache = self
-                    .tables
-                    .lock()
-                    .map_err(|_| corrupt("dictionary table cache poisoned"))?;
-                if let Some(table) = cache.get(&digest) {
-                    Some(table.clone())
+                let shared = if let Some(entry) = self.tables.get(&digest) {
+                    entry
                 } else {
                     let table = Arc::new(SymbolTable::from_bytes(table_bytes).map_err(codec)?);
-                    cache.insert(digest, table.clone());
-                    Some(table)
-                }
+                    self.tables.get_or_insert(digest, table)
+                };
+                let table = shared.value().clone();
+                self.active.get_or_insert(prefix.into(), table.clone());
+                Some(table)
             }
             _ => {
                 return Err(corrupt(
@@ -168,7 +181,10 @@ impl DictionaryStore {
             })?;
         let row = DictionaryRow::parse(&bytes).map_err(codec)?;
         let table = if row.version() == FSST_VERSION {
-            self.load_manifest(prefix)?.table
+            match self.cached_table(prefix) {
+                Some(table) => Some(table),
+                None => self.load_manifest(prefix)?.table,
+            }
         } else {
             None
         };
@@ -178,60 +194,126 @@ impl DictionaryStore {
             .into_owned())
     }
 
-    /// Called under the same writer lock as branch cloning and fact commits.
     pub(crate) fn intern(&self, db: &Database, prefix: &[u8], text: &str) -> Result<u64> {
-        DictionaryRow::check_size(text.len(), MAX_ROW_BYTES).map_err(codec)?;
-        let mut state = self.load_manifest(prefix)?;
-        let digest = fingerprint(text);
+        Ok(self.intern_many(db, prefix, &[text])?[0])
+    }
+
+    /// Called under the same writer lock as branch cloning and fact commits.
+    pub(crate) fn intern_many(
+        &self,
+        db: &Database,
+        prefix: &[u8],
+        texts: &[&str],
+    ) -> Result<Vec<u64>> {
+        if texts.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut state = match self.cached_table(prefix) {
+            // V1 rows never update the durable V0 sampling counters.
+            Some(table) => Manifest {
+                table: Some(table),
+                ..Manifest::default()
+            },
+            None => self.load_manifest(prefix)?,
+        };
+        let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
+        let mut seen = HashMap::new();
+        let mut raw_samples = Vec::new();
+        let mut ids = Vec::with_capacity(texts.len());
+        for &text in texts {
+            DictionaryRow::check_size(text.len(), MAX_ROW_BYTES).map_err(codec)?;
+            let digest = fingerprint(text);
+            let (id, occupied) = self.probe(prefix, text, digest, state.table.as_deref(), &seen)?;
+            if !occupied {
+                let row =
+                    DictionaryRow::encode(text, digest, state.table.as_deref(), MAX_ROW_BYTES)
+                        .map_err(codec)?;
+                batch.insert(&self.space, row_key(prefix, id), row);
+                if state.table.is_none() {
+                    state.raw_count = state
+                        .raw_count
+                        .checked_add(1)
+                        .ok_or_else(|| corrupt("raw row count overflow"))?;
+                    state.raw_bytes = state
+                        .raw_bytes
+                        .checked_add(text.len() as u64)
+                        .ok_or_else(|| corrupt("raw byte count overflow"))?;
+                    raw_samples.push(&text.as_bytes()[..text.len().min(TRAINING_BYTES)]);
+                    if ready_to_train(
+                        state.raw_count as usize,
+                        usize::try_from(state.raw_bytes).unwrap_or(usize::MAX),
+                    ) {
+                        state.table = Some(self.train_with_pending(prefix, &raw_samples)?);
+                    }
+                }
+            }
+            seen.insert(id, text);
+            ids.push(id);
+        }
+        if !batch.is_empty() {
+            if !raw_samples.is_empty() {
+                batch.insert(&self.space, key(prefix, MANIFEST), state.encode());
+            }
+            u32::try_from(batch.len())
+                .map_err(|_| crate::invalid("dictionary batch", "too many WAL entries"))?;
+            batch.commit().map_err(io)?;
+            if !raw_samples.is_empty()
+                && let Some(table) = &state.table
+            {
+                self.cache_table(prefix, table);
+            }
+        }
+        Ok(ids)
+    }
+
+    /// A staged row occupies its probe position before it becomes visible to Fjall.
+    fn probe(
+        &self,
+        prefix: &[u8],
+        text: &str,
+        digest: [u8; 16],
+        table: Option<&SymbolTable>,
+        seen: &HashMap<u64, &str>,
+    ) -> Result<(u64, bool)> {
         let first = first_id(digest);
         let mut id = first;
-        while let Some(bytes) = self.space.get(row_key(prefix, id)).map_err(io)? {
-            let row = DictionaryRow::parse(&bytes).map_err(codec)?;
-            if row.digest() == digest
-                && row.verified_text(state.table.as_deref()).map_err(codec)? == text
-            {
-                return Ok(id);
+        loop {
+            if let Some(&prior) = seen.get(&id) {
+                if prior == text {
+                    return Ok((id, true));
+                }
+            } else if let Some(bytes) = self.space.get(row_key(prefix, id)).map_err(io)? {
+                let row = DictionaryRow::parse(&bytes).map_err(codec)?;
+                if row.digest() == digest && row.verified_text(table).map_err(codec)? == text {
+                    return Ok((id, true));
+                }
+            } else {
+                return Ok((id, false));
             }
             id = id.wrapping_add(1);
             if id == first {
                 return Err(codec(DictionaryError::IdSpaceExhausted));
             }
         }
+    }
 
-        let row = DictionaryRow::encode(text, digest, state.table.as_deref(), MAX_ROW_BYTES)
-            .map_err(codec)?;
-        let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
-        if state.table.is_none() {
-            state.raw_count = state
-                .raw_count
-                .checked_add(1)
-                .ok_or_else(|| corrupt("raw row count overflow"))?;
-            state.raw_bytes = state
-                .raw_bytes
-                .checked_add(text.len() as u64)
-                .ok_or_else(|| corrupt("raw byte count overflow"))?;
-            if ready_to_train(
-                state.raw_count as usize,
-                usize::try_from(state.raw_bytes).unwrap_or(usize::MAX),
-            ) {
-                let mut samples = Vec::new();
-                for entry in self.space.prefix(key(prefix, ROW)).take(TRAINING_ROWS - 1) {
-                    let bytes = entry.value().map_err(io)?;
-                    let prior = DictionaryRow::parse(&bytes)
-                        .map_err(codec)?
-                        .verified_text(None)
-                        .map_err(codec)?;
-                    samples.push(prior.as_bytes()[..prior.len().min(TRAINING_BYTES)].to_vec());
-                }
-                let mut corpus: Vec<_> = samples.iter().map(Vec::as_slice).collect();
-                corpus.push(&text.as_bytes()[..text.len().min(TRAINING_BYTES)]);
-                state.table = Some(Arc::new(SymbolTable::train(&corpus)));
-            }
-            batch.insert(&self.space, key(prefix, MANIFEST), state.encode());
+    fn train_with_pending(&self, prefix: &[u8], pending: &[&[u8]]) -> Result<Arc<SymbolTable>> {
+        let mut stored = Vec::new();
+        for entry in self
+            .space
+            .prefix(key(prefix, ROW))
+            .take(TRAINING_ROWS.saturating_sub(pending.len()))
+        {
+            let bytes = entry.value().map_err(io)?;
+            let text = DictionaryRow::parse(&bytes)
+                .map_err(codec)?
+                .verified_text(None)
+                .map_err(codec)?;
+            stored.push(text.as_bytes()[..text.len().min(TRAINING_BYTES)].to_vec());
         }
-        batch.insert(&self.space, row_key(prefix, id), row);
-        batch.commit().map_err(io)?;
-        Ok(id)
+        let mut corpus: Vec<_> = stored.iter().map(Vec::as_slice).collect();
+        corpus.extend_from_slice(pending);
+        Ok(Arc::new(SymbolTable::train(&corpus)))
     }
 
     /// Explicit bulk training activates V1 once. Existing rows and IDs are immutable.
@@ -247,10 +329,13 @@ impl DictionaryStore {
             });
         }
         let corpus: Vec<_> = samples.iter().map(|s| s.as_bytes()).collect();
-        state.table = Some(Arc::new(SymbolTable::train(&corpus)));
+        let table = Arc::new(SymbolTable::train(&corpus));
+        state.table = Some(table.clone());
         let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
         batch.insert(&self.space, key(prefix, MANIFEST), state.encode());
-        batch.commit().map_err(io)
+        batch.commit().map_err(io)?;
+        self.cache_table(prefix, &table);
+        Ok(())
     }
 }
 
@@ -270,6 +355,139 @@ mod tests {
     fn version(store: &DictionaryStore, prefix: &[u8], id: u64) -> u8 {
         let row = store.space().get(row_key(prefix, id)).unwrap().unwrap();
         DictionaryRow::parse(&row).unwrap().version()
+    }
+
+    #[test]
+    fn one_batch_promotes_once_and_preserves_positions_across_restart() {
+        let dir = Directory::new();
+        let scope = [7; 10];
+        let unique: Vec<_> = (0..TRAINING_ROWS + 2).map(|n| format!("urn:{n}")).collect();
+        let mut texts = vec![unique[0].as_str(); TRAINING_ROWS];
+        texts.extend(unique.iter().map(String::as_str));
+        texts.extend([unique[0].as_str(), unique[TRAINING_ROWS].as_str()]);
+        let ids = {
+            let (db, store) = dir.open();
+            let before = db.seqno();
+            let ids = store.intern_many(&db, &scope, &texts).unwrap();
+            assert_eq!(
+                db.seqno(),
+                before + 1,
+                "one WAL batch for rows and manifest"
+            );
+            assert_eq!(ids.len(), texts.len());
+            assert!(ids[..TRAINING_ROWS].iter().all(|&id| id == ids[0]));
+            let ordered = &ids[TRAINING_ROWS..TRAINING_ROWS + unique.len()];
+            assert_eq!(
+                version(&store, &scope, ordered[TRAINING_ROWS - 1]),
+                RAW_VERSION
+            );
+            assert_eq!(
+                version(&store, &scope, ordered[TRAINING_ROWS]),
+                FSST_VERSION
+            );
+            assert_eq!(&ids[ids.len() - 2..], &[ordered[0], ordered[TRAINING_ROWS]]);
+            assert_eq!(
+                store.load_manifest(&scope).unwrap().raw_count as usize,
+                TRAINING_ROWS
+            );
+            ids
+        };
+        let (db, store) = dir.open();
+        store.validate(&scope).unwrap();
+        let before = db.seqno();
+        assert!(store.intern_many(&db, &scope, &[]).unwrap().is_empty());
+        assert_eq!(store.intern_many(&db, &scope, &texts).unwrap(), ids);
+        assert_eq!(
+            db.seqno(),
+            before,
+            "empty batches and retries need no commit"
+        );
+        for (id, text) in ids.iter().zip(&texts) {
+            assert_eq!(store.resolve(&scope, *id).unwrap(), *text);
+        }
+    }
+
+    #[test]
+    fn invalid_stored_row_rolls_back_the_whole_batch() {
+        let dir = Directory::new();
+        let (db, store) = dir.open();
+        let scope = [8; 10];
+        let id = store.intern(&db, &scope, "damaged").unwrap();
+        store
+            .space()
+            .insert(row_key(&scope, id), b"invalid")
+            .unwrap();
+        let before = db.seqno();
+        assert!(
+            store
+                .intern_many(&db, &scope, &["new row", "damaged"])
+                .is_err()
+        );
+        assert_eq!(db.seqno(), before);
+        assert!(
+            !store
+                .contains(&scope, first_id(fingerprint("new row")))
+                .unwrap()
+        );
+        assert_eq!(store.load_manifest(&scope).unwrap().raw_count, 1);
+    }
+
+    #[test]
+    fn warm_resolves_use_the_scope_table_and_still_verify_each_row() {
+        let dir = Directory::new();
+        let (db, store) = dir.open();
+        let prefix = [7; 10];
+        let text = "https://example.org/cache/one";
+        store.train(&db, &prefix, &[text]).unwrap();
+        assert!(store.cached_table(&prefix).is_some());
+        let id = store.intern(&db, &prefix, text).unwrap();
+
+        // Only the test fixture can modify an activated manifest. A warm read
+        // uses the published table; a fresh reader must validate the disk copy.
+        let mk = key(&prefix, MANIFEST);
+        let mut bad = store.space().get(&mk).unwrap().unwrap().to_vec();
+        *bad.last_mut().unwrap() ^= 1;
+        store.space().insert(mk, bad).unwrap();
+        assert_eq!(store.resolve(&prefix, id).unwrap(), text);
+        assert!(store.validate(&prefix).is_err());
+        let cold = DictionaryStore::new(store.space().clone());
+        assert!(cold.resolve(&prefix, id).is_err());
+        assert!(cold.cached_table(&prefix).is_none());
+
+        let rk = row_key(&prefix, id);
+        let mut row = store.space().get(&rk).unwrap().unwrap().to_vec();
+        row[1] ^= 1; // plaintext digest
+        store.space().insert(rk, row).unwrap();
+        assert!(store.resolve(&prefix, id).is_err());
+    }
+
+    #[test]
+    fn cold_validation_and_first_fork_lookup_share_the_verified_table() {
+        let dir = Directory::new();
+        let source = [8; 10];
+        let fork = [9; 10];
+        let text = "urn:sample:shared";
+        let id;
+        {
+            let (db, store) = dir.open();
+            store.train(&db, &source, &[text]).unwrap();
+            id = store.intern(&db, &source, text).unwrap();
+            let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
+            for (from, to) in [
+                (key(&source, MANIFEST), key(&fork, MANIFEST)),
+                (row_key(&source, id), row_key(&fork, id)),
+            ] {
+                let bytes = store.space().get(from).unwrap().unwrap();
+                batch.insert(store.space(), to, bytes);
+            }
+            batch.commit().unwrap();
+        }
+        let (_db, store) = dir.open();
+        store.validate(&source).unwrap();
+        let shared = store.cached_table(&source).unwrap();
+        assert!(store.cached_table(&fork).is_none());
+        assert_eq!(store.resolve(&fork, id).unwrap(), text);
+        assert!(Arc::ptr_eq(&shared, &store.cached_table(&fork).unwrap()));
     }
 
     #[test]

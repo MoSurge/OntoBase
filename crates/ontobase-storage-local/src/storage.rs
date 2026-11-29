@@ -111,6 +111,11 @@ impl StorageBackend for LocalStorage {
         self.dictionary
             .intern(&self.db, &self.branch(name)?.scope, text)
     }
+    async fn intern_texts(&self, name: &BranchName, texts: &[&str]) -> Result<Vec<u64>> {
+        let _guard = self.writer()?;
+        self.dictionary
+            .intern_many(&self.db, &self.branch(name)?.scope, texts)
+    }
     async fn resolve_text(&self, name: &BranchName, id: u64) -> Result<String> {
         self.dictionary.resolve(&self.branch(name)?.scope, id)
     }

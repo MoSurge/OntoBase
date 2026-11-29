@@ -133,7 +133,16 @@ fn catalog_fork_copies_dictionary_and_rejects_unpublished_references() {
             store.resolve_text(&draft, inherited).await.unwrap(),
             "shared at the baseline"
         );
-        let draft_id = store.intern_text(&draft, "only in draft").await.unwrap();
+        let storage: &dyn StorageBackend = &store;
+        let draft_ids = storage
+            .intern_texts(
+                &draft,
+                &["only in draft", "shared at the baseline", "only in draft"],
+            )
+            .await
+            .unwrap();
+        let draft_id = draft_ids[0];
+        assert_eq!(draft_ids, [draft_id, inherited, draft_id]);
         let main_id = store.intern_text(&main, "only in main").await.unwrap();
         for (branch, id) in [(&main, draft_id), (&draft, main_id), (&other, inherited)] {
             assert!(matches!(
