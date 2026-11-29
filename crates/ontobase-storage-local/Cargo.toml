@@ -1,0 +1,25 @@
+[package]
+name = "ontobase-storage-local"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Local bitemporal storage backend for OntoBase"
+
+[dependencies]
+arc-swap.workspace = true
+async-trait.workspace = true
+blake3.workspace = true
+crossbeam-skiplist.workspace = true
+fjall.workspace = true
+memmap2.workspace = true
+tempfile.workspace = true
+ontobase-segment.workspace = true
+ontobase-metamodel.workspace = true
+futures-core.workspace = true
+ontobase-id.workspace = true
+ontobase-traits.workspace = true
+
+[dev-dependencies]
+futures-executor.workspace = true

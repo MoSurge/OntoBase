@@ -12,7 +12,7 @@
 1. **放弃 `usearch` 黑盒，构建纯 Rust 向量与多模态内核**：
    - 将 **Extended RaBitQ（1–9 bit 自适应，推荐 2/4-bit）** 与 **ACORN-1** 谓词穿透原位织入纯 Rust 不可变段导航图；
    - 引入 Google **MUVERA（FDE）** 将多向量（ColBERT / ColPali 多模态 PDF）统一至同一套过滤向量索引；
-   - 原生支持 **MRL 变长前缀截断** 与 **Multi-Model Embedding 版本共存**（商业版配零停机灰度 Re-embedding）。
+   - 原生支持 **MRL 变长前缀截断** 与 **Multi-Model Embedding 版本共存**，便于模型平滑演进。
 2. **AI-Native 写入与记忆闭环**：
    - `TBox + SHACL (CBox)` 编译导出 EBNF / JSON Schema，对接 **XGrammar / LLGuidance** 受限解码抽取；
    - 原生内置 **Zep/Graphiti 风格三层双时态 Agent 记忆**（情景/语义/程序 + 自动失效旧区间 + 后台巩固 + 活数据衰减）。

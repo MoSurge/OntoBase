@@ -22,5 +22,5 @@
 3. **自适应大簇 `owl:sameAs`**：小等价簇（$|E| \le 8$）读时别名展开；大等价簇（$|E| > 8$）由 L2 自动在 `Inferred` 区物化规范代表元融合投影视图，兼顾读性能与 100% 无损拆分。
 
 ## 否决的替代方案（Alternatives Rejected）
-- **全量采用 DBSP Nested Streams / FlowLog**：带环 Trace 内存开销过高，不适合 16–64GB 单机开源版（移入商业版远期可选引擎模式）。
+- **全量采用 DBSP Nested Streams / FlowLog**：带环 Trace 内存开销过高，不适合 16–64GB 单机与嵌入式运行环境（列入远期可选评估）。
 - **传统 DRed 全量过删**：在稠密图删除时回溯与重导开销过高，劣于 FBF 的局部反向剪枝。

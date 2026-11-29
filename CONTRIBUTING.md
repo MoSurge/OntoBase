@@ -2,7 +2,7 @@
 
 感谢你关注并参与 **OntoBase** 的建设！
 
-本仓库（`ontobase`）是 **100% Apache-2.0 开源核心主仓库**，采用物理双仓 Open-Core 模式：所有核心引擎与插件 Trait 均在本仓库完全公开演进；商业集群扩展位于独立的下游私有仓库，仅通过 `crates/ontobase-traits` 与 `OntoBaseBuilder` 依赖组合本仓库。
+本仓库（`OntoBase`）是 **100% Apache-2.0 开源核心仓库**：所有核心引擎与插件 Trait 均在本仓库完全公开演进，外部应用与下游发行版均可通过 `crates/ontobase-traits` 与 `OntoBaseBuilder` 进行无侵入扩展。
 
 ---
 
