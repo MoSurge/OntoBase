@@ -70,6 +70,7 @@
 - [ADR-003](./docs/adr/ADR-003-Hybrid-Incremental-Reasoning-DBSP-FBF.md) — SCC 分层 DBSP + FBF 混合增量推理与可逆证明袋半环
 - [ADR-004](./docs/adr/ADR-004-Pure-Rust-Vector-And-AI-Native-Loop.md) — 放弃 C++ `usearch` 黑盒、纯 Rust Extended RaBitQ/ACORN/MUVERA 与 AI 读写闭环
 - [ADR-005](./docs/adr/ADR-005-Security-ReBAC-And-Taint-Escalation.md) — 废除 `32-bit SecMask`、Inference-Proof ReBAC 与间接提示词注入污点升级
+- [ADR-006](./docs/adr/ADR-006-Sprint1-Encoding-and-Federation-Contract.md) — Sprint 1 的浮点规范化、每谓词十进制尺度及轻量联邦句柄
 
 ### 4. 实施计划与远期演进
 - [PHASE0-IMPLEMENTATION-PLAN.md](./docs/roadmap/PHASE0-IMPLEMENTATION-PLAN.md) — **Phase 0（0–4 个月开源单机极速内核）逐 Sprint 工程拆解、Trait & Builder 骨架与 DoD 验收标准**
