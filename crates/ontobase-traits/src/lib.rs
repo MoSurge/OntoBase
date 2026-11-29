@@ -1,0 +1,51 @@
+//! Backend-neutral contracts shared by the OntoBase engine and its plugins.
+#![forbid(unsafe_code)]
+
+mod catalog;
+mod federation;
+mod reasoning;
+mod security;
+mod storage;
+
+pub use async_trait::async_trait;
+pub use bytes::Bytes;
+pub use catalog::*;
+pub use federation::*;
+pub use ontobase_id::{ConceptId, DecimalScale, EncodedValue, FactId, NodeId, PredId, TimestampNs};
+pub use reasoning::*;
+pub use roaring::RoaringBitmap;
+pub use security::*;
+pub use storage::*;
+
+use std::time::Duration;
+use thiserror::Error;
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// Failures shared across the plugin boundary. Backend failures preserve their cause.
+#[derive(Debug, Error)]
+#[non_exhaustive]
+pub enum Error {
+    #[error("invalid {field}: {reason}")]
+    InvalidInput { field: &'static str, reason: String },
+    #[error("{kind} not found: {key}")]
+    NotFound { kind: &'static str, key: String },
+    #[error("commit conflict: expected {expected:?}, found {actual:?}")]
+    Conflict {
+        expected: CommitEpoch,
+        actual: CommitEpoch,
+    },
+    #[error("permission denied")]
+    PermissionDenied,
+    #[error("{operation} exceeded its timeout of {timeout:?}")]
+    Timeout {
+        operation: &'static str,
+        timeout: Duration,
+    },
+    #[error("backend operation {operation} failed: {source}")]
+    Backend {
+        operation: &'static str,
+        #[source]
+        source: Box<dyn std::error::Error + Send + Sync>,
+    },
+}
