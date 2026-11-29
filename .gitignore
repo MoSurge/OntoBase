@@ -1,0 +1,40 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# Python SDK / Maturin / Virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Local OntoBase data & benchmark artifacts
+*.ontodb
+*.ontoseg
+.ontobase_data/
+benches/results/
+*.profraw
+*.profdata
+flamegraph.svg
+
+# IDEs & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Env & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
