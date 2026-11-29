@@ -3,10 +3,14 @@
 
 use std::sync::Arc;
 
+use ontobase_segment::{
+    Direction,
+    graph::{GraphBudget, SnapshotGraph},
+};
 use ontobase_traits::{
     ActionGateDecision, ActionInvocation, ActionOutcome, ActionRuntime, AuthContext,
-    CatalogControlPlane, Error, FederationProvider, ReasoningScheduler, Result, SecurityEvaluator,
-    StorageBackend,
+    CatalogControlPlane, Error, FactRecord, FederationProvider, NodeId, ReasoningScheduler, Result,
+    SecurityEvaluator, StorageBackend,
 };
 
 /// Named, required inputs let the compiler check that every plugin was supplied.
@@ -30,6 +34,21 @@ pub struct OntoBase {
 }
 
 impl OntoBase {
+    /// Traverse one hop using the same authorization and transaction snapshot for every segment and hot edge.
+    pub async fn neighbors(
+        &self,
+        ctx: &AuthContext,
+        focus: NodeId,
+        direction: Direction,
+        budget: GraphBudget,
+    ) -> Result<Vec<FactRecord>> {
+        let graph =
+            SnapshotGraph::open(self.storage(), self.catalog(), ctx.snapshot.clone(), budget)
+                .await?;
+        graph
+            .authorized_neighbors(focus, direction, ctx, self.security())
+            .await
+    }
     pub fn storage(&self) -> &dyn StorageBackend {
         self.plugins.storage.as_ref()
     }

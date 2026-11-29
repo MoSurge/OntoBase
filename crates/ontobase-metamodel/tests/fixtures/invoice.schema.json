@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "code\"": {
+          "items": {
+            "enum": [
+              "A\"B",
+              "C"
+            ]
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "rank": {
+          "items": {
+            "allOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": -9223372036854775808,
+                "type": "integer"
+              },
+              {
+                "minimum": -5,
+                "type": "number"
+              },
+              {
+                "maximum": 12,
+                "type": "number"
+              }
+            ]
+          },
+          "maxItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "code\""
+      ],
+      "type": "object"
+    }
+  ]
+}

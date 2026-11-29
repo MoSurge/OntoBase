@@ -1,15 +1,17 @@
 //! Fjall-backed bitemporal storage for the open-source runtime.
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 mod catalog;
 mod dictionary;
 mod index;
 mod manifest;
+mod ontology;
 mod overlay;
 mod props;
 mod record;
 #[cfg(test)]
 mod recovery_tests;
+mod segment_files;
 mod storage;
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
@@ -79,7 +81,12 @@ pub struct LocalStorage {
     names: Keyspace,
     history: Keyspace,
     schemas: Keyspace,
-    segments: Keyspace,
+    segments: segment_files::SegmentFiles,
+    models: Keyspace,
+    compiled: crossbeam_skiplist::SkipMap<
+        (TenantId, SchemaEpoch),
+        Arc<ontobase_metamodel::CompiledOntology>,
+    >,
     pos: BTreeSet<PredId>,
     branches: ArcSwap<HashMap<BranchName, Arc<Branch>>>,
     writer: Mutex<Clock>,
@@ -172,7 +179,13 @@ impl LocalStorage {
         Ok(Self {
             properties: partition("properties")?,
             schemas: partition("schemas")?,
-            segments: partition("segments")?,
+            segments: segment_files::SegmentFiles::new(
+                path.join("segments"),
+                partition("segment-receipts")?,
+                partition("segments")?,
+            )?,
+            models: partition("ontology-models")?,
+            compiled: Default::default(),
             db,
             indexes,
             names,
