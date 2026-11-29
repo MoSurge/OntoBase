@@ -60,9 +60,14 @@ impl LocalStorage {
         Ok(())
     }
 
-    fn validate_segment_set(&self, tenant: TenantId, ids: &[SegmentId]) -> Result<()> {
+    fn validate_segment_set(
+        &self,
+        tenant: TenantId,
+        ids: &[SegmentId],
+    ) -> Result<Vec<ontobase_segment::vector::VectorSpec>> {
         let mut seen = HashSet::new();
         let mut graph = Vec::new();
+        let mut specs = Vec::new();
         for &id in ids {
             if !seen.insert(id) {
                 return Err(invalid("segments", "duplicate segment ID"));
@@ -74,11 +79,20 @@ impl LocalStorage {
                 if header.tenant != tenant {
                     return Err(Error::PermissionDenied);
                 }
+                if header.capabilities != 3 {
+                    specs.extend(crate::media::vector_specs(&segment)?);
+                }
                 graph.push(segment);
+            }
+            if seen.len() > crate::compaction::MAX_SEGMENTS {
+                return Err(invalid(
+                    "segments",
+                    "a published branch may contain at most eight segments",
+                ));
             }
         }
         if graph.is_empty() {
-            return Ok(());
+            return Ok(specs);
         }
         if graph.len() != ids.len() {
             return Err(invalid(
@@ -86,7 +100,9 @@ impl LocalStorage {
                 "a v1 graph must use v1 segments throughout",
             ));
         }
-        ontobase_segment::verify_graph_set(&graph).map_err(|e| backend("verify manifest graph", e))
+        ontobase_segment::verify_graph_set(&graph)
+            .map_err(|e| backend("verify manifest graph", e))?;
+        Ok(specs)
     }
 }
 
@@ -133,13 +149,15 @@ impl CatalogControlPlane for LocalStorage {
     async fn commit_manifest(&self, delta: ManifestDelta) -> Result<SemanticSnapshot> {
         let state = delta.next;
         let branch = self.branch(&state.branch)?;
-        {
+        let specs = {
             let pinned = branch.published.load();
             check_head(delta.expected_head, pinned.state.commit)?;
             if pinned.state.segments != state.segments {
-                self.validate_segment_set(state.branch.tenant, &state.segments)?;
+                self.validate_segment_set(state.branch.tenant, &state.segments)?
+            } else {
+                Vec::new()
             }
-        }
+        };
         // Files and their receipts are immutable. Recheck the branch head after
         // validating its proposed graph without holding the database writer.
         let mut clock = self.writer()?;
@@ -182,6 +200,13 @@ impl CatalogControlPlane for LocalStorage {
             )?)
         };
         let mut batch = self.batch();
+        self.stage_specs(&mut batch, &branch.scope, specs)?;
+        if state.segments != head.state.segments {
+            batch.remove(
+                &self.compaction_index,
+                crate::compaction::layout_key(&branch.scope),
+            );
+        }
         self.stage_manifest(&mut batch, &branch.scope, &state)?;
         persist(batch)?;
         branch.published.store(Arc::new(Published {
@@ -228,7 +253,14 @@ impl CatalogControlPlane for LocalStorage {
         let mut batch = self.batch();
         self.indexes
             .clone_branch(instant, &mut batch, &source.scope, &dest)?;
-        for partition in [&self.history, &self.properties, self.dictionary.space()] {
+        for partition in [
+            &self.history,
+            &self.properties,
+            self.dictionary.space(),
+            &self.journal,
+            &self.media_journal,
+            &self.compaction_index,
+        ] {
             copy_scope(partition, instant, &mut batch, &source.scope, &dest)?;
         }
         self.publish_branch(batch, id, Branch::new(dest, state, overlay), &mut clock)?;

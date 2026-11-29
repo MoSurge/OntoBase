@@ -212,3 +212,48 @@ pub fn encode_segment(
         contents: contents.into(),
     })
 }
+
+/// Add complete modality section groups to an authenticated graph or hybrid
+/// segment. Existing sections keep their contents. New kinds must be unique.
+pub fn attach_extensions(
+    segment: &UnifiedSegment,
+    blocks: Vec<ExtensionBlock>,
+) -> SegmentResult<UnifiedSegment> {
+    crate::verify(segment)?;
+    let layout = layout(&segment.contents, false)?;
+    let mut capabilities = layout.header.capabilities;
+    let mut sections = Vec::with_capacity(REQUIRED + layout.extensions.len());
+    for kind in 1..=REQUIRED {
+        let section = layout.section(kind);
+        sections.push((kind as u32, section.count, section.data));
+    }
+    for entry in &layout.extensions {
+        sections.push((
+            entry.kind,
+            entry.count,
+            &segment.contents[entry.range.clone()],
+        ));
+    }
+    if blocks.len() > 64 - sections.len() {
+        return Err(Invalid("too many extension sections"));
+    }
+    for block in &blocks {
+        capabilities |= capability(block.kind).ok_or(Invalid("unassigned extension kind"))?;
+        sections.push((block.kind, block.count, block.bytes.as_ref()));
+    }
+    sections.sort_unstable_by_key(|section| section.0);
+    if sections.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+        return Err(Invalid("duplicate extension section"));
+    }
+    validate_groups(
+        capabilities,
+        sections[REQUIRED..].iter().map(|section| section.0),
+    )?;
+    let node_count = segment.node_count;
+    let contents = assemble_sections(layout.header.tenant, node_count, capabilities, &sections)?;
+    Ok(UnifiedSegment {
+        id: content_id(node_count, &contents),
+        node_count,
+        contents: contents.into(),
+    })
+}

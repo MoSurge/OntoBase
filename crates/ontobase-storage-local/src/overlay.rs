@@ -198,7 +198,12 @@ impl Overlay {
         Some(rev.clone())
     }
 
-    pub(crate) fn view(&self, snapshot: SnapshotView) -> Arc<DeltaAdjacencyView> {
+    pub(crate) fn view(
+        &self,
+        snapshot: SnapshotView,
+        segments: &[SegmentId],
+        files: &crate::segment_files::SegmentFiles,
+    ) -> Result<Arc<DeltaAdjacencyView>> {
         let mut touched = BTreeSet::new();
         for entry in self
             .commits
@@ -207,10 +212,18 @@ impl Overlay {
             touched.extend(entry.value().iter().copied());
         }
         let mut changes = Vec::new();
+        let mut unknown: BTreeMap<NodeId, BTreeSet<EdgeKey>> = BTreeMap::new();
         for key in touched {
             // A shortened interval can remove a sealed edge at this business time.
             let base = self.visible(key, self.checkpoint, snapshot.valid_at);
             let current = self.visible(key, snapshot.commit, snapshot.valid_at);
+            if current.is_none()
+                && base.is_none()
+                && !segments.is_empty()
+                && !self.versions.contains_key(&(key, self.checkpoint))
+            {
+                unknown.entry(key.subject).or_default().insert(key);
+            }
             if base == current {
                 continue;
             }
@@ -221,9 +234,47 @@ impl Overlay {
                 changes.push(key.delta(&current, ChangeKind::Insert));
             }
         }
-        Arc::new(DeltaAdjacencyView {
+        // Imported OSEG edges can have no hot SPO baseline. Look up only the
+        // affected source adjacencies when the new version is invisible.
+        if !unknown.is_empty() {
+            for &id in segments {
+                let seg = files.open(id)?;
+                if !seg.contents.starts_with(b"OSEG") {
+                    continue;
+                }
+                let err = |e| crate::backend("read sealed baseline", e);
+                let r = ontobase_segment::SegmentReader::open(&seg).map_err(err)?;
+                if r.header().tenant != snapshot.branch.tenant {
+                    return Err(Error::PermissionDenied);
+                }
+                for (&source, keys) in &unknown {
+                    let Some(ord) = r.ordinal(source).map_err(err)? else {
+                        continue;
+                    };
+                    for row in r
+                        .neighbors(ord, ontobase_segment::Direction::Out)
+                        .map_err(err)?
+                    {
+                        let fact = row.map_err(err)?;
+                        if snapshot.valid_at.is_some_and(|at| {
+                            at < fact.valid.start() || fact.valid.end().is_some_and(|end| at >= end)
+                        }) {
+                            continue;
+                        }
+                        if let Some((key, rev)) = EdgeKey::split(&FactChange {
+                            kind: ChangeKind::Insert,
+                            fact,
+                        }) && keys.contains(&key)
+                        {
+                            changes.push(key.delta(&rev, ChangeKind::Retract));
+                        }
+                    }
+                }
+            }
+        }
+        Ok(Arc::new(DeltaAdjacencyView {
             snapshot,
             changes: changes.into(),
-        })
+        }))
     }
 }

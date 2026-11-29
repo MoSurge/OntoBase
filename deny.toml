@@ -44,6 +44,7 @@ highlight = "all"
 # Only this exact duplicate is tolerated; advisories, licenses and sources still apply.
 skip = [
     { crate = "hashbrown@0.14.5", reason = "Fjall 3.1.13 needs dashmap and quick_cache with disjoint hashbrown requirements" },
+    { crate = "hashbrown@0.16.1", reason = "Fjall's quick_cache requires hashbrown <=0.16, while Tantivy 0.27.0's lru requires ^0.17" },
 ]
 deny = [
     # Explicitly block C++ FFI vector black-box per ADR-004

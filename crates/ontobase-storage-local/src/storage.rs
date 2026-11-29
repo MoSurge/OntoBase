@@ -7,24 +7,84 @@ use crate::{
     LocalStorage, Published, check_head, invalid, missing, overlay::Overlay, persist, props,
 };
 
+/// A shape result is relative to its pinned graph. Other failures are final
+/// even if an unrelated writer has moved the branch meanwhile.
+fn shape_result(result: Result<()>) -> Result<Option<Error>> {
+    match result {
+        Ok(()) => Ok(None),
+        Err(error @ Error::ConstraintViolations { .. }) => Ok(Some(error)),
+        Err(error) => Err(error),
+    }
+}
+
+fn accept_candidate(
+    validated: CommitEpoch,
+    actual: CommitEpoch,
+    expected: Option<CommitEpoch>,
+    violation: Option<Error>,
+    retries: &mut u32,
+    max_retries: u32,
+) -> Result<bool> {
+    if let Some(expected) = expected {
+        check_head(expected, actual)?;
+    }
+    if validated == actual {
+        return violation.map_or(Ok(true), Err);
+    }
+    if *retries == max_retries {
+        return Err(Error::Conflict {
+            expected: validated,
+            actual,
+        });
+    }
+    *retries += 1;
+    Ok(false)
+}
+
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn compact(
+        &self,
+        branch: &BranchName,
+        options: CompactionOptions,
+    ) -> Result<CompactionReport> {
+        LocalStorage::compact(self, branch, options).await
+    }
     async fn apply_batch(&self, writes: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch> {
+        self.apply_multimodal(writes, MediaBatch::default(), opts)
+            .await
+    }
+
+    async fn apply_multimodal(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
         let branch = self.branch(&opts.branch)?;
+        let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
+        let media_bytes = crate::journal::encode_media(opts.branch.tenant, &media)?;
+        if !media.nodes.is_empty() || !media.fields.is_empty() {
+            encoded[0] = 2;
+        }
+        let mut retries = 0;
         let (mut clock, base) = loop {
             let base = branch.published.load_full();
             if let Some(expected) = opts.expected_head {
                 check_head(expected, base.state.commit)?;
             }
-            let result = self.validate_candidate(&base.state, &writes).await;
+            let violation = shape_result(self.validate_candidate(&base.state, &writes).await)?;
             let clock = self.writer()?;
             let actual = branch.published.load().state.commit;
-            if actual == base.state.commit {
-                result?;
+            if accept_candidate(
+                base.state.commit,
+                actual,
+                opts.expected_head,
+                violation,
+                &mut retries,
+                self.options.max_shacl_retries,
+            )? {
                 break (clock, base);
-            }
-            if let Some(expected) = opts.expected_head {
-                check_head(expected, actual)?;
             }
         };
         let commit = CommitEpoch(
@@ -34,6 +94,27 @@ impl StorageBackend for LocalStorage {
                 .ok_or_else(|| invalid("commit", "epoch exhausted"))?,
         );
         let mut batch = self.batch();
+        self.stage_specs(
+            &mut batch,
+            &branch.scope,
+            media.fields.iter().filter_map(|f| {
+                let FieldFormat::Dense {
+                    dim,
+                    bit_width,
+                    metric,
+                } = f.format
+                else {
+                    return None;
+                };
+                Some(ontobase_segment::vector::VectorSpec {
+                    predicate: f.fact.predicate,
+                    model_id: f.model_id,
+                    dim,
+                    bit_width,
+                    metric,
+                })
+            }),
+        )?;
         props::stage(&self.properties, &mut batch, &branch.scope, commit, &writes)?;
         for change in &writes.changes {
             let f = &change.fact;
@@ -63,7 +144,14 @@ impl StorageBackend for LocalStorage {
             commit,
             ..base.state.clone()
         };
-        self.stage_manifest(&mut batch, &branch.scope, &state)?;
+        self.stage_manifest_delta(&mut batch, &branch.scope, &state, &encoded)?;
+        if !media.nodes.is_empty() || !media.fields.is_empty() {
+            batch.insert(
+                &self.media_journal,
+                crate::manifest::history_key(&branch.scope, commit),
+                media_bytes,
+            );
+        }
         #[cfg(test)]
         crate::recovery_tests::crash_at("before");
         persist(batch)?;
@@ -76,6 +164,22 @@ impl StorageBackend for LocalStorage {
         }));
         clock.epoch = commit.0;
         Ok(commit)
+    }
+
+    async fn media_delta(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<MediaBatch> {
+        self.read_media_delta(&view.branch, checkpoint, view.commit)
+    }
+
+    async fn node_liveness(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<std::collections::BTreeMap<NodeId, bool>> {
+        self.read_liveness(&view.branch, checkpoint, view.commit)
     }
 
     async fn scan_spo(&self, range: SpoRange, snapshot: SnapshotView) -> Result<FactStream> {
@@ -138,8 +242,8 @@ impl StorageBackend for LocalStorage {
     }
     async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>> {
         let (branch, head) = self.pin(&snapshot.branch, snapshot.commit)?;
-        let checkpoint = if snapshot.commit == head.state.commit {
-            head.state.segment_checkpoint
+        let state = if snapshot.commit == head.state.commit {
+            head.state.clone()
         } else {
             crate::manifest::at(
                 &self.history,
@@ -147,10 +251,10 @@ impl StorageBackend for LocalStorage {
                 &snapshot.branch,
                 snapshot.commit,
             )?
-            .segment_checkpoint
         };
+        let checkpoint = state.segment_checkpoint;
         if checkpoint == head.overlay.checkpoint {
-            return Ok(head.overlay.view(snapshot));
+            return head.overlay.view(snapshot, &state.segments, &self.segments);
         }
         let historic = Overlay::recover(
             &self.indexes,
@@ -159,6 +263,47 @@ impl StorageBackend for LocalStorage {
             checkpoint,
             snapshot.commit,
         )?;
-        Ok(historic.view(snapshot))
+        historic.view(snapshot, &state.segments, &self.segments)
+    }
+}
+
+#[cfg(test)]
+mod retry_tests {
+    use super::*;
+    #[test]
+    fn retry_only_head_races_and_stop_at_configured_bound() {
+        let max = crate::LocalStorageOptions::default().max_shacl_retries;
+        assert_eq!(max, 8);
+        let shape = || {
+            Some(Error::ConstraintViolations {
+                violations: Vec::new(),
+            })
+        };
+        let prior = CommitEpoch(1);
+        let next = CommitEpoch(2);
+        let mut retries = 0;
+        for i in 0..max {
+            assert!(!accept_candidate(prior, next, None, shape(), &mut retries, max).unwrap());
+            assert_eq!(retries, i + 1);
+        }
+        assert!(matches!(
+            accept_candidate(prior, next, None, None, &mut retries, max),
+            Err(Error::Conflict { .. })
+        ));
+        assert!(matches!(
+            accept_candidate(prior, prior, None, shape(), &mut 0, max),
+            Err(Error::ConstraintViolations { .. })
+        ));
+        assert!(matches!(
+            accept_candidate(prior, next, None, shape(), &mut 0, 0),
+            Err(Error::Conflict { .. })
+        ));
+        assert!(matches!(
+            accept_candidate(prior, next, Some(prior), None, &mut 0, max),
+            Err(Error::Conflict { .. })
+        ));
+        assert!(shape_result(Err(Error::PermissionDenied)).is_err());
+        assert!(shape_result(Err(crate::corrupt("bad checksum"))).is_err());
+        assert!(shape_result(Err(invalid("budget", "iteration bound"))).is_err());
     }
 }

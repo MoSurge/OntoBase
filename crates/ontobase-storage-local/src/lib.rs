@@ -2,9 +2,12 @@
 #![deny(unsafe_code)]
 
 mod catalog;
+pub mod compaction;
 mod dictionary;
 mod index;
+mod journal;
 mod manifest;
+use ontobase_segment::search_fields as media;
 mod ontology;
 mod overlay;
 mod props;
@@ -71,15 +74,33 @@ struct Published {
     overlay: Arc<Overlay>,
 }
 
+#[derive(Debug, Copy, Clone)]
+pub struct LocalStorageOptions {
+    /// Revalidations following the initial SHACL check when another writer wins.
+    pub max_shacl_retries: u32,
+}
+
+impl Default for LocalStorageOptions {
+    fn default() -> Self {
+        Self {
+            max_shacl_retries: 8,
+        }
+    }
+}
+
 /// Atomic WAL commits are serialized. Readers pin a published manifest and
 /// access only immutable fact versions at or below its transaction epoch.
 pub struct LocalStorage {
     db: Database,
+    compaction_index: Keyspace,
     indexes: Indexes,
     properties: Keyspace,
     dictionary: DictionaryStore,
     names: Keyspace,
     history: Keyspace,
+    journal: Keyspace,
+    media_journal: Keyspace,
+    options: LocalStorageOptions,
     schemas: Keyspace,
     segments: segment_files::SegmentFiles,
     models: Keyspace,
@@ -97,6 +118,14 @@ impl LocalStorage {
     pub fn open(
         path: impl AsRef<Path>,
         pos_predicates: impl IntoIterator<Item = PredId>,
+    ) -> Result<Self> {
+        Self::open_with_options(path, pos_predicates, LocalStorageOptions::default())
+    }
+
+    pub fn open_with_options(
+        path: impl AsRef<Path>,
+        pos_predicates: impl IntoIterator<Item = PredId>,
+        options: LocalStorageOptions,
     ) -> Result<Self> {
         let path = path.as_ref();
         let db = Database::builder(path)
@@ -177,6 +206,10 @@ impl LocalStorage {
             branches.insert(branch, Arc::new(Branch::new(scope, state, overlay)));
         }
         Ok(Self {
+            options,
+            compaction_index: partition("compaction-index-v1")?,
+            journal: partition("change-journal-v1")?,
+            media_journal: partition("media-journal-v1")?,
             properties: partition("properties")?,
             schemas: partition("schemas")?,
             segments: segment_files::SegmentFiles::new(
@@ -226,8 +259,29 @@ impl LocalStorage {
         scope: &[u8; 10],
         state: &SemanticSnapshot,
     ) -> Result<()> {
+        self.stage_manifest_delta(batch, scope, state, journal::EMPTY)
+    }
+    fn stage_manifest_delta(
+        &self,
+        batch: &mut Batch,
+        scope: &[u8; 10],
+        state: &SemanticSnapshot,
+        delta: &[u8],
+    ) -> Result<()> {
+        if state.segments.len() > compaction::MAX_SEGMENTS {
+            return Err(invalid(
+                "segments",
+                "branch manifest exceeds eight active segments",
+            ));
+        }
         let value = manifest::encode(state)?;
         check_value_size("manifest", value.len())?;
+        check_value_size("change journal", delta.len())?;
+        batch.insert(
+            &self.journal,
+            manifest::history_key(scope, state.commit),
+            delta,
+        );
         batch.insert(
             &self.history,
             manifest::history_key(scope, state.commit),

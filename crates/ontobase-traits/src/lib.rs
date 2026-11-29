@@ -3,6 +3,7 @@
 
 mod catalog;
 mod federation;
+mod media;
 mod reasoning;
 mod security;
 mod storage;
@@ -11,6 +12,7 @@ pub use async_trait::async_trait;
 pub use bytes::Bytes;
 pub use catalog::*;
 pub use federation::*;
+pub use media::*;
 pub use ontobase_id::{ConceptId, DecimalScale, EncodedValue, FactId, NodeId, PredId, TimestampNs};
 pub use reasoning::*;
 pub use roaring::RoaringBitmap;
