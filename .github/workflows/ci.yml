@@ -46,7 +46,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          for commit in $(git rev-list "$BASE_SHA..$HEAD_SHA"); do
+          for commit in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
             trailers=$(git show -s --format=%B "$commit" | git interpret-trailers --parse)
             if ! grep -Eiq '^Signed-off-by: .+ <[^<>[:space:]]+@[^<>[:space:]]+>$' <<< "$trailers"; then
               echo "::error::Missing DCO sign-off on $commit"
