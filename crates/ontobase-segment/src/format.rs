@@ -1,4 +1,6 @@
-use ontobase_traits::{SegmentId, TenantId};
+use std::ops::Range;
+
+use ontobase_traits::{Bytes, SegmentId, TenantId};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -9,6 +11,8 @@ pub enum SegmentError {
     TooLarge,
     #[error("BLAKE3 integrity check failed for {0}")]
     Checksum(&'static str),
+    #[error("invalid OSEG search blocks: {0}")]
+    Search(#[source] Box<ontobase_traits::Error>),
 }
 pub type SegmentResult<T> = Result<T, SegmentError>;
 use SegmentError::{Checksum, Invalid, TooLarge};
@@ -16,7 +20,9 @@ use SegmentError::{Checksum, Invalid, TooLarge};
 const HEADER: usize = 64;
 const ENTRY: usize = 64;
 const VERSION: u16 = 1;
-const CAPABILITIES: u32 = 3; // Out-CSR and In-CSR
+pub(crate) const GRAPH: u32 = 0x03;
+const VECTOR: u32 = 0x04;
+const TEXT: u32 = 0x08;
 pub(crate) const CROSS: u32 = 1 << 31;
 pub(crate) const ARC_WIDTH: usize = 24;
 pub(crate) const EDGE_WIDTH: usize = 72;
@@ -36,8 +42,75 @@ pub(crate) const POLICIES: usize = 10;
 pub struct SegmentHeader {
     pub tenant: TenantId,
     pub node_count: u32,
+    pub capabilities: u32,
     /// Hash of fixed header fields and the complete ordered directory.
     pub directory_digest: [u8; 32],
+}
+
+/// A section of an immutable segment. Bytes returned by a reader retain the
+/// original mapping, including after the reader and the segment are dropped.
+#[derive(Clone, Debug)]
+pub struct ExtensionBlock {
+    pub kind: u32,
+    pub count: usize,
+    pub bytes: Bytes,
+}
+
+impl ExtensionBlock {
+    pub const VECTOR_META: u32 = 0x100;
+    pub const VECTOR_ROWS: u32 = 0x101;
+    pub const VECTOR_CODES: u32 = 0x102;
+    pub const VECTOR_NAVIGATION: u32 = 0x103;
+    pub const VECTOR_F32: u32 = 0x104;
+    pub const TEXT_DIRECTORY: u32 = 0x180;
+    pub const TEXT_FILES: u32 = 0x181;
+    pub const TEXT_DOC_MAP: u32 = 0x182;
+}
+
+pub(crate) fn capability(kind: u32) -> Option<u32> {
+    match kind {
+        0x100..=0x17f => Some(VECTOR),
+        0x180..=0x1ff => Some(TEXT),
+        _ => None,
+    }
+}
+
+pub(crate) struct ExtensionEntry {
+    pub kind: u32,
+    pub count: usize,
+    pub range: Range<usize>,
+}
+
+pub(crate) fn validate_groups(
+    capabilities: u32,
+    kinds: impl Iterator<Item = u32>,
+) -> SegmentResult<()> {
+    if capabilities & GRAPH != GRAPH || capabilities & !(GRAPH | VECTOR | TEXT) != 0 {
+        return Err(Invalid("unsupported capabilities"));
+    }
+    // Sprint 3 authenticated opaque extension blocks even on graph-only files.
+    if capabilities == GRAPH {
+        return Ok(());
+    }
+    let mut vector_parts = 0;
+    let mut text_parts = 0;
+    for kind in kinds {
+        if capability(kind).is_some_and(|bit| capabilities & bit == 0) {
+            return Err(Invalid("section without advertised capability"));
+        }
+        match kind {
+            ExtensionBlock::VECTOR_META..=ExtensionBlock::VECTOR_F32 => vector_parts += 1,
+            ExtensionBlock::TEXT_DIRECTORY..=ExtensionBlock::TEXT_DOC_MAP => text_parts += 1,
+            _ => {}
+        }
+    }
+    // The directory validates strict kind ordering, so each part occurs at most once.
+    if (capabilities & VECTOR != 0 && vector_parts != 5)
+        || (capabilities & TEXT != 0 && text_parts != 3)
+    {
+        return Err(Invalid("missing required modality section"));
+    }
+    Ok(())
 }
 
 pub fn content_id(node_count: u32, contents: &[u8]) -> SegmentId {
@@ -78,6 +151,7 @@ impl<'a> Section<'a> {
 pub(crate) struct Layout<'a> {
     pub header: SegmentHeader,
     blocks: [Section<'a>; REQUIRED],
+    pub extensions: Vec<ExtensionEntry>,
 }
 impl<'a> Layout<'a> {
     pub fn section(&self, kind: usize) -> Section<'a> {
@@ -115,10 +189,8 @@ pub(crate) fn layout(contents: &[u8], verify_sections: bool) -> SegmentResult<La
     if &header[..4] != b"OSEG" || u16::from_be_bytes(fixed(header, 4)?) != VERSION {
         return Err(Invalid("magic or version"));
     }
-    if !(REQUIRED..=64).contains(&sections)
-        || u32::from_be_bytes(fixed(header, 12)?) != CAPABILITIES
-        || header[26..32] != [0; 6]
-    {
+    let capabilities = u32::from_be_bytes(fixed(header, 12)?);
+    if !(REQUIRED..=64).contains(&sections) || header[26..32] != [0; 6] {
         return Err(Invalid("directory count or capabilities"));
     }
     let node_count = u32::from_be_bytes(fixed(header, 8)?);
@@ -134,6 +206,7 @@ pub(crate) fn layout(contents: &[u8], verify_sections: bool) -> SegmentResult<La
         return Err(Checksum("directory"));
     }
     let mut blocks = [Section::default(); REQUIRED];
+    let mut extensions = Vec::with_capacity(sections - REQUIRED);
     let mut end = directory_end;
     let mut previous_kind = 0;
     for (i, e) in directory.as_chunks::<ENTRY>().0.iter().enumerate() {
@@ -169,11 +242,18 @@ pub(crate) fn layout(contents: &[u8], verify_sections: bool) -> SegmentResult<La
         end = last;
         if i < REQUIRED {
             blocks[i] = Section { data, count };
+        } else {
+            extensions.push(ExtensionEntry {
+                kind,
+                count,
+                range: start..last,
+            });
         }
     }
     if end != contents.len() {
         return Err(Invalid("trailing bytes"));
     }
+    validate_groups(capabilities, extensions.iter().map(|entry| entry.kind))?;
     for (i, b) in blocks.iter().enumerate() {
         let n = node_count as usize;
         let (width, expected) = match i + 1 {
@@ -202,10 +282,12 @@ pub(crate) fn layout(contents: &[u8], verify_sections: bool) -> SegmentResult<La
     Ok(Layout {
         header: SegmentHeader {
             node_count,
+            capabilities,
             tenant: TenantId(u16::from_be_bytes(fixed(header, 24)?)),
             directory_digest,
         },
         blocks,
+        extensions,
     })
 }
 
@@ -224,11 +306,27 @@ impl Block {
     }
 }
 pub(crate) fn assemble(tenant: TenantId, nodes: u32, blocks: Vec<Block>) -> SegmentResult<Vec<u8>> {
+    let sections: Vec<_> = blocks
+        .iter()
+        .map(|b| (b.kind, b.count, b.bytes.as_slice()))
+        .collect();
+    assemble_sections(tenant, nodes, GRAPH, &sections)
+}
+
+pub(crate) fn assemble_sections(
+    tenant: TenantId,
+    nodes: u32,
+    capabilities: u32,
+    blocks: &[(u32, usize, &[u8])],
+) -> SegmentResult<Vec<u8>> {
+    if !(REQUIRED..=64).contains(&blocks.len()) {
+        return Err(Invalid("directory count"));
+    }
     let dir_end = HEADER + ENTRY * blocks.len();
     let mut length = dir_end;
-    for b in &blocks {
-        length = align(length, b.kind)?
-            .checked_add(b.bytes.len())
+    for &(kind, _, bytes) in blocks {
+        length = align(length, kind)?
+            .checked_add(bytes.len())
             .ok_or(TooLarge)?;
     }
     let mut out = Vec::with_capacity(length);
@@ -237,19 +335,19 @@ pub(crate) fn assemble(tenant: TenantId, nodes: u32, blocks: Vec<Block>) -> Segm
     out[4..6].copy_from_slice(&VERSION.to_be_bytes());
     out[6..8].copy_from_slice(&(blocks.len() as u16).to_be_bytes());
     out[8..12].copy_from_slice(&nodes.to_be_bytes());
-    out[12..16].copy_from_slice(&CAPABILITIES.to_be_bytes());
+    out[12..16].copy_from_slice(&capabilities.to_be_bytes());
     out[16..24].copy_from_slice(&(length as u64).to_be_bytes());
     out[24..26].copy_from_slice(&tenant.0.to_be_bytes());
-    for (i, b) in blocks.into_iter().enumerate() {
-        let pos = align(out.len(), b.kind)?;
+    for (i, &(kind, count, bytes)) in blocks.iter().enumerate() {
+        let pos = align(out.len(), kind)?;
         let p = HEADER + i * ENTRY;
-        out[p..p + 4].copy_from_slice(&b.kind.to_be_bytes());
+        out[p..p + 4].copy_from_slice(&kind.to_be_bytes());
         out[p + 8..p + 16].copy_from_slice(&(pos as u64).to_be_bytes());
-        out[p + 16..p + 24].copy_from_slice(&(b.bytes.len() as u64).to_be_bytes());
-        out[p + 24..p + 32].copy_from_slice(&(b.count as u64).to_be_bytes());
-        out[p + 32..p + 64].copy_from_slice(blake3::hash(&b.bytes).as_bytes());
+        out[p + 16..p + 24].copy_from_slice(&(bytes.len() as u64).to_be_bytes());
+        out[p + 24..p + 32].copy_from_slice(&(count as u64).to_be_bytes());
+        out[p + 32..p + 64].copy_from_slice(blake3::hash(bytes).as_bytes());
         out.resize(pos, 0);
-        out.extend_from_slice(&b.bytes);
+        out.extend_from_slice(bytes);
     }
     let hash = digest(&out[..32], &out[HEADER..dir_end]);
     out[32..64].copy_from_slice(&hash);

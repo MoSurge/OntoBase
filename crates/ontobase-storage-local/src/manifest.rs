@@ -8,7 +8,7 @@ pub(crate) fn history_key(scope: &[u8; 10], epoch: CommitEpoch) -> Vec<u8> {
 }
 
 pub(crate) fn encode(state: &SemanticSnapshot) -> Result<Vec<u8>> {
-    let mut out = vec![1];
+    let mut out = vec![2]; // v2 manifests are accompanied by an atomic journal entry.
     out.extend(state.schema.0.to_be_bytes());
     out.extend(state.segment_checkpoint.0.to_be_bytes());
     count(&mut out, state.segments.len())?;
@@ -44,7 +44,7 @@ pub(crate) fn at(
         suffix.try_into().map_err(|_| corrupt("manifest key"))?,
     ));
     let mut r = Reader(&data);
-    if r.array::<1>()? != [1] {
+    if !matches!(r.array::<1>()?, [1] | [2]) {
         return Err(corrupt("manifest version"));
     }
     let schema = SchemaEpoch(u64::from_be_bytes(r.array()?));

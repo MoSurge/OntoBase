@@ -1,0 +1,33 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 11.44s
+     Running unittests src\lib.rs (target\release\build\ontobase-segment/284b2d3f35947bbd\out\ontobase_segment-284b2d3f35947bbd.exe)
+
+running 1 test
+data_seed=0xda54bca10867322a query_seed=0x37d18f7617b984cb uniform[-1,1) iid; rows=1000000 dim=1024 shards=4 bits=4 queries=16 k=10
+budgets: default=SearchBudget { max_scores: 262144, max_links: 16777216, max_rerank: 512 } low_latency=SearchBudget { max_scores: 16384, max_links: 2000000, max_rerank: 512 }
+shard=0 OSEG_bytes=1186032384 build_ms=18231
+shard=0 complete_elapsed_ms=42351
+test vector::tests::filtered_recall_1m_1024d has been running for over 60 seconds
+shard=1 OSEG_bytes=1186032384 build_ms=22843
+shard=1 complete_elapsed_ms=94347
+shard=2 OSEG_bytes=1186032384 build_ms=23890
+shard=2 complete_elapsed_ms=143241
+shard=3 OSEG_bytes=1186032384 build_ms=23814
+shard=3 complete_elapsed_ms=191981
+mode=default sigma=0.5%, route=Direct recall@10=1.00000 (160/160) scored=80000 links=0 reranked=0 total_query_ms=113
+mode=default sigma=1%, route=Acorn1 recall@10=1.00000 (160/160) scored=160000 links=40558848 reranked=32768 total_query_ms=5874
+mode=default sigma=5%, route=Acorn1 recall@10=1.00000 (160/160) scored=800000 links=135314688 reranked=32768 total_query_ms=23911
+mode=default sigma=25%, route=Acorn1 recall@10=1.00000 (160/160) scored=4000000 links=149925296 reranked=32768 total_query_ms=25573
+mode=low_latency sigma=0.5%, route=Direct recall@10=1.00000 (160/160) scored=80000 links=0 reranked=0 total_query_ms=98
+mode=low_latency sigma=1%, route=Acorn1 recall@10=1.00000 (160/160) scored=160000 links=40558848 reranked=32768 total_query_ms=5869
+mode=low_latency sigma=5%, route=Acorn1 recall@10=1.00000 (160/160) scored=799922 links=126987008 reranked=32768 total_query_ms=22391
+mode=low_latency sigma=25%, route=Acorn1 recall@10=0.31875 (51/160) scored=1048576 links=5528783 reranked=32768 total_query_ms=3228
+peak_working_set_bytes=3409186816
+test vector::tests::filtered_recall_1m_1024d ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 192.74s

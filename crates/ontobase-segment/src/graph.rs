@@ -60,6 +60,7 @@ fn active(interval: ValidInterval, at: Option<TimestampNs>) -> bool {
 
 pub struct SnapshotGraph {
     snapshot: SnapshotView,
+    node_liveness: BTreeMap<NodeId, bool>,
     segments: Vec<Arc<UnifiedSegment>>,
     overlay: Arc<DeltaAdjacencyView>,
     budget: GraphBudget,
@@ -97,7 +98,12 @@ impl SnapshotGraph {
             return Err(invalid("L0", "overlay belongs to a different snapshot"));
         }
         limit(overlay.changes.len(), budget.max_edges)?;
+        let node_liveness = storage
+            .node_liveness(&snapshot, manifest.segment_checkpoint)
+            .await?;
+        limit(node_liveness.len(), budget.max_nodes)?;
         Ok(Self {
+            node_liveness,
             segments,
             overlay,
             snapshot,
@@ -165,7 +171,12 @@ impl SnapshotGraph {
                     allowed &= masks.is_none_or(|all| all[i].contains(ord.0));
                 }
             }
-            let state = state.map(|alive| alive && allowed);
+            let state = self
+                .node_liveness
+                .get(&node)
+                .copied()
+                .or(state)
+                .map(|alive| alive && allowed);
             seen_nodes.insert(node, state);
             Ok(state)
         };
@@ -289,6 +300,7 @@ pub async fn seal_graph(
         return Err(invalid("publication", "must follow sealed head"));
     }
     let mut nodes = BTreeMap::new();
+    let mut fields = BTreeMap::new();
     limit(state.segments.len(), budget.max_segments)?;
     for &id in state.segments.iter() {
         let old = storage.open_segment(id).await?;
@@ -304,6 +316,10 @@ pub async fn seal_graph(
             return Err(Error::PermissionDenied);
         }
         let reader = SegmentReader::open(&old).map_err(format_error)?;
+        for field in crate::search_fields::fields(&old)? {
+            fields.insert(field.key(), field);
+            limit(fields.len(), budget.max_edges)?;
+        }
         for n in 0..old.node_count {
             let ord = LocalOrdinal(n);
             let node = reader.node(ord).map_err(format_error)?;
@@ -314,6 +330,33 @@ pub async fn seal_graph(
             limit(nodes.len(), budget.max_nodes)?;
         }
     }
+    let view = SnapshotView {
+        branch: branch.clone(),
+        commit: head,
+        valid_at: None,
+    };
+    match storage.media_delta(&view, state.segment_checkpoint).await {
+        Ok(media) => {
+            for (node, alive) in media.nodes {
+                nodes.insert(node, alive);
+            }
+            for field in media.fields {
+                let key = field.key();
+                if field.value.is_some() {
+                    nodes.entry(field.fact.subject).or_insert(true);
+                    fields.insert(key, field);
+                } else {
+                    fields.remove(&key);
+                }
+            }
+            limit(fields.len(), budget.max_edges)?;
+            limit(nodes.len(), budget.max_nodes)?;
+        }
+        Err(Error::Unsupported {
+            operation: "multimodal overlay",
+        }) => {}
+        Err(e) => return Err(e),
+    }
     let mut seen = HashSet::new();
     for &(node, alive) in node_states {
         if !seen.insert(node) {
@@ -322,11 +365,6 @@ pub async fn seal_graph(
         nodes.insert(node, alive);
         limit(nodes.len(), budget.max_nodes)?;
     }
-    let view = SnapshotView {
-        branch: branch.clone(),
-        commit: head,
-        valid_at: None,
-    };
     let mut scan = storage
         .scan_spo(
             SpoRange {
@@ -371,8 +409,13 @@ pub async fn seal_graph(
         incident[src].push(f);
     }
     let mut ids = Vec::with_capacity(count);
-    for (block, facts) in nodes.chunks(nodes_per_segment).zip(incident) {
+    let mut media = vec![Vec::new(); count];
+    for f in fields.into_values() {
+        media[owner(f.fact.subject)?].push(f);
+    }
+    for ((block, facts), fields) in nodes.chunks(nodes_per_segment).zip(incident).zip(media) {
         let segment = encode_segment(branch.tenant, block, &facts).map_err(format_error)?;
+        let segment = crate::search_fields::seal(segment, &fields)?;
         storage.import_segment(&segment).await?;
         ids.push(segment.id);
     }
