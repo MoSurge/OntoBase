@@ -1,7 +1,6 @@
-# cargo-deny configuration for OntoBase (Open-Core License Firewall)
+# cargo-deny configuration for OntoBase (Permissive License Firewall)
 # Run in CI: `cargo deny check`
-# Prevents accidental viral/copyleft (GPL/AGPL/LGPL/SSPL) dependencies from entering
-# the Apache-2.0 OSS Core and contaminating downstream commercial derivatives.
+# Ensures all dependencies remain compatible with Apache-2.0 and downstream adopters.
 
 [graph]
 all-features = true
@@ -17,8 +16,7 @@ include-dev = true
 # This list is the project's license policy across sprints. A permitted license
 # may have no users in the current lockfile.
 unused-allowed-license = "allow"
-# Strict allowlist: only permissive & weak file-level licenses compatible with
-# Apache-2.0 OSS Core + commercial closed-source Enterprise derivatives.
+# Strict allowlist: only permissive & weak file-level licenses compatible with Apache-2.0.
 # Any GPL, AGPL, LGPL, SSPL, BUSL, or unknown license is automatically DENIED.
 allow = [
     "Apache-2.0",

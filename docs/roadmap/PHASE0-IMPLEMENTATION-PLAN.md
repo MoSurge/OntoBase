@@ -50,10 +50,10 @@ flowchart BT
 
 ## 2. `ontobase-traits` 6 大核心 Trait 与 `OntoBaseBuilder` 契约草案（Sprint 1 冻结）
 
-为保证公开开源主仓（`ontobase`）与 Phase 1 新建的下游私有商业仓（`ontobase-enterprise`）100% 同核零分叉，Sprint 1 必须优先冻结以下 6 大 Trait 与 `OntoBaseBuilder` 组装器骨架：
+为保证核心引擎与各类部署形态、插件后端 100% 同核解耦且零分叉，Sprint 1 必须优先冻结以下 6 大 Trait 与 `OntoBaseBuilder` 组装器骨架：
 
 ```rust
-/// 1. 持久化后端契约：OSS = Local Fjall + Local FS；ENT = SlateDB (S3) + NVMe Cache
+/// 1. 持久化后端契约（默认内置本地 Fjall + 不可变段文件后端，可替换为自定义分布式后端）
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
     async fn apply_batch(&self, batch: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch>;
@@ -62,7 +62,7 @@ pub trait StorageBackend: Send + Sync {
     async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>>;
 }
 
-/// 2. 元数据与版本控制面契约：OSS = Local WAL Manifest；ENT = OpenRaft Consensus
+/// 2. 元数据与版本控制面契约（默认内置本地原子 WAL Manifest，可替换为自定义分布式目录）
 #[async_trait]
 pub trait CatalogControlPlane: Send + Sync {
     fn current_tbox(&self, tenant: TenantId, branch: &BranchName) -> Result<Arc<ImmutableTBox>>;
@@ -70,7 +70,7 @@ pub trait CatalogControlPlane: Send + Sync {
     async fn create_branch(&self, from: &BranchName, name: &BranchName) -> Result<BranchMeta>;
 }
 
-/// 3. 增量推理调度契约：OSS = In-Process Worker Pool；ENT = Distributed Elastic IVM Pool
+/// 3. 增量推理调度契约（默认内置进程内异步推理池，可替换为独立弹性调度器）
 #[async_trait]
 pub trait ReasoningScheduler: Send + Sync {
     async fn submit_delta(&self, epoch: CommitEpoch, delta: FactDeltaBatch) -> Result<()>;
@@ -78,7 +78,7 @@ pub trait ReasoningScheduler: Send + Sync {
     async fn explain_fact(&self, fact_id: FactId, exact_wmc: bool) -> Result<DerivationProofDag>;
 }
 
-/// 4. 安全与权限评估契约：OSS = Namespace + PolicyTagSet；ENT = Inference-Proof ReBAC
+/// 4. 安全与权限评估契约（默认内置 Namespace + 可变长 PolicyTagSet，支持自定义细粒度策略）
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
     async fn filter_facts(&self, ctx: &AuthContext, candidates: &[FactHandle]) -> Result<RoaringBitmap>;
@@ -86,21 +86,21 @@ pub trait SecurityEvaluator: Send + Sync {
     fn evaluate_action_escalation(&self, action: &ActionSpec, taint: TrustTier) -> ActionGateDecision;
 }
 
-/// 5. 行动运行时契约：OSS = Sync Wasmtime Sandbox；ENT = HITL + Outbox/Saga + A2A
+/// 5. 行动运行时契约（默认内置同步 Wasmtime 沙箱，支持扩展异步审批与外部动作编排）
 #[async_trait]
 pub trait ActionRuntime: Send + Sync {
     async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome>;
 }
 
-/// 6. 外部联邦契约：OSS = Local File/Iceberg Import-Export；ENT = OBDA + External TSDB
+/// 6. 外部联邦契约（默认内置本地文件/开放表格式读写，支持扩展外部异构数据源连接器）
 #[async_trait]
 pub trait FederationProvider: Send + Sync {
     async fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle>;
 }
 
 /// 统一依赖注入组装器（位于 ontobase-runtime）：
-/// - OSS 单二进制调用 `OntoBaseBuilder::oss_default(data_dir)`
-/// - 商业私有仓仅替换注入 6 个商业实现，零复制复用 100% 网关/查询/推理/MCP 代码
+/// - 单二进制/嵌入式默认通过标准 OSS 后端组装
+/// - 下游扩展仅替换注入 6 个 Trait 实现，零复制复用 100% 网关/查询/推理/MCP 代码
 pub struct OntoBaseBuilder {
     pub storage: Arc<dyn StorageBackend>,
     pub catalog: Arc<dyn CatalogControlPlane>,
@@ -150,6 +150,6 @@ Sprint 1 冻结的标量编码及联邦句柄见 [ADR-006](../adr/ADR-006-Sprint
   - 交付 `benches/` 四维可复现评测套件（含 LUBM/带环删改/过滤 ANN/Multi-Hop QA 脚本与公开基线报告）。
 - **Phase 0 最终 DoD（Definition of Done）**：
   - 全仓库一行命令 `cargo deny check && cargo build --release && cargo test --workspace` 零警告通过；
-  - `OntoBaseBuilder` 完整解耦，验证可通过 Mock Trait 替换 6 大扩展后端（为 Phase 1 拉起私有仓 `ontobase-enterprise` 扫清一切重构障碍）；
+  - `OntoBaseBuilder` 完整解耦，验证可通过 Mock Trait 替换 6 大扩展后端；
   - 5 分钟 Quickstart 跑通「Python 嵌入建本体 → SHACL 校验写入 → 带环推理与溯源 → MCP 接入 Agent（PPR+PCST 控 Token 预算）→ What-If 沙盘与 Wasm Action」端到端演示；
   - 公开首份诚实、附带一键复跑脚本与硬件口径的 v0.1 Benchmark 报告。

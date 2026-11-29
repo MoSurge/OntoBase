@@ -1,34 +1,30 @@
-# ADR-001：采用「同核双轨 · 物理双仓」Open-Core 架构与 `OntoBaseBuilder` 依赖注入
+# ADR-001：采用「可插拔核心 + `OntoBaseBuilder` 依赖注入」模块化架构
 
 - **状态**：已采纳（Accepted）
 - **决策日期**：2026-11-22
 - **关联文档**：[00-Architecture-Overview.md](../architecture/00-Architecture-Overview.md)
 
 ## 背景（Context）
-本体与语义知识基础设施面临三重工程与商业权衡：
-1. 如果首版就做重资产分布式集群，冷启动门槛高、研发周期长，开发者无法 5 分钟上手，社区生态难以起势；
-2. 如果单机开源版与商业集群版各自独立实现存储与推理内核，将迅速演变为两套分裂代码库，造成双倍维护成本与升级迁移断层；
-3. 如果将开源核心与商业闭源代码塞入同一个仓库，容易引发许可证扫描告警、闭源路径缺失导致公开仓无法编译、或误推闭源源码至公网的严重安全事故。
+本体与语义知识基础设施需要兼顾两个核心诉求：
+1. 开发者与中小团队希望零外部依赖、开箱即编译，能够在单机或进程内嵌入式形态下 5 分钟跑通本体建模、混合推理与 Agent MCP 检索；
+2. 大规模生产部署与垂直行业应用往往需要替换底层存储、分布式协调、自定义访问控制、外部动作编排或异构数据联邦，且不能因为扩展需求而分叉核心引擎。
 
 ## 决策（Decision）
-采用 **「同核双轨 · 物理双仓（Single Core, Pluggable Plane, Dual-Repo）」Open-Core 架构**：
+采用 **「单一稳定核心 + 6 大插件 Trait 契约 + `OntoBaseBuilder` 依赖注入」** 架构：
 
-1. **公开开源主仓（`ontobase`，Public · Apache-2.0）**：
-   - 100% 开源洁净，扁平化组织于 `crates/ontobase-*`，不包含任何闭源源码或残缺占位；
-   - 提供单二进制服务 + Rust/Python 嵌入式 SDK（`pip install ontobase`），零外部依赖，完整覆盖双时态热存、不可变统一段、L1/L2(DBSP+FBF) 混合推理、纯 Rust 过滤向量、PPR/PCST、XGrammar 导出、双时态 Agent 记忆、Native MCP 与同步 Wasmtime 沙箱；
-   - 通过 `crates/ontobase-traits` 冻结 6 大核心插件 Trait（`StorageBackend`、`CatalogControlPlane`、`ReasoningScheduler`、`SecurityEvaluator`、`ActionRuntime`、`FederationProvider`），并通过 `crates/ontobase-runtime` 暴露 **`OntoBaseBuilder`** 依赖注入组装器；
-   - 配置 [`deny.toml`](../../deny.toml)（`cargo-deny` 许可证防火墙）自动阻断 `GPL / AGPL / LGPL / SSPL` 传染性依赖，并要求社区 PR 附带 DCO 签名。
+1. **纯 Apache-2.0 核心仓库（扁平化 `crates/ontobase-*`）**：
+   - 100% 开源洁净、无闭源依赖或残缺占位，开箱即可 `cargo build --workspace`；
+   - 默认内置零依赖单机/嵌入式完整实现（双时态本地热存、不可变统一段、L1/L2(DBSP+FBF) 混合推理、纯 Rust 过滤向量、PPR/PCST、XGrammar 导出、双时态 Agent 记忆、Native MCP 与同步 Wasmtime 沙箱）；
+   - 通过 `crates/ontobase-traits` 冻结 6 大稳定扩展 Trait（`StorageBackend`、`CatalogControlPlane`、`ReasoningScheduler`、`SecurityEvaluator`、`ActionRuntime`、`FederationProvider`），并通过 `crates/ontobase-runtime` 暴露 **`OntoBaseBuilder`** 依赖注入组装器；
+   - 配置 [`deny.toml`](../../deny.toml)（`cargo-deny` 许可证防火墙）严格守护 Apache-2.0 生态兼容性，并要求社区 PR 附带 DCO 签名。
 
-2. **独立私有商业仓（`ontobase-enterprise`，Private · Commercial，Phase 1 启动时创建）**：
-   - 以 **Git Submodule（或锁定 Commit/Tag 的 Cargo Git 依赖）** 引入公开主仓 `ontobase`，仅存放 6 大商业 Trait 实现（`SlateDB`、`OpenRaft`、分布式 IVM、Inference-Proof ReBAC、HITL/Saga、OBDA/TSDB 联邦）与 K8s Operator / 计费控制面；
-   - 商业二进制入口仅需通过 `OntoBaseBuilder` 替换注入商业 Trait 实现（~50 行组装代码），**100% 复用开源主仓网关、查询、推理、段格式与 MCP 协议，零代码分叉**；
-   - 本地跨仓联调采用 Cargo 原生 `[patch]` 指向同级开源目录，确认 Trait 变更后先合公开仓 PR、再在商业仓 bump 依赖版本。
+2. **无分叉下游扩展模型**：
+   - 任何下游应用、云托管发行版或企业版扩展，均可通过依赖核心 crates 并向 `OntoBaseBuilder` 注入自定义的 6 大 Trait 实现来按需扩展存储、共识、安全、调度与联邦能力，**100% 复用网关、查询、推理、不可变段格式与 MCP 协议，零代码分叉**。
 
 ## 否决的替代方案（Alternatives Rejected）
-- **单仓库混合目录（同仓放 `core/` + `enterprise/`）**：容易出现公开仓缺 crate 无法编译、误推闭源代码、或企业法务对双许可目录产生顾虑。
-- **单私有主仓 + Copybara 裁剪同步公开仓**：外部社区 PR 反向合并成本极高，损害开源社区活力。
-- **单公开仓 + `ee/` 明文商业源码**：商业代码全公开暴露，易被去除 License 校验直接商用白嫖。
+- **将本地存储或单一部署形态硬编码进查询与推理内核**：导致后续难以扩展分布式后端或自定义治理插件。
+- **在公开核心仓混入未开源条件编译占位**：破坏开箱编译体验并增加维护负担。
 
 ## 影响与约束（Consequences）
-- **正面**：编译器物理保证核心层不可能反向依赖商业层；开源仓 100% 开箱编译且零法务污染；单机数据文件上传对象存储即可零代码升配商业集群。
-- **约束**：Phase 0 必须尽早稳定 `ontobase-traits` 与 `OntoBaseBuilder` 接口；Phase 0 期间全力聚焦公开主仓，待内核稳定后再拉起私有商业仓以避免早期双仓同步内耗。
+- **正面**：开源核心 100% 独立可用、开箱编译且架构解耦清晰；同一份不可变段与本体规则可在不同运行时后端之间平滑迁移。
+- **约束**：核心引擎必须严格通过 `ontobase-traits` 与 `OntoBaseBuilder` 交互，严禁在查询、推理或 MCP 层泄露具体存储后端假设。
