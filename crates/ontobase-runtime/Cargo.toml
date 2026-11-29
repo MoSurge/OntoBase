@@ -8,6 +8,7 @@ repository.workspace = true
 description = "Application composition and guarded action dispatch for OntoBase"
 
 [dependencies]
+ontobase-segment.workspace = true
 ontobase-traits.workspace = true
 
 [dev-dependencies]

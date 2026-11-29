@@ -24,6 +24,8 @@ struct Revision {
     handle: FactHandle,
     valid: ValidInterval,
     kind: ChangeKind,
+    confidence: Confidence,
+    props_ref: Option<PropsRef>,
 }
 
 impl EdgeKey {
@@ -41,6 +43,8 @@ impl EdgeKey {
                 start: f.valid.start(),
             },
             Revision {
+                confidence: f.confidence,
+                props_ref: f.props_ref,
                 handle: f.handle.clone(),
                 valid: f.valid,
                 kind: change.kind,
@@ -69,6 +73,8 @@ impl EdgeKey {
             object: self.object,
             handle: revision.handle.clone(),
             valid: revision.valid,
+            confidence: revision.confidence,
+            props_ref: revision.props_ref,
         }
     }
 }

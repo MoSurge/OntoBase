@@ -22,10 +22,26 @@ use thiserror::Error;
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// Machine-readable SHACL validation result at a candidate write snapshot.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ConstraintViolation {
+    pub focus_node: NodeId,
+    pub shape_id: String,
+    pub constraint: String,
+    pub path: Vec<String>,
+    pub message: String,
+}
+
 /// Failures shared across the plugin boundary. Backend failures preserve their cause.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum Error {
+    #[error("backend does not support {operation}")]
+    Unsupported { operation: &'static str },
+    #[error("candidate write violates {} shape constraint(s)", violations.len())]
+    ConstraintViolations {
+        violations: Vec<ConstraintViolation>,
+    },
     #[error("invalid {field}: {reason}")]
     InvalidInput { field: &'static str, reason: String },
     #[error("{kind} not found: {key}")]

@@ -39,35 +39,62 @@ impl LocalStorage {
 
     /// Content addressing includes the ordinal bound as well as the segment bytes.
     pub fn put_segment(&self, node_count: u32, contents: Bytes) -> Result<SegmentId> {
-        crate::check_value_size("segment", contents.len().saturating_add(4))?;
-        let bytes = [node_count.to_be_bytes().as_slice(), contents.as_ref()].concat();
-        let id = SegmentId(*blake3::hash(&bytes).as_bytes());
-        let mut batch = self.batch();
-        batch.insert(&self.segments, id.0.as_slice(), bytes);
-        persist(batch)?;
+        let id = ontobase_segment::content_id(node_count, &contents);
+        self.segments.install(
+            &self.db,
+            &UnifiedSegment {
+                id,
+                node_count,
+                contents,
+            },
+            true,
+        )?;
         Ok(id)
     }
-    pub(crate) fn segment(&self, id: SegmentId) -> Result<UnifiedSegment> {
-        let raw = self
-            .segments
-            .get(id.0)
-            .map_err(|e| backend("read segment", e))?
-            .ok_or_else(|| missing("segment", blake3::Hash::from_bytes(id.0).to_string()))?;
-        if blake3::hash(&raw).as_bytes() != &id.0 {
-            return Err(corrupt("segment checksum"));
+    /// Rehash the full payload, including data pages skipped by normal opening.
+    pub fn verify_segment(&self, id: SegmentId) -> Result<()> {
+        let segment = self.segments.open(id)?;
+        if segment.contents.starts_with(b"OSEG") {
+            ontobase_segment::verify(&segment).map_err(|e| backend("verify segment", e))?;
         }
-        let count = raw.first_chunk().ok_or_else(|| corrupt("segment length"))?;
-        let node_count = u32::from_be_bytes(*count);
-        Ok(UnifiedSegment {
-            id,
-            node_count,
-            contents: Bytes::from_owner(raw).slice(4..),
-        })
+        Ok(())
+    }
+
+    fn validate_segment_set(&self, tenant: TenantId, ids: &[SegmentId]) -> Result<()> {
+        let mut seen = HashSet::new();
+        let mut graph = Vec::new();
+        for &id in ids {
+            if !seen.insert(id) {
+                return Err(invalid("segments", "duplicate segment ID"));
+            }
+            let segment = self.segments.open(id)?;
+            if segment.contents.starts_with(b"OSEG") {
+                let header = ontobase_segment::inspect(&segment.contents)
+                    .map_err(|e| backend("read segment header", e))?;
+                if header.tenant != tenant {
+                    return Err(Error::PermissionDenied);
+                }
+                graph.push(segment);
+            }
+        }
+        if graph.is_empty() {
+            return Ok(());
+        }
+        if graph.len() != ids.len() {
+            return Err(invalid(
+                "segments",
+                "a v1 graph must use v1 segments throughout",
+            ));
+        }
+        ontobase_segment::verify_graph_set(&graph).map_err(|e| backend("verify manifest graph", e))
     }
 }
 
 #[async_trait]
 impl CatalogControlPlane for LocalStorage {
+    async fn read_ontology(&self, tenant: TenantId, epoch: SchemaEpoch) -> Result<Option<Bytes>> {
+        self.ontology_bytes(tenant, epoch)
+    }
     async fn read_manifest(
         &self,
         name: &BranchName,
@@ -104,9 +131,18 @@ impl CatalogControlPlane for LocalStorage {
     }
 
     async fn commit_manifest(&self, delta: ManifestDelta) -> Result<SemanticSnapshot> {
-        let mut clock = self.writer()?;
         let state = delta.next;
         let branch = self.branch(&state.branch)?;
+        {
+            let pinned = branch.published.load();
+            check_head(delta.expected_head, pinned.state.commit)?;
+            if pinned.state.segments != state.segments {
+                self.validate_segment_set(state.branch.tenant, &state.segments)?;
+            }
+        }
+        // Files and their receipts are immutable. Recheck the branch head after
+        // validating its proposed graph without holding the database writer.
+        let mut clock = self.writer()?;
         let head = branch.published.load();
         check_head(delta.expected_head, head.state.commit)?;
         if state.commit <= head.state.commit {
@@ -133,22 +169,6 @@ impl CatalogControlPlane for LocalStorage {
                 .map_err(|e| backend("validate manifest schema", e))?
         {
             return Err(missing("schema", state.schema.0.to_string()));
-        }
-        let mut seen = HashSet::new();
-        for id in state.segments.iter() {
-            if !seen.insert(id) {
-                return Err(invalid("segments", "duplicate segment ID"));
-            }
-            if !self
-                .segments
-                .contains_key(id.0)
-                .map_err(|e| backend("validate manifest segment", e))?
-            {
-                return Err(missing(
-                    "segment",
-                    blake3::Hash::from_bytes(id.0).to_string(),
-                ));
-            }
         }
         let overlay = if state.segment_checkpoint == head.state.segment_checkpoint {
             head.overlay.clone()

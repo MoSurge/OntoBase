@@ -1,0 +1,347 @@
+#![forbid(unsafe_code)]
+//! Immutable ontology definitions, reachability indexes and extraction contracts.
+
+mod export;
+mod hierarchy;
+pub mod shacl;
+pub mod validation;
+
+use ontobase_traits::{
+    ConceptId, DecimalScale, ImmutableTBox, PredId, PredicateDefinition, SchemaEpoch, ValueType,
+};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
+use thiserror::Error;
+
+pub use export::GrammarFormat;
+pub use hierarchy::{Hierarchy, HierarchyBudget};
+pub use shacl::{CBox, Literal, NodeShape, PathStep, PropertyShape};
+
+pub type Result<T> = std::result::Result<T, ModelError>;
+
+#[derive(Debug, Error)]
+pub enum ModelError {
+    #[error("invalid ontology: {0}")]
+    Invalid(String),
+    #[error("{0} budget exceeded")]
+    Budget(&'static str),
+    #[error("ontology JSON: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("cannot project extraction constraint: {0}")]
+    Projection(String),
+}
+impl ModelError {
+    pub(crate) fn invalid(msg: impl Into<String>) -> Self {
+        Self::Invalid(msg.into())
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Datatype {
+    Node,
+    Int64,
+    Float64,
+    TimestampNs,
+    Decimal128 { scale: u8 },
+    Bool,
+    Utf8,
+}
+
+impl Datatype {
+    fn catalog(self) -> Result<ValueType> {
+        Ok(match self {
+            Self::Node => ValueType::Node,
+            Self::Int64 => ValueType::Int64,
+            Self::Float64 => ValueType::Float64,
+            Self::TimestampNs => ValueType::TimestampNs,
+            Self::Bool => ValueType::Bool,
+            Self::Utf8 => ValueType::Utf8,
+            Self::Decimal128 { scale } => ValueType::Decimal128 {
+                scale: DecimalScale::new(scale).map_err(|e| ModelError::invalid(e.to_string()))?,
+            },
+        })
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Property {
+    pub name: String,
+    pub datatype: Datatype,
+    pub domain: Option<u64>,
+    pub range: Option<u64>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TBox {
+    /// Keys are complete big-endian ConceptId words, including the node tag.
+    pub classes: BTreeMap<u64, String>,
+    pub predicates: BTreeMap<u32, Property>,
+    pub subclass: Vec<(u64, u64)>,
+    pub equivalent_classes: Vec<(u64, u64)>,
+    pub disjoint_classes: Vec<(u64, u64)>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct RBox {
+    pub subproperty: Vec<(u32, u32)>,
+    pub equivalent_properties: Vec<(u32, u32)>,
+    pub inverses: Vec<(u32, u32)>,
+    pub transitive: BTreeSet<u32>,
+    pub symmetric: BTreeSet<u32>,
+    pub functional: BTreeSet<u32>,
+    /// Each head may have multiple ordered role chains.
+    pub chains: BTreeMap<u32, Vec<Vec<u32>>>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ABox {
+    pub type_predicate: u32,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AnchorKind {
+    Dense { dimensions: u32 },
+    FullText,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MultimodalAnchor {
+    pub owner_class: u64,
+    pub predicate: u32,
+    pub model: String,
+    pub kind: AnchorKind,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Risk {
+    ReadOnly,
+    AutoCommit,
+    HitlApprovalRequired,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionContract {
+    pub name: String,
+    pub input_class: u64,
+    pub preconditions: Vec<String>,
+    pub risk: Risk,
+}
+
+/// Versioned catalog document. Assertions themselves live in the branch's
+/// bitemporal store; the ABox declares the role used for class membership.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OntologyDefinition {
+    pub format_version: u8,
+    pub epoch: u64,
+    pub tbox: TBox,
+    pub rbox: RBox,
+    pub cbox: CBox,
+    pub abox: ABox,
+    pub anchors: Vec<MultimodalAnchor>,
+    pub actions: Vec<ActionContract>,
+}
+
+impl Default for OntologyDefinition {
+    fn default() -> Self {
+        Self {
+            format_version: 1,
+            epoch: 0,
+            tbox: TBox::default(),
+            rbox: RBox::default(),
+            cbox: CBox::default(),
+            abox: ABox::default(),
+            anchors: Vec::new(),
+            actions: Vec::new(),
+        }
+    }
+}
+
+pub struct CompiledOntology {
+    definition: OntologyDefinition,
+    classes: Hierarchy<u64>,
+    properties: Hierarchy<u32>,
+    patterns: BTreeMap<String, regex::Regex>,
+}
+impl CompiledOntology {
+    pub fn definition(&self) -> &OntologyDefinition {
+        &self.definition
+    }
+    pub fn classes(&self) -> &Hierarchy<u64> {
+        &self.classes
+    }
+    pub fn properties(&self) -> &Hierarchy<u32> {
+        &self.properties
+    }
+    pub(crate) fn pattern(&self, s: &str) -> Option<&regex::Regex> {
+        self.patterns.get(s)
+    }
+}
+
+impl OntologyDefinition {
+    pub fn new(epoch: u64, type_predicate: u32) -> Self {
+        Self {
+            epoch,
+            abox: ABox { type_predicate },
+            ..Self::default()
+        }
+    }
+    pub fn to_bytes(&self) -> Result<Vec<u8>> {
+        Ok(serde_json::to_vec(self)?)
+    }
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        let model: Self = serde_json::from_slice(bytes)?;
+        model.version()?;
+        Ok(model)
+    }
+    fn version(&self) -> Result<()> {
+        if self.format_version != 1 {
+            Err(ModelError::invalid(format!(
+                "unknown format version {}",
+                self.format_version
+            )))
+        } else {
+            Ok(())
+        }
+    }
+    pub fn immutable_tbox(&self) -> Result<ImmutableTBox> {
+        let concepts = self
+            .tbox
+            .classes
+            .iter()
+            .map(|(&raw, name)| {
+                let id = ConceptId::from_be_bytes(raw.to_be_bytes())
+                    .map_err(|e| ModelError::invalid(e.to_string()))?;
+                Ok((id, Arc::from(name.as_str())))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let predicates = self
+            .tbox
+            .predicates
+            .iter()
+            .map(|(&id, p)| {
+                Ok(PredicateDefinition {
+                    id: PredId::new(id),
+                    name: Arc::from(p.name.as_str()),
+                    value_type: p.datatype.catalog()?,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(ImmutableTBox {
+            epoch: SchemaEpoch(self.epoch),
+            concepts: concepts.into(),
+            predicates: predicates.into(),
+        })
+    }
+
+    pub fn compile(&self, budget: HierarchyBudget) -> Result<CompiledOntology> {
+        self.version()?;
+        let t = &self.tbox;
+        let r = &self.rbox;
+        let classes = Hierarchy::build(
+            t.classes.keys().copied(),
+            &t.subclass,
+            &t.equivalent_classes,
+            budget,
+        )?;
+        let properties = Hierarchy::build(
+            t.predicates.keys().copied(),
+            &r.subproperty,
+            &r.equivalent_properties,
+            budget,
+        )?;
+        for (&raw, name) in &t.classes {
+            ConceptId::from_be_bytes(raw.to_be_bytes())
+                .map_err(|e| ModelError::invalid(e.to_string()))?;
+            if name.is_empty() {
+                return Err(ModelError::invalid("empty class name"));
+            }
+        }
+        let mut names = BTreeSet::new();
+        for p in t.predicates.values() {
+            if p.name.is_empty() || !names.insert(&p.name) {
+                return Err(ModelError::invalid("empty or repeated property name"));
+            }
+            p.datatype.catalog()?;
+            if p.domain.is_some_and(|id| !t.classes.contains_key(&id))
+                || p.range
+                    .is_some_and(|id| !t.classes.contains_key(&id) || p.datatype != Datatype::Node)
+            {
+                return Err(ModelError::invalid("invalid property domain or range"));
+            }
+        }
+        if t.predicates
+            .get(&self.abox.type_predicate)
+            .is_some_and(|p| p.datatype != Datatype::Node)
+        {
+            return Err(ModelError::invalid(
+                "ABox type predicate must have node values",
+            ));
+        }
+        for &(a, b) in &t.disjoint_classes {
+            if !t.classes.contains_key(&a)
+                || !t.classes.contains_key(&b)
+                || classes.equivalent(a, b)
+            {
+                return Err(ModelError::invalid("invalid disjoint classes"));
+            }
+        }
+        let object = |id: &u32| {
+            t.predicates
+                .get(id)
+                .is_some_and(|p| p.datatype == Datatype::Node)
+        };
+        if r.transitive.iter().chain(&r.symmetric).any(|p| !object(p))
+            || r.functional.iter().any(|p| !t.predicates.contains_key(p))
+            || r.inverses.iter().any(|(a, b)| !object(a) || !object(b))
+            || r.chains.iter().any(|(p, chains)| {
+                !object(p)
+                    || chains
+                        .iter()
+                        .any(|path| path.is_empty() || !path.iter().all(object))
+            })
+        {
+            return Err(ModelError::invalid("invalid role characteristic or chain"));
+        }
+        self.cbox.check(t).map_err(ModelError::Invalid)?;
+        let patterns = self.cbox.patterns().map_err(ModelError::Invalid)?;
+        for a in &self.anchors {
+            if !t.classes.contains_key(&a.owner_class)
+                || !t.predicates.contains_key(&a.predicate)
+                || a.model.is_empty()
+                || matches!(a.kind, AnchorKind::Dense { dimensions: 0 })
+            {
+                return Err(ModelError::invalid("invalid multimodal anchor"));
+            }
+        }
+        let shape_ids: BTreeSet<_> = self.cbox.shapes.iter().map(|s| s.id.as_str()).collect();
+        let mut actions = BTreeSet::new();
+        for a in &self.actions {
+            if a.name.is_empty()
+                || !actions.insert(&a.name)
+                || !t.classes.contains_key(&a.input_class)
+                || a.preconditions
+                    .iter()
+                    .any(|s| !shape_ids.contains(s.as_str()))
+            {
+                return Err(ModelError::invalid("invalid action contract"));
+            }
+        }
+        Ok(CompiledOntology {
+            definition: self.clone(),
+            classes,
+            properties,
+            patterns,
+        })
+    }
+}

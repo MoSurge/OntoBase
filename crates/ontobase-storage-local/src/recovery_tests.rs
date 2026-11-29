@@ -9,6 +9,56 @@ use crate::test_common::TestDir;
 const CUT: &str = "ONTOBASE_TEST_WAL_CUT";
 const DIRECTORY: &str = "ONTOBASE_TEST_WAL_DIRECTORY";
 
+#[test]
+fn orphan_after_segment_rename_is_reusable_without_publishing_a_partial_manifest() {
+    let segment = ontobase_segment::encode_segment(TenantId(1), &[], &[]).unwrap();
+    if std::env::var(CUT).as_deref() == Ok("segment-renamed") {
+        let path = PathBuf::from(std::env::var_os(DIRECTORY).unwrap());
+        let db = LocalStorage::open(path, []).unwrap();
+        block_on(db.import_segment(&segment)).unwrap();
+        panic!("segment failpoint not reached");
+    }
+    let dir = TestDir::new();
+    let branch = LocalStorage::open(&dir.path, [])
+        .unwrap()
+        .ensure_main(TenantId(1))
+        .unwrap();
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "recovery_tests::orphan_after_segment_rename_is_reusable_without_publishing_a_partial_manifest",
+            "--nocapture",
+        ])
+        .env(CUT, "segment-renamed")
+        .env(DIRECTORY, &dir.path)
+        .output()
+        .unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(72),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let db = LocalStorage::open(&dir.path, []).unwrap();
+    assert!(matches!(
+        block_on(db.open_segment(segment.id)),
+        Err(Error::NotFound { .. })
+    ));
+    let state = block_on(db.read_manifest(&branch, None)).unwrap();
+    assert!(state.segments.is_empty());
+    block_on(db.import_segment(&segment)).unwrap();
+    db.verify_segment(segment.id).unwrap();
+    block_on(db.commit_manifest(ManifestDelta {
+        expected_head: state.commit,
+        next: SemanticSnapshot {
+            commit: CommitEpoch(1),
+            segments: Arc::from([segment.id]),
+            ..state
+        },
+    }))
+    .unwrap();
+}
+
 pub(super) fn crash_at(point: &str) {
     if std::env::var(CUT).as_deref() == Ok(point) && std::env::var_os(DIRECTORY).is_some() {
         // Skip all destructors, in particular Fjall's graceful shutdown.

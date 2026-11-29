@@ -98,6 +98,13 @@ impl DictionaryStore {
         self.active.get(prefix).map(|entry| entry.value().clone())
     }
 
+    fn active_table(&self, prefix: &[u8]) -> Result<Option<Arc<SymbolTable>>> {
+        match self.cached_table(prefix) {
+            Some(table) => Ok(Some(table)),
+            None => Ok(self.load_manifest(prefix)?.table),
+        }
+    }
+
     /// Publish a newly trained table only after its manifest is durable.
     fn cache_table(&self, prefix: &[u8], table: &Arc<SymbolTable>) {
         let digest = *blake3::hash(&table.to_bytes()).as_bytes();
@@ -181,10 +188,7 @@ impl DictionaryStore {
             })?;
         let row = DictionaryRow::parse(&bytes).map_err(codec)?;
         let table = if row.version() == FSST_VERSION {
-            match self.cached_table(prefix) {
-                Some(table) => Some(table),
-                None => self.load_manifest(prefix)?.table,
-            }
+            self.active_table(prefix)?
         } else {
             None
         };
@@ -196,6 +200,11 @@ impl DictionaryStore {
 
     pub(crate) fn intern(&self, db: &Database, prefix: &[u8], text: &str) -> Result<u64> {
         Ok(self.intern_many(db, prefix, &[text])?[0])
+    }
+
+    pub(crate) fn lookup(&self, prefix: &[u8], text: &str) -> Result<Option<u64>> {
+        let (id, occupied) = self.probe(prefix, text, fingerprint(text), None, &HashMap::new())?;
+        Ok(occupied.then_some(id))
     }
 
     /// Called under the same writer lock as branch cloning and fact commits.
@@ -284,8 +293,19 @@ impl DictionaryStore {
                 }
             } else if let Some(bytes) = self.space.get(row_key(prefix, id)).map_err(io)? {
                 let row = DictionaryRow::parse(&bytes).map_err(codec)?;
-                if row.digest() == digest && row.verified_text(table).map_err(codec)? == text {
-                    return Ok((id, true));
+                if row.digest() == digest {
+                    let loaded = if table.is_none() && row.version() == FSST_VERSION {
+                        self.active_table(prefix)?
+                    } else {
+                        None
+                    };
+                    if row
+                        .verified_text(table.or(loaded.as_deref()))
+                        .map_err(codec)?
+                        == text
+                    {
+                        return Ok((id, true));
+                    }
                 }
             } else {
                 return Ok((id, false));
@@ -630,6 +650,7 @@ mod tests {
                 .unwrap();
         }
         let (db, store) = dir.open();
+        assert_eq!(store.lookup(&prefix, text).unwrap(), Some(id));
         assert_eq!(store.intern(&db, &prefix, text).unwrap(), id);
         assert_eq!(store.resolve(&prefix, id).unwrap(), text);
         assert_eq!(store.resolve(&prefix, first).unwrap(), "collision occupant");

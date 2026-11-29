@@ -10,12 +10,23 @@ use crate::{
 #[async_trait]
 impl StorageBackend for LocalStorage {
     async fn apply_batch(&self, writes: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch> {
-        let mut clock = self.writer()?;
         let branch = self.branch(&opts.branch)?;
-        let base = branch.published.load();
-        if let Some(expected) = opts.expected_head {
-            check_head(expected, base.state.commit)?;
-        }
+        let (mut clock, base) = loop {
+            let base = branch.published.load_full();
+            if let Some(expected) = opts.expected_head {
+                check_head(expected, base.state.commit)?;
+            }
+            let result = self.validate_candidate(&base.state, &writes).await;
+            let clock = self.writer()?;
+            let actual = branch.published.load().state.commit;
+            if actual == base.state.commit {
+                result?;
+                break (clock, base);
+            }
+            if let Some(expected) = opts.expected_head {
+                check_head(expected, actual)?;
+            }
+        };
         let commit = CommitEpoch(
             clock
                 .epoch
@@ -26,9 +37,6 @@ impl StorageBackend for LocalStorage {
         props::stage(&self.properties, &mut batch, &branch.scope, commit, &writes)?;
         for change in &writes.changes {
             let f = &change.fact;
-            if f.handle.tenant != opts.branch.tenant {
-                return Err(Error::PermissionDenied);
-            }
             if let Value::DictRef(id) = f
                 .object
                 .decode(None)
@@ -119,8 +127,14 @@ impl StorageBackend for LocalStorage {
     async fn resolve_text(&self, name: &BranchName, id: u64) -> Result<String> {
         self.dictionary.resolve(&self.branch(name)?.scope, id)
     }
+    async fn lookup_text_id(&self, name: &BranchName, text: &str) -> Result<Option<u64>> {
+        self.dictionary.lookup(&self.branch(name)?.scope, text)
+    }
     async fn open_segment(&self, id: SegmentId) -> Result<Arc<UnifiedSegment>> {
-        self.segment(id).map(Arc::new)
+        self.segments.open(id).map(Arc::new)
+    }
+    async fn import_segment(&self, segment: &UnifiedSegment) -> Result<()> {
+        self.segments.install(&self.db, segment, false)
     }
     async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>> {
         let (branch, head) = self.pin(&snapshot.branch, snapshot.commit)?;

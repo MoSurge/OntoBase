@@ -4,6 +4,8 @@ members = [
     "crates/ontobase-traits",
     "crates/ontobase-runtime",
     "crates/ontobase-storage-local",
+    "crates/ontobase-metamodel",
+    "crates/ontobase-segment",
 ]
 resolver = "3"
 
@@ -29,3 +31,10 @@ ontobase-traits = { version = "0.1.0", path = "crates/ontobase-traits" }
 proptest = { version = "1", default-features = false, features = ["std"] }
 roaring = "0.11"
 thiserror = "2"
+memmap2 = "0.9"
+tempfile = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+ontobase-segment = { version = "0.1.0", path = "crates/ontobase-segment" }
+ontobase-metamodel = { version = "0.1.0", path = "crates/ontobase-metamodel" }

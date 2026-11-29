@@ -119,15 +119,22 @@ impl EncodedValue {
         Self::tagged(BOOL, &[u8::from(value)])
     }
 
-    /// Inline up to seven NUL-free UTF-8 bytes; intern all remaining strings.
-    pub fn text(value: &str, dictionary: &mut StringDictionary) -> Result<Self, DictionaryError> {
+    /// Return the canonical inline encoding when the text fits the short slot.
+    pub fn inline_text(value: &str) -> Option<Self> {
         if value.len() <= 7 && !value.as_bytes().contains(&0) {
             let mut payload = [0; 7];
             payload[..value.len()].copy_from_slice(value.as_bytes());
-            Ok(Self::tagged(SHORT, &payload))
+            Some(Self::tagged(SHORT, &payload))
         } else {
-            let id = dictionary.intern(value)?;
-            Ok(Self::dict_ref(id))
+            None
+        }
+    }
+
+    /// Inline up to seven NUL-free UTF-8 bytes; intern all remaining strings.
+    pub fn text(value: &str, dictionary: &mut StringDictionary) -> Result<Self, DictionaryError> {
+        match Self::inline_text(value) {
+            Some(inline) => Ok(inline),
+            None => dictionary.intern(value).map(Self::dict_ref),
         }
     }
 

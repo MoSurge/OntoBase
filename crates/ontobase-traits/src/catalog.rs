@@ -89,6 +89,14 @@ pub struct BranchMeta {
 
 #[async_trait]
 pub trait CatalogControlPlane: Send + Sync {
+    /// Immutable six-part model in its versioned wire format. Older TBox-only epochs have no model.
+    async fn read_ontology(
+        &self,
+        _tenant: TenantId,
+        _epoch: SchemaEpoch,
+    ) -> Result<Option<crate::Bytes>> {
+        Ok(None)
+    }
     /// Pin the branch head (None) or the latest manifest at or before an epoch.
     /// Its segment set and checkpoint belong to the same transaction view.
     async fn read_manifest(

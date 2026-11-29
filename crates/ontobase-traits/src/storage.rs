@@ -178,6 +178,8 @@ pub struct EdgeDelta {
     pub object: NodeId,
     pub handle: FactHandle,
     pub valid: ValidInterval,
+    pub confidence: Confidence,
+    pub props_ref: Option<PropsRef>,
 }
 
 /// Net hot-edge additions and retractions pinned to exactly one read view.
@@ -215,7 +217,20 @@ pub trait StorageBackend: Send + Sync {
         Ok(ids)
     }
     async fn resolve_text(&self, branch: &BranchName, id: u64) -> Result<String>;
+    /// Find an existing dictionary ID without inserting a row. RDF inverse
+    /// paths use this to include both physical encodings of short UTF-8 terms.
+    async fn lookup_text_id(&self, _branch: &BranchName, _text: &str) -> Result<Option<u64>> {
+        Err(Error::Unsupported {
+            operation: "dictionary text lookup",
+        })
+    }
     async fn open_segment(&self, seg_id: SegmentId) -> Result<Arc<UnifiedSegment>>;
+    /// Validate and durably install a content-addressed immutable segment before catalog publication.
+    async fn import_segment(&self, _segment: &UnifiedSegment) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "segment import",
+        })
+    }
     /// Capture unflushed graph changes for the same snapshot used to read immutable segments.
     async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>>;
 }
