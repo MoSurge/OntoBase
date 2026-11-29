@@ -11,10 +11,16 @@
 //! aligned fields: 32-byte identity/factor records (`0x101`), packed bit
 //! planes in increasing significance (`0x102`), sixteen 4-byte navigation
 //! neighbors per row (`0x103`), and unpadded original f32 coordinates (`0x104`).
+//! Revision 2 appends two levels of coarse centroids, posting offsets and row
+//! IDs after each adjacency array to route filtered queries to nearby entries.
 //! The seed defines the signs of the orthogonal Walsh–Hadamard transform;
 //! vectors are zero-padded to the next power of two (at least eight).
+#[cfg(test)]
+mod compatibility;
 mod kernels;
+mod navigation;
 mod quant;
+mod routing;
 mod search;
 #[cfg(test)]
 mod tests;
@@ -99,37 +105,6 @@ pub struct VectorField<'a> {
     pub rows: Vec<VectorRow<'a>>,
 }
 
-// Four locality-sensitive orders. Successor/predecessor and sixteenth-neighbor
-// links provide short geometric edges and longer navigation links in each order.
-fn navigation_keys(rotated: &[f64]) -> [u32; 4] {
-    let mask = rotated.len() - 1;
-    std::array::from_fn(|axis| {
-        (0..24).fold(0, |word, b| {
-            let pos = (axis * 43 + b * (axis * 2 + 11)) & mask;
-            (word << 1) | u32::from(rotated[pos].is_sign_negative())
-        })
-    })
-}
-
-fn navigation(keys: &[[u32; 4]], output: &mut Vec<u8>) {
-    let n = keys.len();
-    let mut links = vec![[0u32; DEGREE]; n];
-    let mut ordered: Vec<_> = (0..n).collect();
-    for axis in 0..4 {
-        ordered.sort_unstable_by_key(|&i| (keys[i][axis], i));
-        for (pos, &row) in ordered.iter().enumerate() {
-            for (slot, offset) in [n - 1, 1, n - (16 % n), 16 % n].into_iter().enumerate() {
-                links[row][4 * axis + slot] = ordered[(pos + offset) % n] as u32;
-            }
-        }
-    }
-    for row in links {
-        for link in row {
-            output.extend(link.to_be_bytes());
-        }
-    }
-}
-
 /// Each field starts on a cache line in each of the four data sections.
 pub fn encode_fields(node_count: u32, fields: &[VectorField<'_>]) -> SegmentResult<Vec<Block>> {
     if fields.is_empty() {
@@ -158,7 +133,7 @@ pub fn encode_fields(node_count: u32, fields: &[VectorField<'_>]) -> SegmentResu
         let rotation = quant::Rotation::new(spec.dim as usize, spec.seed());
         let mut rotated = Vec::new();
         let mut scratch = Vec::new();
-        let mut keys = Vec::with_capacity(sorted.len());
+        let mut builder = navigation::Builder::new(sorted.len());
         let [meta, rows, codes, nav, raw] = &mut sections;
         for section in [&mut *rows, &mut *codes, &mut *nav, &mut *raw] {
             section.resize(section.len().next_multiple_of(64), 0);
@@ -167,7 +142,7 @@ pub fn encode_fields(node_count: u32, fields: &[VectorField<'_>]) -> SegmentResu
         meta.extend(spec.model_id.to_be_bytes());
         meta.extend(spec.dim.to_be_bytes());
         // Dense kind, bit width, squared-L2 metric, encoding revision.
-        meta.extend([1, spec.bit_width, 1, 1]);
+        meta.extend([1, spec.bit_width, 1, 2]);
         meta.extend(count.to_be_bytes());
         meta.extend(spec.seed().to_be_bytes());
         meta.extend(u32::from(unique_ordinals).to_be_bytes());
@@ -182,7 +157,7 @@ pub fn encode_fields(node_count: u32, fields: &[VectorField<'_>]) -> SegmentResu
             }
             prior = Some(key);
             rotation.apply(row.values, &mut rotated);
-            keys.push(navigation_keys(&rotated));
+            builder.push(&rotated);
             let (norm, factor) = quant::encode(&rotated, spec.bit_width, codes, &mut scratch);
             rows.extend(row.ordinal.0.to_be_bytes());
             rows.extend([0; 4]);
@@ -191,7 +166,7 @@ pub fn encode_fields(node_count: u32, fields: &[VectorField<'_>]) -> SegmentResu
             rows.extend(factor.to_be_bytes());
             raw.extend(row.values.iter().flat_map(|v| v.to_be_bytes()));
         }
-        navigation(&keys, nav);
+        builder.finish(nav)?;
     }
     Ok(sections
         .into_iter()
@@ -209,6 +184,7 @@ pub struct DenseField {
     rows: Bytes,
     codes: Bytes,
     nav: Bytes,
+    routing: Option<routing::Routing>,
     raw: Bytes,
     node_count: u32,
     unique_ordinals: bool,
@@ -263,6 +239,25 @@ impl DenseField {
             .iter()
             .map(|&v| u32::from_be_bytes(v))
     }
+    fn valid_neighbors(&self, row: u32) -> bool {
+        let mut unique = [row; DEGREE];
+        let mut count = 0;
+        for id in self.neighbors(row) {
+            if id as usize >= self.rows() {
+                return false;
+            }
+            if self.routing.is_some() && id != row {
+                if unique[..count].contains(&id) {
+                    return false;
+                }
+                unique[count] = id;
+                count += 1;
+            }
+        }
+        // Revision 2 uses the source row only to pad tiny fields. Older
+        // adjacency arrays permit repeated links even on larger fields.
+        self.routing.is_none() || count == DEGREE.min(self.rows() - 1)
+    }
 }
 
 pub struct VectorIndex {
@@ -313,7 +308,8 @@ impl VectorIndex {
             let key = (spec.predicate, spec.model_id);
             let flags = u32::from_be_bytes(fixed(bytes, 28)?);
             if bytes[12] != 1
-                || bytes[14..16] != [1, 1]
+                || bytes[14] != 1
+                || !matches!(bytes[15], 1 | 2)
                 || u64::from_be_bytes(fixed(bytes, 20)?) != spec.seed()
                 || flags > 1
                 || previous.is_some_and(|p| p >= key)
@@ -338,6 +334,16 @@ impl VectorIndex {
                 consumed[i] = consumed[i].checked_add(end).ok_or(TooLarge)?;
             }
             let [rows, codes, nav, raw] = parts;
+            let routing = if bytes[15] == 2 && n > 0 {
+                let size = routing::Routing::encoded_size(n)?;
+                if data[2].len() < size {
+                    return Err(Invalid("truncated navigation directory"));
+                }
+                consumed[2] = consumed[2].checked_add(size).ok_or(TooLarge)?;
+                Some(routing::Routing::open(n, data[2].split_to(size))?)
+            } else {
+                None
+            };
             fields.insert(
                 key,
                 DenseField {
@@ -345,6 +351,7 @@ impl VectorIndex {
                     rows,
                     codes,
                     nav,
+                    routing,
                     raw,
                     node_count,
                     unique_ordinals: flags == 1,
@@ -364,6 +371,9 @@ impl VectorIndex {
     }
     pub fn validate(&self) -> SegmentResult<()> {
         for f in self.fields() {
+            if let Some(tree) = &f.routing {
+                tree.validate()?;
+            }
             let mut prior = None;
             let mut unique = true;
             for row in 0..f.rows() as u32 {
@@ -382,7 +392,7 @@ impl VectorIndex {
                     ]
                     .into_iter()
                     .any(|value| !value.is_finite() || value < 0.0)
-                    || f.neighbors(row).any(|v| v as usize >= f.rows())
+                    || !f.valid_neighbors(row)
                     || f.raw_row(row)?
                         .as_chunks::<4>()
                         .0

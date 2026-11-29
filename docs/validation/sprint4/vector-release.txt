@@ -1,33 +1,32 @@
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+cargo test --release -p ontobase-segment --lib filtered_recall_1m_1024d -- --ignored --nocapture
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Microsoft Windows 10.0.26300
+13th Gen Intel(R) Core(TM) i5-13500H
    Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
-    Finished `release` profile [optimized] target(s) in 11.44s
-     Running unittests src\lib.rs (target\release\build\ontobase-segment/284b2d3f35947bbd\out\ontobase_segment-284b2d3f35947bbd.exe)
+    Finished `release` profile [optimized] target(s) in 9.19s
+     Running unittests src\lib.rs (target/sprint4-ann/new-benchmark\release\build\ontobase-segment/284b2d3f35947bbd\out\ontobase_segment-284b2d3f35947bbd.exe)
 
 running 1 test
-data_seed=0xda54bca10867322a query_seed=0x37d18f7617b984cb uniform[-1,1) iid; rows=1000000 dim=1024 shards=4 bits=4 queries=16 k=10
-budgets: default=SearchBudget { max_scores: 262144, max_links: 16777216, max_rerank: 512 } low_latency=SearchBudget { max_scores: 16384, max_links: 2000000, max_rerank: 512 }
-shard=0 OSEG_bytes=1186032384 build_ms=18231
-shard=0 complete_elapsed_ms=42351
-test vector::tests::filtered_recall_1m_1024d has been running for over 60 seconds
-shard=1 OSEG_bytes=1186032384 build_ms=22843
-shard=1 complete_elapsed_ms=94347
-shard=2 OSEG_bytes=1186032384 build_ms=23890
-shard=2 complete_elapsed_ms=143241
-shard=3 OSEG_bytes=1186032384 build_ms=23814
-shard=3 complete_elapsed_ms=191981
-mode=default sigma=0.5%, route=Direct recall@10=1.00000 (160/160) scored=80000 links=0 reranked=0 total_query_ms=113
-mode=default sigma=1%, route=Acorn1 recall@10=1.00000 (160/160) scored=160000 links=40558848 reranked=32768 total_query_ms=5874
-mode=default sigma=5%, route=Acorn1 recall@10=1.00000 (160/160) scored=800000 links=135314688 reranked=32768 total_query_ms=23911
-mode=default sigma=25%, route=Acorn1 recall@10=1.00000 (160/160) scored=4000000 links=149925296 reranked=32768 total_query_ms=25573
-mode=low_latency sigma=0.5%, route=Direct recall@10=1.00000 (160/160) scored=80000 links=0 reranked=0 total_query_ms=98
-mode=low_latency sigma=1%, route=Acorn1 recall@10=1.00000 (160/160) scored=160000 links=40558848 reranked=32768 total_query_ms=5869
-mode=low_latency sigma=5%, route=Acorn1 recall@10=1.00000 (160/160) scored=799922 links=126987008 reranked=32768 total_query_ms=22391
-mode=low_latency sigma=25%, route=Acorn1 recall@10=0.31875 (51/160) scored=1048576 links=5528783 reranked=32768 total_query_ms=3228
-peak_working_set_bytes=3409186816
-test vector::tests::filtered_recall_1m_1024d ... ok
+data_seed=0xda54bca10867322a query_seed=0x37d18f7617b984cb geometry_seed=0x13579bdffdb97531 mask_seed=0x7f4a7c15ab91c507 rows=1000000 dim=1024 shards=4 bits=4 queries=16 k=10
+64 equiprobable topics; topic-specific rank=6 affine subspace; center,basis=U[-1,1); z=sum(6*U[-1,1))/sqrt(2); x=center+0.65/sqrt(6)*basis*z+0.08*U[-1,1) independent residual; no normalization
+mask=independent seeded shuffle per shard, exact nested cardinalities; default budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+scored=visible row evaluations + routing prototype evaluations; reranked=additional full-precision reads of previously scored candidates; visible=sum of filtered row counts over queries and shards
+exact_kernel_backend=AVX2
+one independent warmup query per shard and rate; alternate ANN/SIMD order; per-query latency=sum timed serial shard searches including global top-k merge; P95=nearest rank; decoded top-k compared to independent native-f32 exhaustive oracle
+shard=0 oseg_bytes=1187224320 build_ms=25033
+shard=0 total_elapsed_ms=28550
+shard=1 oseg_bytes=1187224320 build_ms=22755
+shard=1 total_elapsed_ms=54507
+test vector::tests::recall_tests::filtered_recall_1m_1024d has been running for over 60 seconds
+shard=2 oseg_bytes=1187224320 build_ms=19165
+shard=2 total_elapsed_ms=76395
+shard=3 oseg_bytes=1187224320 build_ms=19076
+shard=3 total_elapsed_ms=98147
+sigma=0.5% route=Direct recall@10=1.00000 (160/160) scored=80000 visible=80000 scored/visible=1.00000 routing_scores=0 links=0 reranked=0 ann_mean_ms/query=3.367 ann_p95_ms/query=4.391 simd_scan_mean_ms/query=3.306 simd_scan_p95_ms/query=6.453 speedup=0.98x
+sigma=1.0% route=Acorn1 recall@10=1.00000 (160/160) scored=26568 visible=160000 scored/visible=0.16605 routing_scores=19136 links=1621850 reranked=7337 ann_mean_ms/query=3.243 ann_p95_ms/query=3.546 simd_scan_mean_ms/query=6.314 simd_scan_p95_ms/query=8.445 speedup=1.95x
+sigma=5.0% route=Acorn1 recall@10=1.00000 (160/160) scored=29983 visible=800000 scored/visible=0.03748 routing_scores=19136 links=912329 reranked=7680 ann_mean_ms/query=2.553 ann_p95_ms/query=3.126 simd_scan_mean_ms/query=28.163 simd_scan_p95_ms/query=37.147 speedup=11.03x
+sigma=25.0% route=Acorn1 recall@10=1.00000 (160/160) scored=55696 visible=4000000 scored/visible=0.01392 routing_scores=19136 links=645328 reranked=7680 ann_mean_ms/query=2.917 ann_p95_ms/query=3.576 simd_scan_mean_ms/query=127.455 simd_scan_p95_ms/query=158.762 speedup=43.70x
+peak_working_set_bytes=3415613440
+test vector::tests::recall_tests::filtered_recall_1m_1024d ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 192.74s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 98.63s
