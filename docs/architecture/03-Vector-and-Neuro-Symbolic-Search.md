@@ -35,8 +35,8 @@ v3.0 **正式放弃 C++ `usearch` 黑盒 FFI 包装**（解决黑盒无法注入
 ```mermaid
 flowchart TB
     WRITE["增量实体 / Passage / 多模态写入"] --> L0["L0 活跃内存写入缓冲区\n纯 Rust 轻量动态图 / 线性 SIMD 缓冲 + 段级 MVCC 位图"]
-    L0 -- "后台 Flush / Compaction (免训练极速量化)" --> L1["L1 不可变统一段 (OSS: 本地 NVMe | ENT: S3 + NVMe 缓存)\n内存常驻: 纯 Rust Vamana/HNSW 导航拓扑 + Extended RaBitQ (1~9 bit) 量化码\n按需精排: io_uring 合并异步读原始 bf16/f32 或 MultiVector Patch 块"]
-    L1 -- "冷数据生命周期归档" --> L2["L2 对象存储开放冷湖 (S3 / MinIO)\nApache Iceberg v3 数据表 + Puffin 向量分区量化侧车"]
+    L0 -- "后台 Flush / Compaction (免训练极速量化)" --> L1["L1 不可变统一段 (本地内容寻址 .oseg 文件，支持只读 mmap)\n内存常驻: 纯 Rust Vamana/HNSW 导航拓扑 + Extended RaBitQ (1~9 bit) 量化码\n按需精排: 异步批量读原始 bf16/f32 或 MultiVector Patch 块"]
+    L1 -- "冷数据生命周期归档" --> L2["L2 开放列存归档层\nApache Iceberg v3 数据表 + Puffin 向量分区量化侧车"]
 ```
 
 ### 3.1 `Extended RaBitQ`（SIGMOD'24 → SIGMOD'25 / ICML'26，1–9 bit 弹性量化）
@@ -46,7 +46,7 @@ flowchart TB
   - 典型推荐 **2-bit / 4-bit 模式**：结合 `AVX-512` / `NEON` 位指令快速估算距离，将 NVMe 精排候选集从 $4K$ 压降至 $1.5K \sim 2K$，在 Recall@10 $\ge 0.985$ 下显著降低尾延迟与磁盘 IOPS 成本。
 
 ### 3.2 原生纯 Rust `ACORN-1` 谓词穿透游走（彻底消除高过滤召回坍塌）
-面对典型神经符号查询——*「属于 `:KinaseInhibitor`（展开含 42 个子类）、满足当前用户 ReBAC 权限且无 `:Cardiotoxicity` 推导关系的 Top-20 候选实体」*：
+面对典型神经符号查询——*「属于 `:KinaseInhibitor`（展开含 42 个子类）、满足当前用户访问策略且无 `:Cardiotoxicity` 推导关系的 Top-20 候选实体」*：
 1. 执行引擎在段内先求交生成紧凑掩码：
    $$\text{AllowBitmap} = \text{SegmentAlive}(\text{Epoch}) \land \text{SubClassBitmap} \land \text{AuthAllowedBitmap} \land \neg \text{ExcludedBitmap}$$
 2. 计算段内选择率 $\sigma = \frac{|\text{AllowBitmap}|}{N_{\text{segment}}}$，动态路由三条执行路径：
@@ -58,11 +58,10 @@ flowchart TB
 - 企业知识库中大量关键事实藏在**多栏 PDF、财务报表、电路图与临床表格**中，单向量 Embedding 极易丢失细节。
 - `OntoBase v3.0` 原生集成 Google Research **MUVERA（Multi-Vector Retrieval Algorithm）**：通过 SimHash 空间划分与随机投影将多向量集合（ColBERT Token 向量或 ColPali 图像 Patch 向量）非对称编码为定长单向量 **FDE（Fixed Dimensional Encoding）**，直接复用于上述 `Extended RaBitQ + ACORN-1` 索引执行高速过滤召回，再对 Top-$M$ 候选从不可变段加载原始多向量完成精确 `MaxSim` 重排，延迟相比传统全量 Late-Interaction 降低一个数量级。
 
-### 3.4 `MRL` 变长截断与 Embedding 模型零停机演进（AI 运维刚需）
-底座 Embedding 模型每 6~12 个月即会换代升级（维度与语义空间全变）。`OntoBase v3.0` 将模型演进内建为一等公民：
-1. **Matryoshka（MRL）前缀截断加速**：对支持 MRL 的现代模型（如 `2048d/1536d`），支持在内存中仅量化索引前 `256d/512d` 做极速粗召回，NVMe 精排时再读全维向量，再省 $3\times \sim 4\times$ 内存；
-2. **多版本向量槽共存（OSS & ENT）**：同一 `@embedding` 属性支持同时挂载 `model_v1` 与 `model_v2` 两个命名向量索引，绑定各自模型签名（`model_id + dim + normalize`）；
-3. **零停机灰度 Re-embedding 管线（商业集群版）**：升级模型时，后台无状态 Worker 按不可变段流式调用新模型生成 `model_v2` 向量段，支持双路检索质量比对（Shadow Eval），达标后原子切换默认读版本并异步 GC 回收旧版向量块，**全程零停机、零检索中断**。
+### 3.4 `MRL` 变长截断与多版本 Embedding 共存
+底座 Embedding 模型持续演进（维度与语义空间常发生变化）。`OntoBase v3.0` 原生支持：
+1. **Matryoshka（MRL）前缀截断加速**：对支持 MRL 的现代模型（如 `2048d/1536d`），支持在内存中仅量化索引前 `256d/512d` 做极速粗召回，精排时再读全维向量，再省 $3\times \sim 4\times$ 内存；
+2. **多版本向量槽共存**：同一 `@embedding` 属性支持同时挂载 `model_v1` 与 `model_v2` 多个命名向量索引，绑定各自模型签名（`model_id + dim + normalize`），支持平滑迁移与双路检索效果比对。
 
 ---
 

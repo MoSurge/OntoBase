@@ -6,11 +6,11 @@
 
 ## 1. 架构铁律（Architecture Invariants — 严禁违背）
 
-### 1.1 物理双仓边界与 `OntoBaseBuilder` 依赖注入铁律（[ADR-001](./docs/adr/ADR-001-Open-Core-Single-Core-Dual-Track.md)）
-- **100% 开源洁净度**：本仓库仅存放 Apache-2.0 开源核心代码（扁平化组织于 `crates/ontobase-*`），**严禁引入任何闭源商业逻辑、商业 License 校验或缺失私有 crate 的条件编译占位**，确保任意外部开发者 `cargo build --workspace` 开箱编译通过。
+### 1.1 插件化扩展边界与 `OntoBaseBuilder` 依赖注入铁律（[ADR-001](./docs/adr/ADR-001-Open-Core-Single-Core-Dual-Track.md)）
+- **100% 开源洁净度**：本仓库仅存放 Apache-2.0 开源核心代码（扁平化组织于 `crates/ontobase-*`），**严禁引入任何闭源逻辑或残缺占位**，确保任意外部开发者 `cargo build --workspace` 开箱编译通过。
 - **插件化与 `OntoBaseBuilder` 组装铁律**：
   - 持久化后端、元数据控制面、推理调度、安全评估、行动运行时与外部联邦必须严格通过 `crates/ontobase-traits` 的 6 大 Trait 注入；
-  - `crates/ontobase-runtime` 必须暴露统一的 `OntoBaseBuilder` 依赖注入接口，**严禁在网关、查询、推理或 MCP 层硬编码 `Fjall` 或本地文件系统假设**——确保下游私有商业仓（`ontobase-enterprise`）仅通过替换注入 6 个 Trait 实现即可复用 100% 引擎代码、零分叉。
+  - `crates/ontobase-runtime` 必须暴露统一的 `OntoBaseBuilder` 依赖注入接口，**严禁在网关、查询、推理或 MCP 层硬编码 `Fjall` 或本地文件系统假设**，确保下游定制发行版或自定义后端仅通过替换注入 6 个 Trait 实现即可复用 100% 引擎代码、零分叉。
 - **许可证防火墙**：严禁引入任何 `GPL` / `AGPL` / `LGPL` / `SSPL` / `BUSL` 传染性依赖，所有新增依赖必须通过 [`deny.toml`](./deny.toml)（`cargo deny check`）自动校验。
 
 ### 1.2 物理编码与存储红线（[ADR-002](./docs/adr/ADR-002-Two-Format-Storage-And-Zero-Disk-Cloud.md)）
@@ -35,7 +35,7 @@
 
 ### 1.4 向量检索与 AI 安全红线（[ADR-004](./docs/adr/ADR-004-Pure-Rust-Vector-And-AI-Native-Loop.md) & [ADR-005](./docs/adr/ADR-005-Security-ReBAC-And-Taint-Escalation.md)）
 1. **纯 Rust 向量内核**：严禁重新引入 C++ `usearch` 等不透明 FFI 黑盒（已在 `deny.toml` 中硬性禁用）；`ACORN-1` 二跳穿透与 `Extended RaBitQ (1–9 bit)` 必须在纯 Rust 导航图遍历循环中原位实现。
-2. **严禁回归 `32-bit SecMask`**：权限模型必须基于可变长 `PolicyTagSet`（OSS）与 `SecurityEvaluator` Trait（下游商业仓对接 Inference-Proof ReBAC）。
+2. **严禁回归 `32-bit SecMask`**：权限模型必须基于可变长 `PolicyTagSet` 与 `SecurityEvaluator` Trait（支持下游按需扩展自定义策略引擎）。
 3. **防间接提示词注入**：所有外部非结构化来源事实/Passage 必须携带 `TrustTier::ExternalUntrusted`；任何受其影响的 `AUTO_COMMIT` Action 必须通过 `SecurityEvaluator::evaluate_action_escalation` 触发污点升级至 `HITL_APPROVAL_REQUIRED`。
 
 ---
