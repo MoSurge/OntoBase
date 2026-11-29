@@ -1,0 +1,342 @@
+//! A downstream application can supply six independent plugins using only the public API.
+use std::{
+    collections::HashMap,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+    time::Duration,
+};
+
+use futures_executor::block_on;
+use ontobase_runtime::{OntoBase, OntoBaseBuilder};
+use ontobase_traits::*;
+
+struct Storage;
+
+#[async_trait]
+impl StorageBackend for Storage {
+    async fn apply_batch(&self, _: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch> {
+        assert_eq!(opts.branch.name.as_ref(), "main");
+        Ok(CommitEpoch(42))
+    }
+
+    async fn scan_spo(&self, _: SpoRange, _: SnapshotView) -> Result<FactStream> {
+        panic!("unexpected SPO scan in plugin dispatch test")
+    }
+
+    async fn open_segment(&self, seg_id: SegmentId) -> Result<Arc<UnifiedSegment>> {
+        Ok(Arc::new(UnifiedSegment {
+            id: seg_id,
+            node_count: 0,
+            contents: Bytes::new(),
+        }))
+    }
+
+    async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>> {
+        Ok(Arc::new(DeltaAdjacencyView {
+            snapshot,
+            changes: Arc::from([]),
+        }))
+    }
+}
+
+struct Catalog;
+
+#[async_trait]
+impl CatalogControlPlane for Catalog {
+    fn current_tbox(&self, tenant: TenantId, branch: &BranchName) -> Result<Arc<ImmutableTBox>> {
+        if tenant != branch.tenant {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(Arc::new(ImmutableTBox {
+            epoch: SchemaEpoch(7),
+            concepts: Arc::from([]),
+            predicates: Arc::from([]),
+        }))
+    }
+
+    async fn commit_manifest(&self, delta: ManifestDelta) -> Result<SemanticSnapshot> {
+        Ok(delta.next)
+    }
+
+    async fn create_branch(&self, _: &BranchName, _: &BranchName) -> Result<BranchMeta> {
+        panic!("unexpected branch creation in plugin dispatch test")
+    }
+}
+
+struct Reasoner;
+
+#[async_trait]
+impl ReasoningScheduler for Reasoner {
+    async fn submit_delta(&self, _: CommitEpoch, _: FactDeltaBatch) -> Result<()> {
+        Ok(())
+    }
+
+    async fn wait_entailed(&self, target_epoch: CommitEpoch, _: Duration) -> Result<CommitEpoch> {
+        assert_eq!(target_epoch, CommitEpoch(42));
+        Ok(target_epoch)
+    }
+
+    async fn explain_fact(&self, fact_id: FactId, _: bool) -> Result<DerivationProofDag> {
+        Ok(DerivationProofDag {
+            root: fact_id,
+            derivations: vec![],
+            exact_probability: None,
+        })
+    }
+}
+
+#[derive(Default)]
+struct Security {
+    /// The fixture represents each complete proof by its stated leaves.
+    proofs: HashMap<FactId, Vec<Vec<FactHandle>>>,
+    evaluations: AtomicUsize,
+}
+
+#[async_trait]
+impl SecurityEvaluator for Security {
+    async fn filter_facts(
+        &self,
+        ctx: &AuthContext,
+        candidates: &[FactHandle],
+    ) -> Result<RoaringBitmap> {
+        let authorized = |fact: &FactHandle| {
+            fact.tenant == ctx.snapshot.branch.tenant
+                && fact.namespace == ctx.namespace
+                && fact.policy_tags.is_subset(&ctx.policy_tags)
+        };
+        let mut allowed = RoaringBitmap::new();
+        for (i, fact) in candidates.iter().enumerate() {
+            let proof_visible = fact.kind == FactKind::Stated
+                || self.proofs.get(&fact.id).is_some_and(|proofs| {
+                    proofs
+                        .iter()
+                        .any(|premises| premises.iter().all(authorized))
+                });
+            if authorized(fact) && proof_visible {
+                allowed.insert(u32::try_from(i).expect("small fixture"));
+            }
+        }
+        Ok(allowed)
+    }
+
+    async fn allowed_ordinals(&self, _: &AuthContext, _: SegmentId) -> Result<RoaringBitmap> {
+        Ok(RoaringBitmap::new())
+    }
+
+    fn evaluate_action_escalation(&self, action: &ActionSpec, _: TrustTier) -> ActionGateDecision {
+        self.evaluations.fetch_add(1, Ordering::Relaxed);
+        if action.name.as_ref() == "restricted" {
+            ActionGateDecision::Deny
+        } else {
+            // Deliberately permissive: the engine must still enforce the mandatory floor.
+            ActionGateDecision::Allow
+        }
+    }
+}
+
+#[derive(Default)]
+struct Actions(AtomicUsize);
+
+#[async_trait]
+impl ActionRuntime for Actions {
+    async fn invoke(&self, req: ActionInvocation, _: &AuthContext) -> Result<ActionOutcome> {
+        assert_eq!(req.idempotency_key(), "request-42");
+        self.0.fetch_add(1, Ordering::Relaxed);
+        Ok(ActionOutcome::Completed(req.into_input()))
+    }
+}
+
+struct Federation;
+
+#[async_trait]
+impl FederationProvider for Federation {
+    async fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle> {
+        Ok(TableHandle {
+            mapping: mapping.clone(),
+            provider: "mock".into(),
+            resource: "orders".into(),
+            columns: Arc::from([ColumnMeta {
+                name: "total".into(),
+                value_type: ValueType::Decimal128 {
+                    scale: DecimalScale::default(),
+                },
+                nullable: false,
+            }]),
+        })
+    }
+}
+
+fn runtime(security: Arc<Security>, actions: Arc<Actions>) -> OntoBase {
+    OntoBaseBuilder {
+        storage: Arc::new(Storage),
+        catalog: Arc::new(Catalog),
+        reasoner: Arc::new(Reasoner),
+        security,
+        action_runtime: actions,
+        federation: Arc::new(Federation),
+    }
+    .build()
+}
+
+fn context() -> AuthContext {
+    AuthContext {
+        snapshot: SnapshotView {
+            branch: BranchName {
+                tenant: TenantId(1),
+                name: "main".into(),
+            },
+            commit: CommitEpoch(42),
+            valid_at: Some(TimestampNs(10)),
+        },
+        principal: "reader".into(),
+        namespace: "sales".into(),
+        policy_tags: PolicyTagSet::new(),
+    }
+}
+
+fn action(name: &str, taint: TrustTier) -> ActionInvocation {
+    ActionInvocation::new(
+        ActionSpec {
+            name: name.into(),
+            risk: ActionRisk::AutoCommit,
+        },
+        "request-42".into(),
+        Arc::from([42]),
+        TrustTier::UserDirect,
+        [taint],
+    )
+}
+
+#[test]
+fn six_injected_plugins_serve_the_public_runtime() {
+    block_on(async {
+        let security = Arc::new(Security::default());
+        let actions = Arc::new(Actions::default());
+        let engine = runtime(security.clone(), actions.clone());
+        let ctx = context();
+        let branch = &ctx.snapshot.branch;
+        let options = WriteOptions {
+            branch: branch.clone(),
+            expected_head: None,
+        };
+        let committed = engine
+            .storage()
+            .apply_batch(WriteBatch::default(), options)
+            .await
+            .unwrap();
+        assert_eq!(committed, CommitEpoch(42));
+        for valid_at in [ctx.snapshot.valid_at, None] {
+            let view = SnapshotView {
+                valid_at,
+                ..ctx.snapshot.clone()
+            };
+            let overlay = engine
+                .storage()
+                .l0_delta_overlay(view.clone())
+                .await
+                .unwrap();
+            assert_eq!(overlay.snapshot, view);
+        }
+        assert_eq!(
+            engine
+                .catalog()
+                .current_tbox(branch.tenant, branch)
+                .unwrap()
+                .epoch,
+            SchemaEpoch(7)
+        );
+        assert_eq!(
+            engine
+                .reasoner()
+                .wait_entailed(committed, Duration::from_secs(1))
+                .await
+                .unwrap(),
+            committed
+        );
+        let table = engine
+            .federation()
+            .resolve_table_provider(&VirtualMappingId("m".into()))
+            .await
+            .unwrap();
+        assert_eq!(table.resource.as_ref(), "orders");
+        assert_eq!(table.columns[0].name.as_ref(), "total");
+        assert_eq!(
+            engine
+                .invoke(action("update", TrustTier::SystemVerified), &ctx)
+                .await
+                .unwrap(),
+            ActionOutcome::Completed(Arc::from([42]))
+        );
+        assert_eq!(security.evaluations.load(Ordering::Relaxed), 1);
+        assert_eq!(actions.0.load(Ordering::Relaxed), 1);
+    });
+}
+
+#[test]
+fn taint_or_policy_blocks_execution_before_any_side_effect() {
+    block_on(async {
+        let actions = Arc::new(Actions::default());
+        let security = Arc::new(Security::default());
+        let engine = runtime(security.clone(), actions.clone());
+        let ctx = context();
+        assert_eq!(
+            engine
+                .invoke(action("update", TrustTier::ExternalUntrusted), &ctx)
+                .await
+                .unwrap(),
+            ActionOutcome::ApprovalRequired
+        );
+        assert!(matches!(
+            engine
+                .invoke(action("restricted", TrustTier::UserDirect), &ctx)
+                .await,
+            Err(Error::PermissionDenied)
+        ));
+        assert_eq!(security.evaluations.load(Ordering::Relaxed), 2);
+        assert_eq!(actions.0.load(Ordering::Relaxed), 0);
+    });
+}
+
+#[test]
+fn inferred_candidate_requires_at_least_one_fully_visible_proof() {
+    block_on(async {
+        let ctx = context();
+        let handle = |seq, kind, tags| FactHandle {
+            id: FactId::new(1, seq).unwrap(),
+            tenant: ctx.snapshot.branch.tenant,
+            namespace: ctx.namespace.clone(),
+            kind,
+            trust: TrustTier::SystemVerified,
+            policy_tags: Arc::new(tags),
+        };
+        let visible = handle(1, FactKind::Stated, PolicyTagSet::new());
+        let hidden = handle(
+            2,
+            FactKind::Stated,
+            PolicyTagSet::from(["restricted".into()]),
+        );
+        let restricted_inference = handle(3, FactKind::Inferred, PolicyTagSet::new());
+        let visible_inference = handle(4, FactKind::Inferred, PolicyTagSet::new());
+        let partial_proof = vec![visible.clone(), hidden.clone()];
+        let security = Security {
+            proofs: HashMap::from([
+                (restricted_inference.id, vec![partial_proof.clone()]),
+                (
+                    visible_inference.id,
+                    vec![partial_proof, vec![visible.clone()]],
+                ),
+            ]),
+            ..Security::default()
+        };
+        let engine = runtime(Arc::new(security), Arc::new(Actions::default()));
+        let candidates = [visible, hidden, restricted_inference, visible_inference];
+        let allowed = engine
+            .security()
+            .filter_facts(&ctx, &candidates)
+            .await
+            .unwrap();
+        assert_eq!(allowed.iter().collect::<Vec<_>>(), [0, 3]);
+    });
+}

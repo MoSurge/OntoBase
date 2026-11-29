@@ -95,7 +95,7 @@ pub trait ActionRuntime: Send + Sync {
 /// 6. 外部联邦契约：OSS = Local File/Iceberg Import-Export；ENT = OBDA + External TSDB
 #[async_trait]
 pub trait FederationProvider: Send + Sync {
-    fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<Arc<dyn TableProvider>>;
+    async fn resolve_table_provider(&self, mapping: &VirtualMappingId) -> Result<TableHandle>;
 }
 
 /// 统一依赖注入组装器（位于 ontobase-runtime）：
@@ -110,6 +110,8 @@ pub struct OntoBaseBuilder {
     pub federation: Arc<dyn FederationProvider>,
 }
 ```
+
+Sprint 1 冻结的标量编码及联邦句柄见 [ADR-006](../adr/ADR-006-Sprint1-Encoding-and-Federation-Contract.md)。快照、幂等键与异步联邦契约见 [ADR-007](../adr/ADR-007-Snapshot-Action-and-Federation-Contracts.md)。DataFusion 适配在 Sprint 7 的查询层实现。
 
 ---
 

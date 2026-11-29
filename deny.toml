@@ -13,6 +13,10 @@ ignore = []
 
 [licenses]
 version = 2
+include-dev = true
+# This list is the project's license policy across sprints. A permitted license
+# may have no users in the current lockfile.
+unused-allowed-license = "allow"
 # Strict allowlist: only permissive & weak file-level licenses compatible with
 # Apache-2.0 OSS Core + commercial closed-source Enterprise derivatives.
 # Any GPL, AGPL, LGPL, SSPL, BUSL, or unknown license is automatically DENIED.

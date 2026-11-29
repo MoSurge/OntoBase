@@ -1,0 +1,191 @@
+use std::{ops::Bound, pin::Pin, sync::Arc};
+
+use futures_core::Stream;
+
+use crate::{
+    BranchName, Bytes, CommitEpoch, EncodedValue, Error, FactHandle, FactKind, NodeId, PredId,
+    Result, SnapshotView, TimestampNs, async_trait,
+};
+
+/// Content address of an immutable segment. A segment ID never names a mutable shard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct SegmentId(pub [u8; 32]);
+
+/// A zero-based position in the immutable segment containing an index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(transparent)]
+pub struct LocalOrdinal(pub u32);
+
+#[derive(Debug, Clone)]
+pub struct UnifiedSegment {
+    pub id: SegmentId,
+    pub node_count: u32,
+    /// May share storage with an mmap, a remote cache entry or an in-memory buffer.
+    pub contents: Bytes,
+}
+
+impl UnifiedSegment {
+    pub fn contains_ordinal(&self, ordinal: LocalOrdinal) -> bool {
+        ordinal.0 < self.node_count
+    }
+}
+
+/// Half-open business-time interval; an absent end denotes an open interval.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ValidInterval {
+    start: TimestampNs,
+    end: Option<TimestampNs>,
+}
+
+impl ValidInterval {
+    pub fn new(start: TimestampNs, end: Option<TimestampNs>) -> Result<Self> {
+        if end.is_some_and(|end| end.0 <= start.0) {
+            return Err(Error::InvalidInput {
+                field: "valid_end",
+                reason: "must follow valid_start".into(),
+            });
+        }
+        Ok(Self { start, end })
+    }
+
+    pub fn start(self) -> TimestampNs {
+        self.start
+    }
+
+    pub fn end(self) -> Option<TimestampNs> {
+        self.end
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct FactRecord {
+    pub handle: FactHandle,
+    pub subject: NodeId,
+    pub predicate: PredId,
+    pub object: EncodedValue,
+    pub valid: ValidInterval,
+    pub confidence: Confidence,
+    /// Backend-neutral reference to optional side properties.
+    pub props_ref: Option<u64>,
+}
+
+/// An IEEE 754 binary16 confidence score in the closed unit interval.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[repr(transparent)]
+pub struct Confidence(u16);
+
+impl Confidence {
+    pub fn from_bits(bits: u16) -> Result<Self> {
+        match bits {
+            0x0000..=0x3c00 => Ok(Self(bits)),
+            0x8000 => Ok(Self(0)),
+            _ => Err(Error::InvalidInput {
+                field: "confidence",
+                reason: "must be a finite binary16 value between zero and one".into(),
+            }),
+        }
+    }
+
+    pub fn to_bits(self) -> u16 {
+        self.0
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeKind {
+    Insert,
+    Retract,
+}
+
+#[derive(Debug, Clone)]
+pub struct FactChange {
+    pub kind: ChangeKind,
+    pub fact: FactRecord,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct WriteBatch {
+    pub changes: Vec<FactChange>,
+}
+
+#[derive(Debug, Clone)]
+pub struct WriteOptions {
+    pub branch: BranchName,
+    pub expected_head: Option<CommitEpoch>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SpoKey {
+    pub kind: FactKind,
+    pub subject: NodeId,
+    pub predicate: PredId,
+    pub object: EncodedValue,
+}
+
+#[derive(Debug, Clone)]
+pub struct SpoRange {
+    pub start: Bound<SpoKey>,
+    pub end: Bound<SpoKey>,
+}
+
+/// A visible fact version retains its original transaction time when read at a later snapshot.
+#[derive(Debug, Clone)]
+pub struct CommittedFact {
+    pub fact: FactRecord,
+    pub committed_at: CommitEpoch,
+}
+
+/// Ordered, demand-driven rows visible in the supplied snapshot. A read can
+/// still fail after the backend has returned a stream.
+pub type FactStream = Pin<Box<dyn Stream<Item = Result<CommittedFact>> + Send>>;
+
+#[derive(Debug, Clone)]
+pub struct EdgeDelta {
+    pub kind: ChangeKind,
+    pub subject: NodeId,
+    pub predicate: PredId,
+    pub object: NodeId,
+    pub handle: FactHandle,
+}
+
+/// Net hot-edge additions and retractions pinned to exactly one read view.
+#[derive(Debug, Clone)]
+pub struct DeltaAdjacencyView {
+    pub snapshot: SnapshotView,
+    pub changes: Arc<[EdgeDelta]>,
+}
+
+#[async_trait]
+pub trait StorageBackend: Send + Sync {
+    /// Commit the entire batch atomically; a failed write leaves the head unchanged.
+    async fn apply_batch(&self, batch: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch>;
+    async fn scan_spo(&self, range: SpoRange, snapshot: SnapshotView) -> Result<FactStream>;
+    async fn open_segment(&self, seg_id: SegmentId) -> Result<Arc<UnifiedSegment>>;
+    /// Capture unflushed graph changes for the same snapshot used to read immutable segments.
+    async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validity_can_be_open_but_must_have_positive_duration() {
+        let start = TimestampNs(-10);
+        assert!(ValidInterval::new(start, None).is_ok());
+        assert!(ValidInterval::new(start, Some(TimestampNs(0))).is_ok());
+        assert!(ValidInterval::new(start, Some(start)).is_err());
+        assert!(ValidInterval::new(start, Some(TimestampNs(-11))).is_err());
+    }
+
+    #[test]
+    fn confidence_accepts_only_unit_binary16_scores() {
+        assert_eq!(Confidence::from_bits(0x8000).unwrap().to_bits(), 0);
+        for bits in [0, 1, 0x3800, 0x3c00] {
+            assert_eq!(Confidence::from_bits(bits).unwrap().to_bits(), bits);
+        }
+        for bits in [0x3c01, 0xbc00, 0x7c00, 0x7e01] {
+            assert!(Confidence::from_bits(bits).is_err());
+        }
+    }
+}
