@@ -1,9 +1,15 @@
 //! BLAKE3-128 dictionary lookup and independent FSST-coded UTF-8 values.
 
-use std::collections::{HashMap, hash_map::Entry};
+mod format;
+
+pub use format::{
+    DictionaryRow, FSST_VERSION, RAW_VERSION, SymbolTable, TRAINING_BYTES, TRAINING_ROWS,
+    fingerprint, first_id, ready_to_train,
+};
+
+use std::collections::HashMap;
 use std::str::Utf8Error;
 
-use fsst::Compressor;
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -14,87 +20,82 @@ pub enum DictionaryError {
     IdSpaceExhausted,
     #[error("decoded dictionary value is invalid UTF-8")]
     InvalidUtf8(#[source] Utf8Error),
+    #[error("invalid FSST symbol table")]
+    InvalidTable,
+    #[error("invalid dictionary row or plaintext checksum")]
+    InvalidRow,
+    #[error("dictionary row exceeds the {max_bytes}-byte limit")]
+    RowTooLong { max_bytes: usize },
 }
 
-struct Row {
-    fingerprint: [u8; 16],
-    codes: Box<[u8]>,
-}
-
-/// In-memory dictionary for the `0x30` reference type. Each row is compressed
-/// separately using one immutable symbol table shared by the dictionary.
+/// In-memory dictionary for the `0x30` reference type. New dictionaries keep
+/// raw rows until enough distinct input is available to train a shared table.
 ///
-/// By default the first insertion supplies the training sample. For bulk
-/// ingestion, train on representative strings with [`Self::with_samples`].
+/// For bulk ingestion, train on representative strings with [`Self::with_samples`].
 #[derive(Default)]
 pub struct StringDictionary {
-    compressor: Option<Compressor>,
-    rows: HashMap<u64, Row>,
+    table: Option<SymbolTable>,
+    rows: HashMap<u64, Box<[u8]>>,
+    sample_bytes: usize,
 }
 
 impl StringDictionary {
     /// Train the shared FSST symbol table without inserting the sample strings.
     pub fn with_samples(samples: &[&str]) -> Self {
-        if samples.is_empty() {
+        if samples.iter().all(|s| s.is_empty()) {
             return Self::default();
         }
-        let corpus = samples.iter().map(|sample| sample.as_bytes()).collect();
+        let corpus: Vec<_> = samples.iter().map(|sample| sample.as_bytes()).collect();
         Self {
-            compressor: Some(Compressor::train(&corpus)),
-            rows: HashMap::new(),
+            table: Some(SymbolTable::train(&corpus)),
+            ..Self::default()
         }
     }
 
     /// Return an existing ID on repeated inserts, or intern the exact UTF-8 bytes.
     pub fn intern(&mut self, text: &str) -> Result<u64, DictionaryError> {
-        let mut fingerprint = [0; 16];
-        fingerprint.copy_from_slice(&blake3::hash(text.as_bytes()).as_bytes()[..16]);
-        self.intern_hashed(text, fingerprint)
+        self.intern_hashed(text, fingerprint(text))
     }
 
     fn intern_hashed(&mut self, text: &str, fingerprint: [u8; 16]) -> Result<u64, DictionaryError> {
-        let compressor = self
-            .compressor
-            .get_or_insert_with(|| Compressor::train(&vec![text.as_bytes()]));
-        let codes = compressor.compress(text.as_bytes());
-        let mut prefix = [0; 8];
-        prefix.copy_from_slice(&fingerprint[..8]);
-        let first = u64::from_be_bytes(prefix);
+        let first = first_id(fingerprint);
         let mut id = first;
-        loop {
-            match self.rows.entry(id) {
-                Entry::Vacant(slot) => {
-                    slot.insert(Row {
-                        fingerprint,
-                        codes: codes.into_boxed_slice(),
-                    });
-                    return Ok(id);
-                }
-                Entry::Occupied(slot) => {
-                    let row = slot.get();
-                    // A fixed FSST table gives a lossless, deterministic encoding.
-                    // Equal hashes alone cannot establish string equality.
-                    if row.fingerprint == fingerprint && row.codes.as_ref() == codes.as_slice() {
-                        return Ok(id);
-                    }
-                }
+        while let Some(bytes) = self.rows.get(&id) {
+            let row = DictionaryRow::parse(bytes)?;
+            if row.digest() == fingerprint && row.text(self.table.as_ref())? == text {
+                return Ok(id);
             }
             id = id.wrapping_add(1);
             if id == first {
                 return Err(DictionaryError::IdSpaceExhausted);
             }
         }
+        self.rows.insert(
+            id,
+            DictionaryRow::encode(text, fingerprint, self.table.as_ref(), isize::MAX as usize)?
+                .into_boxed_slice(),
+        );
+        if self.table.is_none() {
+            self.sample_bytes = self.sample_bytes.saturating_add(text.len());
+            if ready_to_train(self.rows.len(), self.sample_bytes) {
+                // Every populated row is raw until the first table is installed.
+                let samples: Vec<_> = self
+                    .rows
+                    .values()
+                    .map(|row| &row[format::ROW_HEADER_BYTES..])
+                    .collect();
+                self.table = Some(SymbolTable::train(&samples));
+            }
+        }
+        Ok(id)
     }
 
     /// Look up and decode exactly one row using its dictionary's symbol table.
     pub fn resolve(&self, id: u64) -> Result<String, DictionaryError> {
         let row = self.rows.get(&id).ok_or(DictionaryError::UnknownId(id))?;
-        let compressor = self
-            .compressor
-            .as_ref()
-            .ok_or(DictionaryError::UnknownId(id))?;
-        let bytes = compressor.decompressor().decompress(&row.codes);
-        String::from_utf8(bytes).map_err(|err| DictionaryError::InvalidUtf8(err.utf8_error()))
+        Ok(DictionaryRow::parse(row)?
+            .text(self.table.as_ref())?
+            .into_owned())
     }
 }
 
@@ -151,7 +152,11 @@ mod tests {
             .iter()
             .map(|v| dictionary.intern(v).unwrap())
             .collect();
-        let row_bytes: usize = dictionary.rows.values().map(|row| row.codes.len()).sum();
+        let row_bytes: usize = dictionary
+            .rows
+            .values()
+            .map(|row| row.len() - format::ROW_HEADER_BYTES)
+            .sum();
         assert!(row_bytes < values.iter().map(String::len).sum::<usize>());
         for n in 0..values.len() {
             let index = (73 * n) % values.len();

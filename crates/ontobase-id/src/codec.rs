@@ -127,8 +127,13 @@ impl EncodedValue {
             Ok(Self::tagged(SHORT, &payload))
         } else {
             let id = dictionary.intern(value)?;
-            Ok(Self::tagged(DICT, &id.to_be_bytes()))
+            Ok(Self::dict_ref(id))
         }
+    }
+
+    /// Reference a string previously interned in the current storage dictionary.
+    pub fn dict_ref(id: u64) -> Self {
+        Self::tagged(DICT, &id.to_be_bytes())
     }
 
     pub fn decode(&self, predicate_scale: Option<DecimalScale>) -> Result<Value<'_>, CodecError> {

@@ -30,6 +30,8 @@ pub enum Error {
     InvalidInput { field: &'static str, reason: String },
     #[error("{kind} not found: {key}")]
     NotFound { kind: &'static str, key: String },
+    #[error("POS index is disabled for predicate {predicate:?}")]
+    PosIndexDisabled { predicate: PredId },
     #[error("commit conflict: expected {expected:?}, found {actual:?}")]
     Conflict {
         expected: CommitEpoch,

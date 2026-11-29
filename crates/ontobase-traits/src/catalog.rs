@@ -69,6 +69,8 @@ pub struct SemanticSnapshot {
     pub branch: BranchName,
     pub commit: CommitEpoch,
     pub schema: SchemaEpoch,
+    /// Inclusive commit through which this immutable segment set represents the branch.
+    pub segment_checkpoint: CommitEpoch,
     pub segments: Arc<[SegmentId]>,
     pub lake: Option<LakeSnapshots>,
 }
@@ -87,6 +89,13 @@ pub struct BranchMeta {
 
 #[async_trait]
 pub trait CatalogControlPlane: Send + Sync {
+    /// Pin the branch head (None) or the latest manifest at or before an epoch.
+    /// Its segment set and checkpoint belong to the same transaction view.
+    async fn read_manifest(
+        &self,
+        branch: &BranchName,
+        at: Option<CommitEpoch>,
+    ) -> Result<SemanticSnapshot>;
     /// Return a schema at the branch head. A tenant mismatch must fail closed.
     fn current_tbox(&self, tenant: TenantId, branch: &BranchName) -> Result<Arc<ImmutableTBox>>;
     /// Publish all manifest references atomically if the expected head still matches.

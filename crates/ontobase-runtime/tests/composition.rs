@@ -25,6 +25,33 @@ impl StorageBackend for Storage {
         panic!("unexpected SPO scan in plugin dispatch test")
     }
 
+    async fn scan_pos(&self, range: PosRange, _: SnapshotView) -> Result<FactStream> {
+        Err(Error::PosIndexDisabled {
+            predicate: range.predicate,
+        })
+    }
+
+    async fn scan_osp(&self, _: OspRange, _: SnapshotView) -> Result<FactStream> {
+        panic!("unexpected OSP scan in plugin dispatch test")
+    }
+
+    async fn read_property(
+        &self,
+        _: PropsRef,
+        _: PredId,
+        _: SnapshotView,
+    ) -> Result<Option<Bytes>> {
+        panic!("unexpected property lookup in plugin dispatch test")
+    }
+
+    async fn intern_text(&self, _: &BranchName, _: &str) -> Result<u64> {
+        panic!("unexpected dictionary insertion in plugin dispatch test")
+    }
+
+    async fn resolve_text(&self, _: &BranchName, _: u64) -> Result<String> {
+        panic!("unexpected dictionary lookup in plugin dispatch test")
+    }
+
     async fn open_segment(&self, seg_id: SegmentId) -> Result<Arc<UnifiedSegment>> {
         Ok(Arc::new(UnifiedSegment {
             id: seg_id,
@@ -45,6 +72,13 @@ struct Catalog;
 
 #[async_trait]
 impl CatalogControlPlane for Catalog {
+    async fn read_manifest(
+        &self,
+        _: &BranchName,
+        _: Option<CommitEpoch>,
+    ) -> Result<SemanticSnapshot> {
+        panic!("unexpected manifest read in plugin dispatch test")
+    }
     fn current_tbox(&self, tenant: TenantId, branch: &BranchName) -> Result<Arc<ImmutableTBox>> {
         if tenant != branch.tenant {
             return Err(Error::PermissionDenied);

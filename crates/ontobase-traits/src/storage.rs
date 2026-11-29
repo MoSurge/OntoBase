@@ -1,4 +1,4 @@
-use std::{ops::Bound, pin::Pin, sync::Arc};
+use std::{collections::BTreeMap, ops::Bound, pin::Pin, sync::Arc};
 
 use futures_core::Stream;
 
@@ -65,8 +65,7 @@ pub struct FactRecord {
     pub object: EncodedValue,
     pub valid: ValidInterval,
     pub confidence: Confidence,
-    /// Backend-neutral reference to optional side properties.
-    pub props_ref: Option<u64>,
+    pub props_ref: Option<PropsRef>,
 }
 
 /// An IEEE 754 binary16 confidence score in the closed unit interval.
@@ -106,6 +105,20 @@ pub struct FactChange {
 #[derive(Debug, Clone, Default)]
 pub struct WriteBatch {
     pub changes: Vec<FactChange>,
+    /// Immutable property blocks to publish atomically with these changes.
+    pub properties: Vec<PropertyBlock>,
+}
+
+/// An immutable side-property block identifier scoped to a tenant and branch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(transparent)]
+pub struct PropsRef(pub u64);
+
+/// Opaque per-field payloads keyed by their 4-byte predicate ID.
+#[derive(Debug, Clone)]
+pub struct PropertyBlock {
+    pub id: PropsRef,
+    pub fields: BTreeMap<PredId, Bytes>,
 }
 
 #[derive(Debug, Clone)]
@@ -128,6 +141,24 @@ pub struct SpoRange {
     pub end: Bound<SpoKey>,
 }
 
+/// An ordered (object, subject) range within one indexed predicate and fact kind.
+#[derive(Debug, Clone)]
+pub struct PosRange {
+    pub kind: FactKind,
+    pub predicate: PredId,
+    pub start: Bound<(EncodedValue, NodeId)>,
+    pub end: Bound<(EncodedValue, NodeId)>,
+}
+
+/// An ordered (subject, predicate) range within one object and fact kind.
+#[derive(Debug, Clone)]
+pub struct OspRange {
+    pub kind: FactKind,
+    pub object: EncodedValue,
+    pub start: Bound<(NodeId, PredId)>,
+    pub end: Bound<(NodeId, PredId)>,
+}
+
 /// A visible fact version retains its original transaction time when read at a later snapshot.
 #[derive(Debug, Clone)]
 pub struct CommittedFact {
@@ -146,6 +177,7 @@ pub struct EdgeDelta {
     pub predicate: PredId,
     pub object: NodeId,
     pub handle: FactHandle,
+    pub valid: ValidInterval,
 }
 
 /// Net hot-edge additions and retractions pinned to exactly one read view.
@@ -160,6 +192,29 @@ pub trait StorageBackend: Send + Sync {
     /// Commit the entire batch atomically; a failed write leaves the head unchanged.
     async fn apply_batch(&self, batch: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch>;
     async fn scan_spo(&self, range: SpoRange, snapshot: SnapshotView) -> Result<FactStream>;
+    /// Returns `Error::PosIndexDisabled` if the predicate is outside the indexed set.
+    async fn scan_pos(&self, range: PosRange, snapshot: SnapshotView) -> Result<FactStream>;
+    async fn scan_osp(&self, range: OspRange, snapshot: SnapshotView) -> Result<FactStream>;
+    /// A missing or invisible block yields NotFound. A missing field in a visible block yields None.
+    async fn read_property(
+        &self,
+        reference: PropsRef,
+        field: PredId,
+        snapshot: SnapshotView,
+    ) -> Result<Option<Bytes>>;
+    /// Intern a UTF-8 value in this branch's durable 0x30 dictionary.
+    async fn intern_text(&self, branch: &BranchName, text: &str) -> Result<u64>;
+    /// Return one stable ID per input in order, including repeated inputs.
+    /// Backends may override this to commit atomically. The default can persist
+    /// a prefix if an individual insertion fails.
+    async fn intern_texts(&self, branch: &BranchName, texts: &[&str]) -> Result<Vec<u64>> {
+        let mut ids = Vec::with_capacity(texts.len());
+        for &text in texts {
+            ids.push(self.intern_text(branch, text).await?);
+        }
+        Ok(ids)
+    }
+    async fn resolve_text(&self, branch: &BranchName, id: u64) -> Result<String>;
     async fn open_segment(&self, seg_id: SegmentId) -> Result<Arc<UnifiedSegment>>;
     /// Capture unflushed graph changes for the same snapshot used to read immutable segments.
     async fn l0_delta_overlay(&self, snapshot: SnapshotView) -> Result<Arc<DeltaAdjacencyView>>;

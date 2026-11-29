@@ -42,6 +42,11 @@ confidence-threshold = 0.8
 multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"
+# Fjall uses dashmap (hashbrown 0.14) and lsm-tree/quick_cache (0.16).
+# Only this exact duplicate is tolerated; advisories, licenses and sources still apply.
+skip = [
+    { crate = "hashbrown@0.14.5", reason = "Fjall 3.1.13 needs dashmap and quick_cache with disjoint hashbrown requirements" },
+]
 deny = [
     # Explicitly block C++ FFI vector black-box per ADR-004
     { name = "usearch", reason = "Banned per ADR-004: use pure-Rust ACORN-1 + Extended RaBitQ kernel" },

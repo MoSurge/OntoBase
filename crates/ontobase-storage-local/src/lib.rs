@@ -1,0 +1,317 @@
+//! Fjall-backed bitemporal storage for the open-source runtime.
+#![forbid(unsafe_code)]
+
+mod catalog;
+mod dictionary;
+mod index;
+mod manifest;
+mod overlay;
+mod props;
+mod record;
+#[cfg(test)]
+mod recovery_tests;
+mod storage;
+#[cfg(test)]
+#[path = "../tests/common/mod.rs"]
+mod test_common;
+
+use std::{
+    collections::{BTreeSet, HashMap},
+    path::Path,
+    sync::{Arc, Mutex, MutexGuard},
+};
+
+use arc_swap::ArcSwap;
+use fjall::{Database, Keyspace, KeyspaceCreateOptions, OwnedWriteBatch as Batch, PersistMode};
+use ontobase_traits::*;
+
+use crate::{dictionary::DictionaryStore, index::Indexes, overlay::Overlay};
+
+fn invalid(field: &'static str, reason: impl Into<String>) -> Error {
+    Error::InvalidInput {
+        field,
+        reason: reason.into(),
+    }
+}
+fn backend(
+    operation: &'static str,
+    source: impl std::error::Error + Send + Sync + 'static,
+) -> Error {
+    Error::Backend {
+        operation,
+        source: Box::new(source),
+    }
+}
+fn corrupt(reason: impl Into<String>) -> Error {
+    backend(
+        "decode local storage",
+        std::io::Error::new(std::io::ErrorKind::InvalidData, reason.into()),
+    )
+}
+fn missing(kind: &'static str, key: impl Into<String>) -> Error {
+    Error::NotFound {
+        kind,
+        key: key.into(),
+    }
+}
+
+#[derive(Default)]
+struct Clock {
+    epoch: u64,
+    branch_id: u64,
+}
+struct Branch {
+    scope: [u8; 10],
+    published: ArcSwap<Published>,
+}
+struct Published {
+    state: SemanticSnapshot,
+    overlay: Arc<Overlay>,
+}
+
+/// Atomic WAL commits are serialized. Readers pin a published manifest and
+/// access only immutable fact versions at or below its transaction epoch.
+pub struct LocalStorage {
+    db: Database,
+    indexes: Indexes,
+    properties: Keyspace,
+    dictionary: DictionaryStore,
+    names: Keyspace,
+    history: Keyspace,
+    schemas: Keyspace,
+    segments: Keyspace,
+    pos: BTreeSet<PredId>,
+    branches: ArcSwap<HashMap<BranchName, Arc<Branch>>>,
+    writer: Mutex<Clock>,
+}
+
+impl LocalStorage {
+    /// On reopen the supplied POS predicate set must match the durable set.
+    pub fn open(
+        path: impl AsRef<Path>,
+        pos_predicates: impl IntoIterator<Item = PredId>,
+    ) -> Result<Self> {
+        let path = path.as_ref();
+        let db = Database::builder(path)
+            .open()
+            .map_err(|e| backend("open local storage", e))?;
+        let partition = |name: &str| {
+            db.keyspace(name, KeyspaceCreateOptions::default)
+                .map_err(|e| backend("open keyspace", e))
+        };
+        let meta = partition("settings")?;
+        let pos: BTreeSet<PredId> = pos_predicates.into_iter().collect();
+        if pos.len() > (u32::MAX as usize - 1) / 4 {
+            return Err(invalid(
+                "pos_predicates",
+                "configuration exceeds the on-disk size limit",
+            ));
+        }
+        let mut config = vec![1]; // physical format version, followed by sorted 4B PredIds
+        for p in &pos {
+            config.extend(p.to_be_bytes());
+        }
+        match meta
+            .get("format-pos")
+            .map_err(|e| backend("read POS configuration", e))?
+        {
+            Some(stored) if stored.as_ref() != config => {
+                return Err(invalid(
+                    "pos_predicates",
+                    "configuration differs from the durable index definition",
+                ));
+            }
+            None => {
+                let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
+                batch.insert(&meta, "format-pos", config);
+                persist(batch)?;
+            }
+            _ => {}
+        }
+        let indexes = Indexes::open(&db)?;
+        let names = partition("branches")?;
+        let history = partition("manifests")?;
+        let dictionary = DictionaryStore::new(partition("dictionary")?);
+        let mut branches = HashMap::new();
+        let mut clock = Clock::default();
+        for entry in names.iter() {
+            let (key, value) = entry
+                .into_inner()
+                .map_err(|e| backend("recover branch", e))?;
+            let (t, n) = key
+                .split_at_checked(2)
+                .ok_or_else(|| corrupt("invalid branch key"))?;
+            let tenant = TenantId(u16::from_be_bytes(
+                t.try_into().map_err(|_| corrupt("invalid tenant"))?,
+            ));
+            let name = std::str::from_utf8(n).map_err(|_| corrupt("invalid branch name"))?;
+            let id = u64::from_be_bytes(
+                value
+                    .as_ref()
+                    .try_into()
+                    .map_err(|_| corrupt("invalid branch ID"))?,
+            );
+            let branch = BranchName {
+                tenant,
+                name: name.into(),
+            };
+            let scope = scope(tenant, id);
+            let state = manifest::at(&history, &scope, &branch, CommitEpoch(u64::MAX))?;
+            dictionary.validate(&scope)?;
+            let overlay = Overlay::recover(
+                &indexes,
+                &db.snapshot(),
+                &scope,
+                state.segment_checkpoint,
+                state.commit,
+            )?;
+            clock.epoch = clock.epoch.max(state.commit.0);
+            clock.branch_id = clock.branch_id.max(id);
+            branches.insert(branch, Arc::new(Branch::new(scope, state, overlay)));
+        }
+        Ok(Self {
+            properties: partition("properties")?,
+            schemas: partition("schemas")?,
+            segments: partition("segments")?,
+            db,
+            indexes,
+            names,
+            history,
+            dictionary,
+            pos,
+            branches: ArcSwap::from_pointee(branches),
+            writer: Mutex::new(clock),
+        })
+    }
+
+    fn writer(&self) -> Result<MutexGuard<'_, Clock>> {
+        self.writer
+            .lock()
+            .map_err(|_| corrupt("local writer lock poisoned"))
+    }
+    fn batch(&self) -> Batch {
+        self.db.batch().durability(Some(PersistMode::SyncAll))
+    }
+    fn branch(&self, name: &BranchName) -> Result<Arc<Branch>> {
+        self.branches
+            .load()
+            .get(name)
+            .cloned()
+            .ok_or_else(|| missing("branch", name.name.to_string()))
+    }
+    fn pin(&self, name: &BranchName, commit: CommitEpoch) -> Result<(Arc<Branch>, Arc<Published>)> {
+        let branch = self.branch(name)?;
+        let published = branch.published.load_full();
+        if commit > published.state.commit {
+            return Err(invalid("commit", "snapshot exceeds the branch head"));
+        }
+        Ok((branch, published))
+    }
+    fn stage_manifest(
+        &self,
+        batch: &mut Batch,
+        scope: &[u8; 10],
+        state: &SemanticSnapshot,
+    ) -> Result<()> {
+        let value = manifest::encode(state)?;
+        check_value_size("manifest", value.len())?;
+        batch.insert(
+            &self.history,
+            manifest::history_key(scope, state.commit),
+            value,
+        );
+        Ok(())
+    }
+
+    /// Bootstrap the tenant's main branch at epoch zero. Repeated calls return its existing name.
+    pub fn ensure_main(&self, tenant: TenantId) -> Result<BranchName> {
+        let branch = BranchName {
+            tenant,
+            name: "main".into(),
+        };
+        let mut clock = self.writer()?;
+        if !self.branches.load().contains_key(&branch) {
+            let id = clock
+                .branch_id
+                .checked_add(1)
+                .ok_or_else(|| invalid("branch", "ID exhausted"))?;
+            let scope = scope(tenant, id);
+            let state = SemanticSnapshot {
+                branch: branch.clone(),
+                commit: CommitEpoch(0),
+                schema: SchemaEpoch(0),
+                segment_checkpoint: CommitEpoch(0),
+                segments: Arc::from([]),
+                lake: None,
+            };
+            let mut batch = self.batch();
+            self.stage_manifest(&mut batch, &scope, &state)?;
+            self.publish_branch(
+                batch,
+                id,
+                Branch::new(scope, state, Overlay::new(CommitEpoch(0))),
+                &mut clock,
+            )?;
+        }
+        Ok(branch)
+    }
+
+    fn publish_branch(
+        &self,
+        mut batch: Batch,
+        id: u64,
+        branch: Branch,
+        clock: &mut Clock,
+    ) -> Result<()> {
+        let name = branch.published.load().state.branch.clone();
+        let key = [name.tenant.0.to_be_bytes().as_slice(), name.name.as_bytes()].concat();
+        batch.insert(&self.names, key, id.to_be_bytes().as_slice());
+        persist(batch)?;
+        clock.branch_id = id;
+        let mut updated = (**self.branches.load()).clone();
+        updated.insert(name, Arc::new(branch));
+        self.branches.store(Arc::new(updated));
+        Ok(())
+    }
+
+    /// Persist the first FSST symbol table using an explicitly supplied corpus.
+    pub fn train_dictionary(&self, name: &BranchName, samples: &[&str]) -> Result<()> {
+        let _guard = self.writer()?;
+        self.dictionary
+            .train(&self.db, &self.branch(name)?.scope, samples)
+    }
+}
+
+impl Branch {
+    fn new(scope: [u8; 10], state: SemanticSnapshot, overlay: Overlay) -> Self {
+        Self {
+            scope,
+            published: ArcSwap::from_pointee(Published {
+                state,
+                overlay: Arc::new(overlay),
+            }),
+        }
+    }
+}
+
+fn scope(tenant: TenantId, id: u64) -> [u8; 10] {
+    let mut scope = [0; 10];
+    scope[..2].copy_from_slice(&tenant.0.to_be_bytes());
+    scope[2..].copy_from_slice(&id.to_be_bytes());
+    scope
+}
+fn persist(batch: Batch) -> Result<()> {
+    batch.commit().map_err(|e| backend("sync WAL batch", e))
+}
+fn check_value_size(field: &'static str, size: usize) -> Result<()> {
+    u32::try_from(size)
+        .map(|_| ())
+        .map_err(|_| invalid(field, "exceeds the on-disk value size limit"))
+}
+fn check_head(expected: CommitEpoch, actual: CommitEpoch) -> Result<()> {
+    if expected != actual {
+        Err(Error::Conflict { expected, actual })
+    } else {
+        Ok(())
+    }
+}
