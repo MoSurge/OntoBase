@@ -88,7 +88,7 @@ flowchart TB
 | **列存与开放表格式** | Vortex / Iceberg v3 | `vortex`, `iceberg-rust`, `parquet` (Variant) | 2 套物理格式收束；特征集聚簇 + `Variant` 零 DDL 自动列裂变 + 语义快照清单 |
 | **语义与图查询标准** | ISO GQL / SQL:PGQ / Oxigraph | `sqlparser-rs`, 自研 GQL/PGQ 前端, `oxrdf`/`spargebra`(P2) | 将 SQL:PGQ / ISO GQL / MCP 与 SPARQL 1.2 编译至同一套 DataFusion + Free Join 代数引擎 |
 | **双层查询优化器** | Cascades / egglog | `egglog` (预算受限 OLAP), 自研 Plan Cache | OLTP 亚毫秒快路径 + OLAP 预算受限等价饱和消除 Phase-Ordering |
-| **混合增量语义推理** | Feldera (DBSP) / RDFox (FBF) / Scallop | `dbsp` (无环) + 自研 `FBF` (带环) | Tarjan SCC 分层调度、彻底消除带环幽灵环、可逆证明袋与 Top-$k$ WMC 精确溯源 |
+| **混合增量语义推理** | Feldera (DBSP) / RDFox (FBF) / Scallop | 自研 DBSP 语义增量电路（无环）+ 自研 FBF（带环） | Tarjan SCC 分层调度、彻底消除带环幽灵环、可逆证明袋与 Top-$k$ WMC 精确溯源 |
 | **纯 Rust 神经符号检索** | Extended RaBitQ / ACORN / MUVERA | 纯 Rust 自研图索引内核 + `tantivy` + `ort` | 原位织入 ACORN-1 穿透游走、1–9 bit RaBitQ、ColBERT/ColPali MUVERA 与 MRL |
 | **AI Agent 记忆与抽取** | HippoRAG 2 / G-Retriever / Graphiti / XGrammar | CSR 原生 PPR & PCST、Schema→EBNF 导出器 | `TBox/SHACL` 编译至受限解码语法、双时态三层记忆巩固衰减、Token 预算最优子图 |
 | **行动沙箱与可观测** | Wasmtime / OpenTelemetry | `wasmtime`, `opentelemetry`, `prometheus` | 确定性 Wasm 沙箱、不可绕过的污点升级安全门禁与语义级可观测指标 |

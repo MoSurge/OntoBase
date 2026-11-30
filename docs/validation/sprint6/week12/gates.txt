@@ -1,0 +1,402 @@
+OntoBase Sprint 6 / week 12 local gates
+Windows x64 MSVC
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+cargo 1.90.0 (840b83a10 2025-07-30)
+cargo-deny 0.22.2
+Workspace: 175 passed, 0 failed, 7 ignored
+
+cargo fmt --all -- --check
+exit code: 0
+
+cargo clippy --workspace --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Checking ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.92s
+exit code: 0
+
+cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit code: 0
+
+cargo test --workspace
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.75s
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-id/610d0209ba630cdd\out\ontobase_id-610d0209ba630cdd.exe)
+
+running 12 tests
+test tests::float_bytes_and_canonical_nan_order ... ok
+test tests::malformed_or_noncanonical_slots_are_rejected ... ok
+test dictionary::tests::truncated_and_full_hash_collisions_preserve_each_value ... ok
+test dictionary::format::tests::malformed_table_and_invalid_codes_return_errors ... ok
+test tests::decimal_bytes_are_exact_scaled_coefficients ... ok
+test tests::scalar_bytes_at_signed_boundaries ... ok
+test tests::empty_training_samples_accept_empty_and_nul_values ... ok
+test dictionary::tests::blake3_reference_and_embedded_nuls_round_trip ... ok
+test tests::text_chooses_fixed_inline_slot_or_dictionary ... ok
+test tests::routed_ids_and_predicates_have_fixed_bytes ... ok
+test dictionary::tests::trained_table_compresses_shared_prefixes_and_decodes_in_arbitrary_order ... ok
+test dictionary::format::tests::row_size_limit_includes_header_and_fsst_escapes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\key_order.rs (target/sprint5/verify-compiler\debug\build\ontobase-id/555ecbfe92270464\out\key_order-555ecbfe92270464.exe)
+
+running 6 tests
+test routed_id_parts_and_predicate_width ... ok
+test signed_int_and_timestamp_order ... ok
+test decimal_order_and_roundtrip ... ok
+test floating_order_including_zeros_and_nan_payloads ... ok
+test short_string_order_and_roundtrip ... ok
+test one_million_seeded_physical_key_comparisons ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-metamodel/9e505a7b505a8274\out\ontobase_metamodel-9e505a7b505a8274.exe)
+
+running 2 tests
+test hierarchy::tests::limits_and_unknown_endpoints_fail_closed ... ok
+test hierarchy::tests::scc_intervals_and_cross_labels_match_transitive_closure ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\ontology.rs (target/sprint5/verify-compiler\debug\build\ontobase-metamodel/4a61de90145218d8\out\ontology-4a61de90145218d8.exe)
+
+running 3 tests
+test taxonomy_and_extraction_contract_survive_a_six_part_round_trip ... ok
+test week12_same_as_omission_preserves_v1_bytes_and_role_must_be_an_object_property ... ok
+test invalid_references_and_unrepresentable_patterns_are_diagnostic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-reasoner/9bffbe42b37a48d3\out\ontobase_reasoner-9bffbe42b37a48d3.exe)
+
+running 45 tests
+test engine::equivalence::tests::week12_identity_definitions_require_an_existing_equivalence_path ... ok
+test engine::tests::acyclic_join_counts_simultaneous_deltas_and_alternate_intermediates ... ok
+test engine::equivalence::tests::week12_same_batch_bridge_and_retracted_derived_anchor_never_ground_a_join ... ok
+test engine::equivalence::tests::week12_fused_member_replacement_retraction_and_historical_view ... ok
+test engine::tests::conflict_cases::conflict_diagnostics_hidden_same_as_is_observationally_invisible ... ok
+test engine::tests::conflict_cases::conflict_aliased_subjects_require_the_connecting_path_in_diagnostics ... ok
+test engine::tests::conflict_cases::conflict_disjoint_l1_and_derived_claim_suppresses_only_its_witness ... ok
+test engine::tests::a_and_a_times_b_are_distinct_counted_monomials ... ok
+test engine::equivalence::tests::week12_single_atom_constants_and_repeated_variables_require_the_actual_bridge ... ok
+test engine::tests::conflict_cases::conflict_confidence_diagnostics_compare_only_authorized_groundings ... ok
+test program::tests::compiler_rejects_unbound_head_unknown_predicate_and_budget_exhaustion ... ok
+test program::tests::class_ordinals_domain_range_and_inverse_projection_are_lossless ... ok
+test engine::equivalence::tests::week12_cross_entity_rule_witness_requires_authorized_bridges_and_retracts ... ok
+test engine::arrangement::tests::path_copy_matches_ordered_map_including_rotations_and_removals ... ok
+test engine::equivalence::tests::week12_same_as_threshold_bridge_temporal_split_and_redundancy ... ok
+test program::tests::inferred_subproperty_dependency_closes_the_mutual_scc_before_its_consumer ... ok
+test engine::tests::ql_alone_never_allocates_materialized_alias_rows ... ok
+test engine::tests::rule_factors_keep_identity_program_compatible_and_cost_independent_of_confidence ... ok
+test program::tests::rewrite_stops_before_the_next_candidate_on_budget_exhaustion ... ok
+test engine::tests::exact_temporal_witnesses_survive_metadata_replacement_without_absorption ... ok
+test engine::equivalence::tests::week12_same_as_authorized_alternate_paths_taint_and_hidden_member_in_both_tiers ... ok
+test program::tests::subclass_subproperty_and_inverse_deltas_drive_recursive_rules_and_retract ... ok
+test sandbox::tests::week12_bound_join_reaches_alias_only_through_authorized_bridge ... ok
+test engine::tests::strong_and_weak_roots_are_reversible_without_loop_carried_scores ... ok
+test engine::tests::conflict_cases::conflict_quarantine_restores_exact_bags_after_shorten_and_retract ... ok
+test engine::tests::conflict_cases::conflict_functional_temporal_same_as_and_namespace_preference_ties ... ok
+test sandbox::tests::week12_budget_counts_both_worlds_and_diagnostics_in_one_request ... ok
+test semiring::tests::binary16_chains_are_exact_at_depth_128 ... ok
+test sandbox::tests::week12_sandbox_outcome_and_navigation_ignore_hidden_competitor_and_bridge ... ok
+test sandbox::tests::week12_disjoint_classes_follow_hypothetical_subject_bridge_in_both_directions ... ok
+test sandbox::tests::week12_shacl_forged_handle_timeout_and_cancel_drop_request_without_persistence ... ok
+test semiring::tests::wire_words_and_order_cover_wide_integers ... ok
+test wmc::tests::shared_events_are_counted_once_even_when_proofs_repeat ... ok
+test wmc::tests::depth_budget_applies_to_the_compiled_diagram_and_128_factors_stay_exact ... ok
+test sandbox::tests::week12_conflict_delta_follows_equality_targets_and_moved_rule_head ... ok
+test sandbox::tests::week12_recursive_magic_opposite_overlays_only_visit_bound_component ... ok
+test semiring::tests::all_three_semirings_distribute_and_reassociate ... ok
+test semiring::tests::compare_and_add_match_independent_u128_alignment ... ok
+test wmc::tests::compiled_lineage_agrees_with_enumeration_for_every_boolean_world ... ok
+test engine::tests::disconnected_work_is_independent_of_unrelated_rule_component ... ok
+test engine::equivalence::tests::week12_same_as_temporal_components_match_independent_transitive_closure ... ok
+test engine::tests::conflict_cases::conflict_cyclic_alternatives_match_independent_temporal_oracle ... ok
+test program::tests::l1_reads_a_schema_zero_branch_without_a_registered_ontology ... ok
+test session::materialization::tests::explicit_ids_displace_inference_atomically_and_replay_preserves_historical_ids ... ok
+test program::tests::l1_query_reads_pos_and_spo_at_pinned_epoch_without_materialising ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests\differential.rs (target/sprint5/verify-compiler\debug\build\ontobase-reasoner/93c8fb78ae177268\out\differential-93c8fb78ae177268.exe)
+
+running 3 tests
+test differential_100k_edits ... ignored, release acceptance: 100,000 verified non-no-op temporal edits
+test cross_ownership ... ok
+test high_cycle_density ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.48s
+
+     Running tests\explanation_limits.rs (target/sprint5/verify-compiler\debug\build\ontobase-reasoner/9fa0db0555a4b267\out\explanation_limits-9fa0db0555a4b267.exe)
+
+running 1 test
+test public_explain_exactly_handles_depth_128_and_rejects_129_on_a_two_mib_stack ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\l1_recursive_session.rs (target/sprint5/verify-compiler\debug\build\ontobase-reasoner/9640c85b675bc5d7\out\l1_recursive_session-9640c85b675bc5d7.exe)
+
+running 2 tests
+test memory::retry_after_first_publication_failure_reconstructs_the_complete_batch ... ok
+test physical_subclass_subproperty_and_inverse_changes_activate_and_retract_a_recursive_scc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests\provenance_differential.rs (target/sprint5/verify-compiler\debug\build\ontobase-reasoner/e907a92f77029537\out\provenance_differential-e907a92f77029537.exe)
+
+running 4 tests
+test provenance_100k_edits ... ignored, release: 100,000 real edits, all exact confidence scores, policy bags & visible proofs
+test strong_root_falls_back_at_every_vertex_of_a_240_edge_recursive_component ... ok
+test mutual_ownership_metadata_and_permissions ... ok
+test dense_cycles_metadata_and_permissions ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 21.68s
+
+     Running tests\session_security.rs (target/sprint5/verify-compiler\debug\build\ontobase-reasoner/c35177e4e8a717c0\out\session_security-c35177e4e8a717c0.exe)
+
+running 10 tests
+test week12::week12_public_entry_times_out_pending_security_and_drops_cancelled_requests ... ok
+test week12::week12_namespace_policy_is_bound_to_the_checkpoint_on_reopen ... ok
+test week12::week12_conflict_alias_overlay_and_recovery_share_one_source_epoch ... ok
+test candidate_indices_stay_bound_to_physical_slots_when_two_handles_compare_equal ... ok
+test authorized_explain_weights_a_shared_stated_event_once_and_distinguishes_truncation ... ok
+test exhausted_rule_leaves_prior_watermark_and_schema_and_rule_mismatch_fail_closed ... ok
+test public_scores_lineage_and_threshold_are_isolated_across_history_and_restart ... ok
+test runtime_uses_injected_security_and_scored_program_survives_restart ... ok
+test permissions_follow_complete_alternative_proofs_at_the_pinned_commit_after_restart ... ok
+test checkpoint_v1::sprint5_checkpoint_replays_metadata_only_changes_with_original_inferred_ids ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-runtime/f69c631332baa661\out\ontobase_runtime-f69c631332baa661.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\composition.rs (target/sprint5/verify-compiler\debug\build\ontobase-runtime/74e49853b8cd1232\out\composition-74e49853b8cd1232.exe)
+
+running 4 tests
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-segment/14782a70f6b6e3b9\out\ontobase_segment-14782a70f6b6e3b9.exe)
+
+running 26 tests
+test tests::writer_rejects_ambiguous_edges_foreign_tenants_and_duplicate_nodes ... ok
+test tests::aligned_directory_is_checked_without_reading_modality_payloads ... ok
+test tests::directory_rejects_invalid_capability_combinations_offsets_and_duplicates ... ok
+test tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint ... ok
+test tests::self_consistent_hashes_cannot_hide_invalid_cross_codes_rows_or_identity ... ok
+test text::tests::mounted_files_retain_original_slice_address_and_owner ... ok
+test tests::deterministic_bidirectional_csr_preserves_order_degree_and_full_edge_metadata ... ok
+test tests::manifest_requires_matching_cross_segment_projections_and_node_liveness ... ok
+test vector::compatibility::open_and_query_original_fixed_degree_multifield_segment ... ok
+test vector::tests::recall_tests::filtered_recall_1m_1024d ... ignored, release acceptance, four physical OSEG shards and one million vectors
+test vector::tests::recall_tests::filtered_recall_250k_1024d ... ignored, development check on one 250k OSEG using release acceptance thresholds
+test vector::tests::multiple_fields_historical_rows_exact_mask_and_structural_validation ... ok
+test vector::routing::tests::routing_trailer_checks_lengths_scale_and_permutation ... ok
+test vector::search::tests::disconnected_mask_uses_bounded_restarts ... ok
+test vector::search::tests::partial_routing_still_returns_k_distinct_rows_under_tight_budgets ... ok
+test vector::search::tests::beam_converges_before_the_visit_limit_on_both_graph_routes ... ok
+test text::tests::empty_index_preserves_empty_visible_corpus ... ok
+test tests::optional_groups_round_trip_share_the_original_bytes_and_retain_owners ... ok
+test text::tests::document_bindings_reject_mismatched_uuid_source_or_ordinal ... ok
+test text::tests::visible_cold_postings_and_hot_text_share_bm25_statistics ... ok
+test vector::navigation::tests::graph_retains_near_neighbors_and_short_multiscale_paths ... ok
+test vector::tests::quantized_distances_agree_bit_for_bit_for_four_code_widths_and_tail_lanes ... ok
+test vector::tests::selectivity_counts_distinct_visible_nodes_in_the_segment ... ok
+test vector::tests::acorn_crosses_an_invisible_bridge_and_honors_work_limits ... ok
+test vector::tests::recall_tests::uniform_unclustered_vectors_obey_sparse_masks_and_search_budgets ... ok
+test vector::tests::recall_tests::filtered_recall_10k_128d ... ok
+
+test result: ok. 24 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 23.08s
+
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/e7ecbe31a8828d29\out\ontobase_storage_local-e7ecbe31a8828d29.exe)
+
+running 21 tests
+test index::tests::valid_start_descends_across_the_signed_domain ... ok
+test props::tests::truncated_directory_or_out_of_range_field_returns_an_error ... ok
+test props::tests::directory_is_sorted_big_endian_and_keeps_empty_fields ... ok
+test dictionary::tests::warm_resolves_use_the_scope_table_and_still_verify_each_row ... ok
+test recovery_tests::wal_writer_subprocess ... ok
+test dictionary::tests::invalid_stored_row_rolls_back_the_whole_batch ... ok
+test dictionary::tests::dictionary_promotes_on_bytes_and_explicit_bulk_training ... ok
+test dictionary::tests::dictionary_rejects_corrupted_manifest_and_row ... ok
+test storage::retry_tests::retry_only_head_races_and_stop_at_configured_bound ... ok
+test dictionary::tests::cold_validation_and_first_fork_lookup_share_the_verified_table ... ok
+test dictionary::tests::one_batch_promotes_once_and_preserves_positions_across_restart ... ok
+test dictionary::tests::dictionary_retains_probed_ids_through_promotion_and_restart ... ok
+test dictionary::tests::dictionary_restores_fsst_trained_on_repeated_and_trailing_nuls ... ok
+test dictionary::tests::dictionary_cold_restart_restores_raw_and_fsst_without_retraining ... ok
+test reasoning_tests::imported_and_legacy_source_gaps_fail_closed_while_certified_compaction_replays ... ok
+test reasoning_tests::journal_and_entailed_history_survive_fork_gaps_shortening_retraction_and_reopen ... ok
+test reasoning_tests::racing_inference_cas_exposes_one_complete_publication_per_reader ... ok
+test reasoning_tests::pre_sprint5_hot_branches_certify_from_retained_manifest_history ... ok
+test recovery_tests::orphan_after_segment_rename_is_reusable_without_publishing_a_partial_manifest ... ok
+test reasoning_tests::crash_at_entailed_publication_exposes_all_or_none ... ok
+test recovery_tests::wal_crash_restart_before_and_after_sync_recovers_atomic_head_indexes_props_and_l0 ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+
+     Running tests\bitemporal.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/7d6d846ca2dd473a\out\bitemporal-7d6d846ca2dd473a.exe)
+
+running 5 tests
+test streaming_scan_keeps_its_snapshot_and_one_version_per_group ... ok
+test bitemporal_all_indexes_choose_latest_visible_version_per_valid_start ... ok
+test secondary_tuple_bounds_exclude_all_versions_of_an_endpoint ... ok
+test tenant_and_branch_isolation_in_all_indexes ... ok
+test repeated_interval_in_one_batch_keeps_last_change_after_restart ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests\catalog.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/59abf4a28a0162a7\out\catalog-59abf4a28a0162a7.exe)
+
+running 2 tests
+test catalog_fork_copies_dictionary_and_rejects_unpublished_references ... ok
+test catalog_recovers_schema_branch_head_and_immutable_segment ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests\compaction.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/5a6af4ea72d7f8ea\out\compaction-5a6af4ea72d7f8ea.exe)
+
+running 5 tests
+test imported_graph_without_hot_facts_survives_layout_bootstrap ... ok
+test external_manifest_cannot_publish_nine_verified_local_segments ... ok
+test rewrite_both_edge_owners_and_reuse_unopened_files_across_restart ... ok
+test level_promotion_bounds_live_manifest_and_branch_forks_keep_history ... ok
+test only_v1_journal_gaps_migrate_and_retractions_survive_the_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+
+     Running tests\local_graph.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/739449ba6bd41be1\out\local_graph-739449ba6bd41be1.exe)
+
+running 9 tests
+test hundred_thousand_concurrent_graph_mutations ... ignored, 100,000 concurrent graph mutations; run explicitly in release mode
+test only_the_winner_of_a_concurrent_head_check_publishes_edges ... ok
+test authorization_checks_both_endpoints_and_fact_tags_across_sealed_and_hot_edges ... ok
+test hot_insert_then_retract_keeps_the_earlier_view ... ok
+test manifest_rejects_an_orphaned_cross_segment_edge_before_advancing_head ... ok
+test shortening_a_sealed_interval_masks_its_old_edge_and_survives_reopen ... ok
+test cross_segment_in_out_and_l0_match_spo_across_time_and_reopen ... ok
+test ten_thousand_concurrent_mutations_leave_no_ghost_edges ... ok
+test directory_lock_waits_for_the_last_fact_stream ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running tests\multimodal.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/741151b8f6483c74\out\multimodal-741151b8f6483c74.exe)
+
+running 3 tests
+test hundred_thousand_concurrent_multimodal_mutations ... ignored, 100k local release acceptance
+test independent_field_replacement_deletion_revival_and_permissions ... ok
+test ten_thousand_concurrent_multimodal_mutations ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.77s
+
+     Running tests\properties.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/061c7b71888ace21\out\properties-061c7b71888ace21.exe)
+
+running 1 test
+test immutable_side_blocks_publish_atomically_and_respect_snapshot_and_tenant ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+     Running tests\search_fields.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/22875bf41e2749d6\out\search_fields-22875bf41e2749d6.exe)
+
+running 5 tests
+test direct_vector_work_limits_each_segment_and_l0_independently ... ok
+test hybrid_manifests_reject_shared_owners_at_publication_and_injected_catalog_read ... ok
+test field_search_isolates_model_predicate_tenant_and_fork_with_shared_node_ids ... ok
+test incompatible_vector_format_rejects_the_entire_write_after_fork_and_restart ... ok
+test shortening_a_live_field_preserves_half_open_intervals_and_transaction_history ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+     Running tests\segment_files.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/3b26c789afb06a94\out\segment_files-3b26c789afb06a94.exe)
+
+running 3 tests
+test open_large_segment_after_database_restart ... ignored, large OSEG cold-open measurement; run locally in release mode
+test immutable_file_checks_directory_on_open_and_payload_at_verify ... ok
+test first_open_after_restart_reads_only_metadata_and_rejects_foreign_tenant ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests\shacl.rs (target/sprint5/verify-compiler\debug\build\ontobase-storage-local/f742f57a31356cf1\out\shacl-f742f57a31356cf1.exe)
+
+running 6 tests
+test shortening_a_value_type_revalidates_the_focus_reached_by_the_path ... ok
+test concurrent_writers_revalidate_max_count_at_the_winning_head ... ok
+test validation_reopens_schema_and_checks_connected_candidate_changes_atomically ... ok
+test cardinality_counts_inline_and_dictionary_encodings_of_one_text_once ... ok
+test incremental_inverse_path_and_temporal_cardinality_match_full_oracle ... ok
+test inverse_paths_join_short_text_aliases_and_revalidate_on_retraction ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+
+     Running unittests src\lib.rs (target/sprint5/verify-compiler\debug\build\ontobase-traits/391b64848662956a\out\ontobase_traits-391b64848662956a.exe)
+
+running 4 tests
+test security::tests::untrusted_premise_survives_trusted_context_and_requires_approval ... ok
+test storage::tests::confidence_accepts_only_unit_binary16_scores ... ok
+test security::tests::mandatory_floor_preserves_denial_and_prior_approval_requirements ... ok
+test storage::tests::validity_can_be_open_but_must_have_positive_duration ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_id
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_metamodel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_reasoner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_segment
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_storage_local
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_traits
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit code: 0
+
+cargo +1.90.0 build --workspace
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 39.76s
+exit code: 0

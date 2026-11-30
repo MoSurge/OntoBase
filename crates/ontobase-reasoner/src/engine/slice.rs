@@ -2,6 +2,7 @@ use super::{
     EngineError, Token, Work,
     arrangement::{Map, Set},
     index::{Index, Join, Witness},
+    provenance::Annotations,
 };
 use crate::program::{Program, Stratum, Triple};
 use std::{
@@ -12,9 +13,12 @@ use std::{
 #[derive(Clone, Default)]
 pub(super) struct Slice {
     index: Index,
-    live: Set<Triple>,
+    pub(super) live: Set<Triple>,
+    pub(super) sources: Set<super::Source>,
+    pub(super) quarantine: Option<Arc<super::conflicts::Quarantine>>,
     pub supports: Map<Triple, Set<Arc<Witness>>>,
-    users: Map<Token, Set<Arc<Witness>>>,
+    pub(super) users: Map<Token, Set<Arc<Witness>>>,
+    pub(super) annotations: Annotations,
     // A Z-set projection exists only for heads defined by acyclic strata.
     weights: Map<Triple, i64>,
 }
@@ -31,6 +35,9 @@ fn rewrite(
 }
 
 impl Slice {
+    pub(super) fn effective(&self) -> &Self {
+        self.quarantine.as_ref().map_or(self, |q| &q.effective)
+    }
     #[cfg(test)]
     pub(super) fn weight(&self, key: &Triple) -> Option<i64> {
         self.weights.get(key).copied()
@@ -47,6 +54,9 @@ impl Slice {
         work: &mut Work<'_>,
     ) -> Result<(), EngineError> {
         let tuple = t.triple();
+        if p.joins_identity(tuple.predicate) && matches!(t, Token::Source(_)) {
+            self.index.update_identity(t, add, work)?;
+        }
         let uses = p.subscriptions(tuple.predicate);
         if uses.is_empty() {
             return Ok(());
@@ -75,6 +85,7 @@ impl Slice {
             return Ok(());
         }
         work.derive()?;
+        work.mark_support_change(head)?;
         work.allocate(128 + w.premises.len() * 160)?;
         for t in &w.premises {
             self.users.update_default(*t, |set| set.insert(w.clone()));
@@ -103,6 +114,8 @@ impl Slice {
         if !set.remove(w) {
             return Ok(());
         }
+        work.mark_support_change(w.head)?;
+        self.annotations.retract(w, work)?;
         if set.is_empty() {
             self.supports.remove(&w.head);
         }
@@ -270,6 +283,7 @@ impl Slice {
         p: &Program,
         stratum: &Stratum,
         plus: &[Token],
+        excluded: &BTreeSet<Arc<Witness>>,
         work: &mut Work<'_>,
     ) -> Result<BTreeSet<Triple>, EngineError> {
         let mut gained = BTreeSet::new();
@@ -278,6 +292,13 @@ impl Slice {
         while !wave.is_empty() {
             let mut found = BTreeSet::new();
             for token in wave.drain(..) {
+                // Identity re-probes are collected before the strata run. A
+                // lower stratum may have retracted this anchor in the same batch.
+                if let Token::Derived(head) = token
+                    && !self.contains(&head)
+                {
+                    continue;
+                }
                 let tuple = token.triple();
                 let subscriptions = p.subscriptions(tuple.predicate);
                 if !subscriptions.iter().any(|(r, _)| stratum.rules.contains(r)) {
@@ -299,6 +320,7 @@ impl Slice {
                                 rule,
                                 rule_index: ri,
                                 output: &mut found,
+                                identity_head: p.same_as() == Some(rule.head.predicate),
                             };
                             join.anchor(pos, key, token, work)?;
                         }
@@ -307,6 +329,9 @@ impl Slice {
             }
             let mut new_heads = BTreeSet::new();
             for w in found {
+                if excluded.contains(&w) {
+                    continue;
+                }
                 work.rule = Some(w.rule);
                 let head = w.head;
                 self.add(w, stratum.recursive, work)?;
@@ -333,8 +358,18 @@ impl Slice {
     pub fn apply(
         &mut self,
         p: &Program,
+        minus: Vec<Token>,
+        plus: Vec<Token>,
+        work: &mut Work<'_>,
+    ) -> Result<(), EngineError> {
+        self.apply_except(p, minus, plus, &BTreeSet::new(), work)
+    }
+    pub(super) fn apply_except(
+        &mut self,
+        p: &Program,
         mut minus: Vec<Token>,
         mut plus: Vec<Token>,
+        excluded: &BTreeSet<Arc<Witness>>,
         work: &mut Work<'_>,
     ) -> Result<(), EngineError> {
         for &t in &minus {
@@ -343,10 +378,25 @@ impl Slice {
         for &t in &plus {
             self.arrange(p, t, true, work)?;
         }
+        // A newly connected pair can enable a join even when neither member's
+        // ordinary facts changed. Reprobe only postings incident to this component.
+        let mut anchors = BTreeSet::new();
+        let mut visited = BTreeSet::new();
+        for &t in &plus {
+            if p.joins_identity(t.triple().predicate) && matches!(t, Token::Source(_)) {
+                self.index.identity_anchors(
+                    t.triple().subject,
+                    &mut visited,
+                    &mut anchors,
+                    work,
+                )?;
+            }
+        }
+        plus.extend(anchors);
         for (i, stratum) in p.strata().iter().enumerate() {
             work.stratum = Some(i);
             let lost = self.retract(p, stratum, &minus, work)?;
-            let gained = self.forward(p, stratum, &plus, work)?;
+            let gained = self.forward(p, stratum, &plus, excluded, work)?;
             for &head in lost.difference(&gained) {
                 work.stats.touched.insert(head);
                 minus.push(Token::Derived(head));

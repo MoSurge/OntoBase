@@ -22,7 +22,7 @@ impl Engine {
         self.slices
             .range(..=t.0)
             .next_back()
-            .map(|(_, s)| s.as_ref())
+            .map(|(_, s)| s.effective())
     }
 
     /// Gather candidate leaf handles for an internal call to the security
@@ -33,7 +33,19 @@ impl Engine {
         at: TimestampNs,
         budget: &Budget,
     ) -> Result<Vec<FactHandle>, EngineError> {
-        let mut work = Work::new(budget);
+        Ok(self
+            .candidate_leaves(key, at, &mut Work::new(budget))?
+            .into_iter()
+            .map(|(_, h)| h)
+            .collect())
+    }
+
+    pub(crate) fn candidate_leaves(
+        &self,
+        key: Triple,
+        at: TimestampNs,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<(Source, FactHandle)>, EngineError> {
         let Some(slice) = self.slice_at(at) else {
             return Ok(vec![]);
         };
@@ -65,7 +77,10 @@ impl Engine {
                 }
             }
         }
-        leaves.iter().map(|s| self.leaf(*s).cloned()).collect()
+        leaves
+            .into_iter()
+            .map(|s| Ok((s, self.leaf(s)?.clone())))
+            .collect()
     }
     fn leaf(&self, source: Source) -> Result<&FactHandle, EngineError> {
         self.stated
@@ -82,6 +97,15 @@ impl Engine {
         key: Triple,
         at: TimestampNs,
         allowed: impl Fn(&FactHandle) -> bool,
+        budget: &Budget,
+    ) -> Result<Option<Proof>, EngineError> {
+        self.authorize_slots(key, at, |_, h| allowed(h), budget)
+    }
+    pub(crate) fn authorize_slots(
+        &self,
+        key: Triple,
+        at: TimestampNs,
+        allowed: impl Fn(Source, &FactHandle) -> bool,
         budget: &Budget,
     ) -> Result<Option<Proof>, EngineError> {
         let mut work = Work::new(budget);
@@ -126,7 +150,7 @@ impl Engine {
                     for t in &w.premises {
                         work.visit(1)?;
                         grounded &= match t {
-                            Token::Source(s) => allowed(self.leaf(*s)?),
+                            Token::Source(s) => allowed(*s, self.leaf(*s)?),
                             Token::Derived(k) => known.contains_key(k),
                         };
                         if !grounded {

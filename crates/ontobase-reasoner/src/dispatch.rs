@@ -2,7 +2,11 @@
 //! A pending watermark wait never occupies the inference worker or its caller's executor.
 use std::{
     future::poll_fn,
-    sync::{Arc, Mutex, mpsc},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
     task::{Poll, Waker},
     thread,
     time::{Duration, Instant},
@@ -122,13 +126,15 @@ impl<S> Drop for Worker<S> {
 }
 
 struct Watch {
-    epoch: CommitEpoch,
+    epoch: Option<CommitEpoch>,
+    cancelled: Option<Arc<AtomicBool>>,
     deadline: Instant,
     timeout: Duration,
     reply: Sender<CommitEpoch>,
 }
 enum Event {
     Wait(Watch),
+    Prune,
     Publish(CommitEpoch, CommitEpoch),
 }
 
@@ -146,6 +152,39 @@ impl Watermarks {
     pub fn published(&self, first: CommitEpoch, latest: CommitEpoch) {
         let _ = self.0.send(Event::Publish(first, latest));
     }
+    /// Interrupt remote reads as well as CPU work. Dropping the caller's future
+    /// immediately drops its overlay and wakes the deadline thread to remove the watch.
+    pub async fn deadline(&self, timeout: Duration) -> Result<CommitEpoch> {
+        struct Cancel<'a> {
+            events: &'a mpsc::SyncSender<Event>,
+            flag: Arc<AtomicBool>,
+        }
+        impl Drop for Cancel<'_> {
+            fn drop(&mut self) {
+                self.flag.store(true, Ordering::Release);
+                let _ = self.events.try_send(Event::Prune);
+            }
+        }
+        let deadline = Instant::now()
+            .checked_add(timeout)
+            .ok_or_else(|| unavailable("deadline overflow"))?;
+        let cancel = Cancel {
+            events: &self.0,
+            flag: Arc::new(AtomicBool::new(false)),
+        };
+        request(|reply| {
+            self.0
+                .try_send(Event::Wait(Watch {
+                    epoch: None,
+                    cancelled: Some(cancel.flag.clone()),
+                    deadline,
+                    timeout,
+                    reply,
+                }))
+                .map_err(|e| unavailable(&e.to_string()))
+        })
+        .await
+    }
     pub async fn wait(&self, epoch: CommitEpoch, timeout: Duration) -> Result<CommitEpoch> {
         let deadline = Instant::now()
             .checked_add(timeout)
@@ -153,7 +192,8 @@ impl Watermarks {
         request(|reply| {
             self.0
                 .try_send(Event::Wait(Watch {
-                    epoch,
+                    epoch: Some(epoch),
+                    cancelled: None,
                     deadline,
                     timeout,
                     reply,
@@ -171,14 +211,27 @@ fn watch_epochs(events: mpsc::Receiver<Event>, mut range: Option<(CommitEpoch, C
         let mut i = 0;
         while i < waiting.len() {
             let w = &waiting[i];
-            let result = match range {
-                Some((first, last)) if w.epoch < first => Some(Err(Error::NotEntailed {
-                    requested: w.epoch,
-                    available: Some(last),
-                })),
-                Some((_, last)) if w.epoch <= last => Some(Ok(last)),
+            if w.cancelled
+                .as_ref()
+                .is_some_and(|flag| flag.load(Ordering::Acquire))
+            {
+                waiting.swap_remove(i);
+                continue;
+            }
+            let result = match (range, w.epoch) {
+                (Some((first, last)), Some(epoch)) if epoch < first => {
+                    Some(Err(Error::NotEntailed {
+                        requested: epoch,
+                        available: Some(last),
+                    }))
+                }
+                (Some((_, last)), Some(epoch)) if epoch <= last => Some(Ok(last)),
                 _ if now >= w.deadline => Some(Err(Error::Timeout {
-                    operation: "wait_entailed",
+                    operation: if w.epoch.is_some() {
+                        "wait_entailed"
+                    } else {
+                        "what_if"
+                    },
                     timeout: w.timeout,
                 })),
                 _ => None,
@@ -199,6 +252,7 @@ fn watch_epochs(events: mpsc::Receiver<Event>, mut range: Option<(CommitEpoch, C
             events.recv().ok()
         };
         match event {
+            Some(Event::Prune) => {}
             Some(Event::Wait(w)) if waiting.len() >= 128 => {
                 w.reply.send(Err(unavailable("too many watermark waiters")))
             }

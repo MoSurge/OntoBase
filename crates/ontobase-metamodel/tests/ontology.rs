@@ -8,6 +8,33 @@ fn concept(i: u64) -> u64 {
     u64::from_be_bytes(ConceptId::new(0, i).unwrap().to_be_bytes())
 }
 
+#[test]
+fn week12_same_as_omission_preserves_v1_bytes_and_role_must_be_an_object_property() {
+    let schema = invoice();
+    let bytes = schema.to_bytes().unwrap();
+    assert!(!std::str::from_utf8(&bytes).unwrap().contains("same_as"));
+    let mut decoded = OntologyDefinition::from_bytes(&bytes).unwrap();
+    assert_eq!(decoded.to_bytes().unwrap(), bytes);
+    for invalid in [1, 999] {
+        decoded.rbox.same_as = Some(invalid);
+        assert!(decoded.compile(HierarchyBudget::default()).is_err());
+    }
+    decoded.rbox.same_as = Some(7);
+    decoded.tbox.predicates.insert(
+        7,
+        Property {
+            name: "owl:sameAs".into(),
+            datatype: Datatype::Node,
+            domain: None,
+            range: None,
+        },
+    );
+    let v1 = decoded.to_bytes().unwrap();
+    let enabled = OntologyDefinition::from_bytes(&v1).unwrap();
+    assert_eq!(enabled.rbox.same_as, Some(7));
+    assert!(enabled.compile(HierarchyBudget::default()).is_ok());
+}
+
 fn invoice() -> OntologyDefinition {
     let base = concept(1);
     let child = concept(2);

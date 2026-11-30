@@ -2,20 +2,15 @@ use super::{Program, Triple};
 use futures_util::StreamExt;
 use ontobase_metamodel::OntologyDefinition;
 use ontobase_traits::{
-    AuthContext, CatalogControlPlane, CommittedFact, EncodedValue, Error, FactKind, FactStream,
-    NodeId, PosRange, PredId, Result, RoaringBitmap, SecurityEvaluator, SpoRange, StorageBackend,
+    AuthContext, CatalogControlPlane, CommittedFact, Error, FactKind, FactStream, PosRange, PredId,
+    Result, RoaringBitmap, SecurityEvaluator, SpoRange, StorageBackend,
 };
 use std::{
     ops::Bound::Unbounded,
     time::{Duration, Instant},
 };
 
-#[derive(Debug, Clone, Copy)]
-pub struct L1Query {
-    pub subject: Option<NodeId>,
-    pub predicate: PredId,
-    pub object: Option<EncodedValue>,
-}
+pub use ontobase_traits::L1Query;
 
 #[derive(Debug, Clone, Copy)]
 pub struct L1QueryBudget {
@@ -172,6 +167,7 @@ impl Scan<'_> {
 impl Program {
     /// Execute an L1 pattern against its pinned Stated snapshot. Alternate
     /// proofs remain separate results; a single row yields each match once.
+    /// For effective validity under governance, use [`crate::ReasoningSession::query_l1`].
     pub async fn query_l1(
         &self,
         storage: &dyn StorageBackend,

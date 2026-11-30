@@ -43,6 +43,51 @@ pub struct DerivationProofDag {
 
 #[async_trait]
 pub trait ReasoningScheduler: Send + Sync {
+    /// Read the authorized _sys_conflicts relation at one business instant.
+    async fn conflicts(
+        &self,
+        _ctx: &crate::AuthContext,
+        _security: &dyn crate::SecurityEvaluator,
+    ) -> Result<Vec<crate::ConflictRecord>> {
+        Err(crate::Error::Unsupported {
+            operation: "conflicts",
+        })
+    }
+    /// Resolve an alias through authorized equality edges.
+    async fn alias_facts(
+        &self,
+        _ctx: &crate::AuthContext,
+        _subject: crate::NodeId,
+        _security: &dyn crate::SecurityEvaluator,
+    ) -> Result<Vec<crate::AliasFact>> {
+        Err(crate::Error::Unsupported {
+            operation: "alias_facts",
+        })
+    }
+    /// Evaluate an isolated overlay at the requested source snapshot.
+    async fn what_if(
+        &self,
+        _ctx: &crate::AuthContext,
+        _request: crate::SandboxRequest,
+        _security: &dyn crate::SecurityEvaluator,
+    ) -> Result<crate::SandboxOutcome> {
+        Err(crate::Error::Unsupported {
+            operation: "what_if",
+        })
+    }
+    /// Query boundary. The implementation checks complete proofs against the
+    /// injected evaluator at the pinned snapshot before exposing scores or evidence.
+    async fn explain_reasoning(
+        &self,
+        _ctx: &crate::AuthContext,
+        _goal: crate::ReasoningTriple,
+        _options: crate::ExplainOptions,
+        _security: &dyn crate::SecurityEvaluator,
+    ) -> Result<Option<crate::SnapshotExplanation>> {
+        Err(crate::Error::Unsupported {
+            operation: "authorized EXPLAIN REASONING",
+        })
+    }
     /// Notify a branch-bound scheduler after durable source commit. The journal
     /// supplies the exact delta, including updates made by other writers.
     async fn submit_committed(

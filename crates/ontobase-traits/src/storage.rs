@@ -74,6 +74,7 @@ pub struct FactRecord {
 pub struct Confidence(u16);
 
 impl Confidence {
+    pub const ONE: Self = Self(0x3c00);
     pub fn from_bits(bits: u16) -> Result<Self> {
         match bits {
             0x0000..=0x3c00 => Ok(Self(bits)),
@@ -225,6 +226,12 @@ pub trait StorageBackend: Send + Sync {
     async fn check_stated_snapshot(&self, _view: &SnapshotView) -> Result<()> {
         Err(Error::Unsupported {
             operation: "complete stated snapshot",
+        })
+    }
+    /// Verify complete Stated coverage without persisting a certificate or touching fact rows.
+    async fn check_stated_snapshot_readonly(&self, _view: &SnapshotView) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "read-only stated coverage",
         })
     }
     /// First real source commit in (after, through], including the branch baseline

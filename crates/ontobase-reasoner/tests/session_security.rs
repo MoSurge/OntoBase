@@ -1,4 +1,6 @@
 //! Exercise branch visibility through the same plugin boundary used by a client.
+#[path = "session_security/checkpoint_v1.rs"]
+mod checkpoint_v1;
 use futures_executor::block_on;
 use ontobase_id::EntityId;
 use ontobase_metamodel::{Datatype, OntologyDefinition, Property};
@@ -12,6 +14,19 @@ use ontobase_traits::*;
 use std::{sync::Arc, time::Duration};
 
 struct Policy;
+
+#[async_trait]
+impl ActionRuntime for Policy {
+    async fn invoke(&self, _: ActionInvocation, _: &AuthContext) -> Result<ActionOutcome> {
+        panic!("EXPLAIN must not invoke an action")
+    }
+}
+#[async_trait]
+impl FederationProvider for Policy {
+    async fn resolve_table_provider(&self, _: &VirtualMappingId) -> Result<TableHandle> {
+        panic!("local rule explanation must not invoke federation")
+    }
+}
 
 #[async_trait]
 impl SecurityEvaluator for Policy {
@@ -36,7 +51,12 @@ const TENANT: TenantId = TenantId(21);
 
 async fn schema(store: &LocalStorage, branch: &BranchName, version: u64) {
     let mut model = OntologyDefinition::new(version, 1);
-    for (p, name) in [(2, "declared"), (3, "reported"), (4, "eligible")] {
+    for (p, name) in [
+        (2, "declared"),
+        (3, "reported"),
+        (4, "eligible"),
+        (5, "corroborated"),
+    ] {
         model.tbox.predicates.insert(
             p,
             Property {
@@ -59,6 +79,356 @@ async fn schema(store: &LocalStorage, branch: &BranchName, version: u64) {
         })
         .await
         .unwrap();
+}
+
+#[test]
+fn public_scores_lineage_and_threshold_are_isolated_across_history_and_restart() {
+    use ontobase_reasoner::semiring::Dyadic;
+    block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
+        let branch = store.ensure_main(TENANT).unwrap();
+        schema(&store, &branch, 1).await;
+        let session = open(&store, &branch, Default::default()).await.unwrap();
+        let mut public = change(2, 1, "public", TrustTier::ExternalUntrusted);
+        public.fact.confidence = Confidence::from_bits(0x38cd).unwrap(); // nearest binary16 to 0.6
+        let mut secret = change(3, 2, "secret", TrustTier::SystemVerified);
+        secret.fact.confidence = Confidence::from_bits(0x3b33).unwrap(); // nearest binary16 to 0.9
+        let both = write(&store, &branch, vec![public.clone(), secret.clone()]).await;
+        session.submit_committed(&branch, both).await.unwrap();
+        let options = ExplainOptions {
+            exact_probability: true,
+            ..Default::default()
+        };
+        let check = |report: SnapshotExplanation, score: Confidence| {
+            assert_eq!(
+                report.result.scores.viterbi,
+                Dyadic::from_confidence(score).to_exact()
+            );
+            assert_eq!(
+                report.result.probability.unwrap(),
+                WeightedProbability {
+                    value: Dyadic::from_confidence(score).to_exact(),
+                    scope: ProbabilityScope::AllAuthorized
+                }
+            );
+            assert!(report.result.complete);
+            assert_eq!(report.result.proofs.len(), 1);
+            let proof = &report.result.proofs[0];
+            assert_eq!(proof.leaves, [public.fact.handle.id]);
+            assert_eq!(proof.trust, TrustTier::ExternalUntrusted);
+            assert_eq!(&*proof.tree.rule, "eligible-via-2");
+            assert!(
+                matches!(&proof.tree.premises[..],[Evidence::Stated(f)] if f.handle==public.fact.handle && f.confidence==score)
+            );
+            assert_eq!(report.result.monomial_counts.len(), 1);
+            assert_eq!(report.result.monomials.len(), 1);
+            assert!(report.result.monomials[0].contains(&PolicyAtom::Namespace("public".into())));
+        };
+        let ctx = context(&branch, both, "public");
+        let report = session
+            .explain_reasoning(&ctx, target(), options, &Policy)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(report.snapshot, ctx.snapshot);
+        check(report, public.fact.confidence);
+        let floor = ExplainOptions {
+            min_confidence: Some(Confidence::from_bits(0x3a00).unwrap()),
+            ..options
+        };
+        assert!(
+            session
+                .explain_reasoning(&ctx, target(), floor, &Policy)
+                .await
+                .unwrap()
+                .is_none()
+        );
+        let private_report = session
+            .explain_reasoning(
+                &context(&branch, both, "secret"),
+                target(),
+                options,
+                &Policy,
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            private_report.result.scores.viterbi,
+            Dyadic::from_confidence(secret.fact.confidence).to_exact()
+        );
+
+        let mut replacement = public.clone();
+        replacement.fact.confidence = Confidence::from_bits(0x3400).unwrap();
+        let lower = write(&store, &branch, vec![replacement.clone()]).await;
+        let newer = context(&branch, lower, "public");
+        assert!(matches!(
+            session
+                .explain_reasoning(&newer, target(), options, &Policy)
+                .await,
+            Err(Error::NotEntailed { .. })
+        ));
+        session.submit_committed(&branch, lower).await.unwrap();
+        drop(session);
+        drop(store);
+        let store = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
+        let recovered = open(&store, &branch, Default::default()).await.unwrap();
+        check(
+            recovered
+                .explain_reasoning(&newer, target(), options, &Policy)
+                .await
+                .unwrap()
+                .unwrap(),
+            replacement.fact.confidence,
+        );
+        check(
+            recovered
+                .explain_reasoning(&ctx, target(), options, &Policy)
+                .await
+                .unwrap()
+                .unwrap(),
+            public.fact.confidence,
+        );
+    });
+}
+
+#[test]
+fn authorized_explain_weights_a_shared_stated_event_once_and_distinguishes_truncation() {
+    block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
+        let branch = store.ensure_main(TENANT).unwrap();
+        schema(&store, &branch, 1).await;
+        let mut scored_rules = rules();
+        for (r, p) in scored_rules.iter_mut().zip([3, 5]) {
+            let mut atom = r.head;
+            atom.predicate = PredId::new(2);
+            let mut other = atom;
+            other.predicate = PredId::new(p);
+            r.body = vec![atom, other];
+        }
+        let session = ReasoningSession::open(
+            store.clone(),
+            store.clone(),
+            branch.clone(),
+            None,
+            scored_rules,
+            Default::default(),
+            Default::default(),
+        )
+        .await
+        .unwrap();
+        let mut inputs = Vec::new();
+        for p in [2, 3, 5] {
+            let mut c = change(p, u64::from(p), "public", TrustTier::UserDirect);
+            c.fact.confidence = Confidence::from_bits(0x3800).unwrap(); // 1/2
+            inputs.push(c);
+        }
+        let e = write(&store, &branch, inputs).await;
+        session.submit_committed(&branch, e).await.unwrap();
+        for (k, n, bits, scope) in [
+            (8, 3, 3, ProbabilityScope::AllAuthorized),
+            (1, 1, 2, ProbabilityScope::SelectedProofs),
+        ] {
+            let options = ExplainOptions {
+                top_k: k,
+                exact_probability: true,
+                ..Default::default()
+            };
+            let result = session
+                .explain_reasoning(&context(&branch, e, "public"), target(), options, &Policy)
+                .await
+                .unwrap()
+                .unwrap()
+                .result;
+            assert_eq!(result.complete, k == 8);
+            assert_eq!(result.proofs.len(), k.min(2));
+            assert_eq!(
+                result.monomial_counts.values().copied().collect::<Vec<_>>(),
+                [2]
+            );
+            assert_eq!(
+                result.probability,
+                Some(WeightedProbability {
+                    value: ExactDyadic {
+                        numerator_le: vec![n],
+                        fractional_bits: bits
+                    },
+                    scope
+                })
+            );
+        }
+    });
+}
+
+#[test]
+fn runtime_uses_injected_security_and_scored_program_survives_restart() {
+    use ontobase_reasoner::SessionRules;
+    use ontobase_runtime::OntoBaseBuilder;
+    block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
+        let branch = store.ensure_main(TENANT).unwrap();
+        schema(&store, &branch, 1).await;
+        let weight = RuleWeight {
+            confidence: Confidence::from_bits(0x3800).unwrap(),
+            cost: 7,
+        };
+        let config = || SessionRules {
+            rules: rules(),
+            weights: [("eligible-via-2".into(), weight)].into(),
+        };
+        let session = ReasoningSession::open_scored(
+            store.clone(),
+            store.clone(),
+            branch.clone(),
+            None,
+            config(),
+            Default::default(),
+            Default::default(),
+        )
+        .await
+        .unwrap();
+        let runtime = OntoBaseBuilder {
+            storage: store.clone(),
+            catalog: store.clone(),
+            reasoner: Arc::new(session),
+            security: Arc::new(Policy),
+            action_runtime: Arc::new(Policy),
+            federation: Arc::new(Policy),
+        }
+        .build();
+        let mut public = change(2, 1, "public", TrustTier::UserDirect);
+        public.fact.confidence = Confidence::from_bits(0x3800).unwrap();
+        let receipt = runtime
+            .apply_and_entail(
+                WriteBatch {
+                    changes: vec![public, change(3, 2, "secret", TrustTier::SystemVerified)],
+                    ..Default::default()
+                },
+                WriteOptions {
+                    branch: branch.clone(),
+                    expected_head: None,
+                },
+            )
+            .await
+            .unwrap();
+        receipt.entailment.unwrap();
+        let ctx = context(&branch, receipt.source, "public");
+        let options = ExplainOptions {
+            order: ScoreOrder::Tropical,
+            exact_probability: true,
+            ..Default::default()
+        };
+        let result = runtime
+            .explain_reasoning(&ctx, target(), options)
+            .await
+            .unwrap()
+            .unwrap()
+            .result;
+        let exact = |num, frac| ExactDyadic {
+            numerator_le: vec![num],
+            fractional_bits: frac,
+        };
+        assert_eq!(
+            result.scores,
+            ExactScores {
+                viterbi: exact(1, 2),
+                godel: exact(1, 1),
+                tropical: exact(15, 1)
+            }
+        );
+        assert_eq!(result.probability.unwrap().value, exact(1, 1));
+        assert_eq!(result.proofs[0].tree.weight, weight);
+        drop(runtime);
+        drop(store);
+        let store = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
+        assert!(matches!(
+            open(&store, &branch, Default::default()).await,
+            Err(Error::InvalidInput {
+                field: "reasoning program",
+                ..
+            })
+        ));
+        let recovered = ReasoningSession::open_scored(
+            store.clone(),
+            store.clone(),
+            branch,
+            None,
+            config(),
+            Default::default(),
+            Default::default(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            recovered
+                .explain_reasoning(&ctx, target(), options, &Policy)
+                .await
+                .unwrap()
+                .unwrap()
+                .result
+                .scores,
+            result.scores
+        );
+    });
+}
+
+#[test]
+fn candidate_indices_stay_bound_to_physical_slots_when_two_handles_compare_equal() {
+    struct FirstOnly;
+    #[async_trait]
+    impl SecurityEvaluator for FirstOnly {
+        async fn filter_facts(
+            &self,
+            _: &AuthContext,
+            rows: &[FactHandle],
+        ) -> Result<RoaringBitmap> {
+            assert_eq!(rows.len(), 2);
+            assert_eq!(rows[0], rows[1]);
+            Ok([0].into_iter().collect())
+        }
+        async fn allowed_ordinals(&self, _: &AuthContext, _: SegmentId) -> Result<RoaringBitmap> {
+            unreachable!()
+        }
+    }
+    block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
+        let branch = store.ensure_main(TENANT).unwrap();
+        schema(&store, &branch, 1).await;
+        let session = open(&store, &branch, Default::default()).await.unwrap();
+        let mut low = change(2, 11, "public", TrustTier::UserDirect);
+        low.fact.confidence = Confidence::from_bits(0x3400).unwrap();
+        let high = change(3, 11, "public", TrustTier::UserDirect);
+        let e = write(&store, &branch, vec![low, high]).await;
+        session.submit_committed(&branch, e).await.unwrap();
+        let result = session
+            .explain_reasoning(
+                &context(&branch, e, "public"),
+                target(),
+                ExplainOptions {
+                    exact_probability: true,
+                    ..Default::default()
+                },
+                &FirstOnly,
+            )
+            .await
+            .unwrap()
+            .unwrap()
+            .result;
+        assert_eq!(result.proofs.len(), 1);
+        assert_eq!(&*result.proofs[0].tree.rule, "eligible-via-2");
+        assert_eq!(
+            result.scores.viterbi,
+            ExactDyadic {
+                numerator_le: vec![1],
+                fractional_bits: 2
+            }
+        );
+        assert_eq!(result.probability.unwrap().value, result.scores.viterbi);
+    });
 }
 
 fn rules() -> Vec<Rule> {
@@ -353,3 +723,5 @@ fn exhausted_rule_leaves_prior_watermark_and_schema_and_rule_mismatch_fail_close
         );
     });
 }
+#[path = "session_security/week12.rs"]
+mod week12;
