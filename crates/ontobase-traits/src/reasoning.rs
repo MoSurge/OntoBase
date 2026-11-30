@@ -1,6 +1,24 @@
 use std::{sync::Arc, time::Duration};
 
-use crate::{CommitEpoch, FactChange, FactId, Result, async_trait};
+use crate::{Bytes, CommitEpoch, FactChange, FactId, Result, SchemaEpoch, async_trait};
+
+/// One committed source transaction, including metadata-only transactions.
+/// An insert can replace the prior value at the same SPO and valid start.
+#[derive(Debug, Clone)]
+pub struct StatedCommit {
+    pub epoch: CommitEpoch,
+    pub schema: SchemaEpoch,
+    pub changes: Vec<FactChange>,
+}
+
+/// Durable, versioned engine recovery state for the complete closure at a source commit.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EntailedCheckpoint {
+    pub epoch: CommitEpoch,
+    pub schema: SchemaEpoch,
+    pub rules: [u8; 32],
+    pub recovery: Bytes,
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct FactDeltaBatch {
@@ -25,6 +43,17 @@ pub struct DerivationProofDag {
 
 #[async_trait]
 pub trait ReasoningScheduler: Send + Sync {
+    /// Notify a branch-bound scheduler after durable source commit. The journal
+    /// supplies the exact delta, including updates made by other writers.
+    async fn submit_committed(
+        &self,
+        _branch: &crate::BranchName,
+        _epoch: CommitEpoch,
+    ) -> Result<()> {
+        Err(crate::Error::Unsupported {
+            operation: "branch-scoped entailment",
+        })
+    }
     async fn submit_delta(&self, epoch: CommitEpoch, delta: FactDeltaBatch) -> Result<()>;
     /// Return the highest fully entailed epoch, at least the requested epoch, or time out.
     async fn wait_entailed(

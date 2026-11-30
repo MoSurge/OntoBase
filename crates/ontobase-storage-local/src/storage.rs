@@ -43,6 +43,36 @@ fn accept_candidate(
 
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn check_stated_snapshot(&self, view: &SnapshotView) -> Result<()> {
+        self.check_complete_stated(view)
+    }
+    async fn next_stated_commit(
+        &self,
+        branch: &BranchName,
+        after: Option<CommitEpoch>,
+        through: CommitEpoch,
+    ) -> Result<Option<StatedCommit>> {
+        self.read_stated_commit(branch, after, through)
+    }
+    async fn entailed_checkpoint(
+        &self,
+        branch: &BranchName,
+        at: Option<CommitEpoch>,
+    ) -> Result<Option<EntailedCheckpoint>> {
+        self.read_entailed_checkpoint(branch, at)
+    }
+    async fn publish_entailed(
+        &self,
+        branch: &BranchName,
+        expected: Option<CommitEpoch>,
+        checkpoint: EntailedCheckpoint,
+        changes: Vec<FactChange>,
+    ) -> Result<()> {
+        self.commit_entailed(branch, expected, checkpoint, &changes)
+    }
+    async fn inferred_facts(&self, view: SnapshotView) -> Result<Vec<FactRecord>> {
+        self.read_inferred(&view)
+    }
     async fn compact(
         &self,
         branch: &BranchName,
@@ -62,6 +92,17 @@ impl StorageBackend for LocalStorage {
         opts: WriteOptions,
     ) -> Result<CommitEpoch> {
         let branch = self.branch(&opts.branch)?;
+        if writes
+            .changes
+            .iter()
+            .any(|change| change.fact.handle.kind != FactKind::Stated)
+            || media
+                .fields
+                .iter()
+                .any(|field| field.fact.handle.kind != FactKind::Stated)
+        {
+            return Err(invalid("fact kind", "assertions require a stated fact"));
+        }
         let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
         let media_bytes = crate::journal::encode_media(opts.branch.tenant, &media)?;
         if !media.nodes.is_empty() || !media.fields.is_empty() {

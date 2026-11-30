@@ -38,6 +38,22 @@ pub struct ConstraintViolation {
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum Error {
+    #[error(
+        "reasoning at {epoch:?}, SCC {stratum:?}, rule {rule:?} exceeded {resource}: {used} (limit {limit})"
+    )]
+    ReasoningBudget {
+        epoch: CommitEpoch,
+        stratum: Option<usize>,
+        rule: Option<String>,
+        resource: &'static str,
+        used: usize,
+        limit: usize,
+    },
+    #[error("source commit {requested:?} is not entailed (available: {available:?})")]
+    NotEntailed {
+        requested: CommitEpoch,
+        available: Option<CommitEpoch>,
+    },
     #[error("backend does not support {operation}")]
     Unsupported { operation: &'static str },
     #[error("candidate write violates {} shape constraint(s)", violations.len())]

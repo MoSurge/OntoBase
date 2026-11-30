@@ -374,3 +374,64 @@ fn inferred_candidate_requires_at_least_one_fully_visible_proof() {
         assert_eq!(allowed.iter().collect::<Vec<_>>(), [0, 3]);
     });
 }
+
+#[derive(Default)]
+struct ScopedReasoner(AtomicUsize);
+
+#[async_trait]
+impl ReasoningScheduler for ScopedReasoner {
+    async fn submit_committed(&self, branch: &BranchName, epoch: CommitEpoch) -> Result<()> {
+        assert_eq!(branch, &context().snapshot.branch);
+        assert_eq!(epoch, CommitEpoch(42));
+        self.0.fetch_add(1, Ordering::Relaxed);
+        Ok(())
+    }
+    async fn submit_delta(&self, _: CommitEpoch, _: FactDeltaBatch) -> Result<()> {
+        panic!("a scoped notification obtains the committed journal from storage")
+    }
+    async fn wait_entailed(&self, _: CommitEpoch, _: Duration) -> Result<CommitEpoch> {
+        panic!("unexpected wait")
+    }
+    async fn explain_fact(&self, _: FactId, _: bool) -> Result<DerivationProofDag> {
+        panic!("unexpected explanation")
+    }
+}
+
+#[test]
+fn apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry() {
+    block_on(async {
+        let legacy = runtime(Default::default(), Default::default());
+        let scheduler = Arc::new(ScopedReasoner::default());
+        let modern = OntoBaseBuilder {
+            storage: Arc::new(Storage),
+            catalog: Arc::new(Catalog),
+            reasoner: scheduler.clone(),
+            security: Arc::new(Security::default()),
+            action_runtime: Arc::new(Actions::default()),
+            federation: Arc::new(Federation),
+        }
+        .build();
+        let options = || WriteOptions {
+            branch: context().snapshot.branch,
+            expected_head: None,
+        };
+        let published = modern
+            .apply_and_entail(WriteBatch::default(), options())
+            .await
+            .unwrap();
+        assert_eq!(published.source, CommitEpoch(42));
+        published.entailment.unwrap();
+        assert_eq!(scheduler.0.load(Ordering::Relaxed), 1);
+        let pending = legacy
+            .apply_and_entail(WriteBatch::default(), options())
+            .await
+            .unwrap();
+        assert_eq!(pending.source, CommitEpoch(42));
+        assert!(matches!(
+            pending.entailment,
+            Err(Error::Unsupported {
+                operation: "branch-scoped entailment"
+            })
+        ));
+    });
+}

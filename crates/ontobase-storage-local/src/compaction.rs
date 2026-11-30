@@ -628,7 +628,12 @@ impl LocalStorage {
             layout_key(&branch.scope),
             encode_layout(&output),
         );
-        self.stage_manifest(&mut batch, &branch.scope, &state)?;
+        self.stage_manifest_delta(
+            &mut batch,
+            &branch.scope,
+            &state,
+            crate::journal::COMPACTION,
+        )?;
         persist(batch)?;
         branch.published.store(Arc::new(Published {
             overlay: Arc::new(Overlay::new(state.segment_checkpoint)),

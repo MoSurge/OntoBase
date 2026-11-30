@@ -43,7 +43,15 @@ pub(crate) fn at(
     let commit = CommitEpoch(u64::from_be_bytes(
         suffix.try_into().map_err(|_| corrupt("manifest key"))?,
     ));
-    let mut r = Reader(&data);
+    decode(branch, commit, &data)
+}
+
+pub(crate) fn decode(
+    branch: &BranchName,
+    commit: CommitEpoch,
+    data: &[u8],
+) -> Result<SemanticSnapshot> {
+    let mut r = Reader(data);
     if !matches!(r.array::<1>()?, [1] | [2]) {
         return Err(corrupt("manifest version"));
     }
