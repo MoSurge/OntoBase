@@ -40,11 +40,19 @@ confidence-threshold = 0.8
 multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"
-# Fjall uses dashmap (hashbrown 0.14) and lsm-tree/quick_cache (0.16).
-# Only this exact duplicate is tolerated; advisories, licenses and sources still apply.
+# Only these locked versions are exempt from the duplicate-version warning.
+# Each entry retires when its two upstream requirements can resolve together.
 skip = [
-    { crate = "hashbrown@0.14.5", reason = "Fjall 3.1.13 needs dashmap and quick_cache with disjoint hashbrown requirements" },
-    { crate = "hashbrown@0.16.1", reason = "Fjall's quick_cache requires hashbrown <=0.16, while Tantivy 0.27.0's lru requires ^0.17" },
+    { crate = "base64@0.22.1", reason = "Arrow cast 58 needs ^0.22; remove when it and Tantivy (^0.23) share a version" },
+    { crate = "foldhash@0.1.5", reason = "petgraph's hashbrown 0.15 needs ^0.1; remove when DataFusion's ^0.2 also satisfies petgraph" },
+    { crate = "getrandom@0.3.4", reason = "rand_core 0.9 and tempfile need ^0.3; remove when they and UUID's v4 RNG (^0.4) converge" },
+    { crate = "hashbrown@0.14.5", reason = "Fjall's dashmap needs ^0.14; remove when dashmap and DataFusion use the same hashbrown" },
+    { crate = "hashbrown@0.15.5", reason = "DataFusion physical-expr's petgraph 0.8 needs ^0.15; remove when petgraph accepts DataFusion's ^0.17" },
+    { crate = "hashbrown@0.16.1", reason = "Fjall's quick_cache and egglog need ^0.16; remove when both accept DataFusion and Tantivy's ^0.17" },
+    { crate = "lz4_flex@0.13.2", reason = "Arrow IPC needs ^0.13; remove when its LZ4 codec and Tantivy's ^0.14 converge" },
+    { crate = "r-efi@5.3.0", reason = "getrandom 0.3 needs EFI bindings ^5; remove when it and getrandom 0.4 (^6) converge" },
+    { crate = "rand_core@0.6.4", reason = "egglog's im-rc needs ^0.6; remove when its replacement and rand 0.9 use the same rand_core" },
+    { crate = "syn@3.0.10", reason = "clap_derive via egglog-reports and tokio-macros need ^3; remove when workspace derives such as async-trait (^2) converge" },
 ]
 deny = [
     # Explicitly block C++ FFI vector black-box per ADR-004
