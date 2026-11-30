@@ -11,6 +11,9 @@ use ontobase_segment::search_fields as media;
 mod ontology;
 mod overlay;
 mod props;
+mod reasoning;
+#[cfg(test)]
+mod reasoning_tests;
 mod record;
 #[cfg(test)]
 mod recovery_tests;
@@ -100,6 +103,7 @@ pub struct LocalStorage {
     history: Keyspace,
     journal: Keyspace,
     media_journal: Keyspace,
+    inference: Keyspace,
     options: LocalStorageOptions,
     schemas: Keyspace,
     segments: segment_files::SegmentFiles,
@@ -210,6 +214,7 @@ impl LocalStorage {
             compaction_index: partition("compaction-index-v1")?,
             journal: partition("change-journal-v1")?,
             media_journal: partition("media-journal-v1")?,
+            inference: partition("inference-v1")?,
             properties: partition("properties")?,
             schemas: partition("schemas")?,
             segments: segment_files::SegmentFiles::new(
@@ -313,6 +318,11 @@ impl LocalStorage {
             };
             let mut batch = self.batch();
             self.stage_manifest(&mut batch, &scope, &state)?;
+            batch.insert(
+                &self.inference,
+                [scope.as_slice(), b"S"].concat(),
+                [1u8].as_slice(),
+            );
             self.publish_branch(
                 batch,
                 id,

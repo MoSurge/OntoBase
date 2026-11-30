@@ -1,0 +1,112 @@
+Command: differential-f7f7e75cc99215f6.exe differential_100k_edits --ignored --nocapture (same Release binary). Windows PeakWorkingSet64 for the test process sampled every 50 ms; compilation excluded.
+
+running 1 test
+100 seeds x 1000 real edits; SplitMix64 seed[i]=0x51a7ed0000000000+i; 50 dense directed cycles + 50 rooted cross-ownership; 8..=20 nodes; independent per-slice Warshall; endpoints=[-2, 0, 2, 4, 6],infinity; workers=6
+seed=51a7ed0000000005 family=Ownership verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=792 inferred_net_minus=738 differences=0
+seed=51a7ed0000000006 family=Dense verified_steps=1000 inserts=643 retracts=357 inferred_net_plus=1256 inferred_net_minus=1246 differences=0
+seed=51a7ed0000000007 family=Ownership verified_steps=1000 inserts=666 retracts=334 inferred_net_plus=956 inferred_net_minus=882 differences=0
+seed=51a7ed0000000008 family=Dense verified_steps=1000 inserts=622 retracts=378 inferred_net_plus=2602 inferred_net_minus=2592 differences=0
+seed=51a7ed0000000000 family=Dense verified_steps=1000 inserts=654 retracts=346 inferred_net_plus=3748 inferred_net_minus=3738 differences=0
+seed=51a7ed0000000003 family=Ownership verified_steps=1000 inserts=698 retracts=302 inferred_net_plus=3880 inferred_net_minus=3540 differences=0
+seed=51a7ed0000000001 family=Ownership verified_steps=1000 inserts=704 retracts=296 inferred_net_plus=3036 inferred_net_minus=2716 differences=0
+seed=51a7ed0000000002 family=Dense verified_steps=1000 inserts=649 retracts=351 inferred_net_plus=4106 inferred_net_minus=4058 differences=0
+seed=51a7ed0000000009 family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=1768 inferred_net_minus=1642 differences=0
+seed=51a7ed000000000a family=Dense verified_steps=1000 inserts=638 retracts=362 inferred_net_plus=2306 inferred_net_minus=2296 differences=0
+seed=51a7ed000000000b family=Ownership verified_steps=1000 inserts=672 retracts=328 inferred_net_plus=2900 inferred_net_minus=2728 differences=0
+seed=51a7ed0000000004 family=Dense verified_steps=1000 inserts=663 retracts=337 inferred_net_plus=6142 inferred_net_minus=6132 differences=0
+seed=51a7ed000000000d family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=2558 inferred_net_minus=2236 differences=0
+seed=51a7ed0000000012 family=Dense verified_steps=1000 inserts=637 retracts=363 inferred_net_plus=1638 inferred_net_minus=1628 differences=0
+seed=51a7ed000000000c family=Dense verified_steps=1000 inserts=634 retracts=366 inferred_net_plus=3530 inferred_net_minus=3518 differences=0
+seed=51a7ed0000000013 family=Ownership verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=878 inferred_net_minus=812 differences=0
+seed=51a7ed0000000014 family=Dense verified_steps=1000 inserts=625 retracts=375 inferred_net_plus=2310 inferred_net_minus=2288 differences=0
+seed=51a7ed000000000e family=Dense verified_steps=1000 inserts=659 retracts=341 inferred_net_plus=3592 inferred_net_minus=3426 differences=0
+seed=51a7ed000000000f family=Ownership verified_steps=1000 inserts=699 retracts=301 inferred_net_plus=4352 inferred_net_minus=3878 differences=0
+seed=51a7ed0000000015 family=Ownership verified_steps=1000 inserts=678 retracts=322 inferred_net_plus=1394 inferred_net_minus=1296 differences=0
+seed=51a7ed0000000016 family=Dense verified_steps=1000 inserts=644 retracts=356 inferred_net_plus=2558 inferred_net_minus=2548 differences=0
+seed=51a7ed0000000017 family=Ownership verified_steps=1000 inserts=673 retracts=327 inferred_net_plus=2680 inferred_net_minus=2496 differences=0
+seed=51a7ed0000000011 family=Ownership verified_steps=1000 inserts=719 retracts=281 inferred_net_plus=5250 inferred_net_minus=4830 differences=0
+seed=51a7ed0000000010 family=Dense verified_steps=1000 inserts=653 retracts=347 inferred_net_plus=4336 inferred_net_minus=4328 differences=0
+seed=51a7ed0000000018 family=Dense verified_steps=1000 inserts=651 retracts=349 inferred_net_plus=2908 inferred_net_minus=2898 differences=0
+seed=51a7ed0000000019 family=Ownership verified_steps=1000 inserts=680 retracts=320 inferred_net_plus=2868 inferred_net_minus=2634 differences=0
+seed=51a7ed000000001f family=Ownership verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=1228 inferred_net_minus=1180 differences=0
+seed=51a7ed000000001a family=Dense verified_steps=1000 inserts=644 retracts=356 inferred_net_plus=3418 inferred_net_minus=3228 differences=0
+seed=51a7ed0000000020 family=Dense verified_steps=1000 inserts=627 retracts=373 inferred_net_plus=1592 inferred_net_minus=1582 differences=0
+seed=51a7ed0000000021 family=Ownership verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=1332 inferred_net_minus=1256 differences=0
+seed=51a7ed000000001b family=Ownership verified_steps=1000 inserts=706 retracts=294 inferred_net_plus=3692 inferred_net_minus=3396 differences=0
+seed=51a7ed000000001d family=Ownership verified_steps=1000 inserts=700 retracts=300 inferred_net_plus=3214 inferred_net_minus=2872 differences=0
+seed=51a7ed0000000022 family=Dense verified_steps=1000 inserts=645 retracts=355 inferred_net_plus=2792 inferred_net_minus=2778 differences=0
+seed=51a7ed0000000023 family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=1620 inferred_net_minus=1494 differences=0
+seed=51a7ed0000000024 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=2884 inferred_net_minus=2874 differences=0
+seed=51a7ed000000001c family=Dense verified_steps=1000 inserts=653 retracts=347 inferred_net_plus=4264 inferred_net_minus=4226 differences=0
+seed=51a7ed000000001e family=Dense verified_steps=1000 inserts=657 retracts=343 inferred_net_plus=4272 inferred_net_minus=4262 differences=0
+seed=51a7ed0000000025 family=Ownership verified_steps=1000 inserts=690 retracts=310 inferred_net_plus=2310 inferred_net_minus=2118 differences=0
+seed=51a7ed0000000026 family=Dense verified_steps=1000 inserts=643 retracts=357 inferred_net_plus=3616 inferred_net_minus=3566 differences=0
+seed=51a7ed000000002c family=Dense verified_steps=1000 inserts=622 retracts=378 inferred_net_plus=1286 inferred_net_minus=1276 differences=0
+seed=51a7ed000000002d family=Ownership verified_steps=1000 inserts=668 retracts=332 inferred_net_plus=934 inferred_net_minus=868 differences=0
+seed=51a7ed0000000027 family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=3128 inferred_net_minus=2886 differences=0
+seed=51a7ed0000000029 family=Ownership verified_steps=1000 inserts=686 retracts=314 inferred_net_plus=3478 inferred_net_minus=3160 differences=0
+seed=51a7ed000000002e family=Dense verified_steps=1000 inserts=625 retracts=375 inferred_net_plus=1928 inferred_net_minus=1918 differences=0
+seed=51a7ed000000002f family=Ownership verified_steps=1000 inserts=668 retracts=332 inferred_net_plus=1326 inferred_net_minus=1228 differences=0
+seed=51a7ed0000000028 family=Dense verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=3632 inferred_net_minus=3594 differences=0
+seed=51a7ed000000002b family=Ownership verified_steps=1000 inserts=715 retracts=285 inferred_net_plus=3244 inferred_net_minus=2898 differences=0
+seed=51a7ed0000000030 family=Dense verified_steps=1000 inserts=649 retracts=351 inferred_net_plus=1966 inferred_net_minus=1956 differences=0
+seed=51a7ed0000000031 family=Ownership verified_steps=1000 inserts=694 retracts=306 inferred_net_plus=2126 inferred_net_minus=1970 differences=0
+seed=51a7ed000000002a family=Dense verified_steps=1000 inserts=649 retracts=351 inferred_net_plus=5682 inferred_net_minus=5638 differences=0
+seed=51a7ed0000000032 family=Dense verified_steps=1000 inserts=638 retracts=362 inferred_net_plus=3958 inferred_net_minus=3948 differences=0
+seed=51a7ed0000000033 family=Ownership verified_steps=1000 inserts=694 retracts=306 inferred_net_plus=2840 inferred_net_minus=2630 differences=0
+seed=51a7ed0000000039 family=Ownership verified_steps=1000 inserts=651 retracts=349 inferred_net_plus=998 inferred_net_minus=950 differences=0
+seed=51a7ed000000003a family=Dense verified_steps=1000 inserts=626 retracts=374 inferred_net_plus=1316 inferred_net_minus=1306 differences=0
+seed=51a7ed0000000034 family=Dense verified_steps=1000 inserts=655 retracts=345 inferred_net_plus=4308 inferred_net_minus=4292 differences=0
+seed=51a7ed000000003b family=Ownership verified_steps=1000 inserts=663 retracts=337 inferred_net_plus=1190 inferred_net_minus=1116 differences=0
+seed=51a7ed0000000035 family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=3182 inferred_net_minus=2884 differences=0
+seed=51a7ed000000003c family=Dense verified_steps=1000 inserts=630 retracts=370 inferred_net_plus=1958 inferred_net_minus=1948 differences=0
+seed=51a7ed0000000038 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=5000 inferred_net_minus=4810 differences=0
+seed=51a7ed000000003d family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=1176 inferred_net_minus=1050 differences=0
+seed=51a7ed0000000036 family=Dense verified_steps=1000 inserts=657 retracts=343 inferred_net_plus=4970 inferred_net_minus=4960 differences=0
+seed=51a7ed0000000037 family=Ownership verified_steps=1000 inserts=692 retracts=308 inferred_net_plus=5258 inferred_net_minus=4920 differences=0
+seed=51a7ed000000003e family=Dense verified_steps=1000 inserts=643 retracts=357 inferred_net_plus=2374 inferred_net_minus=2346 differences=0
+seed=51a7ed000000003f family=Ownership verified_steps=1000 inserts=688 retracts=312 inferred_net_plus=2336 inferred_net_minus=2132 differences=0
+seed=51a7ed0000000040 family=Dense verified_steps=1000 inserts=664 retracts=336 inferred_net_plus=3754 inferred_net_minus=3744 differences=0
+seed=51a7ed0000000046 family=Dense verified_steps=1000 inserts=620 retracts=380 inferred_net_plus=1390 inferred_net_minus=1378 differences=0
+seed=51a7ed0000000041 family=Ownership verified_steps=1000 inserts=699 retracts=301 inferred_net_plus=2832 inferred_net_minus=2606 differences=0
+seed=51a7ed0000000042 family=Dense verified_steps=1000 inserts=640 retracts=360 inferred_net_plus=4056 inferred_net_minus=4046 differences=0
+seed=51a7ed0000000047 family=Ownership verified_steps=1000 inserts=655 retracts=345 inferred_net_plus=1104 inferred_net_minus=1038 differences=0
+seed=51a7ed0000000048 family=Dense verified_steps=1000 inserts=633 retracts=367 inferred_net_plus=1578 inferred_net_minus=1568 differences=0
+seed=51a7ed0000000043 family=Ownership verified_steps=1000 inserts=705 retracts=295 inferred_net_plus=3374 inferred_net_minus=3056 differences=0
+seed=51a7ed0000000049 family=Ownership verified_steps=1000 inserts=675 retracts=325 inferred_net_plus=1856 inferred_net_minus=1742 differences=0
+seed=51a7ed0000000045 family=Ownership verified_steps=1000 inserts=717 retracts=283 inferred_net_plus=5336 inferred_net_minus=4944 differences=0
+seed=51a7ed000000004a family=Dense verified_steps=1000 inserts=632 retracts=368 inferred_net_plus=2610 inferred_net_minus=2600 differences=0
+seed=51a7ed000000004b family=Ownership verified_steps=1000 inserts=686 retracts=314 inferred_net_plus=1754 inferred_net_minus=1616 differences=0
+seed=51a7ed000000004c family=Dense verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=2548 inferred_net_minus=2538 differences=0
+seed=51a7ed0000000044 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=6210 inferred_net_minus=6140 differences=0
+seed=51a7ed000000004d family=Ownership verified_steps=1000 inserts=682 retracts=318 inferred_net_plus=2874 inferred_net_minus=2664 differences=0
+seed=51a7ed0000000053 family=Ownership verified_steps=1000 inserts=655 retracts=345 inferred_net_plus=848 inferred_net_minus=800 differences=0
+seed=51a7ed000000004e family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=5040 inferred_net_minus=4986 differences=0
+seed=51a7ed000000004f family=Ownership verified_steps=1000 inserts=693 retracts=307 inferred_net_plus=4270 inferred_net_minus=3966 differences=0
+seed=51a7ed0000000054 family=Dense verified_steps=1000 inserts=632 retracts=368 inferred_net_plus=1462 inferred_net_minus=1442 differences=0
+seed=51a7ed0000000055 family=Ownership verified_steps=1000 inserts=665 retracts=335 inferred_net_plus=1296 inferred_net_minus=1224 differences=0
+seed=51a7ed0000000056 family=Dense verified_steps=1000 inserts=647 retracts=353 inferred_net_plus=2614 inferred_net_minus=2606 differences=0
+seed=51a7ed0000000057 family=Ownership verified_steps=1000 inserts=675 retracts=325 inferred_net_plus=2026 inferred_net_minus=1884 differences=0
+seed=51a7ed0000000058 family=Dense verified_steps=1000 inserts=636 retracts=364 inferred_net_plus=2202 inferred_net_minus=2190 differences=0
+seed=51a7ed0000000051 family=Ownership verified_steps=1000 inserts=707 retracts=293 inferred_net_plus=3510 inferred_net_minus=3140 differences=0
+seed=51a7ed0000000050 family=Dense verified_steps=1000 inserts=650 retracts=350 inferred_net_plus=5024 inferred_net_minus=4986 differences=0
+seed=51a7ed0000000059 family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=2806 inferred_net_minus=2634 differences=0
+seed=51a7ed000000005a family=Dense verified_steps=1000 inserts=640 retracts=360 inferred_net_plus=3872 inferred_net_minus=3862 differences=0
+seed=51a7ed0000000052 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=4998 inferred_net_minus=4956 differences=0
+seed=51a7ed000000005b family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=4118 inferred_net_minus=3886 differences=0
+seed=51a7ed0000000060 family=Dense verified_steps=1000 inserts=629 retracts=371 inferred_net_plus=1274 inferred_net_minus=1256 differences=0
+seed=51a7ed0000000061 family=Ownership verified_steps=1000 inserts=662 retracts=338 inferred_net_plus=1012 inferred_net_minus=942 differences=0
+seed=51a7ed0000000062 family=Dense verified_steps=1000 inserts=629 retracts=371 inferred_net_plus=2100 inferred_net_minus=2090 differences=0
+seed=51a7ed0000000063 family=Ownership verified_steps=1000 inserts=672 retracts=328 inferred_net_plus=1682 inferred_net_minus=1584 differences=0
+seed=51a7ed000000005d family=Ownership verified_steps=1000 inserts=717 retracts=283 inferred_net_plus=4362 inferred_net_minus=4014 differences=0
+seed=51a7ed000000005c family=Dense verified_steps=1000 inserts=658 retracts=342 inferred_net_plus=5338 inferred_net_minus=5328 differences=0
+seed=51a7ed000000005e family=Dense verified_steps=1000 inserts=647 retracts=353 inferred_net_plus=4866 inferred_net_minus=4592 differences=0
+seed=51a7ed000000005f family=Ownership verified_steps=1000 inserts=703 retracts=297 inferred_net_plus=5274 inferred_net_minus=4850 differences=0
+family=Dense real_edits=50000 scripted_shortenings=100 apply_p50_us=56 apply_p95_us=1353 peak_candidates=23934 peak_depth=14 peak_accounted_work_bytes=1261632 projection_differences=0 net_delta_differences=0
+family=Ownership real_edits=50000 scripted_shortenings=100 apply_p50_us=39 apply_p95_us=1083 peak_candidates=21252 peak_depth=15 peak_accounted_work_bytes=1175240 projection_differences=0 net_delta_differences=0
+verified_edits=100000 wall_seconds=6.384
+test differential_100k_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 6.39s
+
+peak_process_working_set_bytes=46522368

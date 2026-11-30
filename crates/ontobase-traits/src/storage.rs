@@ -220,6 +220,59 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Verify that this snapshot's Stated scans include every asserted fact,
+    /// including any segment-only imports. Required for complete L1 rewrites.
+    async fn check_stated_snapshot(&self, _view: &SnapshotView) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "complete stated snapshot",
+        })
+    }
+    /// First real source commit in (after, through], including the branch baseline
+    /// when after is None. Return Unsupported if source coverage cannot be certified.
+    async fn next_stated_commit(
+        &self,
+        _branch: &BranchName,
+        _after: Option<CommitEpoch>,
+        _through: CommitEpoch,
+    ) -> Result<Option<crate::StatedCommit>> {
+        Err(Error::Unsupported {
+            operation: "stated commit journal",
+        })
+    }
+
+    /// Latest complete checkpoint at or before the requested epoch (None selects the head).
+    async fn entailed_checkpoint(
+        &self,
+        _branch: &BranchName,
+        _at: Option<CommitEpoch>,
+    ) -> Result<Option<crate::EntailedCheckpoint>> {
+        Err(Error::Unsupported {
+            operation: "entailed checkpoint",
+        })
+    }
+
+    /// Trusted reasoner write. Atomically CAS the watermark, inference delta and
+    /// recovery state at the existing source epoch. The first publication must be
+    /// a complete baseline. Subsequent writes consume one actual source commit.
+    async fn publish_entailed(
+        &self,
+        _branch: &BranchName,
+        _expected: Option<CommitEpoch>,
+        _checkpoint: crate::EntailedCheckpoint,
+        _changes: Vec<FactChange>,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "entailed publication",
+        })
+    }
+
+    /// Trusted internal projection. A user-facing caller must authorize one
+    /// complete supporting proof under this same snapshot before disclosure.
+    async fn inferred_facts(&self, _view: SnapshotView) -> Result<Vec<FactRecord>> {
+        Err(Error::Unsupported {
+            operation: "inferred snapshot",
+        })
+    }
     /// Seal changes through a pinned head and atomically publish the resulting segment set.
     async fn compact(
         &self,

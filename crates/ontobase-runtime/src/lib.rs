@@ -33,7 +33,24 @@ pub struct OntoBase {
     plugins: OntoBaseBuilder,
 }
 
+/// A reasoning failure leaves the already committed source available for retry.
+#[derive(Debug)]
+pub struct ReasonedCommit {
+    pub source: ontobase_traits::CommitEpoch,
+    pub entailment: Result<()>,
+}
+
 impl OntoBase {
+    pub async fn apply_and_entail(
+        &self,
+        writes: ontobase_traits::WriteBatch,
+        opts: ontobase_traits::WriteOptions,
+    ) -> Result<ReasonedCommit> {
+        let branch = opts.branch.clone();
+        let source = self.storage().apply_batch(writes, opts).await?;
+        let entailment = self.reasoner().submit_committed(&branch, source).await;
+        Ok(ReasonedCommit { source, entailment })
+    }
     /// Traverse one hop using the same authorization and transaction snapshot for every segment and hot edge.
     pub async fn neighbors(
         &self,
