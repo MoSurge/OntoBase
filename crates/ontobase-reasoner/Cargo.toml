@@ -17,6 +17,7 @@ ontobase-traits.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+ontobase-runtime = { version = "0.1.0", path = "../ontobase-runtime" }
 ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }
 proptest.workspace = true
 tempfile.workspace = true

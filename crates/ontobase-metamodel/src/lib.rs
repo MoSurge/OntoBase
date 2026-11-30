@@ -90,6 +90,10 @@ pub struct TBox {
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct RBox {
+    /// Declared object role for versioned individual equality. Omission keeps
+    /// the original v1 ontology bytes and program fingerprint stable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub same_as: Option<u32>,
     pub subproperty: Vec<(u32, u32)>,
     pub equivalent_properties: Vec<(u32, u32)>,
     pub inverses: Vec<(u32, u32)>,
@@ -301,7 +305,9 @@ impl OntologyDefinition {
                 .get(id)
                 .is_some_and(|p| p.datatype == Datatype::Node)
         };
-        if r.transitive.iter().chain(&r.symmetric).any(|p| !object(p))
+        if r.same_as
+            .is_some_and(|p| p == self.abox.type_predicate || !object(&p))
+            || r.transitive.iter().chain(&r.symmetric).any(|p| !object(p))
             || r.functional.iter().any(|p| !t.predicates.contains_key(p))
             || r.inverses.iter().any(|(a, b)| !object(a) || !object(b))
             || r.chains.iter().any(|(p, chains)| {

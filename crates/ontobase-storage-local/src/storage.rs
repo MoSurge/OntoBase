@@ -43,8 +43,11 @@ fn accept_candidate(
 
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn check_stated_snapshot_readonly(&self, view: &SnapshotView) -> Result<()> {
+        self.check_complete_stated(view, false)
+    }
     async fn check_stated_snapshot(&self, view: &SnapshotView) -> Result<()> {
-        self.check_complete_stated(view)
+        self.check_complete_stated(view, true)
     }
     async fn next_stated_commit(
         &self,

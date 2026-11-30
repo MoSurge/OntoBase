@@ -82,6 +82,10 @@ impl Row {
 
 struct Graph<'a> {
     storage: &'a dyn StorageBackend,
+    reader: Option<(
+        &'a ontobase_traits::AuthContext,
+        &'a dyn ontobase_traits::SecurityEvaluator,
+    )>,
     view: SnapshotView,
     edits: BTreeMap<Scan, Vec<&'a FactChange>>,
     lists: BTreeMap<Scan, Vec<Row>>,
@@ -148,10 +152,24 @@ impl<'a> Graph<'a> {
         }
         let mut versions = BTreeMap::new();
         for kind in [FactKind::Stated, FactKind::Inferred] {
+            if self.reader.is_some() && kind == FactKind::Inferred {
+                continue;
+            }
             let mut stream = self.stream(scan, kind).await?;
             while let Some(row) = poll_fn(|cx| stream.as_mut().poll_next(cx)).await {
                 work(&mut self.remaining, 1)?;
                 let fact = row?.fact;
+                if let Some((ctx, security)) = self.reader {
+                    if fact.handle.tenant != ctx.snapshot.branch.tenant {
+                        return Err(Error::PermissionDenied.into());
+                    }
+                    let allowed = security
+                        .filter_facts(ctx, std::slice::from_ref(&fact.handle))
+                        .await?;
+                    if !allowed.contains(0) {
+                        continue;
+                    }
+                }
                 let other = match scan {
                     Scan::Out(_) => fact.object,
                     Scan::In(_) => EncodedValue::node(fact.subject),
@@ -630,9 +648,49 @@ pub async fn validate_batch(
     writes: &WriteBatch,
     budget: ValidationBudget,
 ) -> Result<Vec<Violation>> {
+    validate(model, storage, view, writes, budget, None)
+        .await
+        .map(|(report, _)| report)
+}
+
+/// Validate a hypothetical edit against the caller's visible explicit graph.
+/// Historical materialized conclusions may depend on an assertion being
+/// withdrawn by the hypothesis, so they cannot serve as SHACL input here.
+/// Returns the consumed work units as well as the report so the caller can
+/// charge validation and evaluation against one request budget.
+pub async fn validate_stated_batch(
+    model: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    ctx: &ontobase_traits::AuthContext,
+    security: &dyn ontobase_traits::SecurityEvaluator,
+    writes: &WriteBatch,
+    budget: ValidationBudget,
+) -> Result<(Vec<Violation>, usize)> {
+    validate(
+        model,
+        storage,
+        &ctx.snapshot,
+        writes,
+        budget,
+        Some((ctx, security)),
+    )
+    .await
+}
+
+async fn validate(
+    model: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    view: &SnapshotView,
+    writes: &WriteBatch,
+    budget: ValidationBudget,
+    reader: Option<(
+        &ontobase_traits::AuthContext,
+        &dyn ontobase_traits::SecurityEvaluator,
+    )>,
+) -> Result<(Vec<Violation>, usize)> {
     let shapes = &model.definition().cbox.shapes;
     if shapes.is_empty() || writes.changes.is_empty() {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), 0));
     }
     let mut remaining = budget.max_work;
     work(&mut remaining, shapes.len())?;
@@ -648,6 +706,7 @@ pub async fn validate_batch(
     }
     let mut graph = Graph {
         storage,
+        reader,
         view: view.clone(),
         edits: BTreeMap::new(),
         lists: BTreeMap::new(),
@@ -728,5 +787,8 @@ pub async fn validate_batch(
             }
         }
     }
-    Ok(report.into_iter().collect())
+    Ok((
+        report.into_iter().collect(),
+        budget.max_work - graph.remaining,
+    ))
 }

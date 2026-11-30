@@ -25,7 +25,11 @@ fn row_key(scope: &[u8; 10], fact: &FactRecord, epoch: CommitEpoch) -> Vec<u8> {
 }
 
 impl LocalStorage {
-    pub(crate) fn check_complete_stated(&self, view: &SnapshotView) -> Result<()> {
+    pub(crate) fn check_complete_stated(
+        &self,
+        view: &SnapshotView,
+        cache_certificate: bool,
+    ) -> Result<()> {
         let (branch, _) = self.pin(&view.branch, view.commit)?;
         let mut db = self.db.snapshot();
         let marker = |tag: u8| [branch.scope.as_slice(), &[tag]].concat();
@@ -33,6 +37,16 @@ impl LocalStorage {
             .get(&self.inference, marker(b'S'))
             .map_err(|e| backend("read source baseline", e))?;
         match certified.as_deref() {
+            None if !cache_certificate => {
+                if self
+                    .legacy_coverage(&db, &branch.scope, &view.branch, view.commit)?
+                    .is_some()
+                {
+                    return Err(Error::Unsupported {
+                        operation: "stated scan with external segments or lake data",
+                    });
+                }
+            }
             None => {
                 self.certify_legacy_stated(&branch, &view.branch)?;
                 db = self.db.snapshot();
@@ -58,10 +72,13 @@ impl LocalStorage {
     /// manifest chain from genesis proves pure-hot coverage without reading
     /// any fact payload. Only a certified compaction can change segment IDs
     /// without introducing/removing Stated rows outside the hot indexes.
-    fn certify_legacy_stated(&self, branch: &crate::Branch, name: &BranchName) -> Result<()> {
-        let scope = &branch.scope;
-        let head = branch.published.load().state.commit;
-        let db = self.db.snapshot();
+    fn legacy_coverage(
+        &self,
+        db: &Snapshot,
+        scope: &[u8; 10],
+        name: &BranchName,
+        head: CommitEpoch,
+    ) -> Result<Option<u64>> {
         let range =
             manifest::history_key(scope, CommitEpoch(0))..=manifest::history_key(scope, head);
         let mut previous = None;
@@ -94,6 +111,14 @@ impl LocalStorage {
         if first_uncovered.is_none() && previous != Some(head) {
             return Err(corrupt("legacy source history lacks pinned head"));
         }
+        Ok(first_uncovered)
+    }
+
+    fn certify_legacy_stated(&self, branch: &crate::Branch, name: &BranchName) -> Result<()> {
+        let scope = &branch.scope;
+        let head = branch.published.load().state.commit;
+        let db = self.db.snapshot();
+        let first_uncovered = self.legacy_coverage(&db, scope, name, head)?;
         // New commits concurrently track every external manifest change. Merge
         // the older limit under the writer lock so a racing import stays visible.
         let _guard = self.writer()?;

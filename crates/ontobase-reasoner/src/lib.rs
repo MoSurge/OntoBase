@@ -3,7 +3,11 @@
 
 mod dispatch;
 pub mod engine;
+pub mod explain;
 pub mod program;
+pub mod sandbox;
+pub mod semiring;
 mod session;
+mod wmc;
 
-pub use session::ReasoningSession;
+pub use session::{EffectiveL1Match, ReasoningSession, SessionOptions, SessionRules};
