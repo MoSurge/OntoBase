@@ -113,6 +113,13 @@ pub struct OntoBaseBuilder {
 
 Sprint 1 冻结的标量编码及联邦句柄见 [ADR-006](../adr/ADR-006-Sprint1-Encoding-and-Federation-Contract.md)。快照、幂等键与异步联邦契约见 [ADR-007](../adr/ADR-007-Snapshot-Action-and-Federation-Contracts.md)。DataFusion 适配在 Sprint 7 的查询层实现。
 
+| 已交付 Sprint | 架构决策 | 实测记录 |
+|---|---|---|
+| 2 | [ADR-008 · 本地双时态存储](../adr/ADR-008-Local-Bitemporal-Storage.md) | 工作区双时态、WAL 和恢复测试 |
+| 3 | [ADR-009 · 不可变段与元模型](../adr/ADR-009-Immutable-Segments-And-Metamodel.md) | 工作区 OSEG、跨段 CSR 和 SHACL 测试 |
+| 4 | [ADR-010 · 压实与跨模态快照](../adr/ADR-010-Compaction-And-Multimodal-Snapshots.md) | [百万向量召回](../validation/sprint4/vector-release.txt) · [跨模态并发](../validation/sprint4/multimodal-release.txt) |
+| 5 | [ADR-011 · 源提交上的双时态增量推理](../adr/ADR-011-Reasoning-Sessions-and-Temporal-Publication.md) | [十万步对拍](../validation/sprint5/differential-release.txt) · [峰值工作集](../validation/sprint5/differential-rss.txt) |
+
 ---
 
 ## 3. 逐 Sprint 工程拆解（8 个双周 Sprint = 16 周）
