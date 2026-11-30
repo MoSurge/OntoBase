@@ -41,6 +41,16 @@ pub struct ReasonedCommit {
 }
 
 impl OntoBase {
+    pub async fn explain_reasoning(
+        &self,
+        ctx: &AuthContext,
+        goal: ontobase_traits::ReasoningTriple,
+        options: ontobase_traits::ExplainOptions,
+    ) -> Result<Option<ontobase_traits::SnapshotExplanation>> {
+        self.reasoner()
+            .explain_reasoning(ctx, goal, options, self.security())
+            .await
+    }
     pub async fn apply_and_entail(
         &self,
         writes: ontobase_traits::WriteBatch,

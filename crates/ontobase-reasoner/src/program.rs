@@ -14,12 +14,8 @@ use thiserror::Error;
 
 /// A logical tuple. Namespace, provenance, transaction time and business time
 /// belong to each supporting assertion rather than to its pattern variables.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
-pub struct Triple {
-    pub subject: NodeId,
-    pub predicate: PredId,
-    pub object: EncodedValue,
-}
+pub use ontobase_traits::ReasoningTriple as Triple;
+pub use ontobase_traits::RuleWeight;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Term {
@@ -72,7 +68,9 @@ pub struct Program {
     schema: SchemaEpoch,
     ontology_hash: blake3::Hash,
     default_ontology: bool,
+    unweighted_fingerprint: [u8; 32],
     fingerprint: [u8; 32],
+    weights: BTreeMap<usize, RuleWeight>,
     l1: l1::Rewrites,
     rules: Vec<Rule>,
     strata: Vec<Stratum>,
@@ -199,16 +197,53 @@ impl Program {
                 }
             }
         }
+        let fingerprint = *digest.finalize().as_bytes();
         Ok(Self {
             schema: SchemaEpoch(model.epoch),
             ontology_hash: blake3::hash(&model_bytes),
             default_ontology,
-            fingerprint: *digest.finalize().as_bytes(),
+            unweighted_fingerprint: fingerprint,
+            fingerprint,
+            weights: BTreeMap::new(),
             l1,
             rules,
             strata,
             subscriptions,
         })
+    }
+
+    /// Replace all rule factors. Identity is encoded by absence, maintaining
+    /// the Sprint 5 fingerprint for every originally unweighted program.
+    pub fn with_rule_weights(
+        mut self,
+        weights: BTreeMap<String, RuleWeight>,
+    ) -> Result<Self, ProgramError> {
+        self.weights.clear();
+        let mut digest = blake3::Hasher::new();
+        digest.update(b"OntoBase/rule-weights/v1");
+        digest.update(&self.unweighted_fingerprint);
+        for (id, weight) in weights {
+            let index = self
+                .rules
+                .binary_search_by(|r| r.id.cmp(&id))
+                .map_err(|_| ProgramError::Invalid(format!("unknown weighted rule {id}")))?;
+            if weight != RuleWeight::default() {
+                digest.update(&(index as u64).to_be_bytes());
+                digest.update(&weight.confidence.to_bits().to_be_bytes());
+                digest.update(&weight.cost.to_be_bytes());
+                self.weights.insert(index, weight);
+            }
+        }
+        self.fingerprint = if self.weights.is_empty() {
+            self.unweighted_fingerprint
+        } else {
+            *digest.finalize().as_bytes()
+        };
+        Ok(self)
+    }
+
+    pub(crate) fn weight(&self, index: usize) -> RuleWeight {
+        self.weights.get(&index).copied().unwrap_or_default()
     }
 
     pub fn schema(&self) -> SchemaEpoch {

@@ -6,14 +6,17 @@
 //! premises reference conclusions, never unrolled paths around a cycle.
 mod arrangement;
 mod budget;
+mod explain;
 mod index;
 mod proof;
+mod provenance;
 mod slice;
 #[cfg(test)]
 mod tests;
 
 pub use budget::{Budget, EngineError, Stats};
 pub use proof::{Premise, Proof};
+pub use provenance::{PolicyFactor, SupportCounts};
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -21,8 +24,11 @@ use std::{
     sync::Arc,
 };
 
-use crate::program::{Program, Triple};
-use budget::Work;
+use crate::{
+    program::{Program, RuleWeight, Triple},
+    semiring::Scores,
+};
+pub(crate) use budget::Work;
 use ontobase_traits::{ChangeKind, FactChange, FactKind, FactRecord, ValidInterval};
 use slice::Slice;
 
@@ -43,7 +49,7 @@ impl From<ValidInterval> for Span {
 
 /// One physical Stated slot (branch and tenant are bound by the session).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
-struct Source {
+pub(crate) struct Source {
     triple: Triple,
     start: i64,
 }
@@ -86,6 +92,9 @@ pub struct Engine {
     slices: BTreeMap<i64, Arc<Slice>>,
     coverage: BTreeMap<Triple, BTreeMap<i64, Option<i64>>>,
     rule_names: Arc<[String]>,
+    weights: Arc<[RuleWeight]>,
+    factors: Arc<[Scores]>,
+    rule_strata: Arc<[usize]>,
     program: Option<[u8; 32]>,
     tenant: Option<ontobase_traits::TenantId>,
 }
@@ -113,6 +122,22 @@ impl Engine {
         if self.program.is_none() {
             self.program = Some(program.fingerprint());
             self.rule_names = program.rules().iter().map(|r| r.id.clone()).collect();
+            self.weights = (0..self.rule_names.len())
+                .map(|i| program.weight(i))
+                .collect();
+            self.factors = self
+                .weights
+                .iter()
+                .copied()
+                .map(Scores::from_rule)
+                .collect();
+            let mut strata = vec![0; self.rule_names.len()];
+            for (stratum, rules) in program.strata().iter().enumerate() {
+                for &index in &rules.rules {
+                    strata[index] = stratum;
+                }
+            }
+            self.rule_strata = strata.into();
         }
         let mut updates = BTreeMap::new();
         for change in changes {
@@ -134,6 +159,7 @@ impl Engine {
         }
         let mut removals = Vec::new();
         let mut additions = Vec::new();
+        let mut revisions = Vec::new();
         let mut obsolete = BTreeSet::new();
         for (slot, next) in updates {
             let old = self.stated.remove(&slot);
@@ -180,6 +206,19 @@ impl Engine {
                 (Some(old), Some(new)) => {
                     let old_end = old.valid.end().map(|t| t.0);
                     let new_end = new.valid.end().map(|t| t.0);
+                    if old.confidence != new.confidence || old.handle != new.handle {
+                        let overlap_end = match (old_end, new_end) {
+                            (Some(a), Some(b)) => Some(a.min(b)),
+                            (a, b) => a.or(b),
+                        };
+                        revisions.push((
+                            slot,
+                            Span {
+                                start: slot.start,
+                                end: overlap_end,
+                            },
+                        ));
+                    }
                     if old_end != new_end {
                         if let Some(start) = new_end.filter(|&end| old_end.is_none_or(|t| end < t))
                         {
@@ -204,8 +243,23 @@ impl Engine {
                 (None, None) => {}
             }
         }
-        let mut deltas: BTreeMap<i64, (Vec<Token>, Vec<Token>)> = BTreeMap::new();
-        for (adding, updates) in [(false, removals), (true, additions)] {
+        #[derive(Default)]
+        struct SliceDelta {
+            minus: Vec<Token>,
+            plus: Vec<Token>,
+            revised: Vec<Token>,
+        }
+        enum Change {
+            Retract,
+            Insert,
+            Revise,
+        }
+        let mut deltas: BTreeMap<i64, SliceDelta> = BTreeMap::new();
+        for (kind, updates) in [
+            (Change::Retract, removals),
+            (Change::Insert, additions),
+            (Change::Revise, revisions),
+        ] {
             for (slot, span) in updates {
                 let end = span.end.map(Excluded).unwrap_or(Unbounded);
                 for (&point, _) in self
@@ -213,13 +267,18 @@ impl Engine {
                     .range((std::ops::Bound::Included(span.start), end))
                 {
                     work.visit(1)?;
-                    let (minus, plus) = deltas.entry(point).or_default();
-                    if adding { plus } else { minus }.push(Token::Source(slot));
+                    let delta = deltas.entry(point).or_default();
+                    match kind {
+                        Change::Retract => &mut delta.minus,
+                        Change::Insert => &mut delta.plus,
+                        Change::Revise => &mut delta.revised,
+                    }
+                    .push(Token::Source(slot));
                 }
             }
         }
         let mut touched = BTreeSet::new();
-        for (point, (minus, plus)) in deltas {
+        for (point, delta) in deltas {
             let end = self
                 .slices
                 .range((Excluded(point), Unbounded))
@@ -229,7 +288,17 @@ impl Engine {
                 .slices
                 .get_mut(&point)
                 .ok_or(EngineError::Invalid("missing temporal slice"))?;
-            Arc::make_mut(slice).apply(program, minus, plus, &mut work)?;
+            let slice = Arc::make_mut(slice);
+            if !delta.minus.is_empty() || !delta.plus.is_empty() {
+                slice.apply(program, delta.minus, delta.plus, &mut work)?;
+            }
+            slice.refresh_provenance(
+                &self.stated,
+                &self.factors,
+                &self.rule_strata,
+                &delta.revised,
+                &mut work,
+            )?;
             for key in std::mem::take(&mut work.stats.touched) {
                 work.visit(1)?;
                 let spans = self.coverage.entry(key).or_default();
@@ -248,6 +317,13 @@ impl Engine {
             }
         }
         Ok(work.finish())
+    }
+
+    pub(crate) fn rule_weight(&self, index: usize) -> Result<RuleWeight, EngineError> {
+        self.weights
+            .get(index)
+            .copied()
+            .ok_or(EngineError::Invalid("unknown witness rule weight"))
     }
 
     pub fn inferred_for(&self, triple: &Triple) -> Vec<Span> {

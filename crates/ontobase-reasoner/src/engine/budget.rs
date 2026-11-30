@@ -49,15 +49,21 @@ pub struct Stats {
     pub depth: usize,
     pub bytes: usize,
     pub elapsed: Duration,
+    /// Heads whose Boolean business-time coverage changed.
     pub touched: BTreeSet<Triple>,
+    /// Heads whose evidence or scores were re-evaluated on at least one
+    /// slice. This can change while coverage and the inferred FactId stay fixed.
+    pub annotation_keys: BTreeSet<Triple>,
 }
 
-pub(super) struct Work<'a> {
+pub(crate) struct Work<'a> {
     budget: &'a Budget,
     start: Instant,
     pub stats: Stats,
     pub stratum: Option<usize>,
     pub rule: Option<usize>,
+    // All changed direct support rows, even where boolean coverage is stable.
+    pub(super) changed_supports: BTreeSet<Triple>,
 }
 
 impl<'a> Work<'a> {
@@ -68,6 +74,7 @@ impl<'a> Work<'a> {
             stats: Stats::default(),
             stratum: None,
             rule: None,
+            changed_supports: BTreeSet::new(),
         }
     }
     fn check(&self, resource: &'static str, used: usize, limit: usize) -> Result<(), EngineError> {
@@ -112,6 +119,13 @@ impl<'a> Work<'a> {
     pub fn allocate(&mut self, bytes: usize) -> Result<(), EngineError> {
         self.stats.bytes = self.stats.bytes.saturating_add(bytes);
         self.check("workspace bytes", self.stats.bytes, self.budget.max_bytes)
+    }
+    pub(super) fn mark_support_change(&mut self, head: Triple) -> Result<(), EngineError> {
+        if !self.changed_supports.contains(&head) {
+            self.allocate(256)?;
+            self.changed_supports.insert(head);
+        }
+        Ok(())
     }
     pub fn finish(mut self) -> Stats {
         self.stats.elapsed = self.start.elapsed();

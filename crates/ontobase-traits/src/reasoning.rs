@@ -43,6 +43,19 @@ pub struct DerivationProofDag {
 
 #[async_trait]
 pub trait ReasoningScheduler: Send + Sync {
+    /// Query boundary. The implementation checks complete proofs against the
+    /// injected evaluator at the pinned snapshot before exposing scores or evidence.
+    async fn explain_reasoning(
+        &self,
+        _ctx: &crate::AuthContext,
+        _goal: crate::ReasoningTriple,
+        _options: crate::ExplainOptions,
+        _security: &dyn crate::SecurityEvaluator,
+    ) -> Result<Option<crate::SnapshotExplanation>> {
+        Err(crate::Error::Unsupported {
+            operation: "authorized EXPLAIN REASONING",
+        })
+    }
     /// Notify a branch-bound scheduler after durable source commit. The journal
     /// supplies the exact delta, including updates made by other writers.
     async fn submit_committed(

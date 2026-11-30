@@ -1,14 +1,14 @@
 //! A single tenant, branch and compiled rule set, with a durable source cursor.
 mod materialization;
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     sync::Arc,
     time::{Duration, Instant},
 };
 
 use crate::{
     dispatch::{Watermarks, Worker},
-    engine::{Budget, EngineError, Premise, Proof},
+    engine::{Budget, EngineError, Premise, Proof, Source, Work},
     program::{Program, Rule, Triple},
 };
 use futures_executor::block_on;
@@ -27,6 +27,28 @@ fn backend(operation: &'static str, e: impl std::error::Error + Send + Sync + 's
     Error::Backend {
         operation,
         source: Box::new(e),
+    }
+}
+
+// Work performed before authorization can involve a private rule. Public
+// budget diagnostics expose the configured limit without disclosing that rule
+// or the observed size of the hidden support graph.
+fn public_error(error: Error) -> Error {
+    match error {
+        Error::ReasoningBudget {
+            epoch,
+            resource,
+            limit,
+            ..
+        } => Error::ReasoningBudget {
+            epoch,
+            stratum: None,
+            rule: None,
+            resource,
+            used: limit.saturating_add(1),
+            limit,
+        },
+        e => e,
     }
 }
 
@@ -296,6 +318,13 @@ pub struct ReasoningSession {
     water: Watermarks,
 }
 
+/// Additional positive rules and scoring coefficients for this pinned program.
+#[derive(Default)]
+pub struct SessionRules {
+    pub rules: Vec<Rule>,
+    pub weights: BTreeMap<String, RuleWeight>,
+}
+
 impl ReasoningSession {
     /// Bind to the ontology in a real catalog snapshot. Custom rules are part
     /// of the persisted program fingerprint, even at the same schema epoch.
@@ -305,6 +334,30 @@ impl ReasoningSession {
         branch: BranchName,
         at: Option<CommitEpoch>,
         extra: Vec<Rule>,
+        compile_budget: HierarchyBudget,
+        budget: Budget,
+    ) -> Result<Self> {
+        Self::open_scored(
+            storage,
+            catalog,
+            branch,
+            at,
+            SessionRules {
+                rules: extra,
+                weights: BTreeMap::new(),
+            },
+            compile_budget,
+            budget,
+        )
+        .await
+    }
+
+    pub async fn open_scored(
+        storage: Arc<dyn StorageBackend>,
+        catalog: Arc<dyn CatalogControlPlane>,
+        branch: BranchName,
+        at: Option<CommitEpoch>,
+        rules: SessionRules,
         compile_budget: HierarchyBudget,
         budget: Budget,
     ) -> Result<Self> {
@@ -330,7 +383,8 @@ impl ReasoningSession {
             .compile(compile_budget)
             .map_err(|e| backend("compile ontology", e))?;
         let program = Arc::new(
-            Program::compile(&compiled, extra, compile_budget)
+            Program::compile(&compiled, rules.rules, compile_budget)
+                .and_then(|p| p.with_rule_weights(rules.weights))
                 .map_err(|e| backend("compile rule program", e))?,
         );
         let cp = storage.entailed_checkpoint(&branch, None).await?;
@@ -378,6 +432,32 @@ impl ReasoningSession {
         key: Triple,
         security: &dyn SecurityEvaluator,
     ) -> Result<Option<Proof>> {
+        let (snapshot, at, allowed, budget) = self
+            .authorized_leaves(ctx, key, security)
+            .await
+            .map_err(public_error)?;
+        let epoch = snapshot.commit;
+        self.worker
+            .call(move |core| {
+                block_on(async {
+                    core.at(epoch)
+                        .await?
+                        .engine
+                        .authorize_slots(key, at, |slot, _| allowed.contains(&slot), &budget)
+                        .map_err(|e| engine_error(&core.program, epoch, e))
+                })
+            })
+            .await
+            .map_err(public_error)
+    }
+
+    async fn authorized_leaves(
+        &self,
+        ctx: &AuthContext,
+        key: Triple,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<(SnapshotView, TimestampNs, BTreeSet<Source>, Budget)> {
+        let started = Instant::now();
         if ctx.snapshot.branch != self.branch {
             return Err(Error::PermissionDenied);
         }
@@ -392,52 +472,77 @@ impl ReasoningSession {
                 block_on(async {
                     let budget = core.budget;
                     let pinned = core.pinned(epoch).await?;
+                    let mut work = Work::new(&budget);
                     let handles = core
                         .at(pinned)
                         .await?
                         .engine
-                        .leaf_handles(key, at, &budget)
+                        .candidate_leaves(key, at, &mut work)
                         .map_err(|e| engine_error(&core.program, pinned, e))?;
-                    Ok((pinned, handles))
+                    let remaining = Budget {
+                        max_candidates: budget.max_candidates.saturating_sub(work.stats.candidates),
+                        max_bytes: budget.max_bytes.saturating_sub(work.stats.bytes),
+                        ..budget
+                    };
+                    Ok((pinned, handles, remaining))
                 })
             })
             .await?;
-        let (epoch, handles) = handles;
+        let (epoch, candidates, mut budget) = handles;
         let mut pinned_ctx = ctx.clone();
         pinned_ctx.snapshot.commit = epoch;
+        let (slots, handles): (Vec<_>, Vec<_>) = candidates.into_iter().unzip();
         let mask = security.filter_facts(&pinned_ctx, &handles).await?;
         let mut allowed = BTreeSet::new();
-        for i in mask {
-            let h = handles.get(i as usize).ok_or(Error::PermissionDenied)?;
-            allowed.insert(handle_key(h));
+        for index in mask {
+            allowed.insert(*slots.get(index as usize).ok_or(Error::PermissionDenied)?);
         }
-        self.worker
-            .call(move |core| {
-                block_on(async {
-                    let budget = core.budget;
-                    core.at(epoch)
-                        .await?
-                        .engine
-                        .authorize(key, at, |h| allowed.contains(&handle_key(h)), &budget)
-                        .map_err(|e| engine_error(&core.program, epoch, e))
-                })
-            })
-            .await
+        budget.timeout = budget.timeout.saturating_sub(started.elapsed());
+        Ok((pinned_ctx.snapshot, at, allowed, budget))
     }
-}
-
-fn handle_key(h: &FactHandle) -> (FactId, TenantId, Arc<str>, TrustTier, Arc<PolicyTagSet>) {
-    (
-        h.id,
-        h.tenant,
-        h.namespace.clone(),
-        h.trust,
-        h.policy_tags.clone(),
-    )
 }
 
 #[async_trait]
 impl ReasoningScheduler for ReasoningSession {
+    async fn explain_reasoning(
+        &self,
+        ctx: &AuthContext,
+        key: ReasoningTriple,
+        options: ExplainOptions,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<Option<SnapshotExplanation>> {
+        if options.top_k == 0 {
+            return Err(invalid("top_k", "expected at least one proof"));
+        }
+        let (snapshot, at, allowed, budget) = self
+            .authorized_leaves(ctx, key, security)
+            .await
+            .map_err(public_error)?;
+        self.worker
+            .call(move |core| {
+                block_on(async {
+                    let epoch = snapshot.commit;
+                    let result = core
+                        .at(epoch)
+                        .await?
+                        .engine
+                        .explain_slots(
+                            key,
+                            at,
+                            |slot, _| allowed.contains(&slot),
+                            &options,
+                            &budget,
+                        )
+                        .map_err(|e| engine_error(&core.program, epoch, e))?;
+                    Ok(result.map(|r| SnapshotExplanation {
+                        snapshot,
+                        result: crate::explain::plugin_result(r),
+                    }))
+                })
+            })
+            .await
+            .map_err(public_error)
+    }
     async fn submit_committed(&self, branch: &BranchName, epoch: CommitEpoch) -> Result<()> {
         if branch != &self.branch {
             return Err(Error::PermissionDenied);

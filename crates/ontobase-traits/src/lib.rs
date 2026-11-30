@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 mod catalog;
+mod explain;
 mod federation;
 mod media;
 mod reasoning;
@@ -11,6 +12,7 @@ mod storage;
 pub use async_trait::async_trait;
 pub use bytes::Bytes;
 pub use catalog::*;
+pub use explain::*;
 pub use federation::*;
 pub use media::*;
 pub use ontobase_id::{ConceptId, DecimalScale, EncodedValue, FactId, NodeId, PredId, TimestampNs};

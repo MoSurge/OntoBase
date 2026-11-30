@@ -2,6 +2,7 @@ use super::{
     EngineError, Token, Work,
     arrangement::{Map, Set},
     index::{Index, Join, Witness},
+    provenance::Annotations,
 };
 use crate::program::{Program, Stratum, Triple};
 use std::{
@@ -14,7 +15,8 @@ pub(super) struct Slice {
     index: Index,
     live: Set<Triple>,
     pub supports: Map<Triple, Set<Arc<Witness>>>,
-    users: Map<Token, Set<Arc<Witness>>>,
+    pub(super) users: Map<Token, Set<Arc<Witness>>>,
+    pub(super) annotations: Annotations,
     // A Z-set projection exists only for heads defined by acyclic strata.
     weights: Map<Triple, i64>,
 }
@@ -75,6 +77,7 @@ impl Slice {
             return Ok(());
         }
         work.derive()?;
+        work.mark_support_change(head)?;
         work.allocate(128 + w.premises.len() * 160)?;
         for t in &w.premises {
             self.users.update_default(*t, |set| set.insert(w.clone()));
@@ -103,6 +106,8 @@ impl Slice {
         if !set.remove(w) {
             return Ok(());
         }
+        work.mark_support_change(w.head)?;
+        self.annotations.retract(w, work)?;
         if set.is_empty() {
             self.supports.remove(&w.head);
         }

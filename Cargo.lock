@@ -743,6 +743,7 @@ dependencies = [
  "futures-util",
  "ontobase-id",
  "ontobase-metamodel",
+ "ontobase-runtime",
  "ontobase-storage-local",
  "ontobase-traits",
  "proptest",

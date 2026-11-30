@@ -74,6 +74,7 @@ pub struct FactRecord {
 pub struct Confidence(u16);
 
 impl Confidence {
+    pub const ONE: Self = Self(0x3c00);
     pub fn from_bits(bits: u16) -> Result<Self> {
         match bits {
             0x0000..=0x3c00 => Ok(Self(bits)),
