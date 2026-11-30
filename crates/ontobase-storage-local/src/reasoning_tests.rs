@@ -335,6 +335,25 @@ fn imported_and_legacy_source_gaps_fail_closed_while_certified_compaction_replay
         }
         crate::persist(batch).unwrap();
         store
+            .check_stated_snapshot_readonly(&snapshot(&branch, compacted, None))
+            .await
+            .unwrap();
+        assert!(matches!(
+            store
+                .check_stated_snapshot_readonly(&snapshot(&branch, next, None))
+                .await,
+            Err(Error::Unsupported { .. })
+        ));
+        for &tag in b"SU" {
+            assert!(
+                store
+                    .inference
+                    .get([scope.as_slice(), &[tag]].concat())
+                    .unwrap()
+                    .is_none()
+            );
+        }
+        store
             .check_stated_snapshot(&snapshot(&branch, compacted, None))
             .await
             .unwrap();

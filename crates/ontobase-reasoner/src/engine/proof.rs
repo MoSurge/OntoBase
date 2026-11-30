@@ -22,7 +22,7 @@ impl Engine {
         self.slices
             .range(..=t.0)
             .next_back()
-            .map(|(_, s)| s.as_ref())
+            .map(|(_, s)| s.effective())
     }
 
     /// Gather candidate leaf handles for an internal call to the security

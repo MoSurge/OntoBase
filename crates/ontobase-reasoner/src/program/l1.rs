@@ -24,6 +24,84 @@ pub(super) struct Rewrites {
 }
 
 impl Rewrites {
+    /// Backwards apply one row-local L1 projection to a bound magic predicate.
+    /// Each preimage is a physical atom with its own argument orientation. A
+    /// generated rdf:type can itself have role axioms; close those demands too.
+    pub(super) fn preimages(
+        &self,
+        goal: crate::sandbox::Demand,
+        mut visit: impl FnMut() -> ontobase_traits::Result<()>,
+    ) -> ontobase_traits::Result<BTreeSet<crate::sandbox::Demand>> {
+        use crate::sandbox::Demand;
+        let mut seen = BTreeSet::new();
+        let mut todo = vec![goal];
+        let mut out = BTreeSet::new();
+        while let Some(query) = todo.pop() {
+            visit()?;
+            if !seen.insert(query) {
+                continue;
+            }
+            let mut objects = BTreeSet::from([query.object]);
+            if query.predicate == self.type_id
+                && let Some(NodeId::Concept(c)) = query.object.and_then(object_node)
+                && let Some(descendants) = self.descendants(c)
+            {
+                for i in descendants {
+                    visit()?;
+                    if let Some(c) = self.class(i) {
+                        objects.insert(Some(EncodedValue::node(NodeId::Concept(c))));
+                    }
+                }
+            }
+            for raw in self.sources(query.predicate) {
+                let p = PredId::new(raw);
+                let mut add = |s: Option<EncodedValue>,
+                               o: Option<EncodedValue>|
+                 -> ontobase_traits::Result<()> {
+                    visit()?;
+                    if s.is_some_and(|s| object_node(s).is_none()) {
+                        return Ok(());
+                    }
+                    let physical = Demand {
+                        predicate: p,
+                        subject: s,
+                        object: o,
+                    };
+                    if out.insert(physical) && p == self.type_id && self.type_has_role_axioms {
+                        todo.push(physical);
+                    }
+                    Ok(())
+                };
+                let Some(map) = self.projections.get(&raw) else {
+                    add(query.subject, query.object)?;
+                    continue;
+                };
+                for &o in &objects {
+                    if map.forward.contains(query.predicate.get()) {
+                        add(query.subject, o)?;
+                    }
+                    if map.inverse.contains(query.predicate.get()) {
+                        add(o, query.subject)?;
+                    }
+                }
+                if query.predicate == self.type_id {
+                    let matches = |classes: &RoaringBitmap| {
+                        query.object.map_or_else(
+                        || !classes.is_empty(),
+                        |value| matches!(object_node(value), Some(NodeId::Concept(c)) if self.ordinal(c).is_some_and(|i| classes.contains(i))),
+                    )
+                    };
+                    if matches(&map.domains) {
+                        add(query.subject, None)?;
+                    }
+                    if matches(&map.ranges) {
+                        add(None, query.subject)?;
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
     pub(super) fn build(
         model: &CompiledOntology,
         max_nodes: usize,

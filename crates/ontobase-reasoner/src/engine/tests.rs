@@ -1,9 +1,11 @@
 use super::*;
+mod conflict_cases;
 use crate::program::{Atom, Rule, Term};
 use ontobase_id::EntityId;
 use ontobase_metamodel::{Datatype, HierarchyBudget, OntologyDefinition, Property};
 use ontobase_traits::{
     Confidence, EncodedValue, FactHandle, FactId, NodeId, PredId, TenantId, TimestampNs, TrustTier,
+    ValidInterval,
 };
 
 fn ontology() -> OntologyDefinition {

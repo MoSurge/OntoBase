@@ -119,6 +119,7 @@ Sprint 1 冻结的标量编码及联邦句柄见 [ADR-006](../adr/ADR-006-Sprint
 | 3 | [ADR-009 · 不可变段与元模型](../adr/ADR-009-Immutable-Segments-And-Metamodel.md) | 工作区 OSEG、跨段 CSR 和 SHACL 测试 |
 | 4 | [ADR-010 · 压实与跨模态快照](../adr/ADR-010-Compaction-And-Multimodal-Snapshots.md) | [百万向量召回](../validation/sprint4/vector-release.txt) · [跨模态并发](../validation/sprint4/multimodal-release.txt) |
 | 5 | [ADR-011 · 源提交上的双时态增量推理](../adr/ADR-011-Reasoning-Sessions-and-Temporal-Publication.md) | [十万步对拍](../validation/sprint5/differential-release.txt) · [峰值工作集](../validation/sprint5/differential-rss.txt) |
+| 6 | [ADR-012 · 可逆证明与授权解释](../adr/ADR-012-Counted-Provenance-and-Authorized-Explanation.md) · [ADR-013 · 冲突、实体等价与假说沙盘](../adr/ADR-013-Conflicts-Equivalence-and-What-If.md) | [第 11 周十万步溯源对拍](../validation/sprint6/week11/provenance-release.txt) · [第 11 周门禁](../validation/sprint6/week11/gates.txt) · [第 12 周 Release 验收](../validation/sprint6/week12/acceptance-release.txt) · [第 12 周门禁](../validation/sprint6/week12/gates.txt) |
 
 ---
 

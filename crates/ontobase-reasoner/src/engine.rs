@@ -6,6 +6,8 @@
 //! premises reference conclusions, never unrolled paths around a cycle.
 mod arrangement;
 mod budget;
+pub mod conflicts;
+pub mod equivalence;
 mod explain;
 mod index;
 mod proof;
@@ -29,23 +31,10 @@ use crate::{
     semiring::Scores,
 };
 pub(crate) use budget::Work;
-use ontobase_traits::{ChangeKind, FactChange, FactKind, FactRecord, ValidInterval};
+use ontobase_traits::{ChangeKind, FactChange, FactKind, FactRecord};
 use slice::Slice;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
-pub struct Span {
-    pub start: i64,
-    pub end: Option<i64>,
-}
-
-impl From<ValidInterval> for Span {
-    fn from(value: ValidInterval) -> Self {
-        Self {
-            start: value.start().0,
-            end: value.end().map(|t| t.0),
-        }
-    }
-}
+pub use ontobase_traits::ReasoningSpan as Span;
 
 /// One physical Stated slot (branch and tenant are bound by the session).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -87,6 +76,8 @@ impl Token {
 /// difference of the old and new intervals.
 #[derive(Clone, Default)]
 pub struct Engine {
+    has_constraints: bool,
+    equivalence: equivalence::EquivalenceIndex,
     stated: BTreeMap<Source, Arc<FactRecord>>,
     endpoints: BTreeMap<i64, usize>,
     slices: BTreeMap<i64, Arc<Slice>>,
@@ -114,12 +105,23 @@ impl Engine {
         budget: &Budget,
     ) -> Result<Stats, EngineError> {
         let mut work = Work::new(budget);
+        self.apply_with_work(program, changes, &mut work)?;
+        Ok(work.finish())
+    }
+
+    fn apply_with_work(
+        &mut self,
+        program: &Program,
+        changes: &[FactChange],
+        work: &mut Work<'_>,
+    ) -> Result<(), EngineError> {
         if self.program.is_some_and(|id| id != program.fingerprint()) {
             return Err(EngineError::Invalid(
                 "rebuild required for changed schema or rules",
             ));
         }
         if self.program.is_none() {
+            self.has_constraints = program.has_constraints();
             self.program = Some(program.fingerprint());
             self.rule_names = program.rules().iter().map(|r| r.id.clone()).collect();
             self.weights = (0..self.rule_names.len())
@@ -163,7 +165,10 @@ impl Engine {
         let mut obsolete = BTreeSet::new();
         for (slot, next) in updates {
             let old = self.stated.remove(&slot);
-            if program.subscriptions(slot.triple.predicate).is_empty() {
+            if !program.observes(slot.triple.predicate)
+                && !program.governs(slot.triple.predicate)
+                && !(program.has_constraints() && Some(slot.triple.predicate) == program.same_as())
+            {
                 if let Some(record) = next {
                     self.stated.insert(slot, record);
                 }
@@ -278,36 +283,75 @@ impl Engine {
             }
         }
         let mut touched = BTreeSet::new();
+        if let Some(predicate) = program.same_as() {
+            self.equivalence
+                .update(predicate, &self.stated, changes, work)?;
+        }
         for (point, delta) in deltas {
             let end = self
                 .slices
                 .range((Excluded(point), Unbounded))
                 .next()
                 .map(|(&at, _)| at);
-            let slice = self
+            let mut stored = self
                 .slices
-                .get_mut(&point)
+                .remove(&point)
                 .ok_or(EngineError::Invalid("missing temporal slice"))?;
-            let slice = Arc::make_mut(slice);
+            let slice = Arc::make_mut(&mut stored);
+            let previous = program
+                .has_constraints()
+                .then(|| slice.effective().live.clone());
+            if program.has_constraints() {
+                for t in &delta.minus {
+                    if let Token::Source(s) = t {
+                        slice.sources.remove(s);
+                    }
+                }
+                for t in &delta.plus {
+                    if let Token::Source(s) = t {
+                        slice.sources.insert(*s);
+                    }
+                }
+            }
             if !delta.minus.is_empty() || !delta.plus.is_empty() {
-                slice.apply(program, delta.minus, delta.plus, &mut work)?;
+                slice.apply(program, delta.minus, delta.plus, work)?;
             }
             slice.refresh_provenance(
                 &self.stated,
                 &self.factors,
                 &self.rule_strata,
                 &delta.revised,
-                &mut work,
+                work,
             )?;
+            if let Some(previous) = previous {
+                let was_quarantined = slice.quarantine.is_some();
+                slice.quarantine = self.evaluate_constraints(program, slice, point, work)?;
+                if was_quarantined || slice.quarantine.is_some() {
+                    let now = &slice.effective().live;
+                    work.stats.touched.clear();
+                    for key in previous.iter().chain(now.iter()) {
+                        work.visit(1)?;
+                        work.stats.annotation_keys.insert(*key);
+                        if previous.contains(key) != now.contains(key) {
+                            work.stats.touched.insert(*key);
+                        }
+                    }
+                }
+            }
             for key in std::mem::take(&mut work.stats.touched) {
                 work.visit(1)?;
                 let spans = self.coverage.entry(key).or_default();
-                update_coverage(spans, Span { start: point, end }, slice.contains(&key))?;
+                update_coverage(
+                    spans,
+                    Span { start: point, end },
+                    slice.effective().contains(&key),
+                )?;
                 if spans.is_empty() {
                     self.coverage.remove(&key);
                 }
                 touched.insert(key);
             }
+            self.slices.insert(point, stored);
         }
         work.stats.touched = touched;
         for point in obsolete {
@@ -316,7 +360,7 @@ impl Engine {
                 self.slices.remove(&point);
             }
         }
-        Ok(work.finish())
+        Ok(())
     }
 
     pub(crate) fn rule_weight(&self, index: usize) -> Result<RuleWeight, EngineError> {

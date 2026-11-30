@@ -5,7 +5,9 @@ mod schedule;
 #[cfg(test)]
 mod tests;
 
+use crate::engine::conflicts::ConflictPolicy;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use ontobase_metamodel::{CompiledOntology, HierarchyBudget, OntologyDefinition};
 use ontobase_traits::{ConceptId, EncodedValue, NodeId, PredId, RoaringBitmap, SchemaEpoch};
@@ -37,6 +39,19 @@ pub struct Rule {
     pub body: Vec<Atom>,
 }
 
+impl Rule {
+    pub(crate) fn matches_identity(&self) -> bool {
+        match self.body.as_slice() {
+            [a] => {
+                a.subject == a.object
+                    || matches!(a.subject, Term::Const(_))
+                    || matches!(a.object, Term::Const(_))
+            }
+            other => other.len() > 1,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Stratum {
     pub recursive: bool,
@@ -65,7 +80,15 @@ impl Fuel {
 }
 
 pub struct Program {
+    type_predicate: PredId,
+    functional: BTreeSet<PredId>,
+    disjoint: BTreeSet<(u64, u64)>,
+    constraint_inputs: RoaringBitmap,
+    policies: BTreeMap<Arc<str>, ConflictPolicy>,
+    weighted_fingerprint: [u8; 32],
     schema: SchemaEpoch,
+    same_as: Option<PredId>,
+    identity_joins: bool,
     ontology_hash: blake3::Hash,
     default_ontology: bool,
     unweighted_fingerprint: [u8; 32],
@@ -86,6 +109,16 @@ impl Program {
         let mut fuel = Fuel(budget.max_work);
         let model = ontology.definition();
         let l1 = l1::Rewrites::build(ontology, budget.max_nodes, &mut fuel)?;
+        if let Some(identity) = model.rbox.same_as
+            && l1
+                .sources(PredId::new(identity))
+                .iter()
+                .any(|p| p != identity)
+        {
+            return Err(ProgramError::Invalid(
+                "an L1 rewrite cannot introduce a Stated sameAs bridge".into(),
+            ));
+        }
         let linked = |predicate, a, b| Atom {
             predicate: PredId::new(predicate),
             subject: Term::Var(a),
@@ -139,6 +172,14 @@ impl Program {
             if rule.body.len() > 128 {
                 return Err(ProgramError::Budget("rule body length"));
             }
+            if Some(rule.head.predicate.get()) == model.rbox.same_as
+                && !identity_head_entailed(rule, &mut fuel)?
+            {
+                return Err(ProgramError::Invalid(format!(
+                    "rule {} introduces equality without an identity path",
+                    rule.id
+                )));
+            }
             let mut bound = [false; 256];
             for (pos, atom) in rule.body.iter().enumerate() {
                 validate_atom(*atom, ontology)?;
@@ -170,6 +211,9 @@ impl Program {
         let strata = schedule::schedule(&rules, &subscriptions, budget.max_edges, &mut fuel)?;
         let mut digest = blake3::Hasher::new();
         digest.update(b"OntoBase/S5/positive-horn/v1");
+        if !model.rbox.functional.is_empty() || !model.tbox.disjoint_classes.is_empty() {
+            digest.update(b"OntoBase/S6/temporal-quarantine/v1");
+        }
         let model_bytes = model
             .to_bytes()
             .map_err(|e| ProgramError::Invalid(e.to_string()))?;
@@ -198,8 +242,42 @@ impl Program {
             }
         }
         let fingerprint = *digest.finalize().as_bytes();
+        let functional: BTreeSet<_> = model
+            .rbox
+            .functional
+            .iter()
+            .copied()
+            .map(PredId::new)
+            .collect();
+        let type_predicate = PredId::new(model.abox.type_predicate);
+        let disjoint: BTreeSet<_> = model
+            .tbox
+            .disjoint_classes
+            .iter()
+            .map(|&(a, b)| (a.min(b), a.max(b)))
+            .collect();
+        let mut constraint_inputs = RoaringBitmap::new();
+        for p in functional
+            .iter()
+            .copied()
+            .chain((!disjoint.is_empty()).then_some(type_predicate))
+        {
+            constraint_inputs |= l1.sources(p);
+        }
         Ok(Self {
+            type_predicate,
+            functional,
+            disjoint,
+            constraint_inputs,
+            policies: BTreeMap::new(),
+            weighted_fingerprint: fingerprint,
             schema: SchemaEpoch(model.epoch),
+            same_as: model.rbox.same_as.map(PredId::new),
+            identity_joins: model.rbox.same_as.is_some_and(|identity| {
+                rules
+                    .iter()
+                    .any(|r| r.matches_identity() && r.head.predicate.get() != identity)
+            }),
             ontology_hash: blake3::hash(&model_bytes),
             default_ontology,
             unweighted_fingerprint: fingerprint,
@@ -234,12 +312,59 @@ impl Program {
                 self.weights.insert(index, weight);
             }
         }
-        self.fingerprint = if self.weights.is_empty() {
+        self.weighted_fingerprint = if self.weights.is_empty() {
             self.unweighted_fingerprint
         } else {
             *digest.finalize().as_bytes()
         };
+        self.fingerprint_policies();
         Ok(self)
+    }
+
+    /// Namespace governance is part of the checkpoint identity, independent
+    /// of whether weights or policies were configured first.
+    pub fn with_conflict_policies(
+        mut self,
+        mut policies: BTreeMap<Arc<str>, ConflictPolicy>,
+    ) -> Self {
+        policies.retain(|_, mode| *mode != ConflictPolicy::QuarantineBoth);
+        self.policies = policies;
+        self.fingerprint_policies();
+        self
+    }
+
+    fn fingerprint_policies(&mut self) {
+        self.fingerprint = self.weighted_fingerprint;
+        if !self.policies.is_empty() {
+            let mut digest = blake3::Hasher::new();
+            digest.update(b"OntoBase/conflict-policies/v1");
+            digest.update(&self.weighted_fingerprint);
+            for (name, mode) in &self.policies {
+                digest.update(&(name.len() as u64).to_be_bytes());
+                digest.update(name.as_bytes());
+                digest.update(&[*mode as u8]);
+            }
+            self.fingerprint = *digest.finalize().as_bytes();
+        }
+    }
+
+    pub fn conflict_type_predicate(&self) -> PredId {
+        self.type_predicate
+    }
+    pub fn functional_predicates(&self) -> &BTreeSet<PredId> {
+        &self.functional
+    }
+    pub fn disjoint_classes(&self) -> &BTreeSet<(u64, u64)> {
+        &self.disjoint
+    }
+    pub(crate) fn governs(&self, p: PredId) -> bool {
+        self.constraint_inputs.contains(p.get())
+    }
+    pub(crate) fn has_constraints(&self) -> bool {
+        !self.functional.is_empty() || !self.disjoint.is_empty()
+    }
+    pub(crate) fn conflict_policy(&self, namespace: &str) -> ConflictPolicy {
+        self.policies.get(namespace).copied().unwrap_or_default()
     }
 
     pub(crate) fn weight(&self, index: usize) -> RuleWeight {
@@ -248,6 +373,15 @@ impl Program {
 
     pub fn schema(&self) -> SchemaEpoch {
         self.schema
+    }
+    pub fn same_as(&self) -> Option<PredId> {
+        self.same_as
+    }
+    pub(crate) fn joins_identity(&self, p: PredId) -> bool {
+        self.identity_joins && self.same_as == Some(p)
+    }
+    pub(crate) fn observes(&self, p: PredId) -> bool {
+        self.joins_identity(p) || !self.subscriptions(p).is_empty()
     }
     pub fn fingerprint(&self) -> [u8; 32] {
         self.fingerprint
@@ -265,6 +399,13 @@ impl Program {
     }
     pub fn source_predicates(&self, logical: PredId) -> RoaringBitmap {
         self.l1.sources(logical)
+    }
+    pub(crate) fn magic_preimages(
+        &self,
+        goal: crate::sandbox::Demand,
+        visit: impl FnMut() -> ontobase_traits::Result<()>,
+    ) -> ontobase_traits::Result<BTreeSet<crate::sandbox::Demand>> {
+        self.l1.preimages(goal, visit)
     }
     pub fn class_ordinal(&self, id: ConceptId) -> Option<u32> {
         self.l1.ordinal(id)
@@ -293,8 +434,36 @@ impl Program {
     }
 }
 
-fn object_node(value: EncodedValue) -> Option<NodeId> {
+pub(crate) fn object_node(value: EncodedValue) -> Option<NodeId> {
     NodeId::from_be_bytes(value.as_bytes().try_into().ok()?).ok()
+}
+
+/// Only publish an equality conclusion already entailed by the reflexive,
+/// symmetric and transitive closure of its identity premises. Ordinary rule
+/// conclusions cannot introduce an untracked bridge into a component.
+fn identity_head_entailed(rule: &Rule, fuel: &mut Fuel) -> Result<bool, ProgramError> {
+    let mut neighbors: BTreeMap<Term, Vec<Term>> = BTreeMap::new();
+    for atom in &rule.body {
+        fuel.charge(1)?;
+        if atom.predicate == rule.head.predicate {
+            neighbors.entry(atom.subject).or_default().push(atom.object);
+            neighbors.entry(atom.object).or_default().push(atom.subject);
+        }
+    }
+    let mut seen = BTreeSet::new();
+    let mut pending = vec![rule.head.subject];
+    while let Some(term) = pending.pop() {
+        fuel.charge(1)?;
+        if term == rule.head.object {
+            return Ok(true);
+        }
+        if seen.insert(term)
+            && let Some(adjacent) = neighbors.get(&term)
+        {
+            pending.extend_from_slice(adjacent);
+        }
+    }
+    Ok(false)
 }
 
 fn validate_atom(atom: Atom, model: &CompiledOntology) -> Result<(), ProgramError> {

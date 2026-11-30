@@ -5,26 +5,7 @@ use std::{
 };
 use thiserror::Error;
 
-#[derive(Debug, Clone, Copy)]
-pub struct Budget {
-    pub max_derived: usize,
-    pub max_candidates: usize,
-    pub max_depth: usize,
-    pub max_bytes: usize,
-    pub timeout: Duration,
-}
-
-impl Default for Budget {
-    fn default() -> Self {
-        Self {
-            max_derived: 5_000_000,
-            max_candidates: 20_000_000,
-            max_depth: 128,
-            max_bytes: 512 << 20,
-            timeout: Duration::from_secs(30),
-        }
-    }
-}
+pub use ontobase_traits::ReasoningBudget as Budget;
 
 #[derive(Debug, Error)]
 pub enum EngineError {

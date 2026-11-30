@@ -228,6 +228,12 @@ pub trait StorageBackend: Send + Sync {
             operation: "complete stated snapshot",
         })
     }
+    /// Verify complete Stated coverage without persisting a certificate or touching fact rows.
+    async fn check_stated_snapshot_readonly(&self, _view: &SnapshotView) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "read-only stated coverage",
+        })
+    }
     /// First real source commit in (after, through], including the branch baseline
     /// when after is None. Return Unsupported if source coverage cannot be certified.
     async fn next_stated_commit(

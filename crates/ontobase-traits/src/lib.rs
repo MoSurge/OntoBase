@@ -1,14 +1,17 @@
 //! Backend-neutral contracts shared by the OntoBase engine and its plugins.
 #![forbid(unsafe_code)]
 
+mod alias;
 mod catalog;
 mod explain;
 mod federation;
 mod media;
 mod reasoning;
 mod security;
+mod semantics;
 mod storage;
 
+pub use alias::*;
 pub use async_trait::async_trait;
 pub use bytes::Bytes;
 pub use catalog::*;
@@ -19,6 +22,7 @@ pub use ontobase_id::{ConceptId, DecimalScale, EncodedValue, FactId, NodeId, Pre
 pub use reasoning::*;
 pub use roaring::RoaringBitmap;
 pub use security::*;
+pub use semantics::*;
 pub use storage::*;
 
 use std::time::Duration;

@@ -22,6 +22,9 @@ struct Trees<'a, F> {
     slice: &'a Slice,
     allowed: F,
     ancestors: BTreeSet<Triple>,
+    // A public proof is valid only while each of its grounded witnesses
+    // survives quarantine. Raw detection enumerates the unrestricted closure.
+    visible_at: Option<TimestampNs>,
 }
 impl<F: Fn(Source, &FactHandle) -> bool> Trees<'_, F> {
     fn expand(
@@ -121,7 +124,10 @@ impl<F: Fn(Source, &FactHandle) -> bool> Trees<'_, F> {
                     .zip(&indices)
                     .map(|(choices, &i)| choices[i].clone())
                     .collect();
-                let valid = intersection(&premises)?;
+                let mut valid = intersection(&premises)?;
+                if let Some(at) = self.visible_at {
+                    valid = self.engine.witness_validity(witness, at, valid, work)?;
+                }
                 trees.push(Arc::new(ProofNode {
                     conclusion: key,
                     rule: name.as_str().into(),
@@ -260,6 +266,24 @@ fn remaining(budget: &Budget, work: &Work<'_>, started: Instant) -> Budget {
 }
 
 impl Engine {
+    /// Enumerate finite grounded explanations from the unsuppressed slice.
+    /// Constraint detection and propagation deliberately use different views.
+    pub(super) fn raw_trees(
+        &self,
+        slice: &Slice,
+        key: Triple,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<Arc<ProofNode>>, EngineError> {
+        Trees {
+            engine: self,
+            slice,
+            allowed: |_: Source, _: &FactHandle| true,
+            ancestors: BTreeSet::new(),
+            visible_at: None,
+        }
+        .expand(key, work)
+    }
+
     /// Return only caller-authorized elementary proofs. Internal unfiltered
     /// score projections do not participate in this operation.
     pub fn explain_authorized(
@@ -293,6 +317,7 @@ impl Engine {
             slice,
             allowed,
             ancestors: BTreeSet::new(),
+            visible_at: self.has_constraints.then_some(at),
         };
         let trees = enumerator.expand(key, &mut work)?;
         let floor = options.min_confidence.map(Dyadic::from_confidence);

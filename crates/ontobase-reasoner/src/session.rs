@@ -1,5 +1,7 @@
 //! A single tenant, branch and compiled rule set, with a durable source cursor.
 mod materialization;
+mod semantic_reads;
+pub use semantic_reads::EffectiveL1Match;
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
@@ -14,7 +16,7 @@ use crate::{
 use futures_executor::block_on;
 use futures_util::future::{Either, select};
 use materialization::{Materialization, first};
-use ontobase_metamodel::{HierarchyBudget, OntologyDefinition};
+use ontobase_metamodel::{CompiledOntology, HierarchyBudget, OntologyDefinition};
 use ontobase_traits::*;
 
 fn invalid(field: &'static str, reason: &str) -> Error {
@@ -314,6 +316,9 @@ pub struct ReasoningSession {
     branch: BranchName,
     program: Arc<Program>,
     storage: Arc<dyn StorageBackend>,
+    catalog: Arc<dyn CatalogControlPlane>,
+    ontology: Arc<CompiledOntology>,
+    budget: Budget,
     worker: Worker<Core>,
     water: Watermarks,
 }
@@ -323,6 +328,13 @@ pub struct ReasoningSession {
 pub struct SessionRules {
     pub rules: Vec<Rule>,
     pub weights: BTreeMap<String, RuleWeight>,
+}
+
+/// Namespace policies are part of the durable rule-program fingerprint.
+#[derive(Default)]
+pub struct SessionOptions {
+    pub rules: SessionRules,
+    pub conflict_policies: BTreeMap<Arc<str>, ConflictPolicy>,
 }
 
 impl ReasoningSession {
@@ -361,6 +373,31 @@ impl ReasoningSession {
         compile_budget: HierarchyBudget,
         budget: Budget,
     ) -> Result<Self> {
+        Self::open_configured(
+            storage,
+            catalog,
+            branch,
+            at,
+            SessionOptions {
+                rules,
+                ..Default::default()
+            },
+            compile_budget,
+            budget,
+        )
+        .await
+    }
+
+    pub async fn open_configured(
+        storage: Arc<dyn StorageBackend>,
+        catalog: Arc<dyn CatalogControlPlane>,
+        branch: BranchName,
+        at: Option<CommitEpoch>,
+        options: SessionOptions,
+        compile_budget: HierarchyBudget,
+        budget: Budget,
+    ) -> Result<Self> {
+        let rules = options.rules;
         let snap = catalog.read_manifest(&branch, at).await?;
         if snap.branch != branch || at.is_some_and(|e| snap.commit > e) {
             return Err(invalid("manifest", "catalog returned a different scope"));
@@ -385,6 +422,7 @@ impl ReasoningSession {
         let program = Arc::new(
             Program::compile(&compiled, rules.rules, compile_budget)
                 .and_then(|p| p.with_rule_weights(rules.weights))
+                .map(|p| p.with_conflict_policies(options.conflict_policies))
                 .map_err(|e| backend("compile rule program", e))?,
         );
         let cp = storage.entailed_checkpoint(&branch, None).await?;
@@ -403,7 +441,7 @@ impl ReasoningSession {
         let water = Watermarks::new(initial)?;
         let core = Core {
             storage: storage.clone(),
-            catalog,
+            catalog: catalog.clone(),
             branch: branch.clone(),
             program: program.clone(),
             budget,
@@ -415,6 +453,9 @@ impl ReasoningSession {
             branch,
             program,
             storage,
+            catalog,
+            ontology: Arc::new(compiled),
+            budget,
             worker: Worker::new(core)?,
             water,
         })
@@ -504,6 +545,48 @@ impl ReasoningSession {
 
 #[async_trait]
 impl ReasoningScheduler for ReasoningSession {
+    async fn conflicts(
+        &self,
+        ctx: &AuthContext,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<Vec<ConflictRecord>> {
+        let program = self.program.clone();
+        self.semantic_read(
+            ctx,
+            semantic_reads::Relation::Conflicts,
+            security,
+            move |e, at, slots, b| {
+                e.conflicts(&program, at, |row| slots.contains(&Source::from(row)), b)
+            },
+        )
+        .await
+    }
+    async fn alias_facts(
+        &self,
+        ctx: &AuthContext,
+        subject: NodeId,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<Vec<AliasFact>> {
+        self.semantic_read(
+            ctx,
+            semantic_reads::Relation::Aliases(subject),
+            security,
+            move |e, at, slots, b| {
+                e.alias_facts(subject, at.0, |row| slots.contains(&Source::from(row)), b)
+            },
+        )
+        .await
+    }
+    async fn what_if(
+        &self,
+        ctx: &AuthContext,
+        request: SandboxRequest,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<SandboxOutcome> {
+        self.simulate(ctx, request, security)
+            .await
+            .map_err(public_error)
+    }
     async fn explain_reasoning(
         &self,
         ctx: &AuthContext,

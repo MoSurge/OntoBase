@@ -2,6 +2,7 @@ use super::{EngineError, Token, Work, arrangement::Map};
 use crate::program::{Atom, Rule, Term, Triple};
 use ontobase_traits::{EncodedValue, NodeId, PredId};
 use std::collections::BTreeSet;
+mod identity_join;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Entry {
@@ -15,6 +16,9 @@ struct Entry {
 pub(super) struct Index {
     subjects: Map<PredId, Map<EncodedValue, Map<Entry, ()>>>,
     objects: Map<PredId, Map<EncodedValue, Map<Entry, ()>>>,
+    // Only Stated identity edges are axioms. Inferred projections cannot
+    // become independent roots after a bridge is withdrawn.
+    identities: Map<NodeId, Map<(NodeId, Token), ()>>,
 }
 
 impl Index {
@@ -108,6 +112,7 @@ pub(super) struct Join<'a> {
     pub rule: &'a Rule,
     pub rule_index: usize,
     pub output: &'a mut BTreeSet<Witness>,
+    pub identity_head: bool,
 }
 impl Join<'_> {
     pub fn anchor(
@@ -117,6 +122,10 @@ impl Join<'_> {
         token: Token,
         work: &mut Work<'_>,
     ) -> Result<(), EngineError> {
+        if !self.identity_head && self.rule.matches_identity() && !self.index.identities.is_empty()
+        {
+            return self.identity_anchor(pos, Entry { triple, token }, work);
+        }
         let mut bindings = Vec::new();
         if !unify(&self.rule.body[pos], triple, &mut bindings) {
             return Ok(());

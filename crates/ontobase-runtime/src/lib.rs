@@ -41,6 +41,34 @@ pub struct ReasonedCommit {
 }
 
 impl OntoBase {
+    /// Read the authorized _sys_conflicts relation at one business instant.
+    pub async fn conflicts(
+        &self,
+        ctx: &AuthContext,
+    ) -> Result<Vec<ontobase_traits::ConflictRecord>> {
+        self.reasoner().conflicts(ctx, self.security()).await
+    }
+
+    /// Resolve an alias through authorized equality edges.
+    pub async fn alias_facts(
+        &self,
+        ctx: &AuthContext,
+        subject: ontobase_traits::NodeId,
+    ) -> Result<Vec<ontobase_traits::AliasFact>> {
+        self.reasoner()
+            .alias_facts(ctx, subject, self.security())
+            .await
+    }
+
+    /// Evaluate an isolated overlay at the requested source snapshot.
+    pub async fn what_if(
+        &self,
+        ctx: &AuthContext,
+        request: ontobase_traits::SandboxRequest,
+    ) -> Result<ontobase_traits::SandboxOutcome> {
+        self.reasoner().what_if(ctx, request, self.security()).await
+    }
+
     pub async fn explain_reasoning(
         &self,
         ctx: &AuthContext,
