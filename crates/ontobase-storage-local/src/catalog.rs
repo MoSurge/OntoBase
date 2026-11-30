@@ -201,6 +201,22 @@ impl CatalogControlPlane for LocalStorage {
         };
         let mut batch = self.batch();
         self.stage_specs(&mut batch, &branch.scope, specs)?;
+        if state.segments != head.state.segments || state.lake.is_some() {
+            // An externally selected segment or lake view has no complete hot
+            // SPO delta. Remember the earliest such epoch for historical L1.
+            let key = [branch.scope.as_slice(), b"U"].concat();
+            if !self
+                .inference
+                .contains_key(&key)
+                .map_err(|e| backend("check source coverage", e))?
+            {
+                batch.insert(
+                    &self.inference,
+                    key,
+                    state.commit.0.to_be_bytes().as_slice(),
+                );
+            }
+        }
         if state.segments != head.state.segments {
             batch.remove(
                 &self.compaction_index,
@@ -260,6 +276,7 @@ impl CatalogControlPlane for LocalStorage {
             &self.journal,
             &self.media_journal,
             &self.compaction_index,
+            &self.inference,
         ] {
             copy_scope(partition, instant, &mut batch, &source.scope, &dest)?;
         }

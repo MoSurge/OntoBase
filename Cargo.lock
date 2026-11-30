@@ -735,6 +735,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ontobase-reasoner"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "futures-executor",
+ "futures-util",
+ "ontobase-id",
+ "ontobase-metamodel",
+ "ontobase-storage-local",
+ "ontobase-traits",
+ "proptest",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "ontobase-runtime"
 version = "0.1.0"
 dependencies = [

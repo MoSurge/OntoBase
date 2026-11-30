@@ -8,6 +8,8 @@ use std::{
 };
 
 pub(crate) const EMPTY: &[u8] = &[1];
+/// A local compaction rewrites a certified representation of the same source facts.
+pub(crate) const COMPACTION: &[u8] = &[3];
 
 use ontobase_segment::witness::{
     Cursor, frame, read_fact, read_witness, write_fact, write_witness,
@@ -199,7 +201,7 @@ impl LocalStorage {
             };
             let mut input = Cursor(&data);
             let has_media = match input.array()? {
-                [1] => false,
+                [1] | [3] => false,
                 [2] => true,
                 _ => return Err(corrupt("unknown change journal version")),
             };
