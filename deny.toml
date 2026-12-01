@@ -53,6 +53,7 @@ skip = [
     { crate = "r-efi@5.3.0", reason = "getrandom 0.3 needs EFI bindings ^5; remove when it and getrandom 0.4 (^6) converge" },
     { crate = "rand_core@0.6.4", reason = "egglog's im-rc needs ^0.6; remove when its replacement and rand 0.9 use the same rand_core" },
     { crate = "syn@3.0.10", reason = "clap_derive via egglog-reports and tokio-macros need ^3; remove when workspace derives such as async-trait (^2) converge" },
+    { crate = "windows-sys@0.60.2", reason = "Wasmtime 36 and its JIT icache helper require ^0.60; remove when they accept the Windows bindings ^0.61 used by rustix and tempfile" },
 ]
 deny = [
     # Explicitly block C++ FFI vector black-box per ADR-004

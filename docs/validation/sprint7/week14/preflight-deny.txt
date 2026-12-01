@@ -1,0 +1,3 @@
+cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit code: 0

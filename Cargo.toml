@@ -8,6 +8,7 @@ members = [
     "crates/ontobase-segment",
     "crates/ontobase-reasoner",
     "crates/ontobase-query",
+    "crates/ontobase-kbox",
 ]
 resolver = "3"
 
