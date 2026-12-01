@@ -1,0 +1,37 @@
+cargo test --release -p ontobase-query --lib join::tests
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Finished `release` profile [optimized] target(s) in 7.32s
+     Running unittests src\lib.rs (target/sprint7-week13-release\release\build\ontobase-query/8f896ef676b8e3c6\out\ontobase_query-8f896ef676b8e3c6.exe)
+
+running 5 tests
+test join::tests::benchmark::supernode_flip_100k ... ignored, 100k-edge mmap FreeJoinExec performance acceptance, use --release
+test join::tests::empty_third_domain_rejects_prefix_before_multiplying_duplicate_witnesses ... ok
+test join::tests::bag_cycles_intervals_literals_and_permutations_match_an_independent_interpreter ... ok
+test join::tests::execution_has_memory_visit_probe_row_and_pending_io_deadlines ... ok
+test join::tests::benchmark::cross_segment_and_hot_hub_join_preserves_authorized_temporal_evidence ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 1 filtered out; finished in 0.90s
+
+cargo test --release -p ontobase-storage-local --test local_graph
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 16.29s
+     Running tests\local_graph.rs (target/sprint7-week13-release\release\build\ontobase-storage-local/60e35f23da480a72\out\local_graph-60e35f23da480a72.exe)
+
+running 10 tests
+test hundred_thousand_concurrent_graph_mutations ... ignored, 100,000 concurrent graph mutations; run explicitly in release mode
+test hot_insert_then_retract_keeps_the_earlier_view ... ok
+test only_the_winner_of_a_concurrent_head_check_publishes_edges ... ok
+test shortening_a_sealed_interval_masks_its_old_edge_and_survives_reopen ... ok
+test authorization_checks_both_endpoints_and_fact_tags_across_sealed_and_hot_edges ... ok
+test manifest_rejects_an_orphaned_cross_segment_edge_before_advancing_head ... ok
+test authorized_adjacency_intersects_history_grants_and_hides_other_business_times ... ok
+test ten_thousand_concurrent_mutations_leave_no_ghost_edges ... ok
+test cross_segment_in_out_and_l0_match_spo_across_time_and_reopen ... ok
+test directory_lock_waits_for_the_last_fact_stream ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+exit code: 0

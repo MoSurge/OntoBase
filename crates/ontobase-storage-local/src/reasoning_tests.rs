@@ -328,6 +328,35 @@ fn imported_and_legacy_source_gaps_fail_closed_while_certified_compaction_replay
         ));
         // Pre-certificate branches must reconstruct the exact historical
         // cutoff too, including preservation of earlier certified compaction.
+        let key = ActionReceiptKey {
+            branch: branch.clone(),
+            principal: "caller".into(),
+            namespace: "research".into(),
+            action: "write".into(),
+            key: "external-head".into(),
+        };
+        let action = ActionCommit {
+            key: key.clone(),
+            request_hash: [1; 32],
+            expected_head: next,
+            writes: WriteBatch {
+                changes: vec![row(branch.tenant, 6, FactKind::Stated)],
+                ..Default::default()
+            },
+            output: Bytes::default(),
+            control: ActionControl::new(std::time::Duration::from_secs(5)),
+        };
+        assert!(matches!(
+            store.commit_action(action).await,
+            Err(Error::Unsupported { .. })
+        ));
+        assert!(
+            store
+                .lookup_action_receipt(&key, [1; 32])
+                .await
+                .unwrap()
+                .is_none()
+        );
         let scope = store.branch(&branch).unwrap().scope;
         let mut batch = store.batch();
         for &tag in b"SU" {

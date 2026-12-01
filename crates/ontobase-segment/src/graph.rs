@@ -1,9 +1,11 @@
 //! Snapshot-pinned graph reads and sealing through the backend-neutral plugins.
-use crate::{Direction, SegmentError, SegmentReader, encode_segment, inspect};
+use crate::{
+    Direction, SegmentError, SegmentReader, encode_segment, inspect, reader::DegreeSynopsis,
+};
 use ontobase_id::Value;
 use ontobase_traits::*;
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     future::poll_fn,
     ops::Bound,
     sync::Arc,
@@ -62,7 +64,10 @@ pub struct SnapshotGraph {
     snapshot: SnapshotView,
     node_liveness: BTreeMap<NodeId, bool>,
     segments: Vec<Arc<UnifiedSegment>>,
+    degrees: Vec<DegreeSynopsis>,
     overlay: Arc<DeltaAdjacencyView>,
+    outgoing: BTreeMap<NodeId, Vec<usize>>,
+    incoming: BTreeMap<NodeId, Vec<usize>>,
     budget: GraphBudget,
 }
 impl SnapshotGraph {
@@ -75,6 +80,16 @@ impl SnapshotGraph {
         let manifest = catalog
             .read_manifest(&snapshot.branch, Some(snapshot.commit))
             .await?;
+        Self::open_manifest(storage, &manifest, snapshot, budget).await
+    }
+
+    /// Open an already pinned manifest without resolving the branch head again.
+    pub async fn open_manifest(
+        storage: &dyn StorageBackend,
+        manifest: &SemanticSnapshot,
+        snapshot: SnapshotView,
+        budget: GraphBudget,
+    ) -> Result<Self> {
         if manifest.branch != snapshot.branch
             || manifest.commit > snapshot.commit
             || manifest.segment_checkpoint > manifest.commit
@@ -83,14 +98,17 @@ impl SnapshotGraph {
         }
         limit(manifest.segments.len(), budget.max_segments)?;
         let mut segments = Vec::with_capacity(manifest.segments.len());
+        let mut degrees = Vec::with_capacity(manifest.segments.len());
         for &id in manifest.segments.iter() {
             let seg = storage.open_segment(id).await?;
             if seg.id != id {
                 return Err(invalid("segment", "unexpected content address"));
             }
-            if inspect(&seg.contents).map_err(format_error)?.tenant != snapshot.branch.tenant {
+            let reader = SegmentReader::open(&seg).map_err(format_error)?;
+            if reader.header().tenant != snapshot.branch.tenant {
                 return Err(Error::PermissionDenied);
             }
+            degrees.push(reader.degree_synopsis());
             segments.push(seg);
         }
         let overlay = storage.l0_delta_overlay(snapshot.clone()).await?;
@@ -98,11 +116,23 @@ impl SnapshotGraph {
             return Err(invalid("L0", "overlay belongs to a different snapshot"));
         }
         limit(overlay.changes.len(), budget.max_edges)?;
+        let mut outgoing = BTreeMap::<_, Vec<_>>::new();
+        let mut incoming = BTreeMap::<_, Vec<_>>::new();
+        for (i, edge) in overlay.changes.iter().enumerate() {
+            if edge.handle.tenant != snapshot.branch.tenant {
+                return Err(Error::PermissionDenied);
+            }
+            outgoing.entry(edge.subject).or_default().push(i);
+            incoming.entry(edge.object).or_default().push(i);
+        }
         let node_liveness = storage
             .node_liveness(&snapshot, manifest.segment_checkpoint)
             .await?;
         limit(node_liveness.len(), budget.max_nodes)?;
         Ok(Self {
+            degrees,
+            outgoing,
+            incoming,
             node_liveness,
             segments,
             overlay,
@@ -113,7 +143,7 @@ impl SnapshotGraph {
 
     /// Low-level physical graph view, analogous to scan_spo. User-facing traversal uses authorized_neighbors.
     pub fn neighbors(&self, focus: NodeId, direction: Direction) -> Result<Vec<FactRecord>> {
-        self.read(focus, direction, None)
+        self.read(focus, direction, None, &mut |_| Ok(()))
     }
     pub async fn authorized_neighbors(
         &self,
@@ -122,6 +152,42 @@ impl SnapshotGraph {
         ctx: &AuthContext,
         security: &dyn SecurityEvaluator,
     ) -> Result<Vec<FactRecord>> {
+        let masks = self.masks(ctx, security).await?;
+        let rows = self.read(focus, direction, Some(&masks), &mut |_| Ok(()))?;
+        if let Some(at) = ctx.snapshot.valid_at {
+            let mut visible = Self::filter(rows, ctx, security).await?;
+            for row in &mut visible {
+                row.valid = ValidInterval::at(at);
+            }
+            return Ok(visible);
+        }
+        let handles = rows
+            .iter()
+            .map(|row| row.handle.clone())
+            .collect::<Vec<_>>();
+        let grants = security
+            .historical_grants(ctx, &handles)
+            .await?
+            .into_rows(rows.len())?;
+        let mut result = Vec::new();
+        for (row, intervals) in rows.into_iter().zip(grants) {
+            for grant in intervals {
+                if let Some(valid) = row.valid.intersection(grant) {
+                    limit(result.len().saturating_add(1), self.budget.max_edges)?;
+                    result.push(FactRecord {
+                        valid,
+                        ..row.clone()
+                    });
+                }
+            }
+        }
+        Ok(result)
+    }
+    async fn masks(
+        &self,
+        ctx: &AuthContext,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<Vec<RoaringBitmap>> {
         if ctx.snapshot != self.snapshot {
             return Err(Error::PermissionDenied);
         }
@@ -129,10 +195,19 @@ impl SnapshotGraph {
         for seg in &self.segments {
             masks.push(security.allowed_ordinals(ctx, seg.id).await?);
         }
-        let rows = self.read(focus, direction, Some(&masks))?;
+        Ok(masks)
+    }
+    async fn filter(
+        rows: Vec<FactRecord>,
+        ctx: &AuthContext,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<Vec<FactRecord>> {
         limit(rows.len(), u32::MAX as usize)?;
         let handles = rows.iter().map(|f| f.handle.clone()).collect::<Vec<_>>();
         let allowed = security.filter_facts(ctx, &handles).await?;
+        if allowed.max().is_some_and(|i| i as usize >= rows.len()) {
+            return Err(Error::PermissionDenied);
+        }
         Ok(rows
             .into_iter()
             .zip(0u32..)
@@ -144,6 +219,7 @@ impl SnapshotGraph {
         focus: NodeId,
         direction: Direction,
         masks: Option<&[RoaringBitmap]>,
+        charge: &mut dyn FnMut(usize) -> Result<()>,
     ) -> Result<Vec<FactRecord>> {
         let readers = self
             .segments
@@ -184,12 +260,15 @@ impl SnapshotGraph {
             return Ok(Vec::new());
         }
         let mut rows = BTreeMap::<Identity, FactRecord>::new();
-        let mut work = self.overlay.changes.len();
+        let deltas = self.deltas(focus, direction);
+        let mut work = deltas.len();
+        charge(work)?;
         for reader in &readers {
             let Some(ord) = reader.ordinal(focus).map_err(format_error)? else {
                 continue;
             };
             for row in reader.neighbors(ord, direction).map_err(format_error)? {
+                charge(1)?;
                 work = work.saturating_add(1);
                 limit(work, self.budget.max_edges)?;
                 let f = row.map_err(format_error)?;
@@ -237,7 +316,11 @@ impl SnapshotGraph {
             }
         }
         for operation in [ChangeKind::Retract, ChangeKind::Insert] {
-            for d in self.overlay.changes.iter().filter(|d| d.kind == operation) {
+            for d in deltas
+                .iter()
+                .map(|&i| &self.overlay.changes[i])
+                .filter(|d| d.kind == operation)
+            {
                 if d.handle.tenant != self.snapshot.branch.tenant {
                     return Err(Error::PermissionDenied);
                 }
@@ -274,6 +357,228 @@ impl SnapshotGraph {
             }
         }
         Ok(rows.into_values().collect())
+    }
+    fn deltas(&self, focus: NodeId, direction: Direction) -> &[usize] {
+        let index = match direction {
+            Direction::Out => &self.outgoing,
+            Direction::In => &self.incoming,
+        };
+        index.get(&focus).map_or(&[], Vec::as_slice)
+    }
+    pub async fn authorize(
+        self: &Arc<Self>,
+        ctx: AuthContext,
+        security: Arc<dyn SecurityEvaluator>,
+    ) -> Result<AuthorizedGraph> {
+        let masks = self.masks(&ctx, security.as_ref()).await?;
+        Ok(AuthorizedGraph {
+            graph: self.clone(),
+            ctx,
+            security,
+            masks,
+        })
+    }
+}
+
+/// A transaction view and the segment ordinal grants for exactly one caller.
+pub struct AuthorizedGraph {
+    graph: Arc<SnapshotGraph>,
+    ctx: AuthContext,
+    security: Arc<dyn SecurityEvaluator>,
+    masks: Vec<RoaringBitmap>,
+}
+
+impl AuthorizedGraph {
+    /// A hot-only node has no segment ordinal. For sealed nodes the segment
+    /// grant and the latest explicit liveness bit must both permit the read.
+    fn node_visible(&self, node: NodeId) -> Result<bool> {
+        self.visible_with(node, &self.masks)
+    }
+    fn visible_with(&self, node: NodeId, masks: &[RoaringBitmap]) -> Result<bool> {
+        let mut alive = None;
+        for (segment, mask) in self.graph.segments.iter().zip(masks) {
+            let reader = SegmentReader::open(segment).map_err(format_error)?;
+            if let Some(ord) = reader.ordinal(node).map_err(format_error)? {
+                if !mask.contains(ord.0) {
+                    return Ok(false);
+                }
+                let bit = reader.is_alive(ord).map_err(format_error)?;
+                if alive.replace(bit).is_some_and(|prior| prior != bit) {
+                    return Err(invalid("node bitmap", "inconsistent node liveness"));
+                }
+            }
+        }
+        Ok(self
+            .graph
+            .node_liveness
+            .get(&node)
+            .copied()
+            .or(alive)
+            .unwrap_or(true))
+    }
+    fn check_context(&self, ctx: &AuthContext) -> Result<()> {
+        if ctx.snapshot.branch != self.ctx.snapshot.branch
+            || ctx.snapshot.commit != self.ctx.snapshot.commit
+            || ctx.principal != self.ctx.principal
+            || ctx.namespace != self.ctx.namespace
+            || ctx.policy_tags != self.ctx.policy_tags
+            || self
+                .ctx
+                .snapshot
+                .valid_at
+                .is_some_and(|t| ctx.snapshot.valid_at != Some(t))
+        {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(())
+    }
+    async fn allowed_evidence(
+        &self,
+        ctx: &AuthContext,
+        rows: &[FactRecord],
+    ) -> Result<RoaringBitmap> {
+        self.check_context(ctx)?;
+        if ctx.snapshot.valid_at.is_none() {
+            return Err(Error::PermissionDenied);
+        }
+        let handles = rows.iter().map(|r| r.handle.clone()).collect::<Vec<_>>();
+        let indices = self.security.filter_facts(ctx, &handles).await?;
+        let mut temporal = Vec::new();
+        let masks = if ctx.snapshot.valid_at == self.ctx.snapshot.valid_at {
+            &self.masks
+        } else {
+            for s in &self.graph.segments {
+                temporal.push(self.security.allowed_ordinals(ctx, s.id).await?);
+            }
+            &temporal
+        };
+        let mut result = RoaringBitmap::new();
+        for i in indices {
+            let r = rows.get(i as usize).ok_or(Error::PermissionDenied)?;
+            if r.handle.tenant != ctx.snapshot.branch.tenant {
+                return Err(Error::PermissionDenied);
+            }
+            if self.visible_with(r.subject, masks)? {
+                if let Ok(Value::Node(peer)) = r.object.decode(None)
+                    && !self.visible_with(peer, masks)?
+                {
+                    continue;
+                }
+                result.insert(i);
+            }
+        }
+        Ok(result)
+    }
+}
+
+// These methods require the same raw storage capability as `neighbors`. An
+// authorization grant alone exposes neither degree, work count nor node lists.
+impl SnapshotGraph {
+    fn check_grants(&self, grants: &AuthorizedGraph) -> Result<()> {
+        if !std::ptr::eq(self, grants.graph.as_ref()) {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(())
+    }
+    pub fn endpoint_visible(&self, grants: &AuthorizedGraph, node: NodeId) -> Result<bool> {
+        self.check_grants(grants)?;
+        grants.node_visible(node)
+    }
+    pub async fn allowed_evidence(
+        &self,
+        grants: &AuthorizedGraph,
+        ctx: &AuthContext,
+        rows: &[FactRecord],
+    ) -> Result<RoaringBitmap> {
+        self.check_grants(grants)?;
+        grants.allowed_evidence(ctx, rows).await
+    }
+    pub async fn historical_evidence(
+        &self,
+        grants: &AuthorizedGraph,
+        ctx: &AuthContext,
+        rows: &[FactRecord],
+    ) -> Result<HistoryGrants> {
+        self.check_grants(grants)?;
+        grants.check_context(ctx)?;
+        if ctx.snapshot.valid_at.is_some() || grants.ctx.snapshot.valid_at.is_some() {
+            return Err(Error::PermissionDenied);
+        }
+        let handles = rows.iter().map(|r| r.handle.clone()).collect::<Vec<_>>();
+        let mut allowed = grants
+            .security
+            .historical_grants(ctx, &handles)
+            .await?
+            .into_rows(rows.len())?;
+        let mut intervals_checked = 0usize;
+        for (row, intervals) in rows.iter().zip(&mut allowed) {
+            if row.handle.tenant != ctx.snapshot.branch.tenant {
+                return Err(Error::PermissionDenied);
+            }
+            intervals_checked = intervals_checked.saturating_add(intervals.len());
+            limit(intervals_checked, self.budget.max_edges)?;
+            if intervals.is_empty() {
+                continue;
+            }
+            let target_visible = match row.object.decode(None) {
+                Ok(Value::Node(target)) => grants.node_visible(target)?,
+                _ => true,
+            };
+            if !target_visible || !grants.node_visible(row.subject)? {
+                intervals.clear();
+            }
+        }
+        Ok(HistoryGrants::new(allowed))
+    }
+    /// Raw physical upper bound for storage-side costing.
+    pub fn degree(&self, node: NodeId, direction: Direction) -> Result<usize> {
+        let mut n = self.deltas(node, direction).len();
+        for synopsis in &self.degrees {
+            n = n.saturating_add(
+                usize::try_from(synopsis.degree(node, direction).map_err(format_error)?)
+                    .unwrap_or(usize::MAX),
+            );
+        }
+        Ok(n)
+    }
+    /// Enumerate candidate subjects only for a probe with both endpoints unbound.
+    /// Grants are checked again on both endpoints of every matching edge.
+    pub fn subjects(
+        &self,
+        charge: &mut dyn FnMut(usize) -> Result<()>,
+    ) -> Result<BTreeSet<NodeId>> {
+        let mut nodes = BTreeSet::new();
+        for segment in &self.segments {
+            let reader = SegmentReader::open(segment).map_err(format_error)?;
+            for ord in 0..segment.node_count {
+                charge(1)?;
+                nodes.insert(reader.node(LocalOrdinal(ord)).map_err(format_error)?);
+                limit(nodes.len(), self.budget.max_nodes)?;
+            }
+        }
+        for node in self.outgoing.keys() {
+            charge(1)?;
+            nodes.insert(*node);
+            limit(nodes.len(), self.budget.max_nodes)?;
+        }
+        Ok(nodes)
+    }
+    /// Physical source slots for conflict governance. At a history view the
+    /// caller must intersect governed intervals with exact historical evidence
+    /// grants before publishing any row.
+    pub async fn query_candidates(
+        &self,
+        grants: &AuthorizedGraph,
+        node: NodeId,
+        direction: Direction,
+        charge: &mut (dyn FnMut(usize) -> Result<()> + Send),
+    ) -> Result<Vec<FactRecord>> {
+        self.check_grants(grants)?;
+        let rows = self.read(node, direction, Some(&grants.masks), charge)?;
+        if self.snapshot.valid_at.is_none() {
+            return Ok(rows);
+        }
+        Self::filter(rows, &grants.ctx, grants.security.as_ref()).await
     }
 }
 

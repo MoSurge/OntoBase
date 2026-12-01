@@ -3,7 +3,8 @@ use futures_util::StreamExt;
 use ontobase_metamodel::OntologyDefinition;
 use ontobase_traits::{
     AuthContext, CatalogControlPlane, CommittedFact, Error, FactKind, FactStream, PosRange, PredId,
-    Result, RoaringBitmap, SecurityEvaluator, SpoRange, StorageBackend,
+    Result, RoaringBitmap, SecurityEvaluator, SpoRange, StorageBackend, ValidInterval,
+    authorized_intervals,
 };
 use std::{
     ops::Bound::Unbounded,
@@ -34,8 +35,8 @@ impl Default for L1QueryBudget {
     }
 }
 
-/// One authorized witness for a virtual L1 match, including its original
-/// business interval, commit, confidence, namespace, policy tags and taint.
+/// An authorized business interval of a virtual L1 witness, with its original
+/// commit, confidence, namespace, policy tags and taint.
 #[derive(Debug, Clone)]
 pub struct L1Match {
     pub logical: Triple,
@@ -49,7 +50,8 @@ struct Scan<'a> {
     security: &'a dyn SecurityEvaluator,
     budget: L1QueryBudget,
     started: Instant,
-    results: Vec<L1Match>,
+    // Keep the original interval private for the governance slot lookup.
+    results: Vec<(L1Match, ValidInterval)>,
 }
 
 impl Scan<'_> {
@@ -108,9 +110,11 @@ impl Scan<'_> {
             return Ok(());
         }
         let handles: Vec<_> = rows.iter().map(|f| f.fact.handle.clone()).collect();
-        let allowed = self.security.filter_facts(self.ctx, &handles).await?;
-        for i in allowed {
-            let row = rows.get(i as usize).ok_or(Error::PermissionDenied)?;
+        let grants = authorized_intervals(self.security, self.ctx, &handles).await?;
+        for (row, grants) in rows.iter().zip(grants) {
+            if grants.is_empty() {
+                continue;
+            }
             let physical = Triple {
                 subject: row.fact.subject,
                 predicate: row.fact.predicate,
@@ -124,7 +128,7 @@ impl Scan<'_> {
             {
                 self.charge(1)?;
                 if matches {
-                    self.record(Triple { object, ..physical }, row)?;
+                    self.record(Triple { object, ..physical }, row, &grants)?;
                 }
                 continue;
             }
@@ -136,29 +140,40 @@ impl Scan<'_> {
             // Keep the transient set reserved while retaining result rows.
             let temporary = free - self.budget.max_bytes;
             for logical in projected {
-                self.record(logical, row)?;
+                self.record(logical, row, &grants)?;
             }
             self.budget.max_bytes += temporary;
         }
         Ok(())
     }
 
-    fn record(&mut self, logical: Triple, row: &CommittedFact) -> Result<()> {
+    fn record(
+        &mut self,
+        logical: Triple,
+        row: &CommittedFact,
+        grants: &[ValidInterval],
+    ) -> Result<()> {
         if logical.predicate == self.query.predicate
             && self.query.subject.is_none_or(|s| logical.subject == s)
             && self.query.object.is_none_or(|o| logical.object == o)
         {
-            if self.results.len() == self.budget.max_results {
-                return Err(Error::InvalidInput {
-                    field: "L1 scan budget",
-                    reason: "result limit exceeded".into(),
-                });
+            self.charge(grants.len().saturating_sub(1))?;
+            for grant in grants {
+                let Some(valid) = row.fact.valid.intersection(*grant) else {
+                    continue;
+                };
+                if self.results.len() == self.budget.max_results {
+                    return Err(Error::InvalidInput {
+                        field: "L1 scan budget",
+                        reason: "result limit exceeded".into(),
+                    });
+                }
+                self.reserve(2 * size_of::<(L1Match, ValidInterval)>())?;
+                let mut source = row.clone();
+                source.fact.valid = valid;
+                self.results
+                    .push((L1Match { logical, source }, row.fact.valid));
             }
-            self.reserve(2 * size_of::<L1Match>())?;
-            self.results.push(L1Match {
-                logical,
-                source: row.clone(),
-            });
         }
         Ok(())
     }
@@ -177,6 +192,22 @@ impl Program {
         query: L1Query,
         budget: L1QueryBudget,
     ) -> Result<Vec<L1Match>> {
+        Ok(self
+            .query_l1_slots(storage, catalog, security, ctx, query, budget)
+            .await?
+            .into_iter()
+            .map(|(witness, _)| witness)
+            .collect())
+    }
+    pub(crate) async fn query_l1_slots(
+        &self,
+        storage: &dyn StorageBackend,
+        catalog: &dyn CatalogControlPlane,
+        security: &dyn SecurityEvaluator,
+        ctx: &AuthContext,
+        query: L1Query,
+        budget: L1QueryBudget,
+    ) -> Result<Vec<(L1Match, ValidInterval)>> {
         let started = Instant::now();
         let snapshot = &ctx.snapshot;
         let manifest = catalog
@@ -196,6 +227,12 @@ impl Program {
         let mut pinned = ctx.clone();
         pinned.snapshot.commit = manifest.commit;
         let snapshot = &pinned.snapshot;
+        if snapshot.valid_at.is_none() {
+            security
+                .historical_grants(&pinned, &[])
+                .await?
+                .into_rows(0)?;
+        }
         let bytes = catalog
             .read_ontology(snapshot.branch.tenant, manifest.schema)
             .await?;

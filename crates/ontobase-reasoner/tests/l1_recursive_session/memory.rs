@@ -12,6 +12,8 @@ struct MemoryBackend {
     ontology: Bytes,
     attempts: AtomicUsize,
     stall_read: AtomicBool,
+    stall_journal: AtomicBool,
+    active_journal: AtomicUsize,
     published: Mutex<Option<(EntailedCheckpoint, Vec<FactChange>)>>,
 }
 
@@ -50,6 +52,17 @@ impl StorageBackend for MemoryBackend {
         through: CommitEpoch,
     ) -> Result<Option<StatedCommit>> {
         assert_eq!(branch, &self.snapshot.branch);
+        if self.stall_journal.load(Ordering::Acquire) {
+            struct Active<'a>(&'a AtomicUsize);
+            impl Drop for Active<'_> {
+                fn drop(&mut self) {
+                    self.0.fetch_sub(1, Ordering::Release);
+                }
+            }
+            self.active_journal.fetch_add(1, Ordering::Release);
+            let _active = Active(&self.active_journal);
+            std::future::pending::<()>().await;
+        }
         Ok(
             (after.is_none_or(|e| e < self.source.epoch) && self.source.epoch <= through)
                 .then(|| self.source.clone()),
@@ -162,6 +175,8 @@ fn retry_after_first_publication_failure_reconstructs_the_complete_batch() {
             ontology: ontology().to_bytes().unwrap().into(),
             attempts: AtomicUsize::new(0),
             stall_read: AtomicBool::new(false),
+            stall_journal: AtomicBool::new(false),
+            active_journal: AtomicUsize::new(0),
             published: Mutex::new(None),
         });
         let open = || {
@@ -209,6 +224,41 @@ fn retry_after_first_publication_failure_reconstructs_the_complete_batch() {
         );
         after.submit_committed(&branch, epoch).await.unwrap();
         assert_eq!(store.attempts.load(Ordering::Relaxed), 2);
+        let reader = open().await.unwrap();
+        store.stall_journal.store(true, Ordering::Release);
+        let mode = EntailmentRead::EventualSnapshot;
+        let mut pending = Box::pin(reader.pin_query(&store.snapshot, mode, Default::default()));
+        let until = std::time::Instant::now() + Duration::from_secs(3);
+        while store.active_journal.load(Ordering::Acquire) == 0 {
+            assert!(futures_util::poll!(&mut pending).is_pending());
+            assert!(std::time::Instant::now() < until);
+            std::thread::yield_now();
+        }
+        drop(pending);
+        assert_eq!(store.active_journal.load(Ordering::Acquire), 0);
+        assert!(matches!(
+            reader
+                .pin_query(
+                    &store.snapshot,
+                    mode,
+                    ReasoningBudget {
+                        timeout: Duration::from_millis(10),
+                        ..Default::default()
+                    }
+                )
+                .await,
+            Err(Error::Timeout { .. })
+        ));
+        assert_eq!(store.active_journal.load(Ordering::Acquire), 0);
+        store.stall_journal.store(false, Ordering::Release);
+        assert_eq!(
+            reader
+                .pin_query(&store.snapshot, mode, Default::default())
+                .await
+                .unwrap()
+                .epoch(),
+            epoch
+        );
         let guard = store.published.lock().unwrap();
         let (checkpoint, changes) = guard.as_ref().unwrap();
         assert_eq!(checkpoint.epoch, epoch);

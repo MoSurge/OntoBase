@@ -16,7 +16,7 @@
 
 ---
 
-> **项目状态**：Phase 0 的 Sprint 1–6 已完成。开源内核支持双时态存储、多模态段检索、混合增量推理、授权证明溯源与请求级 What-If 沙盘。项目进入 Sprint 7–8 的查询执行、MCP 与 SDK 阶段。欢迎 Star 关注、提交 Issue 讨论或参与开源共建！
+> **项目状态**：Phase 0 已完成 Sprint 1–7。查询引擎可在获权快照上执行图连接、PPR 排序与受 Token 预算约束的连通子图检索。Wasmtime 行动沙箱支持污点审批、原子提交与幂等回放。Sprint 8 进入 CLI、MCP、Python SDK 与 v0.1 发布验收。
 
 ---
 
@@ -153,7 +153,8 @@ OntoBase 坚持 **Open-Core** 理念：社区开源版（本仓库，**Apache-2.
   - [x] **Sprint 4**：格式兼容与增量压实、原生向量/全文多模态段与跨模态原子快照
   - [x] **Sprint 5**：L1 查询重写、SCC 分层的 DBSP/FBF 增量推理与双时态推导发布
   - [x] **Sprint 6**：可逆证明溯源、授权解释、冲突隔离、实体等价簇与假说沙盘
-  - [ ] **Sprint 7–8（进行中）**：查询执行、预算最优本体子图上下文、Native MCP、Python SDK 与公开评测基准（**v0.1 Release**）
+  - [x] **Sprint 7**　快照查询、度数感知 Free Join、PPR/PCST 检索与确定性行动沙箱
+  - [ ] **Sprint 8（进行中）**　CLI、Native MCP、Python SDK、公开评测与 5 分钟 Quickstart（**v0.1 Release**）
 - **Phase 1 · 神经符号全闭环与开放湖仓**：复杂多模态文档本体锚定、双时态记忆巩固与衰减、开放湖仓归档协同。
 - **Phase 2 · 本体标准生态完备**：更多语义网标准与行业本体模板、社区生态连接器。
 

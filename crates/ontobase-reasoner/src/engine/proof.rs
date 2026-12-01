@@ -109,6 +109,16 @@ impl Engine {
         budget: &Budget,
     ) -> Result<Option<Proof>, EngineError> {
         let mut work = Work::new(budget);
+        self.authorize_with_work(key, at, allowed, &mut work)
+    }
+
+    pub(crate) fn authorize_with_work(
+        &self,
+        key: Triple,
+        at: TimestampNs,
+        allowed: impl Fn(Source, &FactHandle) -> bool,
+        work: &mut Work<'_>,
+    ) -> Result<Option<Proof>, EngineError> {
         let Some(slice) = self.slice_at(at) else {
             return Ok(None);
         };

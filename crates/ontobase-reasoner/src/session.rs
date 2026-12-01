@@ -1,5 +1,6 @@
 //! A single tenant, branch and compiled rule set, with a durable source cursor.
 mod materialization;
+mod query;
 mod semantic_reads;
 pub use semantic_reads::EffectiveL1Match;
 use std::{
@@ -82,7 +83,7 @@ struct Core {
     branch: BranchName,
     program: Arc<Program>,
     budget: Budget,
-    cache: Option<Materialization>,
+    cache: Option<Arc<Materialization>>,
     water: Watermarks,
     suspended: Option<Limit>,
 }
@@ -128,7 +129,7 @@ impl Core {
         }
         Ok(snap.commit)
     }
-    async fn at(&mut self, requested: CommitEpoch) -> Result<&Materialization> {
+    async fn at(&mut self, requested: CommitEpoch) -> Result<&Arc<Materialization>> {
         let epoch = self.pinned(requested).await?;
         let cp = self
             .storage
@@ -151,7 +152,8 @@ impl Core {
                     &self.budget,
                     &cp,
                 )
-                .await?,
+                .await?
+                .into(),
             );
         }
         self.cache
@@ -219,7 +221,7 @@ impl Core {
                 return Ok(());
             }
             match self.cache.take() {
-                Some(state) if state.epoch == cp.epoch => state,
+                Some(state) if state.epoch == cp.epoch => Arc::unwrap_or_clone(state),
                 _ => {
                     Materialization::recover(
                         &*self.storage,
@@ -307,7 +309,7 @@ impl Core {
                 .await?;
             self.water.published(state.base, state.epoch);
         }
-        self.cache = Some(state);
+        self.cache = Some(Arc::new(state));
         Ok(())
     }
 }
@@ -545,6 +547,16 @@ impl ReasoningSession {
 
 #[async_trait]
 impl ReasoningScheduler for ReasoningSession {
+    async fn pin_query(
+        &self,
+        manifest: &SemanticSnapshot,
+        mode: EntailmentRead,
+        budget: ReasoningBudget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        self.query_view(manifest, mode, budget)
+            .await
+            .map_err(public_error)
+    }
     async fn conflicts(
         &self,
         ctx: &AuthContext,
@@ -567,12 +579,20 @@ impl ReasoningScheduler for ReasoningSession {
         subject: NodeId,
         security: &dyn SecurityEvaluator,
     ) -> Result<Vec<AliasFact>> {
+        if ctx.snapshot.valid_at.is_none() {
+            return self.historical_aliases(ctx, subject, security).await;
+        }
         self.semantic_read(
             ctx,
             semantic_reads::Relation::Aliases(subject),
             security,
             move |e, at, slots, b| {
-                e.alias_facts(subject, at.0, |row| slots.contains(&Source::from(row)), b)
+                let mut facts =
+                    e.alias_facts(subject, at.0, |row| slots.contains(&Source::from(row)), b)?;
+                for alias in &mut facts {
+                    alias.fact.valid = ValidInterval::at(at);
+                }
+                Ok(facts)
             },
         )
         .await

@@ -400,6 +400,9 @@ impl Program {
     pub fn source_predicates(&self, logical: PredId) -> RoaringBitmap {
         self.l1.sources(logical)
     }
+    pub(crate) fn type_match(&self, triple: Triple, query: L1Query) -> Option<bool> {
+        self.l1.type_match(triple, query.predicate, query.object?)
+    }
     pub(crate) fn magic_preimages(
         &self,
         goal: crate::sandbox::Demand,

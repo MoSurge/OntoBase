@@ -24,6 +24,73 @@ pub struct SnapshotSearch {
     pub snapshot: SnapshotView,
     parts: Vec<Part>,
     hot: Vec<FieldChange>,
+    visible: HitIntervals,
+}
+
+type FieldKey = (NodeId, PredId, u32, bool, TimestampNs);
+enum HitIntervals {
+    Point(TimestampNs),
+    // Only partially authorized fields require a separate interval list.
+    History(BTreeMap<FieldKey, Vec<ValidInterval>>),
+}
+impl HitIntervals {
+    async fn mask(
+        &mut self,
+        security: &dyn SecurityEvaluator,
+        ctx: &AuthContext,
+        fields: &[&FieldChange],
+        maximum: usize,
+    ) -> Result<RoaringBitmap> {
+        let handles = fields
+            .iter()
+            .map(|f| f.fact.handle.clone())
+            .collect::<Vec<_>>();
+        let Self::History(partial) = self else {
+            let mask = security.filter_facts(ctx, &handles).await?;
+            if mask.max().is_some_and(|i| i as usize >= fields.len()) {
+                return Err(Error::PermissionDenied);
+            }
+            return Ok(mask);
+        };
+        let grants = security
+            .historical_grants(ctx, &handles)
+            .await?
+            .into_rows(handles.len())?;
+        let mut mask = RoaringBitmap::new();
+        let mut fragments = 0usize;
+        for (i, (field, ranges)) in fields.iter().zip(grants).enumerate() {
+            fragments = fragments.saturating_add(ranges.len());
+            limit(fragments, maximum)?;
+            let intervals = ValidInterval::intersect_unions(&[field.fact.valid], &ranges);
+            if intervals.is_empty() {
+                continue;
+            }
+            mask.insert(i as u32);
+            if intervals != [field.fact.valid] {
+                partial.insert(field.key(), intervals);
+            }
+        }
+        Ok(mask)
+    }
+    fn emit(&self, out: &mut Vec<SearchHit>, field: &FieldChange, score: f64) {
+        let mut emit = |valid| {
+            let mut row = hit(field, score);
+            row.fact.valid = valid;
+            out.push(row);
+        };
+        match self {
+            Self::Point(t) => emit(ValidInterval::at(*t)),
+            Self::History(partial) => {
+                if let Some(ranges) = partial.get(&field.key()) {
+                    for &valid in ranges {
+                        emit(valid);
+                    }
+                } else {
+                    emit(field.fact.valid);
+                }
+            }
+        }
+    }
 }
 fn active(f: &FieldChange, ctx: &AuthContext) -> bool {
     ctx.snapshot.valid_at.is_none_or(|at| {
@@ -79,6 +146,13 @@ impl SnapshotSearch {
         budget: GraphBudget,
     ) -> Result<Self> {
         let view = &ctx.snapshot;
+        let mut hit_intervals = match view.valid_at {
+            Some(t) => HitIntervals::Point(t),
+            None => {
+                security.historical_grants(ctx, &[]).await?.into_rows(0)?;
+                HitIntervals::History(BTreeMap::new())
+            }
+        };
         let manifest = catalog
             .read_manifest(&view.branch, Some(view.commit))
             .await?;
@@ -149,7 +223,7 @@ impl SnapshotSearch {
             let count = fields.texts.len() + fields.vectors.values().map(Vec::len).sum::<usize>();
             work = work.saturating_add(count);
             limit(work, budget.max_edges)?;
-            let mut handles = Vec::new();
+            let mut candidates = Vec::new();
             let mut ids = Vec::new();
             for (text, group) in fields
                 .vectors
@@ -166,12 +240,14 @@ impl SnapshotSearch {
                         .map_err(physical)?
                         .ok_or_else(|| corrupt("unowned field"))?;
                     if visible(ord, f.fact.subject)? {
-                        handles.push(f.fact.handle.clone());
+                        candidates.push(f);
                         ids.push((text, f.fact.predicate, f.model_id, i as u32));
                     }
                 }
             }
-            let allowed = security.filter_facts(ctx, &handles).await?;
+            let allowed = hit_intervals
+                .mask(security, ctx, &candidates, budget.max_edges)
+                .await?;
             let mut part = Part {
                 fields,
                 vectors,
@@ -203,17 +279,21 @@ impl SnapshotSearch {
                     && !hot_denied.contains(&f.fact.subject)
             })
             .collect::<Vec<_>>();
-        let handles = candidates
-            .iter()
-            .map(|f| f.fact.handle.clone())
-            .collect::<Vec<_>>();
-        let allowed = security.filter_facts(ctx, &handles).await?;
+        let allowed = hit_intervals
+            .mask(
+                security,
+                ctx,
+                &candidates.iter().collect::<Vec<_>>(),
+                budget.max_edges,
+            )
+            .await?;
         let hot = candidates
             .into_iter()
             .enumerate()
             .filter_map(|(i, f)| allowed.contains(i as u32).then_some(f))
             .collect();
         Ok(Self {
+            visible: hit_intervals,
             snapshot: view.clone(),
             parts,
             hot,
@@ -252,10 +332,11 @@ impl SnapshotSearch {
                 .and_then(|v| v.field(predicate, model))
                 .ok_or_else(|| corrupt("missing vector field"))?;
             for (row, distance) in field.search(query, mask, k, budget).map_err(physical)?.hits {
-                hits.push(hit(
+                self.visible.emit(
+                    &mut hits,
                     &p.fields.vectors[&(predicate, model)][row as usize],
                     distance,
-                ));
+                );
             }
         }
         let mut scored = 0;
@@ -275,7 +356,7 @@ impl SnapshotSearch {
                     return Err(invalid("query vector", "dimension mismatch"));
                 }
                 let d = vector::squared_l2(query, v).map_err(physical)?;
-                hits.push(hit(f, d));
+                self.visible.emit(&mut hits, f, d);
             }
         }
         Ok(ranked(hits, k, true))
@@ -327,7 +408,11 @@ impl SnapshotSearch {
         }
         let mut hits = Vec::with_capacity(matches.len());
         for (field, m) in matches {
-            hits.push(hit(field, f64::from(m.score(&stats).map_err(text_error)?)));
+            self.visible.emit(
+                &mut hits,
+                field,
+                f64::from(m.score(&stats).map_err(text_error)?),
+            );
         }
         Ok(ranked(hits, k, false))
     }

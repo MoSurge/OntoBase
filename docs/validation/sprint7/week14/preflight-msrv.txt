@@ -1,0 +1,4 @@
+cargo +1.90.0 build --workspace
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Finished `dev` profile [unoptimized] target(s) in 1.62s
+exit code: 0

@@ -4,7 +4,7 @@ use ontobase_id::Value;
 use ontobase_traits::*;
 
 use crate::{
-    LocalStorage, Published, check_head, invalid, missing, overlay::Overlay, persist, props,
+    LocalStorage, Published, action, check_head, invalid, missing, overlay::Overlay, persist, props,
 };
 
 /// A shape result is relative to its pinned graph. Other failures are final
@@ -88,126 +88,43 @@ impl StorageBackend for LocalStorage {
             .await
     }
 
+    async fn lookup_action_receipt(
+        &self,
+        key: &ActionReceiptKey,
+        request_hash: [u8; 32],
+    ) -> Result<Option<ActionReceipt>> {
+        let key = action::receipt_key(&self.branch(&key.branch)?.scope, key)?;
+        let _guard = self.writer()?;
+        action::lookup(&self.action_receipts, &key, &request_hash)
+    }
+
+    async fn commit_action(&self, action: ActionCommit) -> Result<ActionReceipt> {
+        let branch = self.branch(&action.key.branch)?;
+        let pending = action::PendingReceipt {
+            key: action::receipt_key(&branch.scope, &action.key)?,
+            request_hash: action.request_hash,
+            output: action.output,
+            control: action.control,
+        };
+        self.write_checked(
+            action.writes,
+            MediaBatch::default(),
+            WriteOptions {
+                branch: action.key.branch,
+                expected_head: Some(action.expected_head),
+            },
+            Some(pending),
+        )
+        .await
+    }
+
     async fn apply_multimodal(
         &self,
         writes: WriteBatch,
         media: MediaBatch,
         opts: WriteOptions,
     ) -> Result<CommitEpoch> {
-        let branch = self.branch(&opts.branch)?;
-        if writes
-            .changes
-            .iter()
-            .any(|change| change.fact.handle.kind != FactKind::Stated)
-            || media
-                .fields
-                .iter()
-                .any(|field| field.fact.handle.kind != FactKind::Stated)
-        {
-            return Err(invalid("fact kind", "assertions require a stated fact"));
-        }
-        let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
-        let media_bytes = crate::journal::encode_media(opts.branch.tenant, &media)?;
-        if !media.nodes.is_empty() || !media.fields.is_empty() {
-            encoded[0] = 2;
-        }
-        let mut retries = 0;
-        let (mut clock, base) = loop {
-            let base = branch.published.load_full();
-            if let Some(expected) = opts.expected_head {
-                check_head(expected, base.state.commit)?;
-            }
-            let violation = shape_result(self.validate_candidate(&base.state, &writes).await)?;
-            let clock = self.writer()?;
-            let actual = branch.published.load().state.commit;
-            if accept_candidate(
-                base.state.commit,
-                actual,
-                opts.expected_head,
-                violation,
-                &mut retries,
-                self.options.max_shacl_retries,
-            )? {
-                break (clock, base);
-            }
-        };
-        let commit = CommitEpoch(
-            clock
-                .epoch
-                .checked_add(1)
-                .ok_or_else(|| invalid("commit", "epoch exhausted"))?,
-        );
-        let mut batch = self.batch();
-        self.stage_specs(
-            &mut batch,
-            &branch.scope,
-            media.fields.iter().filter_map(|f| {
-                let FieldFormat::Dense {
-                    dim,
-                    bit_width,
-                    metric,
-                } = f.format
-                else {
-                    return None;
-                };
-                Some(ontobase_segment::vector::VectorSpec {
-                    predicate: f.fact.predicate,
-                    model_id: f.model_id,
-                    dim,
-                    bit_width,
-                    metric,
-                })
-            }),
-        )?;
-        props::stage(&self.properties, &mut batch, &branch.scope, commit, &writes)?;
-        for change in &writes.changes {
-            let f = &change.fact;
-            if let Value::DictRef(id) = f
-                .object
-                .decode(None)
-                .map_err(|e| invalid("object", e.to_string()))?
-                && !self.dictionary.contains(&branch.scope, id)?
-            {
-                return Err(missing("dictionary row", id.to_string()));
-            }
-            self.indexes.write(
-                &mut batch,
-                &branch.scope,
-                commit,
-                change,
-                self.pos.contains(&f.predicate),
-            )?;
-        }
-        let pending = base.overlay.prepare(
-            &self.indexes,
-            &self.db.snapshot(),
-            &branch.scope,
-            &writes.changes,
-        )?;
-        let state = SemanticSnapshot {
-            commit,
-            ..base.state.clone()
-        };
-        self.stage_manifest_delta(&mut batch, &branch.scope, &state, &encoded)?;
-        if !media.nodes.is_empty() || !media.fields.is_empty() {
-            batch.insert(
-                &self.media_journal,
-                crate::manifest::history_key(&branch.scope, commit),
-                media_bytes,
-            );
-        }
-        #[cfg(test)]
-        crate::recovery_tests::crash_at("before");
-        persist(batch)?;
-        #[cfg(test)]
-        crate::recovery_tests::crash_at("after");
-        base.overlay.publish(commit, pending);
-        branch.published.store(Arc::new(Published {
-            state,
-            overlay: base.overlay.clone(),
-        }));
-        clock.epoch = commit.0;
-        Ok(commit)
+        Ok(self.write_checked(writes, media, opts, None).await?.commit)
     }
 
     async fn media_delta(
@@ -308,6 +225,178 @@ impl StorageBackend for LocalStorage {
             snapshot.commit,
         )?;
         historic.view(snapshot, &state.segments, &self.segments)
+    }
+}
+
+impl LocalStorage {
+    async fn write_checked(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        opts: WriteOptions,
+        receipt: Option<action::PendingReceipt>,
+    ) -> Result<ActionReceipt> {
+        let branch = self.branch(&opts.branch)?;
+        let mut base = branch.published.load_full();
+        if let Some(action) = &receipt {
+            let _clock = self.writer()?;
+            if let Some(saved) =
+                action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
+            {
+                return Ok(saved);
+            }
+            action.control.check()?;
+        }
+        if writes
+            .changes
+            .iter()
+            .any(|change| change.fact.handle.kind != FactKind::Stated)
+            || media
+                .fields
+                .iter()
+                .any(|field| field.fact.handle.kind != FactKind::Stated)
+        {
+            return Err(invalid("fact kind", "assertions require a stated fact"));
+        }
+        let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
+        let media_bytes = crate::journal::encode_media(opts.branch.tenant, &media)?;
+        if !media.nodes.is_empty() || !media.fields.is_empty() {
+            encoded[0] = 2;
+        }
+        let mut retries = 0;
+        let (mut clock, base) = loop {
+            if let Some(expected) = opts.expected_head {
+                check_head(expected, base.state.commit)?;
+            }
+            let violation = shape_result(self.validate_candidate(&base.state, &writes).await)?;
+            let clock = self.writer()?;
+            if let Some(action) = &receipt
+                && let Some(saved) =
+                    action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
+            {
+                return Ok(saved);
+            }
+            let actual = branch.published.load().state.commit;
+            if accept_candidate(
+                base.state.commit,
+                actual,
+                opts.expected_head,
+                violation,
+                &mut retries,
+                self.options.max_shacl_retries,
+            )? {
+                break (clock, base);
+            }
+            base = branch.published.load_full();
+        };
+        if let Some(action) = &receipt
+            && writes.changes.is_empty()
+            && writes.properties.is_empty()
+        {
+            let mut batch = self.batch();
+            action.stage(&self.action_receipts, &mut batch, base.state.commit)?;
+            action.control.check()?;
+            persist(batch)?;
+            return Ok(ActionReceipt {
+                commit: base.state.commit,
+                output: action.output.clone(),
+            });
+        }
+        let commit = CommitEpoch(
+            clock
+                .epoch
+                .checked_add(1)
+                .ok_or_else(|| invalid("commit", "epoch exhausted"))?,
+        );
+        let mut batch = self.batch();
+        if let Some(action) = &receipt {
+            self.check_action_ids(&base.state, &branch.scope, &writes, &action.control)?;
+        }
+        for row in writes
+            .changes
+            .iter()
+            .map(|edit| &edit.fact)
+            .chain(media.fields.iter().map(|field| &field.fact))
+        {
+            action::stage_identity(&self.action_ids, &mut batch, &branch.scope, row);
+        }
+        self.stage_specs(
+            &mut batch,
+            &branch.scope,
+            media.fields.iter().filter_map(|f| {
+                let FieldFormat::Dense {
+                    dim,
+                    bit_width,
+                    metric,
+                } = f.format
+                else {
+                    return None;
+                };
+                Some(ontobase_segment::vector::VectorSpec {
+                    predicate: f.fact.predicate,
+                    model_id: f.model_id,
+                    dim,
+                    bit_width,
+                    metric,
+                })
+            }),
+        )?;
+        props::stage(&self.properties, &mut batch, &branch.scope, commit, &writes)?;
+        for change in &writes.changes {
+            let f = &change.fact;
+            if let Value::DictRef(id) = f
+                .object
+                .decode(None)
+                .map_err(|e| invalid("object", e.to_string()))?
+                && !self.dictionary.contains(&branch.scope, id)?
+            {
+                return Err(missing("dictionary row", id.to_string()));
+            }
+            self.indexes.write(
+                &mut batch,
+                &branch.scope,
+                commit,
+                change,
+                self.pos.contains(&f.predicate),
+            )?;
+        }
+        let pending = base.overlay.prepare(
+            &self.indexes,
+            &self.db.snapshot(),
+            &branch.scope,
+            &writes.changes,
+        )?;
+        let state = SemanticSnapshot {
+            commit,
+            ..base.state.clone()
+        };
+        self.stage_manifest_delta(&mut batch, &branch.scope, &state, &encoded)?;
+        if !media.nodes.is_empty() || !media.fields.is_empty() {
+            batch.insert(
+                &self.media_journal,
+                crate::manifest::history_key(&branch.scope, commit),
+                media_bytes,
+            );
+        }
+        if let Some(action) = &receipt {
+            action.stage(&self.action_receipts, &mut batch, commit)?;
+            action.control.check()?;
+        }
+        #[cfg(test)]
+        crate::recovery_tests::crash_at("before");
+        persist(batch)?;
+        #[cfg(test)]
+        crate::recovery_tests::crash_at("after");
+        base.overlay.publish(commit, pending);
+        branch.published.store(Arc::new(Published {
+            state,
+            overlay: base.overlay.clone(),
+        }));
+        clock.epoch = commit.0;
+        Ok(ActionReceipt {
+            commit,
+            output: receipt.map(|r| r.output).unwrap_or_default(),
+        })
     }
 }
 

@@ -1,0 +1,393 @@
+use crate::{
+    GraphRelation,
+    federation::{FederationRegistry, GovernedTable},
+    join::{FreeJoinExec, JoinContext, JoinOptions, Probe, Relation, RowStream},
+    planner::{PlanScope, Planner, PlannerConfig, PreparedPlan, Template},
+};
+use datafusion_common::{DataFusionError, Result as DfResult};
+use datafusion_execution::{
+    TaskContext, memory_pool::FairSpillPool, runtime_env::RuntimeEnvBuilder,
+};
+use datafusion_physical_plan::{ExecutionPlan, SendableRecordBatchStream};
+use futures_util::{StreamExt, TryStreamExt, stream};
+use ontobase_segment::graph::GraphBudget;
+use ontobase_traits::*;
+use std::sync::Arc;
+
+mod retrieval;
+
+pub struct QueryEngine {
+    storage: Arc<dyn StorageBackend>,
+    catalog: Arc<dyn CatalogControlPlane>,
+    reasoner: Arc<dyn ReasoningScheduler>,
+    security: Arc<dyn SecurityEvaluator>,
+    federation: Arc<dyn FederationProvider>,
+    planner: Arc<Planner>,
+}
+
+impl QueryEngine {
+    pub fn new(
+        storage: Arc<dyn StorageBackend>,
+        catalog: Arc<dyn CatalogControlPlane>,
+        reasoner: Arc<dyn ReasoningScheduler>,
+        security: Arc<dyn SecurityEvaluator>,
+        federation: Arc<dyn FederationProvider>,
+        config: PlannerConfig,
+    ) -> Result<Self> {
+        Ok(Self {
+            storage,
+            catalog,
+            reasoner,
+            security,
+            federation,
+            planner: Arc::new(Planner::new(config)?),
+        })
+    }
+    /// Pin the actual branch transaction before reading any data or grants.
+    pub async fn open(
+        &self,
+        mut ctx: AuthContext,
+        mode: EntailmentRead,
+        graph_budget: GraphBudget,
+        budget: ReasoningBudget,
+    ) -> Result<QuerySession> {
+        let started = std::time::Instant::now();
+        let pin = async {
+            let mut manifest = self
+                .catalog
+                .read_manifest(&ctx.snapshot.branch, Some(ctx.snapshot.commit))
+                .await?;
+            if manifest.branch != ctx.snapshot.branch || manifest.commit > ctx.snapshot.commit {
+                return Err(Error::PermissionDenied);
+            }
+            if !matches!(mode, EntailmentRead::EventualSnapshot)
+                && manifest.commit != ctx.snapshot.commit
+            {
+                return Err(Error::NotEntailed {
+                    requested: ctx.snapshot.commit,
+                    available: Some(manifest.commit),
+                });
+            }
+            let remaining = ReasoningBudget {
+                timeout: budget.timeout.saturating_sub(started.elapsed()),
+                ..budget
+            };
+            let view = self.reasoner.pin_query(&manifest, mode, remaining).await?;
+            if view.branch() != &manifest.branch || view.schema() != manifest.schema {
+                return Err(Error::PermissionDenied);
+            }
+            if view.epoch() != manifest.commit {
+                if view.epoch() > manifest.commit
+                    || !matches!(mode, EntailmentRead::EventualSnapshot)
+                {
+                    return Err(Error::NotEntailed {
+                        requested: manifest.commit,
+                        available: Some(view.epoch()),
+                    });
+                }
+                let older = self
+                    .catalog
+                    .read_manifest(&ctx.snapshot.branch, Some(view.epoch()))
+                    .await?;
+                if older.commit != view.epoch()
+                    || older.branch != manifest.branch
+                    || older.schema != manifest.schema
+                {
+                    return Err(Error::PermissionDenied);
+                }
+                manifest = older;
+            }
+            let cp = self
+                .storage
+                .entailed_checkpoint(&manifest.branch, Some(manifest.commit))
+                .await?
+                .ok_or(Error::NotEntailed {
+                    requested: manifest.commit,
+                    available: None,
+                })?;
+            if cp.rules != view.rules()
+                || cp.schema != manifest.schema
+                || cp.epoch > manifest.commit
+                || (cp.epoch != manifest.commit
+                    && !matches!(mode, EntailmentRead::StrictInlineDelta { .. }))
+            {
+                return Err(Error::InvalidInput {
+                    field: "entailment checkpoint",
+                    reason: "snapshot and rule fingerprint must agree".into(),
+                });
+            }
+            ctx.snapshot.commit = manifest.commit;
+            if ctx.snapshot.valid_at.is_none() {
+                self.security
+                    .historical_grants(&ctx, &[])
+                    .await?
+                    .into_rows(0)?;
+            }
+            let scope = PlanScope {
+                branch: manifest.branch.clone(),
+                schema: manifest.schema,
+                rules: view.rules(),
+            };
+            let graph = Arc::new(
+                GraphRelation::open(
+                    &*self.storage,
+                    &manifest,
+                    ctx.clone(),
+                    self.security.clone(),
+                    graph_budget,
+                )
+                .await?,
+            );
+            Ok(QuerySession {
+                scope,
+                manifest,
+                planner: self.planner.clone(),
+                security: self.security.clone(),
+                federation: self.federation.clone(),
+                reader: Arc::new(SessionRead {
+                    storage: self.storage.clone(),
+                    graph,
+                    view,
+                    ctx,
+                    budget,
+                }),
+            })
+        };
+        tokio::runtime::Handle::try_current().map_err(|_| Error::Unsupported {
+            operation: "query session requires a Tokio timer",
+        })?;
+        tokio::time::timeout(budget.timeout, pin)
+            .await
+            .map_err(|_| Error::Timeout {
+                operation: "pin query snapshot",
+                timeout: budget.timeout,
+            })?
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+pub enum QueryRelation {
+    /// Physical, authorized Stated node-to-node edges after conflict quarantine.
+    Graph,
+    /// Virtual L1 witnesses and authorized L2 conclusions, including literals.
+    Ontology,
+}
+
+pub struct QuerySession {
+    reader: Arc<SessionRead>,
+    scope: PlanScope,
+    manifest: SemanticSnapshot,
+    planner: Arc<Planner>,
+    federation: Arc<dyn FederationProvider>,
+    security: Arc<dyn SecurityEvaluator>,
+}
+
+impl QuerySession {
+    /// Point-in-time aliases. Every equality hop and member assertion must
+    /// survive both endpoint grants before the reader can traverse the path.
+    pub async fn alias_facts(&self, subject: NodeId) -> Result<Vec<AliasFact>> {
+        let read = &self.reader;
+        tokio::time::timeout(
+            read.budget.timeout,
+            read.view
+                .alias_facts(&read.ctx, subject, &*read.graph, read.budget),
+        )
+        .await
+        .map_err(|_| Error::Timeout {
+            operation: "pinned alias facts",
+            timeout: read.budget.timeout,
+        })?
+    }
+    pub async fn explain(
+        &self,
+        goal: ReasoningTriple,
+        options: ExplainOptions,
+    ) -> Result<Option<SnapshotExplanation>> {
+        let read = &self.reader;
+        tokio::time::timeout(
+            read.budget.timeout,
+            read.view
+                .explain(&read.ctx, goal, options, &*read.graph, read.budget),
+        )
+        .await
+        .map_err(|_| Error::Timeout {
+            operation: "pinned graph explanation",
+            timeout: read.budget.timeout,
+        })?
+    }
+    pub fn schema_epoch(&self) -> SchemaEpoch {
+        self.manifest.schema
+    }
+
+    pub fn context(&self) -> &AuthContext {
+        &self.reader.ctx
+    }
+    pub fn prepare(&self, template: &Template, estimates: &[u64]) -> Result<PreparedPlan> {
+        self.planner.prepare(&self.scope, template, estimates)
+    }
+    pub fn prepare_with_cancel(
+        &self,
+        template: &Template,
+        estimates: &[u64],
+        cancel: &Arc<std::sync::atomic::AtomicBool>,
+    ) -> Result<PreparedPlan> {
+        self.planner
+            .prepare_with_cancel(&self.scope, template, estimates, Some(cancel))
+    }
+    pub fn physical(
+        &self,
+        plan: &PreparedPlan,
+        parameters: &[EncodedValue],
+        relation: QueryRelation,
+        options: JoinOptions,
+    ) -> DfResult<Arc<FreeJoinExec>> {
+        if plan.scope() != &self.scope {
+            return Err(DataFusionError::Plan(
+                "incompatible branch, schema or rules".into(),
+            ));
+        }
+        let atoms = plan
+            .bind(parameters)
+            .map_err(|e| DataFusionError::External(Box::new(e)))?;
+        let source = Arc::new(SessionRelation {
+            read: self.reader.clone(),
+            relation,
+        });
+        Ok(Arc::new(FreeJoinExec::try_new(atoms, source, options)?))
+    }
+    /// Execute with an isolated DataFusion pool and return a backpressured stream.
+    pub fn execute(
+        &self,
+        plan: &PreparedPlan,
+        parameters: &[EncodedValue],
+        relation: QueryRelation,
+        options: JoinOptions,
+    ) -> DfResult<SendableRecordBatchStream> {
+        let runtime = RuntimeEnvBuilder::new()
+            .with_memory_pool(Arc::new(FairSpillPool::new(options.max_bytes)))
+            .build_arc()?;
+        self.physical(plan, parameters, relation, options)?
+            .execute(0, Arc::new(TaskContext::default().with_runtime(runtime)))
+    }
+    pub async fn resolve_table(
+        &self,
+        registry: &FederationRegistry,
+        mapping: &VirtualMappingId,
+    ) -> Result<Arc<GovernedTable>> {
+        registry
+            .resolve(
+                &*self.federation,
+                self.security.clone(),
+                &self.manifest,
+                self.context(),
+                mapping,
+            )
+            .await
+    }
+}
+
+struct SessionRead {
+    storage: Arc<dyn StorageBackend>,
+    graph: Arc<GraphRelation>,
+    view: Arc<dyn QueryEntailment>,
+    ctx: AuthContext,
+    budget: ReasoningBudget,
+}
+
+struct SessionRelation {
+    read: Arc<SessionRead>,
+    relation: QueryRelation,
+}
+
+impl SessionRead {
+    fn budget(&self, limits: &JoinContext) -> ReasoningBudget {
+        ReasoningBudget {
+            max_candidates: self.budget.max_candidates.min(limits.remaining_visits()),
+            max_bytes: self.budget.max_bytes.min(limits.remaining_bytes()),
+            timeout: self.budget.timeout.min(limits.remaining_time()),
+            ..self.budget
+        }
+    }
+}
+#[async_trait]
+impl Relation for SessionRelation {
+    fn estimate(&self, probe: Probe) -> Option<usize> {
+        match self.relation {
+            QueryRelation::Graph => self.read.graph.estimate(probe),
+            QueryRelation::Ontology => None,
+        }
+    }
+    async fn scan(&self, p: Probe, limits: &JoinContext) -> Result<RowStream> {
+        let read = self.read.clone();
+        let limits = limits.clone();
+        match self.relation {
+            QueryRelation::Graph => {
+                let input = read.graph.scan(p, &limits).await?;
+                let rows = input
+                    .and_then(move |row| {
+                        let read = read.clone();
+                        let limits = limits.clone();
+                        async move {
+                            // The original source start identifies the quarantine slot.
+                            let (ranges, visits) = read.view.govern(
+                                &row,
+                                read.ctx.snapshot.valid_at,
+                                read.budget(&limits),
+                            )?;
+                            limits.visit(visits)?;
+                            let grants = match read.ctx.snapshot.valid_at {
+                                Some(t) => vec![ValidInterval::at(t)],
+                                None => read
+                                    .graph
+                                    .historical_grants(&read.ctx, std::slice::from_ref(&row))
+                                    .await?
+                                    .into_rows(1)?
+                                    .remove(0),
+                            };
+                            limits.visit(grants.len())?;
+                            let held = limits.reserve(
+                                (ranges.len().saturating_add(grants.len()))
+                                    .saturating_mul(2 * size_of::<ValidInterval>()),
+                            )?;
+                            let visible = ValidInterval::intersect_unions(&ranges, &grants);
+                            Ok::<_, Error>(stream::iter(visible.into_iter().map(move |valid| {
+                                let _hold = &held;
+                                Ok(FactRecord {
+                                    valid,
+                                    ..row.clone()
+                                })
+                            })))
+                        }
+                    })
+                    .try_flatten();
+                Ok(Box::pin(rows))
+            }
+            QueryRelation::Ontology => {
+                let q = L1Query {
+                    subject: p.subject,
+                    predicate: p.predicate,
+                    object: p.object,
+                };
+                let result = read
+                    .view
+                    .scan(&read.ctx, q, &*read.graph, read.budget(&limits))
+                    .await?;
+                limits.visit(result.visits)?;
+                let mut facts = result.facts;
+                let held =
+                    limits.reserve(facts.capacity().saturating_mul(size_of::<FactRecord>()))?;
+                facts.sort_unstable_by_key(|r| (r.subject, r.object, r.valid.start(), r.handle.id));
+                Ok(Box::pin(
+                    stream::iter(facts)
+                        .map(move |row| {
+                            let _hold = &held;
+                            read.graph
+                                .endpoints_visible(&row)
+                                .map(|ok| ok.then_some(row))
+                        })
+                        .try_filter_map(|row| std::future::ready(Ok(row))),
+                ))
+            }
+        }
+    }
+}
