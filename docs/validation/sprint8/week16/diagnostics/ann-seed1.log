@@ -1,0 +1,54 @@
+source=001578a
+seed=1
+workload=10000 rows x 128d, 4 queries per filter, exact original f32 top10
+
+
+running 1 test
+data_seed=0xda54bca10867322b query_seed=0x37d18f7617b984ca geometry_seed=0x13579bdffdb97530 mask_seed=0x7f4a7c15ab91c506 rows=10000 dim=128 shards=1 bits=4 queries=4 k=10
+64 equiprobable topics; topic-specific rank=6 affine subspace; center,basis=U[-1,1); z=sum(6*U[-1,1))/sqrt(2); x=center+0.65/sqrt(6)*basis*z+0.08*U[-1,1) independent residual; no normalization
+mask=independent seeded shuffle per shard, exact nested cardinalities; default budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+scored=visible row evaluations + routing prototype evaluations; reranked=additional full-precision reads of previously scored candidates; visible=sum of filtered row counts over queries and shards
+exact_kernel_backend=AVX2
+one independent warmup query per shard and rate; alternate ANN/SIMD order; per-query latency=sum timed serial shard searches including global top-k merge; P95=nearest rank; decoded top-k compared to independent native-f32 exhaustive oracle
+shard=0 oseg_bytes=7169856 build_ms=227
+shard=0 total_elapsed_ms=246
+vector_case sigma_per_mille=5 query=0 truth=[6722, 8828, 7079, 9805, 1476, 5162, 1350, 231, 7126, 3211] actual=[6722, 8828, 7079, 9805, 1476, 5162, 1350, 231, 7126, 3211] scored=50 visible=50 ann_ns=12900 scan_ns=3800
+vector_case sigma_per_mille=5 query=1 truth=[6722, 7126, 7079, 9805, 1739, 5162, 8828, 9090, 6069, 9067] actual=[6722, 7126, 7079, 9805, 1739, 5162, 8828, 9090, 6069, 9067] scored=50 visible=50 ann_ns=5600 scan_ns=12900
+vector_case sigma_per_mille=5 query=2 truth=[6722, 2352, 9805, 1739, 3211, 4535, 5484, 7535, 4502, 7723] actual=[6722, 2352, 9805, 1739, 3211, 4535, 5484, 7535, 4502, 7723] scored=50 visible=50 ann_ns=12300 scan_ns=3900
+vector_case sigma_per_mille=5 query=3 truth=[9273, 9090, 4535, 1739, 7126, 163, 9805, 2435, 7551, 379] actual=[9273, 9090, 4535, 1739, 7126, 163, 9805, 2435, 7551, 379] scored=50 visible=50 ann_ns=3900 scan_ns=7000
+sigma=0.5% route=Direct recall@10=1.00000 (40/40) scored=200 visible=200 scored/visible=1.00000 routing_scores=0 links=0 reranked=0 ann_mean_ms/query=0.009 ann_p95_ms/query=0.013 simd_scan_mean_ms/query=0.007 simd_scan_p95_ms/query=0.013 speedup=0.80x
+vector_case sigma_per_mille=10 query=0 truth=[6722, 8828, 7079, 225, 6400, 482, 9805, 1476, 8404, 7961] actual=[6722, 8828, 7079, 225, 6400, 482, 9805, 1476, 8404, 7961] scored=100 visible=100 ann_ns=6100 scan_ns=14600
+vector_case sigma_per_mille=10 query=1 truth=[6722, 7126, 7079, 482, 9805, 8404, 1739, 4672, 5162, 2044] actual=[6722, 7126, 7079, 482, 9805, 8404, 1739, 4672, 5162, 2044] scored=100 visible=100 ann_ns=14800 scan_ns=6000
+vector_case sigma_per_mille=10 query=2 truth=[6722, 2352, 2044, 482, 9805, 1739, 3211, 7961, 4535, 6400] actual=[6722, 2352, 2044, 482, 9805, 1739, 3211, 7961, 4535, 6400] scored=100 visible=100 ann_ns=6300 scan_ns=12200
+vector_case sigma_per_mille=10 query=3 truth=[9273, 9090, 8585, 2839, 3029, 4535, 1739, 7126, 6400, 2487] actual=[9273, 9090, 8585, 2839, 3029, 4535, 1739, 7126, 6400, 2487] scored=100 visible=100 ann_ns=9800 scan_ns=4200
+sigma=1.0% route=Direct recall@10=1.00000 (40/40) scored=400 visible=400 scored/visible=1.00000 routing_scores=0 links=0 reranked=0 ann_mean_ms/query=0.009 ann_p95_ms/query=0.015 simd_scan_mean_ms/query=0.009 simd_scan_p95_ms/query=0.015 speedup=1.00x
+vector_case sigma_per_mille=50 query=0 truth=[9894, 5800, 3372, 7888, 9064, 5104, 3295, 6325, 9599, 9800] actual=[9894, 5800, 3372, 7888, 9064, 5104, 3295, 6325, 9599, 9800] scored=500 visible=500 ann_ns=78700 scan_ns=23900
+vector_case sigma_per_mille=50 query=1 truth=[3372, 7888, 5800, 9894, 9064, 801, 7064, 1986, 5104, 6722] actual=[3372, 7888, 5800, 9894, 9064, 801, 7064, 1986, 5104, 6722] scored=500 visible=500 ann_ns=35200 scan_ns=81700
+vector_case sigma_per_mille=50 query=2 truth=[2736, 6277, 8827, 9939, 1118, 6722, 6613, 7075, 3599, 6751] actual=[2736, 6277, 8827, 9939, 1118, 6722, 6613, 7075, 3599, 6751] scored=500 visible=500 ann_ns=72000 scan_ns=33400
+vector_case sigma_per_mille=50 query=3 truth=[1380, 4784, 825, 2451, 9715, 3023, 3488, 1753, 7415, 443] actual=[1380, 4784, 825, 2451, 9715, 3023, 3488, 1753, 7415, 443] scored=500 visible=500 ann_ns=15700 scan_ns=50100
+sigma=5.0% route=Direct recall@10=1.00000 (40/40) scored=2000 visible=2000 scored/visible=1.00000 routing_scores=0 links=0 reranked=0 ann_mean_ms/query=0.050 ann_p95_ms/query=0.079 simd_scan_mean_ms/query=0.047 simd_scan_p95_ms/query=0.082 speedup=0.94x
+vector_case sigma_per_mille=250 query=0 truth=[7860, 4954, 1160, 4127, 2724, 4673, 1091, 5500, 8606, 1717] actual=[7860, 4954, 1160, 4127, 2724, 4673, 1091, 5500, 8606, 1717] scored=833 visible=2500 ann_ns=354500 scan_ns=300700
+vector_case sigma_per_mille=250 query=1 truth=[1943, 222, 853, 3842, 6789, 4874, 3170, 5812, 4231, 2724] actual=[1943, 222, 853, 3842, 6789, 4874, 3170, 5812, 4231, 2724] scored=901 visible=2500 ann_ns=407800 scan_ns=286500
+vector_case sigma_per_mille=250 query=2 truth=[7578, 1789, 3661, 113, 86, 2765, 3344, 8550, 389, 5284] actual=[7578, 1789, 3661, 113, 86, 2765, 3344, 8550, 389, 5284] scored=842 visible=2500 ann_ns=387700 scan_ns=277700
+vector_case sigma_per_mille=250 query=3 truth=[1380, 4784, 825, 2451, 9715, 3023, 3488, 1753, 4633, 8562] actual=[1380, 4784, 825, 2451, 9715, 3023, 3488, 1753, 4633, 8562] scored=799 visible=2500 ann_ns=310800 scan_ns=227100
+sigma=25.0% route=Acorn1 recall@10=1.00000 (40/40) scored=3375 visible=10000 scored/visible=0.33750 routing_scores=440 links=36701 reranked=480 ann_mean_ms/query=0.365 ann_p95_ms/query=0.408 simd_scan_mean_ms/query=0.273 simd_scan_p95_ms/query=0.301 speedup=0.75x
+vector_case sigma_per_mille=500 query=0 truth=[7860, 4954, 1160, 2258, 9218, 1629, 6475, 8848, 7859, 4127] actual=[7860, 4954, 1160, 2258, 9218, 1629, 6475, 8848, 7859, 4127] scored=379 visible=5000 ann_ns=136000 scan_ns=539700
+vector_case sigma_per_mille=500 query=1 truth=[1943, 6872, 222, 7600, 3498, 853, 3842, 2096, 1700, 3763] actual=[1943, 6872, 222, 7600, 3498, 853, 3842, 1700, 3763, 4874] scored=378 visible=5000 ann_ns=137900 scan_ns=404800
+vector_case sigma_per_mille=500 query=2 truth=[7775, 8401, 7578, 9485, 8385, 1789, 6896, 1241, 9336, 6601] actual=[7775, 8401, 7578, 9485, 8385, 1789, 6896, 1241, 9336, 6601] scored=344 visible=5000 ann_ns=130900 scan_ns=374600
+vector_case sigma_per_mille=500 query=3 truth=[1380, 9063, 3270, 4784, 825, 2451, 7856, 9715, 3023, 3488] actual=[1380, 9063, 3270, 4784, 825, 2451, 9715, 3023, 3488, 1753] scored=359 visible=5000 ann_ns=102600 scan_ns=336800
+sigma=50.0% route=MaskedWalk recall@10=0.95000 (38/40) scored=1460 visible=20000 scored/visible=0.07300 routing_scores=440 links=4347 reranked=480 ann_mean_ms/query=0.127 ann_p95_ms/query=0.138 simd_scan_mean_ms/query=0.414 simd_scan_p95_ms/query=0.540 speedup=3.26x
+sigma=500/1000 query=1 missing_rows=[2096] scored=378 routing_scores=110 links=1117
+sigma=500/1000 query=3 missing_rows=[7856] scored=359 routing_scores=110 links=1067
+
+thread 'vector::tests::recall_tests::filtered_recall_10k_128d' panicked at crates\ontobase-segment\src\vector\recall_tests.rs:281:5:
+sigma=500/1000 recall 0.95000 < 0.98
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test vector::tests::recall_tests::filtered_recall_10k_128d ... FAILED
+
+failures:
+
+failures:
+    vector::tests::recall_tests::filtered_recall_10k_128d
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.25s
+

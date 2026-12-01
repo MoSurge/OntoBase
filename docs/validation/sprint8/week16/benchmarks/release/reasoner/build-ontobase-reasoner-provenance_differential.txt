@@ -1,0 +1,9 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-reasoner --test provenance_differential
+   Compiling ontobase-segment v0.1.0 (<workspace>\crates\ontobase-segment)
+   Compiling ontobase-query v0.1.0 (<workspace>\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (<workspace>\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.1.0 (<workspace>\crates\ontobase-runtime)
+   Compiling ontobase-reasoner v0.1.0 (<workspace>\crates\ontobase-reasoner)
+    Finished `release` profile [optimized] target(s) in 48.43s
+
+exit=0

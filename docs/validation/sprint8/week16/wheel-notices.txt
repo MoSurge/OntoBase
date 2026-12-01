@@ -1,0 +1,29 @@
+v0.1.0 RC verification of artifacts and embedded notices
+engine=001578a7b96ee597fb7bf117c14895d7b02e4901
+Compared to this engine revision's original maturin wheels. Two packaging runs per platform produce identical hashes.
+
+windows-x86_64 cli: ontobase-x86_64-pc-windows-msvc.exe
+  size=33592832 sha256=4a13af9bca8271307f76423c6f6980630bba60425c4a4b6916cd655cdac07ada
+
+windows-x86_64 wheel: ontobase-0.1.0-cp310-abi3-win_amd64.whl
+  size=11508054 sha256=09bc936a505a85c1003500f188596aaf4274fa4fffc2d9bffb63260e698f53e2
+  source wheel sha256=c260fac96ed1a95d32d065774aa7549c02e80a25b86dbed656529c23db604478
+  original and final native module ontobase/_native.pyd: size=33293824 sha256=720b1f9d128c7284583d25902efcd0cdd9937e98d7b73575342dd3517f8c0848
+  original Python sources and SBOM match; all 10 RECORD entries verified
+  installed license LICENSE: size=11395 sha256=b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f
+  installed license THIRD-PARTY-NOTICES.txt: size=929767 sha256=9aa267780304095ad84322ea38058c61062dbabd24a29b54e506bac505d54dd1
+  installed license RUST-STDLIB-NOTICES.html: size=360726 sha256=025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60
+  second packaging run: byte-identical
+
+linux-x86_64 cli: ontobase-x86_64-unknown-linux-gnu
+  size=34509976 sha256=80c64f9b6635d04dc2ac99e1e248e07cd6ee31946242193fc0ce27b387ff23eb
+
+linux-x86_64 wheel: ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+  size=12467710 sha256=a55a33d00f91ceaafb5fd771f82a79851ef0b2547e1264dd0f86939b9ddf023c
+  source wheel sha256=1cb2a5cffbe62d847da32a91d743b45706c2b0fd48a0a046e15f36f0b829f29e
+  original and final native module ontobase/_native.abi3.so: size=34179680 sha256=6d775c3d326f322aa37b110bef62f8e6e96bfbcd22adf3851d18cdcf2cce2327
+  original Python sources and SBOM match; all 10 RECORD entries verified
+  installed license LICENSE: size=11395 sha256=b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f
+  installed license THIRD-PARTY-NOTICES.txt: size=929767 sha256=9aa267780304095ad84322ea38058c61062dbabd24a29b54e506bac505d54dd1
+  installed license RUST-STDLIB-NOTICES.html: size=360726 sha256=025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60
+  second packaging run: byte-identical

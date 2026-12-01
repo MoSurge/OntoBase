@@ -1,0 +1,4 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-reasoner --test provenance_differential
+    Finished `release` profile [optimized] target(s) in 0.53s
+
+exit=0

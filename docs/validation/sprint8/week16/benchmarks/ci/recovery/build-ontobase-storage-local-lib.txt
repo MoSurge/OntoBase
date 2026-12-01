@@ -1,0 +1,4 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-storage-local --lib
+    Finished `release` profile [optimized] target(s) in 0.33s
+
+exit=0
