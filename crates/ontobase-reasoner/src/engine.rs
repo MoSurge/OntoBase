@@ -39,8 +39,8 @@ pub use ontobase_traits::ReasoningSpan as Span;
 /// One physical Stated slot (branch and tenant are bound by the session).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub(crate) struct Source {
-    triple: Triple,
-    start: i64,
+    pub(crate) triple: Triple,
+    pub(crate) start: i64,
 }
 
 impl From<&FactRecord> for Source {
@@ -91,6 +91,19 @@ pub struct Engine {
 }
 
 impl Engine {
+    pub(crate) fn source_index(&self) -> &BTreeMap<Source, Arc<FactRecord>> {
+        &self.stated
+    }
+    pub(crate) fn source_for(&self, slot: &Source) -> Option<&FactRecord> {
+        self.stated.get(slot).map(Arc::as_ref)
+    }
+    pub(crate) fn change_times(&self, span: Span) -> impl Iterator<Item = i64> + '_ {
+        std::iter::once(span.start).chain(
+            self.slices
+                .range((Excluded(span.start), span.end.map_or(Unbounded, Excluded)))
+                .map(|(&t, _)| t),
+        )
+    }
     pub fn stated(&self) -> Vec<FactRecord> {
         self.stated.values().map(|r| r.as_ref().clone()).collect()
     }
@@ -371,11 +384,14 @@ impl Engine {
     }
 
     pub fn inferred_for(&self, triple: &Triple) -> Vec<Span> {
+        self.inferred_spans(triple).collect()
+    }
+
+    pub(crate) fn inferred_spans(&self, triple: &Triple) -> impl Iterator<Item = Span> + '_ {
         self.coverage
             .get(triple)
             .into_iter()
             .flat_map(|spans| spans.iter().map(|(&start, &end)| Span { start, end }))
-            .collect()
     }
 
     /// A normalized read projection; materialised witnesses remain independent.

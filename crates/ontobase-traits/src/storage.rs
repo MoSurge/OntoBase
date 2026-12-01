@@ -38,6 +38,67 @@ pub struct ValidInterval {
 }
 
 impl ValidInterval {
+    pub const ALL: Self = Self {
+        start: TimestampNs(i64::MIN),
+        end: None,
+    };
+
+    /// One representable nanosecond, including the final i64 timestamp.
+    pub fn at(t: TimestampNs) -> Self {
+        Self {
+            start: t,
+            end: t.0.checked_add(1).map(TimestampNs),
+        }
+    }
+    pub fn contains(self, at: TimestampNs) -> bool {
+        at >= self.start && self.end.is_none_or(|end| at < end)
+    }
+    pub fn intersection(self, other: Self) -> Option<Self> {
+        let start = self.start.max(other.start);
+        let end = match (self.end, other.end) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        end.is_none_or(|t| start < t).then_some(Self { start, end })
+    }
+    /// Normalize overlapping and adjacent intervals, preserving an unbounded end.
+    pub fn union(mut ranges: Vec<Self>) -> Vec<Self> {
+        ranges.sort_unstable_by_key(|r| r.start);
+        let mut count = 0;
+        for i in 0..ranges.len() {
+            let current = ranges[i];
+            if count > 0 && ranges[count - 1].end.is_none_or(|t| t >= current.start) {
+                let prior = &mut ranges[count - 1];
+                prior.end = prior.end.zip(current.end).map(|(a, b)| a.max(b));
+            } else {
+                ranges[count] = current;
+                count += 1;
+            }
+        }
+        ranges.truncate(count);
+        ranges
+    }
+    /// Intersect two sorted, disjoint unions in linear time.
+    pub fn intersect_unions(left: &[Self], right: &[Self]) -> Vec<Self> {
+        let (mut i, mut j) = (0, 0);
+        let mut result = Vec::new();
+        while let (Some(a), Some(b)) = (left.get(i), right.get(j)) {
+            if let Some(span) = a.intersection(*b) {
+                result.push(span);
+            }
+            match (a.end, b.end) {
+                (None, None) => break,
+                (Some(x), Some(y)) if x == y => {
+                    i += 1;
+                    j += 1;
+                }
+                (Some(x), Some(y)) if x < y => i += 1,
+                (Some(_), None) => i += 1,
+                _ => j += 1,
+            }
+        }
+        result
+    }
     pub fn new(start: TimestampNs, end: Option<TimestampNs>) -> Result<Self> {
         if end.is_some_and(|end| end.0 <= start.0) {
             return Err(Error::InvalidInput {

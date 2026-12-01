@@ -17,6 +17,76 @@ pub struct EffectiveL1Match {
 }
 
 impl ReasoningSession {
+    pub(super) async fn historical_aliases(
+        &self,
+        ctx: &AuthContext,
+        subject: NodeId,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<Vec<AliasFact>> {
+        if ctx.snapshot.branch != self.branch || ctx.snapshot.valid_at.is_some() {
+            return Err(Error::PermissionDenied);
+        }
+        let started = Instant::now();
+        let read = async {
+            let manifest = self
+                .catalog
+                .read_manifest(&self.branch, Some(ctx.snapshot.commit))
+                .await?;
+            if manifest.commit > ctx.snapshot.commit {
+                return Err(Error::PermissionDenied);
+            }
+            let (state, budget) = self
+                .pin_materialization(
+                    &manifest,
+                    EntailmentRead::EventualSnapshot,
+                    self.budget,
+                    started,
+                )
+                .await?;
+            if state.epoch != manifest.commit {
+                return Err(Error::NotEntailed {
+                    requested: manifest.commit,
+                    available: Some(state.epoch),
+                });
+            }
+            let mut pinned = ctx.clone();
+            pinned.snapshot.commit = state.epoch;
+            let mut work = Work::new(&budget);
+            let fail = |e| public_error(engine_error(&self.program, state.epoch, e));
+            let rows = state
+                .engine
+                .alias_history_candidates(subject, &mut work)
+                .map_err(fail)?;
+            let (slots, handles): (Vec<_>, Vec<_>) = rows
+                .into_iter()
+                .map(|r| (Source::from(&r), r.handle))
+                .unzip();
+            let certificate = security.historical_grants(&pinned, &handles).await?;
+            let intervals = certificate.into_rows(slots.len())?;
+            work.visit(slots.len()).map_err(fail)?;
+            work.allocate(slots.len().saturating_mul(96))
+                .map_err(fail)?;
+            let grants = slots.into_iter().zip(intervals).collect();
+            let aliases = state
+                .engine
+                .alias_history(subject, &grants, &mut work)
+                .map_err(fail)?;
+            work.visit(0).map_err(fail)?;
+            Ok(aliases)
+        };
+        let clock = self
+            .water
+            .deadline(self.budget.timeout.saturating_sub(started.elapsed()));
+        futures_util::pin_mut!(read, clock);
+        match select(read, clock).await {
+            Either::Left((result, _)) => result,
+            Either::Right((Err(err), _)) => Err(err),
+            Either::Right((Ok(_), _)) => Err(Error::Timeout {
+                operation: "alias history",
+                timeout: self.budget.timeout,
+            }),
+        }
+    }
     /// Governed L1 view. The physical witness retains its asserted interval for audit.
     pub async fn query_l1(
         &self,
@@ -46,7 +116,7 @@ impl ReasoningSession {
         pinned.snapshot.commit = snapshot.commit;
         let rows = self
             .program
-            .query_l1(
+            .query_l1_slots(
                 &*self.storage,
                 &*self.catalog,
                 security,
@@ -58,7 +128,7 @@ impl ReasoningSession {
         if !self.program.has_constraints() || rows.is_empty() {
             return Ok(rows
                 .into_iter()
-                .map(|witness| EffectiveL1Match {
+                .map(|(witness, _)| EffectiveL1Match {
                     valid: witness.source.fact.valid,
                     witness,
                 })
@@ -83,11 +153,18 @@ impl ReasoningSession {
                     let program = core.program.clone();
                     let e = &core.at(requested).await?.engine;
                     let mut result = Vec::new();
-                    for witness in rows {
+                    for (witness, original) in rows {
+                        let physical = FactRecord {
+                            valid: original,
+                            ..witness.source.fact.clone()
+                        };
                         let ranges = e
-                            .unquarantined_intervals(&witness.source.fact, at, &mut work)
+                            .unquarantined_intervals(&physical, at, &mut work)
                             .map_err(|err| engine_error(&program, requested, err))?;
                         for valid in ranges {
+                            let Some(valid) = valid.intersection(witness.source.fact.valid) else {
+                                continue;
+                            };
                             if result.len() == budget.max_results {
                                 return Err(invalid("L1 scan budget", "result limit exceeded"));
                             }

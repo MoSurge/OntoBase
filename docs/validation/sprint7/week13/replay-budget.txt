@@ -1,0 +1,29 @@
+cargo test -p ontobase-reasoner --test session_security --test l1_recursive_session
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 45.83s
+     Running tests\l1_recursive_session.rs (target/sprint7-week13-debug\debug\build\ontobase-reasoner/531568de8b4534e0\out\l1_recursive_session-531568de8b4534e0.exe)
+
+running 2 tests
+test memory::retry_after_first_publication_failure_reconstructs_the_complete_batch ... ok
+test physical_subclass_subproperty_and_inverse_changes_activate_and_retract_a_recursive_scc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests\session_security.rs (target/sprint7-week13-debug\debug\build\ontobase-reasoner/73e71e06f6d57fc2\out\session_security-73e71e06f6d57fc2.exe)
+
+running 11 tests
+test week12::week12_public_entry_times_out_pending_security_and_drops_cancelled_requests ... ok
+test authorized_explain_weights_a_shared_stated_event_once_and_distinguishes_truncation ... ok
+test candidate_indices_stay_bound_to_physical_slots_when_two_handles_compare_equal ... ok
+test week12::week12_namespace_policy_is_bound_to_the_checkpoint_on_reopen ... ok
+test query_replay::historical_cache_miss_and_inline_replay_share_a_request_budget ... ok
+test permissions_follow_complete_alternative_proofs_at_the_pinned_commit_after_restart ... ok
+test public_scores_lineage_and_threshold_are_isolated_across_history_and_restart ... ok
+test week12::week12_conflict_alias_overlay_and_recovery_share_one_source_epoch ... ok
+test checkpoint_v1::sprint5_checkpoint_replays_metadata_only_changes_with_original_inferred_ids ... ok
+test runtime_uses_injected_security_and_scored_program_survives_restart ... ok
+test exhausted_rule_leaves_prior_watermark_and_schema_and_rule_mismatch_fail_closed ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+exit code: 0

@@ -261,6 +261,13 @@ fn rewrite_stops_before_the_next_candidate_on_budget_exhaustion() {
 struct Access;
 #[async_trait]
 impl SecurityEvaluator for Access {
+    async fn historical_grants(
+        &self,
+        ctx: &AuthContext,
+        rows: &[FactHandle],
+    ) -> Result<HistoryGrants> {
+        HistoryGrants::time_invariant(&self.filter_facts(ctx, rows).await?, rows.len())
+    }
     async fn filter_facts(&self, ctx: &AuthContext, facts: &[FactHandle]) -> Result<RoaringBitmap> {
         Ok(facts
             .iter()

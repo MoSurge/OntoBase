@@ -2230,6 +2230,7 @@ dependencies = [
  "ontobase-id",
  "ontobase-metamodel",
  "ontobase-reasoner",
+ "ontobase-runtime",
  "ontobase-segment",
  "ontobase-storage-local",
  "ontobase-traits",
@@ -2260,6 +2261,7 @@ name = "ontobase-runtime"
 version = "0.1.0"
 dependencies = [
  "futures-executor",
+ "ontobase-query",
  "ontobase-segment",
  "ontobase-traits",
 ]

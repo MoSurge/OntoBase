@@ -1,0 +1,16 @@
+cargo test --release -p ontobase-query --test planner_release -- --ignored --nocapture --test-threads=1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+    Finished `release` profile [optimized] target(s) in 0.84s
+     Running tests\planner_release.rs (target/sprint7-week13-release\release\build\ontobase-query/3764ec218c40a5bf\out\planner_release-3764ec218c40a5bf.exe)
+
+running 1 test
+test compile_latency_under_concurrent_saturation ... three disconnected atoms: estimates=[10000,100,1], physical order=[2, 1, 0], stop=Saturated, actual constructor e-nodes=6
+cold compile ns (10000 unique templates): p50=900 p95=1300 p99=1900 max=131200
+idle prepared point/two-hop lookup + bind ns (1500000 individual queries): p50=200 p95=300 p99=400 max=245300
+pressure prepared point/two-hop lookup + bind ns (1500000 individual queries): p50=200 p95=300 p99=400 max=207700
+3 concurrent OLAP producers, 64 atoms, 10000 e-nodes / 5 ms cap; accepted=171 deadline=150 busy=646 completed=0 observed e-nodes=20541 OLTP p99 ratio=1.0000
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+exit code: 0
