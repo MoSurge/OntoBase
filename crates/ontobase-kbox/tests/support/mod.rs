@@ -150,6 +150,7 @@ impl Fixture {
                     Vec::new()
                 },
                 risk: risk.clone(),
+                wire: None,
                 module_digest: module.map(|b| kbox.install_module(b).unwrap()),
             });
         }

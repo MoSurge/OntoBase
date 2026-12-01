@@ -110,8 +110,22 @@ impl QueryEvidence for PinnedEvidence {
     }
 }
 
+/// Internal host composition can advance entailment to the exact durable source
+/// epoch, including when storage returns an earlier idempotency receipt.
+pub enum ActionDecision {
+    ApprovalRequired,
+    Committed(ActionReceipt),
+}
+impl From<ActionDecision> for ActionOutcome {
+    fn from(decision: ActionDecision) -> Self {
+        match decision {
+            ActionDecision::ApprovalRequired => Self::ApprovalRequired,
+            ActionDecision::Committed(receipt) => Self::Completed(receipt.output.as_ref().into()),
+        }
+    }
+}
 enum Prepared {
-    Return(ActionOutcome),
+    Return(ActionDecision),
     Commit(Box<ActionCommit>),
 }
 
@@ -163,6 +177,17 @@ impl KBox {
         ctx: &AuthContext,
         control: ActionControl,
     ) -> Result<ActionOutcome> {
+        self.invoke_receipted(req, ctx, Some(control))
+            .await
+            .map(Into::into)
+    }
+    pub async fn invoke_receipted(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: Option<ActionControl>,
+    ) -> Result<ActionDecision> {
+        let control = control.unwrap_or_else(|| ActionControl::new(self.limits.timeout));
         let control = control.bounded(self.limits.timeout);
         let preparation = self.prepare(req, ctx, &control);
         match self.machine.until_ready(&control, preparation).await? {
@@ -180,7 +205,7 @@ impl KBox {
                             Error::ConstraintViolations { .. } => SandboxFault::Constraint.into(),
                             other => other,
                         })?;
-                Ok(ActionOutcome::Completed(receipt.output.as_ref().into()))
+                Ok(ActionDecision::Committed(receipt))
             }
         }
     }
@@ -237,7 +262,7 @@ impl KBox {
             .authorize_action_effects(ctx, &spec, &[], &[])
             .await?;
         if self.approval(&spec, req.taint())? {
-            return Ok(Prepared::Return(ActionOutcome::ApprovalRequired));
+            return Ok(Prepared::Return(ActionDecision::ApprovalRequired));
         }
         let digest = action.module_digest.ok_or(SandboxFault::Module)?;
         let key = ActionReceiptKey {
@@ -254,9 +279,7 @@ impl KBox {
             .lookup_action_receipt(&key, request_hash)
             .await?
         {
-            return Ok(Prepared::Return(ActionOutcome::Completed(
-                receipt.output.as_ref().into(),
-            )));
+            return Ok(Prepared::Return(ActionDecision::Committed(receipt)));
         }
         let focus = NodeId::from_be_bytes(
             req.input()
@@ -296,7 +319,7 @@ impl KBox {
         })?;
         let taint = req.taint().combine(precondition_trust);
         if self.approval(&spec, taint)? {
-            return Ok(Prepared::Return(ActionOutcome::ApprovalRequired));
+            return Ok(Prepared::Return(ActionDecision::ApprovalRequired));
         }
         let bytes = self.machine.execute(digest, req.input(), control)?;
         let (output, effects) = abi::decode_candidate(bytes, self.limits.max_effects)?;
@@ -356,6 +379,14 @@ fn request_hash(
 
 #[async_trait]
 impl ActionRuntime for KBox {
+    async fn invoke_controlled(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        KBox::invoke_controlled(self, req, ctx, control).await
+    }
     async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome> {
         self.invoke_controlled(req, ctx, ActionControl::new(self.limits.timeout))
             .await

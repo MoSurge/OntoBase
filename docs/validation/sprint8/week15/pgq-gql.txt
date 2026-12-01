@@ -1,0 +1,28 @@
+x86_64-pc-windows-msvc
+cargo +1.90.0 test --locked --offline -p ontobase-cli-sdk --lib --test language
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 1m 01s
+     Running unittests src\lib.rs (target/sprint7-review-914c585/build\debug\deps\ontobase_cli_sdk-cddac8855ebad8f6.exe)
+
+running 5 tests
+test language::tests::rejects_unsupported_grammar_at_original_byte_offsets ... ok
+test language::tests::typed_parameters_keep_exact_decimals_and_reject_binding_and_cardinality_errors ... ok
+test mcp::tests::conditional_schema_and_strict_rpc_metadata ... ok
+test embedded::tests::cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged ... ok
+test mcp::tests::expiration_retires_a_trusted_event ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+
+     Running tests\language.rs (target/sprint7-review-914c585/build\debug\deps\language-c1c0a86f29ae67d2.exe)
+
+running 4 tests
+test empty_database_reports_unsupported_syntax_before_waiting_for_entailment ... ok
+test schema_installation_rejects_the_empty_program_and_preserves_published_history ... ok
+test pgq_gql_and_native_join_agree_on_cross_segment_l0_bags_and_authorized_history ... ok
+test explain_hidden_and_uninterned_long_literals_have_identical_history_and_point_results ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+
+exit code: 0

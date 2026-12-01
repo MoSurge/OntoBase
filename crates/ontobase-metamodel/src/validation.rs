@@ -82,6 +82,7 @@ impl Row {
 
 struct Graph<'a> {
     storage: &'a dyn StorageBackend,
+    texts: Option<&'a BTreeMap<u64, String>>,
     reader: Option<(&'a ontobase_traits::AuthContext, Visibility<'a>)>,
     view: SnapshotView,
     edits: BTreeMap<Scan, Vec<&'a FactChange>>,
@@ -259,7 +260,7 @@ impl<'a> Graph<'a> {
             return Ok(cached);
         }
         work(&mut self.remaining, 1)?;
-        let text = self.storage.resolve_text(&self.view.branch, id).await?;
+        let text = self.text_for_id(id).await?;
         work(&mut self.remaining, text.len() / 64)?;
         let inline = EncodedValue::inline_text(&text);
         if let Some(term) = inline {
@@ -267,6 +268,13 @@ impl<'a> Graph<'a> {
         }
         self.inline_by_id.insert(id, inline);
         Ok(inline)
+    }
+
+    async fn text_for_id(&self, id: u64) -> Result<String> {
+        match self.texts.and_then(|texts| texts.get(&id)) {
+            Some(s) => Ok(s.clone()),
+            None => Ok(self.storage.resolve_text(&self.view.branch, id).await?),
+        }
     }
 
     async fn id_for_inline(&mut self, term: EncodedValue) -> Result<Option<u64>> {
@@ -439,7 +447,7 @@ impl<'a> Graph<'a> {
                 Value::Bool(b) => Literal::Bool(b),
                 Value::ShortStr(s) => Literal::Utf8(s.into()),
                 Value::DictRef(id) => {
-                    let s = self.storage.resolve_text(&self.view.branch, id).await?;
+                    let s = self.text_for_id(id).await?;
                     work(&mut self.remaining, 1 + s.len() / 64)?;
                     Literal::Utf8(s)
                 }
@@ -714,6 +722,7 @@ pub async fn check_action_preconditions(
     }
     let mut graph = Graph {
         storage,
+        texts: None,
         reader: Some((ctx, Visibility::Evidence(evidence))),
         view: ctx.snapshot.clone(),
         edits: BTreeMap::new(),
@@ -785,9 +794,9 @@ pub async fn validate_batch(
     writes: &WriteBatch,
     budget: ValidationBudget,
 ) -> Result<Vec<Violation>> {
-    validate(model, storage, view, writes, budget, None)
+    validate(model, storage, view, writes, budget, None, None)
         .await
-        .map(|(report, _)| report)
+        .map(|(report, _, _)| report)
 }
 
 /// Validate a hypothetical edit against the caller's visible explicit graph.
@@ -803,6 +812,28 @@ pub async fn validate_stated_batch(
     writes: &WriteBatch,
     budget: ValidationBudget,
 ) -> Result<(Vec<Violation>, usize)> {
+    validate_stated_with_texts(
+        model,
+        storage,
+        ctx,
+        security,
+        writes,
+        budget,
+        &BTreeMap::new(),
+    )
+    .await
+    .map(|(r, w, _)| (r, w))
+}
+
+pub async fn validate_stated_with_texts(
+    model: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    ctx: &ontobase_traits::AuthContext,
+    security: &dyn ontobase_traits::SecurityEvaluator,
+    writes: &WriteBatch,
+    budget: ValidationBudget,
+    texts: &BTreeMap<u64, String>,
+) -> Result<(Vec<Violation>, usize, ontobase_traits::TrustTier)> {
     validate(
         model,
         storage,
@@ -810,6 +841,7 @@ pub async fn validate_stated_batch(
         writes,
         budget,
         Some((ctx, security)),
+        Some(texts),
     )
     .await
 }
@@ -824,10 +856,11 @@ async fn validate(
         &ontobase_traits::AuthContext,
         &dyn ontobase_traits::SecurityEvaluator,
     )>,
-) -> Result<(Vec<Violation>, usize)> {
+    texts: Option<&BTreeMap<u64, String>>,
+) -> Result<(Vec<Violation>, usize, ontobase_traits::TrustTier)> {
     let shapes = &model.definition().cbox.shapes;
     if shapes.is_empty() || writes.changes.is_empty() {
-        return Ok((Vec::new(), 0));
+        return Ok((Vec::new(), 0, ontobase_traits::TrustTier::SystemVerified));
     }
     let mut remaining = budget.max_work;
     work(&mut remaining, shapes.len())?;
@@ -843,6 +876,7 @@ async fn validate(
     }
     let mut graph = Graph {
         storage,
+        texts,
         reader: reader.map(|(ctx, policy)| (ctx, Visibility::Policy(policy))),
         view: view.clone(),
         edits: BTreeMap::new(),
@@ -929,5 +963,6 @@ async fn validate(
     Ok((
         report.into_iter().collect(),
         budget.max_work - graph.remaining,
+        graph.trust,
     ))
 }

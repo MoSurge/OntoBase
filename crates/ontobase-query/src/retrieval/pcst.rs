@@ -81,6 +81,37 @@ impl RetrievalGraph {
         ranking: &PprRanking,
         max_tokens: usize,
     ) -> Result<ContextTree> {
+        self.pcst_format(root, ranking, max_tokens, false)
+    }
+
+    /// Project the wire representation before optimizing serialized token costs.
+    pub fn pcst_wire(
+        mut self,
+        root: NodeId,
+        ranking: &PprRanking,
+        max_tokens: usize,
+        proofs: bool,
+    ) -> Result<ContextTree> {
+        for line in self
+            .nodes
+            .iter_mut()
+            .map(|n| &mut n.line)
+            .chain(self.edges.iter_mut().map(|e| &mut e.line))
+        {
+            let mut value: serde_json::Value = serde_json::from_str(line)
+                .map_err(|_| invalid("context", "invalid graph record"))?;
+            wire_record(&mut value, proofs)?;
+            *line = value.to_string() + "\n";
+        }
+        self.pcst_format(root, ranking, max_tokens, true)
+    }
+    fn pcst_format(
+        &self,
+        root: NodeId,
+        ranking: &PprRanking,
+        max_tokens: usize,
+        wire: bool,
+    ) -> Result<ContextTree> {
         if !Arc::ptr_eq(&self.identity, &ranking.identity) {
             return Err(Error::PermissionDenied);
         }
@@ -92,8 +123,8 @@ impl RetrievalGraph {
             .snapshot
             .valid_at
             .ok_or_else(|| invalid("PCST", "missing common instant"))?;
-        let header =
-            json!({"root":number(root), "at":at.0, "tokenizer":TOKENIZER}).to_string() + "\n";
+        let header=if wire {json!({"root":format!("{:016x}",number(root)),"at":at.0.to_string(),"tokenizer":TOKENIZER})}
+        else {json!({"root":number(root), "at":at.0, "tokenizer":TOKENIZER})}.to_string()+"\n";
         let cost = count_tokens(&header).saturating_add(count_tokens(&self.nodes[start].line));
         if cost > max_tokens {
             return Ok(ContextTree::empty(PcstStatus::RootOverBudget));
@@ -298,4 +329,65 @@ impl RetrievalGraph {
         }
         Ok(if current.better(&best) { current } else { best })
     }
+}
+/// Return the worst trust of a disclosed proof before optionally omitting its tree.
+fn wire_record(value: &mut serde_json::Value, proofs: bool) -> Result<u64> {
+    use serde_json::Value;
+    let mut tier = 0;
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                tier = tier.max(wire_record(item, proofs)?);
+            }
+        }
+        Value::Object(object) => {
+            for (key, field) in object.iter_mut() {
+                match key.as_str() {
+                    "trust" => {
+                        tier = tier.max(field.as_u64().unwrap_or_default());
+                    }
+                    "node" | "stated" | "predicate" => {
+                        if let Some(n) = field.as_u64() {
+                            *field = Value::String(if key == "predicate" {
+                                format!("{n:08x}")
+                            } else {
+                                format!("{n:016x}")
+                            });
+                        }
+                    }
+                    "edge" | "triple" | "conclusion" => {
+                        if let Some(values) = field.as_array_mut() {
+                            for (index, slot) in values.iter_mut().enumerate() {
+                                if let Some(n) = slot.as_u64() {
+                                    *slot = Value::String(if index == 1 {
+                                        format!("{n:08x}")
+                                    } else {
+                                        format!("{n:016x}")
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    _ => {
+                        tier = tier.max(wire_record(field, proofs)?);
+                    }
+                }
+            }
+            if object.contains_key("proof") {
+                object.insert(
+                    "trust_tier".into(),
+                    json!(match tier {
+                        0 => "system_verified",
+                        1 => "user_direct",
+                        _ => "external_untrusted",
+                    }),
+                );
+                if !proofs {
+                    object.remove("proof");
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(tier)
 }

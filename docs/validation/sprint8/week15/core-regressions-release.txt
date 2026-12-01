@@ -1,0 +1,476 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo test --locked --release -p ontobase-reasoner --test differential differential_100k_edits -- --ignored --nocapture
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling serde_core v1.0.228
+   Compiling libm v0.2.16
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling serde_json v1.0.154
+   Compiling hashbrown v0.17.2
+   Compiling getrandom v0.4.3
+   Compiling num-integer v0.1.47
+   Compiling cfg-if v1.0.5
+   Compiling windows-sys v0.61.2
+   Compiling jobserver v0.1.35
+   Compiling num-bigint v0.4.8
+   Compiling version_check v0.9.5
+   Compiling cc v1.12.0
+   Compiling synstructure v0.14.0
+   Compiling smallvec v1.16.6
+   Compiling zerofrom-derive v0.1.8
+   Compiling num-complex v0.4.6
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.12.1
+   Compiling ahash v0.8.15
+   Compiling half v2.7.1
+   Compiling chrono v0.4.45
+   Compiling yoke v0.8.4
+   Compiling chrono-tz v0.10.4
+   Compiling arrow-buffer v58.4.2
+   Compiling phf v0.12.1
+   Compiling zerovec-derive v0.11.7
+   Compiling arrow-schema v58.4.2
+   Compiling futures-sink v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling arrow-data v58.4.2
+   Compiling zerovec v0.11.9
+   Compiling displaydoc v0.2.7
+   Compiling futures-io v0.3.34
+   Compiling futures-util v0.3.33
+   Compiling arrow-array v58.4.2
+   Compiling aho-corasick v1.1.5
+   Compiling regex-automata v0.4.19
+   Compiling lexical-util v1.0.7
+   Compiling regex v1.13.2
+   Compiling parking_lot_core v0.9.12
+   Compiling tinystr v0.8.5
+   Compiling indexmap v2.14.2
+   Compiling pkg-config v0.3.34
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling icu_locale_core v2.4.0
+   Compiling utf8_iter v1.1.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling arrow-select v58.4.2
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling semver v1.0.28
+   Compiling serde v1.0.228
+   Compiling ryu v1.0.23
+   Compiling rustc_version v0.4.1
+   Compiling lexical-write-float v1.0.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling unicode-width v0.2.3
+   Compiling unicode-segmentation v1.13.3
+   Compiling zstd-safe v7.4.2
+   Compiling comfy-table v7.2.2
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling lexical-core v1.0.6
+   Compiling flatbuffers v25.12.19
+   Compiling arrow-ord v58.4.2
+   Compiling atoi v2.0.0
+   Compiling csv-core v0.1.13
+   Compiling base64 v0.22.1
+   Compiling csv v1.4.0
+   Compiling arrow-cast v58.4.2
+   Compiling idna_adapter v1.2.2
+   Compiling uuid v1.29.3
+   Compiling tokio-macros v2.7.2
+   Compiling winapi-util v0.1.11
+   Compiling percent-encoding v2.3.2
+   Compiling twox-hash v2.1.5
+   Compiling lz4_flex v0.13.2
+   Compiling form_urlencoded v1.2.3
+   Compiling same-file v1.0.6
+   Compiling tokio v1.54.1
+   Compiling idna v1.1.0
+   Compiling zstd v0.13.6
+   Compiling tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+   Compiling libc v0.2.191
+   Compiling simdutf8 v0.1.5
+   Compiling arrow-json v58.4.2
+   Compiling tracing v0.1.44
+   Compiling arrow-ipc v58.4.2
+   Compiling url v2.5.9
+   Compiling walkdir v2.5.1
+   Compiling arrow-csv v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling parking_lot v0.12.5
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling http v1.5.0
+   Compiling humantime v2.4.0
+   Compiling arrow v58.4.2
+   Compiling object_store v0.13.2
+   Compiling pin-project-internal v1.2.0
+   Compiling datafusion-common v54.2.0
+   Compiling dashmap v6.2.1
+   Compiling tempfile v3.24.0
+   Compiling datafusion-expr-common v54.2.0
+   Compiling pin-project v1.2.0
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling futures-executor v0.3.33
+   Compiling fixedbitset v0.5.9
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-doc v54.2.0
+   Compiling datafusion-expr v54.2.0
+   Compiling futures v0.3.33
+   Compiling blake3 v1.8.8
+   Compiling hashbrown v0.16.1
+   Compiling ordered-float v5.5.1
+   Compiling deranged v0.5.9
+   Compiling anstyle v1.0.14
+   Compiling foldhash v0.1.5
+   Compiling utf8parse v0.2.2
+   Compiling once_cell_polyfill v1.70.2
+   Compiling time v0.3.55
+   Compiling anstyle-wincon v3.0.11
+   Compiling anstyle-parse v1.0.0
+   Compiling hashbrown v0.15.5
+   Compiling anstyle-query v1.1.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling colorchoice v1.0.5
+   Compiling anstream v1.0.0
+   Compiling datafusion-macros v54.2.0
+   Compiling petgraph v0.8.3
+   Compiling tantivy-common v0.27.0
+   Compiling datafusion-execution v54.2.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling hex v0.4.3
+   Compiling heck v0.5.0
+   Compiling strsim v0.11.1
+   Compiling clap_lex v1.1.2
+   Compiling clap_builder v4.6.10
+   Compiling clap_derive v4.6.9
+   Compiling datafusion-functions v54.2.0
+   Compiling crossbeam v0.8.5
+   Compiling ontobase-id v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling egglog-numeric-id v3.0.0
+   Compiling anyhow v1.0.105
+   Compiling bumpalo v3.20.4
+   Compiling nom v7.1.3
+   Compiling egglog-concurrency v3.0.0
+   Compiling tantivy-stacker v0.27.0
+   Compiling erased-serde v0.4.11
+   Compiling tantivy-sstable v0.27.0
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling clap v4.6.10
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling num-rational v0.4.2
+   Compiling num-iter v0.1.46
+   Compiling typenum v1.20.1
+   Compiling web-time v1.1.0
+   Compiling typetag v0.2.22
+   Compiling egglog-reports v3.0.0
+   Compiling tantivy-columnar v0.27.0
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling bitmaps v2.1.0
+   Compiling num v0.4.3
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling egglog-union-find v3.0.0
+   Compiling sketches-ddsketch v0.4.2
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling im-rc v15.1.0
+   Compiling lru v0.18.5
+   Compiling rand_core v0.6.4
+   Compiling dyn-clone v1.0.20
+   Compiling tantivy v0.27.0
+   Compiling datafusion-session v54.2.0
+   Compiling egglog-core-relations v3.0.0
+   Compiling rand_xoshiro v0.6.0
+   Compiling anybytes v0.20.3
+   Compiling sized-chunks v0.6.5
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling enum-map-derive v0.17.0
+   Compiling egglog v3.0.0
+   Compiling glob v0.3.4
+   Compiling datafusion-datasource v54.2.0
+   Compiling enum-map v2.7.3
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling egglog-bridge v3.0.0
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling egglog-ast v3.0.0
+   Compiling egraph-serialize v0.3.0
+   Compiling quick_cache v0.6.24
+   Compiling egglog-add-primitive v3.0.0
+   Compiling lsm-tree v3.1.10
+   Compiling datafusion-catalog v54.2.0
+   Compiling fjall v3.1.13
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling proptest v1.11.0
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `release` profile [optimized] target(s) in 37m 20s
+     Running tests\differential.rs (target\release\build\ontobase-reasoner/d629c5a484c60411\out\differential-d629c5a484c60411.exe)
+
+running 1 test
+100 seeds x 1000 real edits; SplitMix64 seed[i]=0x51a7ed0000000000+i; 50 dense directed cycles + 50 rooted cross-ownership; 8..=20 nodes; independent per-slice Warshall; endpoints=[-2, 0, 2, 4, 6],infinity; workers=6
+seed=51a7ed0000000005 family=Ownership verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=792 inferred_net_minus=738 differences=0
+seed=51a7ed0000000006 family=Dense verified_steps=1000 inserts=643 retracts=357 inferred_net_plus=1256 inferred_net_minus=1246 differences=0
+seed=51a7ed0000000007 family=Ownership verified_steps=1000 inserts=666 retracts=334 inferred_net_plus=956 inferred_net_minus=882 differences=0
+seed=51a7ed0000000000 family=Dense verified_steps=1000 inserts=654 retracts=346 inferred_net_plus=3748 inferred_net_minus=3738 differences=0
+seed=51a7ed0000000003 family=Ownership verified_steps=1000 inserts=698 retracts=302 inferred_net_plus=3880 inferred_net_minus=3540 differences=0
+seed=51a7ed0000000008 family=Dense verified_steps=1000 inserts=622 retracts=378 inferred_net_plus=2602 inferred_net_minus=2592 differences=0
+seed=51a7ed0000000002 family=Dense verified_steps=1000 inserts=649 retracts=351 inferred_net_plus=4106 inferred_net_minus=4058 differences=0
+seed=51a7ed0000000001 family=Ownership verified_steps=1000 inserts=704 retracts=296 inferred_net_plus=3036 inferred_net_minus=2716 differences=0
+seed=51a7ed0000000009 family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=1768 inferred_net_minus=1642 differences=0
+seed=51a7ed000000000a family=Dense verified_steps=1000 inserts=638 retracts=362 inferred_net_plus=2306 inferred_net_minus=2296 differences=0
+seed=51a7ed000000000b family=Ownership verified_steps=1000 inserts=672 retracts=328 inferred_net_plus=2900 inferred_net_minus=2728 differences=0
+seed=51a7ed000000000d family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=2558 inferred_net_minus=2236 differences=0
+seed=51a7ed0000000004 family=Dense verified_steps=1000 inserts=663 retracts=337 inferred_net_plus=6142 inferred_net_minus=6132 differences=0
+seed=51a7ed0000000012 family=Dense verified_steps=1000 inserts=637 retracts=363 inferred_net_plus=1638 inferred_net_minus=1628 differences=0
+seed=51a7ed000000000c family=Dense verified_steps=1000 inserts=634 retracts=366 inferred_net_plus=3530 inferred_net_minus=3518 differences=0
+seed=51a7ed0000000013 family=Ownership verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=878 inferred_net_minus=812 differences=0
+seed=51a7ed0000000014 family=Dense verified_steps=1000 inserts=625 retracts=375 inferred_net_plus=2310 inferred_net_minus=2288 differences=0
+seed=51a7ed000000000e family=Dense verified_steps=1000 inserts=659 retracts=341 inferred_net_plus=3592 inferred_net_minus=3426 differences=0
+seed=51a7ed0000000015 family=Ownership verified_steps=1000 inserts=678 retracts=322 inferred_net_plus=1394 inferred_net_minus=1296 differences=0
+seed=51a7ed000000000f family=Ownership verified_steps=1000 inserts=699 retracts=301 inferred_net_plus=4352 inferred_net_minus=3878 differences=0
+seed=51a7ed0000000011 family=Ownership verified_steps=1000 inserts=719 retracts=281 inferred_net_plus=5250 inferred_net_minus=4830 differences=0
+seed=51a7ed0000000017 family=Ownership verified_steps=1000 inserts=673 retracts=327 inferred_net_plus=2680 inferred_net_minus=2496 differences=0
+seed=51a7ed0000000016 family=Dense verified_steps=1000 inserts=644 retracts=356 inferred_net_plus=2558 inferred_net_minus=2548 differences=0
+seed=51a7ed0000000010 family=Dense verified_steps=1000 inserts=653 retracts=347 inferred_net_plus=4336 inferred_net_minus=4328 differences=0
+seed=51a7ed0000000018 family=Dense verified_steps=1000 inserts=651 retracts=349 inferred_net_plus=2908 inferred_net_minus=2898 differences=0
+seed=51a7ed0000000019 family=Ownership verified_steps=1000 inserts=680 retracts=320 inferred_net_plus=2868 inferred_net_minus=2634 differences=0
+seed=51a7ed000000001f family=Ownership verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=1228 inferred_net_minus=1180 differences=0
+seed=51a7ed0000000020 family=Dense verified_steps=1000 inserts=627 retracts=373 inferred_net_plus=1592 inferred_net_minus=1582 differences=0
+seed=51a7ed000000001a family=Dense verified_steps=1000 inserts=644 retracts=356 inferred_net_plus=3418 inferred_net_minus=3228 differences=0
+seed=51a7ed0000000021 family=Ownership verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=1332 inferred_net_minus=1256 differences=0
+seed=51a7ed000000001b family=Ownership verified_steps=1000 inserts=706 retracts=294 inferred_net_plus=3692 inferred_net_minus=3396 differences=0
+seed=51a7ed000000001d family=Ownership verified_steps=1000 inserts=700 retracts=300 inferred_net_plus=3214 inferred_net_minus=2872 differences=0
+seed=51a7ed0000000022 family=Dense verified_steps=1000 inserts=645 retracts=355 inferred_net_plus=2792 inferred_net_minus=2778 differences=0
+seed=51a7ed0000000023 family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=1620 inferred_net_minus=1494 differences=0
+seed=51a7ed0000000024 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=2884 inferred_net_minus=2874 differences=0
+seed=51a7ed0000000025 family=Ownership verified_steps=1000 inserts=690 retracts=310 inferred_net_plus=2310 inferred_net_minus=2118 differences=0
+seed=51a7ed000000001c family=Dense verified_steps=1000 inserts=653 retracts=347 inferred_net_plus=4264 inferred_net_minus=4226 differences=0
+seed=51a7ed000000001e family=Dense verified_steps=1000 inserts=657 retracts=343 inferred_net_plus=4272 inferred_net_minus=4262 differences=0
+seed=51a7ed0000000027 family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=3128 inferred_net_minus=2886 differences=0
+seed=51a7ed0000000026 family=Dense verified_steps=1000 inserts=643 retracts=357 inferred_net_plus=3616 inferred_net_minus=3566 differences=0
+seed=51a7ed000000002c family=Dense verified_steps=1000 inserts=622 retracts=378 inferred_net_plus=1286 inferred_net_minus=1276 differences=0
+seed=51a7ed000000002d family=Ownership verified_steps=1000 inserts=668 retracts=332 inferred_net_plus=934 inferred_net_minus=868 differences=0
+seed=51a7ed0000000029 family=Ownership verified_steps=1000 inserts=686 retracts=314 inferred_net_plus=3478 inferred_net_minus=3160 differences=0
+seed=51a7ed000000002e family=Dense verified_steps=1000 inserts=625 retracts=375 inferred_net_plus=1928 inferred_net_minus=1918 differences=0
+seed=51a7ed000000002f family=Ownership verified_steps=1000 inserts=668 retracts=332 inferred_net_plus=1326 inferred_net_minus=1228 differences=0
+seed=51a7ed000000002b family=Ownership verified_steps=1000 inserts=715 retracts=285 inferred_net_plus=3244 inferred_net_minus=2898 differences=0
+seed=51a7ed0000000028 family=Dense verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=3632 inferred_net_minus=3594 differences=0
+test differential_100k_edits has been running for over 60 seconds
+seed=51a7ed0000000031 family=Ownership verified_steps=1000 inserts=694 retracts=306 inferred_net_plus=2126 inferred_net_minus=1970 differences=0
+seed=51a7ed0000000030 family=Dense verified_steps=1000 inserts=649 retracts=351 inferred_net_plus=1966 inferred_net_minus=1956 differences=0
+seed=51a7ed0000000032 family=Dense verified_steps=1000 inserts=638 retracts=362 inferred_net_plus=3958 inferred_net_minus=3948 differences=0
+seed=51a7ed0000000033 family=Ownership verified_steps=1000 inserts=694 retracts=306 inferred_net_plus=2840 inferred_net_minus=2630 differences=0
+seed=51a7ed000000002a family=Dense verified_steps=1000 inserts=649 retracts=351 inferred_net_plus=5682 inferred_net_minus=5638 differences=0
+seed=51a7ed0000000039 family=Ownership verified_steps=1000 inserts=651 retracts=349 inferred_net_plus=998 inferred_net_minus=950 differences=0
+seed=51a7ed000000003a family=Dense verified_steps=1000 inserts=626 retracts=374 inferred_net_plus=1316 inferred_net_minus=1306 differences=0
+seed=51a7ed0000000034 family=Dense verified_steps=1000 inserts=655 retracts=345 inferred_net_plus=4308 inferred_net_minus=4292 differences=0
+seed=51a7ed000000003b family=Ownership verified_steps=1000 inserts=663 retracts=337 inferred_net_plus=1190 inferred_net_minus=1116 differences=0
+seed=51a7ed0000000035 family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=3182 inferred_net_minus=2884 differences=0
+seed=51a7ed0000000038 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=5000 inferred_net_minus=4810 differences=0
+seed=51a7ed000000003c family=Dense verified_steps=1000 inserts=630 retracts=370 inferred_net_plus=1958 inferred_net_minus=1948 differences=0
+seed=51a7ed000000003d family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=1176 inferred_net_minus=1050 differences=0
+seed=51a7ed0000000036 family=Dense verified_steps=1000 inserts=657 retracts=343 inferred_net_plus=4970 inferred_net_minus=4960 differences=0
+seed=51a7ed0000000037 family=Ownership verified_steps=1000 inserts=692 retracts=308 inferred_net_plus=5258 inferred_net_minus=4920 differences=0
+seed=51a7ed000000003f family=Ownership verified_steps=1000 inserts=688 retracts=312 inferred_net_plus=2336 inferred_net_minus=2132 differences=0
+seed=51a7ed000000003e family=Dense verified_steps=1000 inserts=643 retracts=357 inferred_net_plus=2374 inferred_net_minus=2346 differences=0
+seed=51a7ed0000000040 family=Dense verified_steps=1000 inserts=664 retracts=336 inferred_net_plus=3754 inferred_net_minus=3744 differences=0
+seed=51a7ed0000000046 family=Dense verified_steps=1000 inserts=620 retracts=380 inferred_net_plus=1390 inferred_net_minus=1378 differences=0
+seed=51a7ed0000000041 family=Ownership verified_steps=1000 inserts=699 retracts=301 inferred_net_plus=2832 inferred_net_minus=2606 differences=0
+seed=51a7ed0000000047 family=Ownership verified_steps=1000 inserts=655 retracts=345 inferred_net_plus=1104 inferred_net_minus=1038 differences=0
+seed=51a7ed0000000043 family=Ownership verified_steps=1000 inserts=705 retracts=295 inferred_net_plus=3374 inferred_net_minus=3056 differences=0
+seed=51a7ed0000000048 family=Dense verified_steps=1000 inserts=633 retracts=367 inferred_net_plus=1578 inferred_net_minus=1568 differences=0
+seed=51a7ed0000000042 family=Dense verified_steps=1000 inserts=640 retracts=360 inferred_net_plus=4056 inferred_net_minus=4046 differences=0
+seed=51a7ed0000000045 family=Ownership verified_steps=1000 inserts=717 retracts=283 inferred_net_plus=5336 inferred_net_minus=4944 differences=0
+seed=51a7ed0000000049 family=Ownership verified_steps=1000 inserts=675 retracts=325 inferred_net_plus=1856 inferred_net_minus=1742 differences=0
+seed=51a7ed000000004b family=Ownership verified_steps=1000 inserts=686 retracts=314 inferred_net_plus=1754 inferred_net_minus=1616 differences=0
+seed=51a7ed000000004a family=Dense verified_steps=1000 inserts=632 retracts=368 inferred_net_plus=2610 inferred_net_minus=2600 differences=0
+seed=51a7ed0000000044 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=6210 inferred_net_minus=6140 differences=0
+seed=51a7ed000000004d family=Ownership verified_steps=1000 inserts=682 retracts=318 inferred_net_plus=2874 inferred_net_minus=2664 differences=0
+seed=51a7ed000000004c family=Dense verified_steps=1000 inserts=656 retracts=344 inferred_net_plus=2548 inferred_net_minus=2538 differences=0
+seed=51a7ed0000000053 family=Ownership verified_steps=1000 inserts=655 retracts=345 inferred_net_plus=848 inferred_net_minus=800 differences=0
+seed=51a7ed000000004e family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=5040 inferred_net_minus=4986 differences=0
+seed=51a7ed0000000054 family=Dense verified_steps=1000 inserts=632 retracts=368 inferred_net_plus=1462 inferred_net_minus=1442 differences=0
+seed=51a7ed000000004f family=Ownership verified_steps=1000 inserts=693 retracts=307 inferred_net_plus=4270 inferred_net_minus=3966 differences=0
+seed=51a7ed0000000055 family=Ownership verified_steps=1000 inserts=665 retracts=335 inferred_net_plus=1296 inferred_net_minus=1224 differences=0
+seed=51a7ed0000000057 family=Ownership verified_steps=1000 inserts=675 retracts=325 inferred_net_plus=2026 inferred_net_minus=1884 differences=0
+seed=51a7ed0000000056 family=Dense verified_steps=1000 inserts=647 retracts=353 inferred_net_plus=2614 inferred_net_minus=2606 differences=0
+seed=51a7ed0000000058 family=Dense verified_steps=1000 inserts=636 retracts=364 inferred_net_plus=2202 inferred_net_minus=2190 differences=0
+seed=51a7ed0000000051 family=Ownership verified_steps=1000 inserts=707 retracts=293 inferred_net_plus=3510 inferred_net_minus=3140 differences=0
+seed=51a7ed0000000059 family=Ownership verified_steps=1000 inserts=684 retracts=316 inferred_net_plus=2806 inferred_net_minus=2634 differences=0
+seed=51a7ed0000000050 family=Dense verified_steps=1000 inserts=650 retracts=350 inferred_net_plus=5024 inferred_net_minus=4986 differences=0
+seed=51a7ed000000005b family=Ownership verified_steps=1000 inserts=685 retracts=315 inferred_net_plus=4118 inferred_net_minus=3886 differences=0
+seed=51a7ed000000005a family=Dense verified_steps=1000 inserts=640 retracts=360 inferred_net_plus=3872 inferred_net_minus=3862 differences=0
+seed=51a7ed0000000052 family=Dense verified_steps=1000 inserts=646 retracts=354 inferred_net_plus=4998 inferred_net_minus=4956 differences=0
+seed=51a7ed0000000060 family=Dense verified_steps=1000 inserts=629 retracts=371 inferred_net_plus=1274 inferred_net_minus=1256 differences=0
+seed=51a7ed0000000061 family=Ownership verified_steps=1000 inserts=662 retracts=338 inferred_net_plus=1012 inferred_net_minus=942 differences=0
+seed=51a7ed0000000062 family=Dense verified_steps=1000 inserts=629 retracts=371 inferred_net_plus=2100 inferred_net_minus=2090 differences=0
+seed=51a7ed0000000063 family=Ownership verified_steps=1000 inserts=672 retracts=328 inferred_net_plus=1682 inferred_net_minus=1584 differences=0
+seed=51a7ed000000005d family=Ownership verified_steps=1000 inserts=717 retracts=283 inferred_net_plus=4362 inferred_net_minus=4014 differences=0
+seed=51a7ed000000005c family=Dense verified_steps=1000 inserts=658 retracts=342 inferred_net_plus=5338 inferred_net_minus=5328 differences=0
+seed=51a7ed000000005e family=Dense verified_steps=1000 inserts=647 retracts=353 inferred_net_plus=4866 inferred_net_minus=4592 differences=0
+seed=51a7ed000000005f family=Ownership verified_steps=1000 inserts=703 retracts=297 inferred_net_plus=5274 inferred_net_minus=4850 differences=0
+family=Dense real_edits=50000 scripted_shortenings=100 apply_p50_us=3145 apply_p95_us=33297 peak_candidates=72537 peak_depth=14 peak_accounted_work_bytes=4606176 projection_differences=0 net_delta_differences=0
+family=Ownership real_edits=50000 scripted_shortenings=100 apply_p50_us=1591 apply_p95_us=27527 peak_candidates=63261 peak_depth=16 peak_accounted_work_bytes=3858208 projection_differences=0 net_delta_differences=0
+verified_edits=100000 wall_seconds=138.147
+test differential_100k_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 138.15s
+
+exit code: 0
+cargo test --locked --release -p ontobase-reasoner --test provenance_differential provenance_100k_edits -- --ignored --nocapture
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 3m 17s
+     Running tests\provenance_differential.rs (target\release\build\ontobase-reasoner/222f3887f1cf69c4\out\provenance_differential-222f3887f1cf69c4.exe)
+
+running 1 test
+seeds=100 steps=1000 SplitMix64(0x6c11000000000000+i), even=dense self-recursive predicate, odd=two mutually recursive holdings predicates; nodes=4 with initial complete directed graph (12 directed edges), 19 physical slots, two valid-time slices and three authorization roles; exact independent vertex-simple path enumeration, integer products in 1/262144, holdings root-4 rule weight 5/8 and independent cost 2; workers=8
+seed=6c11000000000000 edits=1000 inserts=140 retracts=142 confidence=310 policy=296 shorten_or_extend=112 inverse_edits=124 authorized_proofs=60438 differences=0
+seed=6c11000000000001 edits=1000 inserts=128 retracts=127 confidence=310 policy=304 shorten_or_extend=131 inverse_edits=124 authorized_proofs=67191 differences=0
+seed=6c11000000000002 edits=1000 inserts=166 retracts=166 confidence=299 policy=260 shorten_or_extend=109 inverse_edits=124 authorized_proofs=59168 differences=0
+seed=6c11000000000003 edits=1000 inserts=124 retracts=126 confidence=329 policy=286 shorten_or_extend=135 inverse_edits=124 authorized_proofs=63996 differences=0
+seed=6c11000000000004 edits=1000 inserts=149 retracts=150 confidence=314 policy=274 shorten_or_extend=113 inverse_edits=124 authorized_proofs=66741 differences=0
+seed=6c11000000000005 edits=1000 inserts=140 retracts=141 confidence=315 policy=285 shorten_or_extend=119 inverse_edits=124 authorized_proofs=68995 differences=0
+seed=6c11000000000006 edits=1000 inserts=146 retracts=148 confidence=327 policy=266 shorten_or_extend=113 inverse_edits=124 authorized_proofs=57405 differences=0
+seed=6c11000000000007 edits=1000 inserts=120 retracts=120 confidence=345 policy=291 shorten_or_extend=124 inverse_edits=124 authorized_proofs=64700 differences=0
+seed=6c11000000000008 edits=1000 inserts=147 retracts=146 confidence=314 policy=283 shorten_or_extend=110 inverse_edits=124 authorized_proofs=61165 differences=0
+seed=6c11000000000009 edits=1000 inserts=134 retracts=136 confidence=335 policy=286 shorten_or_extend=109 inverse_edits=124 authorized_proofs=67482 differences=0
+seed=6c1100000000000a edits=1000 inserts=140 retracts=144 confidence=305 policy=292 shorten_or_extend=119 inverse_edits=124 authorized_proofs=65999 differences=0
+seed=6c1100000000000b edits=1000 inserts=112 retracts=112 confidence=316 policy=319 shorten_or_extend=141 inverse_edits=124 authorized_proofs=70457 differences=0
+seed=6c1100000000000c edits=1000 inserts=137 retracts=140 confidence=305 policy=302 shorten_or_extend=116 inverse_edits=124 authorized_proofs=63564 differences=0
+seed=6c1100000000000d edits=1000 inserts=153 retracts=152 confidence=293 policy=290 shorten_or_extend=112 inverse_edits=124 authorized_proofs=57860 differences=0
+seed=6c1100000000000e edits=1000 inserts=135 retracts=136 confidence=319 policy=289 shorten_or_extend=121 inverse_edits=124 authorized_proofs=71390 differences=0
+seed=6c1100000000000f edits=1000 inserts=139 retracts=141 confidence=329 policy=271 shorten_or_extend=120 inverse_edits=124 authorized_proofs=57744 differences=0
+seed=6c11000000000010 edits=1000 inserts=135 retracts=135 confidence=296 policy=306 shorten_or_extend=128 inverse_edits=124 authorized_proofs=61469 differences=0
+seed=6c11000000000011 edits=1000 inserts=149 retracts=147 confidence=296 policy=283 shorten_or_extend=125 inverse_edits=124 authorized_proofs=69417 differences=0
+seed=6c11000000000012 edits=1000 inserts=149 retracts=153 confidence=331 policy=270 shorten_or_extend=97 inverse_edits=124 authorized_proofs=63043 differences=0
+seed=6c11000000000013 edits=1000 inserts=144 retracts=145 confidence=328 policy=275 shorten_or_extend=108 inverse_edits=124 authorized_proofs=66823 differences=0
+seed=6c11000000000014 edits=1000 inserts=150 retracts=151 confidence=301 policy=288 shorten_or_extend=110 inverse_edits=124 authorized_proofs=66185 differences=0
+seed=6c11000000000015 edits=1000 inserts=129 retracts=131 confidence=318 policy=294 shorten_or_extend=128 inverse_edits=124 authorized_proofs=61397 differences=0
+seed=6c11000000000016 edits=1000 inserts=144 retracts=148 confidence=341 policy=264 shorten_or_extend=103 inverse_edits=124 authorized_proofs=61619 differences=0
+seed=6c11000000000017 edits=1000 inserts=114 retracts=114 confidence=358 policy=291 shorten_or_extend=123 inverse_edits=124 authorized_proofs=68356 differences=0
+seed=6c11000000000018 edits=1000 inserts=152 retracts=155 confidence=317 policy=267 shorten_or_extend=109 inverse_edits=124 authorized_proofs=56597 differences=0
+seed=6c11000000000019 edits=1000 inserts=135 retracts=136 confidence=305 policy=296 shorten_or_extend=128 inverse_edits=124 authorized_proofs=59290 differences=0
+seed=6c1100000000001a edits=1000 inserts=153 retracts=156 confidence=286 policy=295 shorten_or_extend=110 inverse_edits=124 authorized_proofs=60515 differences=0
+seed=6c1100000000001b edits=1000 inserts=154 retracts=154 confidence=292 policy=279 shorten_or_extend=121 inverse_edits=124 authorized_proofs=60123 differences=0
+seed=6c1100000000001c edits=1000 inserts=127 retracts=127 confidence=335 policy=309 shorten_or_extend=102 inverse_edits=124 authorized_proofs=61120 differences=0
+seed=6c1100000000001d edits=1000 inserts=147 retracts=148 confidence=309 policy=287 shorten_or_extend=109 inverse_edits=124 authorized_proofs=58310 differences=0
+seed=6c1100000000001e edits=1000 inserts=128 retracts=129 confidence=329 policy=304 shorten_or_extend=110 inverse_edits=124 authorized_proofs=63665 differences=0
+seed=6c1100000000001f edits=1000 inserts=148 retracts=149 confidence=282 policy=308 shorten_or_extend=113 inverse_edits=124 authorized_proofs=62217 differences=0
+seed=6c11000000000020 edits=1000 inserts=144 retracts=146 confidence=310 policy=274 shorten_or_extend=126 inverse_edits=124 authorized_proofs=61684 differences=0
+seed=6c11000000000021 edits=1000 inserts=145 retracts=148 confidence=301 policy=284 shorten_or_extend=122 inverse_edits=124 authorized_proofs=65120 differences=0
+seed=6c11000000000022 edits=1000 inserts=128 retracts=129 confidence=337 policy=297 shorten_or_extend=109 inverse_edits=124 authorized_proofs=60410 differences=0
+seed=6c11000000000023 edits=1000 inserts=144 retracts=144 confidence=345 policy=275 shorten_or_extend=92 inverse_edits=124 authorized_proofs=63686 differences=0
+seed=6c11000000000024 edits=1000 inserts=144 retracts=144 confidence=310 policy=278 shorten_or_extend=124 inverse_edits=124 authorized_proofs=71174 differences=0
+seed=6c11000000000025 edits=1000 inserts=170 retracts=171 confidence=284 policy=253 shorten_or_extend=122 inverse_edits=124 authorized_proofs=62483 differences=0
+seed=6c11000000000026 edits=1000 inserts=136 retracts=138 confidence=313 policy=292 shorten_or_extend=121 inverse_edits=124 authorized_proofs=70414 differences=0
+seed=6c11000000000027 edits=1000 inserts=127 retracts=129 confidence=297 policy=328 shorten_or_extend=119 inverse_edits=124 authorized_proofs=67633 differences=0
+seed=6c11000000000028 edits=1000 inserts=130 retracts=131 confidence=320 policy=291 shorten_or_extend=128 inverse_edits=124 authorized_proofs=61172 differences=0
+seed=6c11000000000029 edits=1000 inserts=146 retracts=147 confidence=290 policy=295 shorten_or_extend=122 inverse_edits=124 authorized_proofs=59823 differences=0
+seed=6c1100000000002a edits=1000 inserts=150 retracts=151 confidence=297 policy=286 shorten_or_extend=116 inverse_edits=124 authorized_proofs=57488 differences=0
+seed=6c1100000000002b edits=1000 inserts=149 retracts=153 confidence=325 policy=272 shorten_or_extend=101 inverse_edits=124 authorized_proofs=70305 differences=0
+seed=6c1100000000002c edits=1000 inserts=140 retracts=142 confidence=324 policy=274 shorten_or_extend=120 inverse_edits=124 authorized_proofs=57915 differences=0
+seed=6c1100000000002d edits=1000 inserts=138 retracts=139 confidence=332 policy=268 shorten_or_extend=123 inverse_edits=124 authorized_proofs=59425 differences=0
+seed=6c1100000000002e edits=1000 inserts=142 retracts=143 confidence=308 policy=298 shorten_or_extend=109 inverse_edits=124 authorized_proofs=62736 differences=0
+seed=6c1100000000002f edits=1000 inserts=127 retracts=128 confidence=341 policy=281 shorten_or_extend=123 inverse_edits=124 authorized_proofs=68711 differences=0
+seed=6c11000000000030 edits=1000 inserts=160 retracts=163 confidence=300 policy=273 shorten_or_extend=104 inverse_edits=124 authorized_proofs=57763 differences=0
+seed=6c11000000000031 edits=1000 inserts=161 retracts=160 confidence=275 policy=297 shorten_or_extend=107 inverse_edits=124 authorized_proofs=60496 differences=0
+seed=6c11000000000032 edits=1000 inserts=130 retracts=131 confidence=279 policy=322 shorten_or_extend=138 inverse_edits=124 authorized_proofs=63139 differences=0
+seed=6c11000000000033 edits=1000 inserts=113 retracts=114 confidence=370 policy=278 shorten_or_extend=125 inverse_edits=124 authorized_proofs=73179 differences=0
+seed=6c11000000000034 edits=1000 inserts=133 retracts=134 confidence=339 policy=285 shorten_or_extend=109 inverse_edits=124 authorized_proofs=64663 differences=0
+seed=6c11000000000035 edits=1000 inserts=146 retracts=144 confidence=333 policy=267 shorten_or_extend=110 inverse_edits=124 authorized_proofs=62806 differences=0
+seed=6c11000000000036 edits=1000 inserts=147 retracts=148 confidence=286 policy=308 shorten_or_extend=111 inverse_edits=124 authorized_proofs=58469 differences=0
+seed=6c11000000000037 edits=1000 inserts=150 retracts=150 confidence=310 policy=290 shorten_or_extend=100 inverse_edits=124 authorized_proofs=62989 differences=0
+seed=6c11000000000038 edits=1000 inserts=143 retracts=145 confidence=325 policy=275 shorten_or_extend=112 inverse_edits=124 authorized_proofs=66626 differences=0
+seed=6c11000000000039 edits=1000 inserts=147 retracts=149 confidence=313 policy=274 shorten_or_extend=117 inverse_edits=124 authorized_proofs=59871 differences=0
+seed=6c1100000000003a edits=1000 inserts=157 retracts=157 confidence=284 policy=302 shorten_or_extend=100 inverse_edits=124 authorized_proofs=63944 differences=0
+seed=6c1100000000003b edits=1000 inserts=140 retracts=144 confidence=290 policy=317 shorten_or_extend=109 inverse_edits=124 authorized_proofs=57925 differences=0
+seed=6c1100000000003c edits=1000 inserts=142 retracts=142 confidence=335 policy=264 shorten_or_extend=117 inverse_edits=124 authorized_proofs=64495 differences=0
+seed=6c1100000000003d edits=1000 inserts=147 retracts=149 confidence=312 policy=289 shorten_or_extend=103 inverse_edits=124 authorized_proofs=58468 differences=0
+seed=6c1100000000003e edits=1000 inserts=165 retracts=164 confidence=272 policy=296 shorten_or_extend=103 inverse_edits=124 authorized_proofs=58373 differences=0
+seed=6c1100000000003f edits=1000 inserts=143 retracts=141 confidence=303 policy=285 shorten_or_extend=128 inverse_edits=124 authorized_proofs=67154 differences=0
+seed=6c11000000000040 edits=1000 inserts=139 retracts=140 confidence=331 policy=275 shorten_or_extend=115 inverse_edits=124 authorized_proofs=60944 differences=0
+seed=6c11000000000041 edits=1000 inserts=145 retracts=147 confidence=311 policy=270 shorten_or_extend=127 inverse_edits=124 authorized_proofs=63175 differences=0
+seed=6c11000000000042 edits=1000 inserts=137 retracts=137 confidence=331 policy=270 shorten_or_extend=125 inverse_edits=124 authorized_proofs=62154 differences=0
+seed=6c11000000000043 edits=1000 inserts=109 retracts=109 confidence=350 policy=319 shorten_or_extend=113 inverse_edits=124 authorized_proofs=77022 differences=0
+seed=6c11000000000044 edits=1000 inserts=153 retracts=154 confidence=325 policy=271 shorten_or_extend=97 inverse_edits=124 authorized_proofs=60421 differences=0
+seed=6c11000000000045 edits=1000 inserts=126 retracts=127 confidence=323 policy=321 shorten_or_extend=103 inverse_edits=124 authorized_proofs=67880 differences=0
+seed=6c11000000000046 edits=1000 inserts=134 retracts=133 confidence=321 policy=304 shorten_or_extend=108 inverse_edits=124 authorized_proofs=62768 differences=0
+seed=6c11000000000047 edits=1000 inserts=149 retracts=150 confidence=328 policy=256 shorten_or_extend=117 inverse_edits=124 authorized_proofs=60423 differences=0
+seed=6c11000000000048 edits=1000 inserts=150 retracts=151 confidence=307 policy=279 shorten_or_extend=113 inverse_edits=124 authorized_proofs=66103 differences=0
+seed=6c11000000000049 edits=1000 inserts=145 retracts=146 confidence=316 policy=284 shorten_or_extend=109 inverse_edits=124 authorized_proofs=66656 differences=0
+seed=6c1100000000004a edits=1000 inserts=156 retracts=158 confidence=294 policy=278 shorten_or_extend=114 inverse_edits=124 authorized_proofs=59451 differences=0
+seed=6c1100000000004b edits=1000 inserts=158 retracts=159 confidence=300 policy=284 shorten_or_extend=99 inverse_edits=124 authorized_proofs=59543 differences=0
+seed=6c1100000000004c edits=1000 inserts=159 retracts=161 confidence=302 policy=273 shorten_or_extend=105 inverse_edits=124 authorized_proofs=59534 differences=0
+seed=6c1100000000004d edits=1000 inserts=136 retracts=137 confidence=321 policy=296 shorten_or_extend=110 inverse_edits=124 authorized_proofs=68870 differences=0
+seed=6c1100000000004e edits=1000 inserts=136 retracts=137 confidence=319 policy=285 shorten_or_extend=123 inverse_edits=124 authorized_proofs=65080 differences=0
+seed=6c1100000000004f edits=1000 inserts=145 retracts=145 confidence=318 policy=272 shorten_or_extend=120 inverse_edits=124 authorized_proofs=56514 differences=0
+seed=6c11000000000050 edits=1000 inserts=127 retracts=129 confidence=331 policy=298 shorten_or_extend=115 inverse_edits=124 authorized_proofs=68103 differences=0
+seed=6c11000000000051 edits=1000 inserts=147 retracts=146 confidence=319 policy=275 shorten_or_extend=113 inverse_edits=124 authorized_proofs=65091 differences=0
+seed=6c11000000000052 edits=1000 inserts=144 retracts=144 confidence=340 policy=269 shorten_or_extend=103 inverse_edits=124 authorized_proofs=56904 differences=0
+seed=6c11000000000053 edits=1000 inserts=159 retracts=160 confidence=302 policy=262 shorten_or_extend=117 inverse_edits=124 authorized_proofs=67006 differences=0
+seed=6c11000000000054 edits=1000 inserts=133 retracts=136 confidence=322 policy=285 shorten_or_extend=124 inverse_edits=124 authorized_proofs=54854 differences=0
+seed=6c11000000000055 edits=1000 inserts=134 retracts=136 confidence=323 policy=295 shorten_or_extend=112 inverse_edits=124 authorized_proofs=64480 differences=0
+seed=6c11000000000056 edits=1000 inserts=126 retracts=126 confidence=342 policy=286 shorten_or_extend=120 inverse_edits=124 authorized_proofs=66796 differences=0
+seed=6c11000000000057 edits=1000 inserts=132 retracts=135 confidence=354 policy=275 shorten_or_extend=104 inverse_edits=124 authorized_proofs=69956 differences=0
+seed=6c11000000000058 edits=1000 inserts=149 retracts=151 confidence=281 policy=289 shorten_or_extend=130 inverse_edits=124 authorized_proofs=62408 differences=0
+seed=6c11000000000059 edits=1000 inserts=141 retracts=142 confidence=325 policy=282 shorten_or_extend=110 inverse_edits=124 authorized_proofs=67716 differences=0
+seed=6c1100000000005a edits=1000 inserts=136 retracts=137 confidence=315 policy=301 shorten_or_extend=111 inverse_edits=124 authorized_proofs=67519 differences=0
+seed=6c1100000000005b edits=1000 inserts=144 retracts=145 confidence=293 policy=302 shorten_or_extend=116 inverse_edits=124 authorized_proofs=68719 differences=0
+seed=6c1100000000005c edits=1000 inserts=147 retracts=145 confidence=321 policy=258 shorten_or_extend=129 inverse_edits=124 authorized_proofs=64379 differences=0
+seed=6c1100000000005d edits=1000 inserts=146 retracts=148 confidence=309 policy=272 shorten_or_extend=125 inverse_edits=124 authorized_proofs=78291 differences=0
+seed=6c1100000000005e edits=1000 inserts=129 retracts=131 confidence=301 policy=317 shorten_or_extend=122 inverse_edits=124 authorized_proofs=61817 differences=0
+seed=6c1100000000005f edits=1000 inserts=136 retracts=137 confidence=304 policy=302 shorten_or_extend=121 inverse_edits=124 authorized_proofs=69227 differences=0
+seed=6c11000000000060 edits=1000 inserts=163 retracts=163 confidence=298 policy=258 shorten_or_extend=118 inverse_edits=124 authorized_proofs=57446 differences=0
+seed=6c11000000000061 edits=1000 inserts=129 retracts=127 confidence=326 policy=301 shorten_or_extend=117 inverse_edits=124 authorized_proofs=67246 differences=0
+seed=6c11000000000062 edits=1000 inserts=160 retracts=163 confidence=293 policy=273 shorten_or_extend=111 inverse_edits=124 authorized_proofs=54157 differences=0
+seed=6c11000000000063 edits=1000 inserts=159 retracts=161 confidence=288 policy=281 shorten_or_extend=111 inverse_edits=124 authorized_proofs=53281 differences=0
+family=Dense verified_edits=50000 inserts=7167 retracts=7230 confidence=15642 policy=14249 shorten_or_extend=5712 inverse_edits=6200 strong_root_downgrades=50 strong_root_removals=50 authorized_proofs=3111386 apply_p50_us=85 apply_p95_us=261 differences=0
+family=MutualOwnership verified_edits=50000 inserts=7003 retracts=7046 confidence=15791 policy=14347 shorten_or_extend=5813 inverse_edits=6200 strong_root_downgrades=50 strong_root_removals=50 authorized_proofs=3235528 apply_p50_us=92 apply_p95_us=272 differences=0
+verified_edits=100000 materialized_key_slices=800000 authorized_key_slice_role_checks=2400000 wall_seconds=20.308 differences=0
+test provenance_100k_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 20.31s
+
+exit code: 0
+cargo test --locked --release -p ontobase-storage-local --test multimodal hundred_thousand_concurrent_multimodal_mutations -- --ignored --nocapture
+   Compiling uuid v1.29.3
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling tantivy v0.27.0
+error[E0405]: cannot find trait `QueryEvidence` in crate `ontobase_traits`
+   --> crates\ontobase-metamodel\src\validation.rs:106:39
+    |
+106 |     Evidence(&'a dyn ontobase_traits::QueryEvidence),
+    |                                       ^^^^^^^^^^^^^ not found in `ontobase_traits`
+
+error[E0405]: cannot find trait `QueryEvidence` in crate `ontobase_traits`
+   --> crates\ontobase-metamodel\src\validation.rs:693:37
+    |
+693 |     evidence: &dyn ontobase_traits::QueryEvidence,
+    |                                     ^^^^^^^^^^^^^ not found in `ontobase_traits`
+
+For more information about this error, try `rustc --explain E0405`.
+error: could not compile `ontobase-metamodel` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit code: 101

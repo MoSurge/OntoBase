@@ -603,7 +603,19 @@ impl ReasoningScheduler for ReasoningSession {
         request: SandboxRequest,
         security: &dyn SecurityEvaluator,
     ) -> Result<SandboxOutcome> {
-        self.simulate(ctx, request, security)
+        self.simulate(ctx, request, security, &std::collections::BTreeMap::new())
+            .await
+            .map(|e| e.outcome)
+            .map_err(public_error)
+    }
+    async fn what_if_with_texts(
+        &self,
+        ctx: &AuthContext,
+        request: SandboxRequest,
+        texts: &std::collections::BTreeMap<u64, String>,
+        security: &dyn SecurityEvaluator,
+    ) -> Result<SandboxEvidence> {
+        self.simulate(ctx, request, security, texts)
             .await
             .map_err(public_error)
     }

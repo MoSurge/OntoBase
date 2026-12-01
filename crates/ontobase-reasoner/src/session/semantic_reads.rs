@@ -260,7 +260,8 @@ impl ReasoningSession {
         ctx: &AuthContext,
         mut request: SandboxRequest,
         security: &dyn SecurityEvaluator,
-    ) -> Result<SandboxOutcome> {
+        texts: &std::collections::BTreeMap<u64, String>,
+    ) -> Result<SandboxEvidence> {
         if ctx.snapshot.branch != self.branch {
             return Err(Error::PermissionDenied);
         }
@@ -298,13 +299,14 @@ impl ReasoningSession {
                 .check_stated_snapshot_readonly(&ctx.snapshot)
                 .await?;
             request.budget.timeout = timeout.saturating_sub(started.elapsed());
-            let result = crate::sandbox::simulate(
+            let result = crate::sandbox::simulate_with_texts(
                 &self.program,
                 &self.ontology,
                 &*self.storage,
                 security,
                 ctx,
                 &request,
+                texts,
             )
             .await?;
             if started.elapsed() >= timeout {
