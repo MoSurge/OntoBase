@@ -416,9 +416,41 @@ fn action_wal_cut_recovers_effect_and_receipt_together() {
         if let Some(saved) = receipt {
             assert_eq!(replay, saved);
         }
+        drop(store);
+        let store = LocalStorage::open(&dir.path, [PredId::new(7)]).unwrap();
         assert_eq!(
             block_on(store.read_manifest(&branch, None)).unwrap().commit,
             CommitEpoch(1)
+        );
+        assert_eq!(
+            block_on(store.lookup_action_receipt(&request.key, request.request_hash)).unwrap(),
+            Some(replay.clone())
+        );
+        let replay_view = SnapshotView {
+            branch,
+            commit: replay.commit,
+            valid_at: None,
+        };
+        block_on(verify(&store, replay_view.clone(), 1));
+        let effects = block_on(store.l0_delta_overlay(replay_view)).unwrap();
+        let [effect] = effects.changes.as_ref() else {
+            panic!("a retried action must leave exactly one durable effect");
+        };
+        let expected = &request.writes.changes[0];
+        assert_eq!(effect.kind, expected.kind);
+        assert_eq!(effect.handle, expected.fact.handle);
+        assert_eq!(effect.subject, expected.fact.subject);
+        assert_eq!(effect.predicate, expected.fact.predicate);
+        assert_eq!(EncodedValue::node(effect.object), expected.fact.object);
+        assert_eq!(effect.valid, expected.fact.valid);
+        assert_eq!(effect.confidence, expected.fact.confidence);
+        assert_eq!(effect.props_ref, expected.fact.props_ref);
+        println!(
+            "crash_case cut={point} child_exit={code} recovered_head={} recovered_receipts={} replay_commit={} reopened_effects={} receipt_matches=true partial_commits=0 duplicate_effects=0",
+            head.0,
+            usize::from(committed),
+            replay.commit.0,
+            effects.changes.len()
         );
     }
 }

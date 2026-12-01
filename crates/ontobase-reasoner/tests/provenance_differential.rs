@@ -15,6 +15,7 @@ use ontobase_traits::{ChangeKind, FactChange, TimestampNs};
 use proptest::prelude::*;
 use std::{
     collections::{BTreeMap, BTreeSet},
+    io::{BufWriter, Write},
     sync::atomic::{AtomicUsize, Ordering},
     time::Instant,
 };
@@ -179,6 +180,10 @@ fn trajectory(
     program: &Program,
     words: impl Iterator<Item = u32>,
 ) -> Metrics {
+    let mut cases = std::env::var_os("ONTOBASE_BENCH_CASES").map(|dir| {
+        let path = std::path::PathBuf::from(dir).join(format!("{seed:016x}.csv"));
+        BufWriter::new(std::fs::File::create(path).unwrap())
+    });
     let mut rows = slots(seed);
     let mut engine = Engine::default();
     let initial = rows
@@ -220,13 +225,23 @@ fn trajectory(
         engine
             .apply(program, std::slice::from_ref(&edit), &budget)
             .unwrap_or_else(|e| panic!("seed={seed:016x} step={step} {e}"));
-        metrics.micros.push(start.elapsed().as_micros() as u64);
+        let elapsed = start.elapsed();
+        metrics.micros.push(elapsed.as_micros() as u64);
         // Keep the seed and exact edit on failure even in the parallel release run.
         let verified = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             audit(&engine, family, &rows, step)
         }));
         match verified {
-            Ok(count) => metrics.proofs += count,
+            Ok(count) => {
+                metrics.proofs += count;
+                if let Some(writer) = &mut cases {
+                    // Include the exact new support payload. Absent fields mean retraction.
+                    let (q, policy, short) = next.map_or((-1, -1, -1), |v| {
+                        (i16::from(v.q), i16::from(v.policy), i16::from(v.short))
+                    });
+                    writeln!(writer,"{seed:016x},{family:?},{step},{word},{pos},{q},{policy},{short},{},{count},0",elapsed.as_nanos()).unwrap();
+                }
+            }
             Err(e) => {
                 eprintln!(
                     "family={family:?} seed={seed:016x} step={step} word={word:08x} slot={pos} old={old:?} new={next:?}"
@@ -234,6 +249,9 @@ fn trajectory(
                 std::panic::resume_unwind(e);
             }
         }
+    }
+    if let Some(mut writer) = cases {
+        writer.flush().unwrap();
     }
     assert_eq!(
         metrics.insert + metrics.retract + metrics.confidence + metrics.policy + metrics.interval,
@@ -349,15 +367,28 @@ fn strong_root_falls_back_at_every_vertex_of_a_240_edge_recursive_component() {
 #[test]
 #[ignore = "release: 100,000 real edits, all exact confidence scores, policy bags & visible proofs"]
 fn provenance_100k_edits() {
-    const SEEDS: usize = 100;
-    const STEPS: usize = 1000;
+    measured_edits(100, 1000);
+}
+
+#[test]
+#[ignore = "scaled seeded provenance benchmark"]
+fn provenance_ci_edits() {
+    measured_edits(4, 64);
+}
+
+fn measured_edits(seeds: usize, steps: usize) {
+    let root = std::env::var("ONTOBASE_BENCH_SEED")
+        .ok()
+        .map(|s| s.parse::<u64>().unwrap())
+        .unwrap_or(0);
+    let base = 0x6c11_0000_0000_0000 ^ root;
     let start = Instant::now();
     let workers = std::thread::available_parallelism()
         .map(usize::from)
         .unwrap_or(1)
         .min(8);
     println!(
-        "seeds=100 steps=1000 SplitMix64(0x6c11000000000000+i), even=dense self-recursive predicate, odd=two mutually recursive holdings predicates; nodes=4 with initial complete directed graph (12 directed edges), 19 physical slots, two valid-time slices and three authorization roles; exact independent vertex-simple path enumeration, integer products in 1/262144, holdings root-4 rule weight 5/8 and independent cost 2; workers={workers}"
+        "seeds={seeds} steps={steps} SplitMix64({base:#x}+i), even=dense self-recursive predicate, odd=two mutually recursive holdings predicates; nodes=4 with initial complete directed graph (12 directed edges), 19 physical slots, two valid-time slices and three authorization roles; exact independent vertex-simple path enumeration, integer products in 1/262144, holdings root-4 rule weight 5/8 and independent cost 2; workers={workers}"
     );
     let counter = AtomicUsize::new(0);
     let programs = [Family::Dense.program(), Family::MutualOwnership.program()];
@@ -368,16 +399,16 @@ fn provenance_100k_edits() {
                 let mut out = Vec::new();
                 loop {
                     let i = counter.fetch_add(1, Ordering::Relaxed);
-                    if i >= SEEDS {
+                    if i >= seeds {
                         break;
                     }
-                    let seed = 0x6c11_0000_0000_0000 + i as u64;
+                    let seed = base.wrapping_add(i as u64);
                     let mut rng = seed;
                     let m = trajectory(
                         [Family::Dense, Family::MutualOwnership][i % 2],
                         seed,
                         &programs[i % 2],
-                        (0..STEPS).map(|_| word(&mut rng)),
+                        (0..steps).map(|_| word(&mut rng)),
                     );
                     out.push((i, seed, m));
                 }
@@ -417,7 +448,8 @@ fn provenance_100k_edits() {
         .zip(totals)
     {
         let n = t.micros.len();
-        assert_eq!(n, 50_000);
+        let per_family = seeds / 2;
+        assert_eq!(n, per_family * steps);
         assert!(
             t.insert > 0
                 && t.retract > 0
@@ -428,7 +460,7 @@ fn provenance_100k_edits() {
         );
         t.micros.sort_unstable();
         println!(
-            "family={family:?} verified_edits={n} inserts={} retracts={} confidence={} policy={} shorten_or_extend={} inverse_edits={} strong_root_downgrades=50 strong_root_removals=50 authorized_proofs={} apply_p50_us={} apply_p95_us={} differences=0",
+            "family={family:?} verified_edits={n} inserts={} retracts={} confidence={} policy={} shorten_or_extend={} inverse_edits={} strong_root_downgrades={per_family} strong_root_removals={per_family} authorized_proofs={} apply_p50_us={} apply_p95_us={} differences=0",
             t.insert,
             t.retract,
             t.confidence,
@@ -441,7 +473,10 @@ fn provenance_100k_edits() {
         );
     }
     println!(
-        "verified_edits=100000 materialized_key_slices=800000 authorized_key_slice_role_checks=2400000 wall_seconds={:.3} differences=0",
+        "verified_edits={} materialized_key_slices={} authorized_key_slice_role_checks={} wall_seconds={:.3} differences=0",
+        seeds * steps,
+        seeds * steps * NODES * TIMES.len(),
+        seeds * steps * NODES * TIMES.len() * ROLES.len(),
         start.elapsed().as_secs_f64()
     );
 }

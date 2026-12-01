@@ -390,6 +390,19 @@ impl DenseField {
                 routed,
                 minimum,
             )?;
+            if route == SearchRoute::MaskedWalk && result.routing_scores != 0 {
+                // Spatially ordered postings can seed only one side of a mixed
+                // cell. Give the one-hop walk independent visible entry points
+                // before beam convergence. Leave half the remaining scores
+                // for graph expansion even under a tight caller budget.
+                let strata = ef.min(64).min((budget.max_scores - walk.scored) / 2);
+                for i in 0..strata {
+                    let rank = (2 * i + 1) as u64 * count as u64 / (2 * strata) as u64;
+                    if let Some(row) = eligible.select(rank as u32) {
+                        walk.offer(row)?;
+                    }
+                }
+            }
             let mut restarts = 0;
             const MAX_RESTARTS: usize = 4;
             while walk.scored < budget.max_scores && walk.links < budget.max_links {
