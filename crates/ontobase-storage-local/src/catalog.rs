@@ -272,6 +272,7 @@ impl CatalogControlPlane for LocalStorage {
         for partition in [
             &self.history,
             &self.properties,
+            &self.action_ids,
             self.dictionary.space(),
             &self.journal,
             &self.media_journal,

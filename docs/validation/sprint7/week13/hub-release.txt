@@ -1,0 +1,16 @@
+cargo test --release -p ontobase-query --lib supernode_flip_100k -- --ignored --nocapture --test-threads=1
+    Finished `release` profile [optimized] target(s) in 0.70s
+     Running unittests src\lib.rs (target/sprint7-week13-release\release\build\ontobase-query/8f896ef676b8e3c6\out\ontobase_query-8f896ef676b8e3c6.exe)
+
+running 1 test
+test join::tests::benchmark::supernode_flip_100k ... source=GraphRelation two OSEG mmap segments + L0; fanout=100000 candidates=100 six hot witnesses; E pinned; valid_at=4; secret + expired removed
+hub degree_aware=false AB/BA_pairs=16 queries/block=1 total_queries=16 visits/query=200108 output_rows=98 query_p50_ms=362.9975 query_p95_ms=408.7065 block_min_ms=350.1538 block_p50_ms=363.0004 block_p95_ms=408.7092 block_p95_ms/query=408.7092
+hub degree_aware=true AB/BA_pairs=16 queries/block=1 total_queries=16 visits/query=302 output_rows=98 query_p50_ms=0.5100 query_p95_ms=0.6361 block_min_ms=0.3849 block_p50_ms=0.5108 block_p95_ms=0.6377 block_p95_ms/query=0.6377
+low-degree degree_aware=false AB/BA_pairs=64 queries/block=128 total_queries=8192 visits/query=32 output_rows=6 query_p50_ms=0.0364 query_p95_ms=0.0438 block_min_ms=4.6684 block_p50_ms=4.8391 block_p95_ms=5.4671 block_p95_ms/query=0.0427
+low-degree degree_aware=true AB/BA_pairs=64 queries/block=128 total_queries=8192 visits/query=32 output_rows=6 query_p50_ms=0.0367 query_p95_ms=0.0454 block_min_ms=4.6876 block_p50_ms=4.8468 block_p95_ms=6.0058 block_p95_ms/query=0.0469
+hub_query_p95_speedup=642.519x low_degree_query_p95_ratio=1.0365 low_degree_block_p95_ratio=1.0985
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 8.13s
+
+exit code: 0

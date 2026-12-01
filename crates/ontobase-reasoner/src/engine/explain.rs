@@ -8,11 +8,10 @@ use crate::{
     semiring::{Dyadic, Scores},
     wmc,
 };
-use ontobase_traits::{FactHandle, FactId, TimestampNs, TrustTier, ValidInterval};
+use ontobase_traits::{FactHandle, FactId, FactRecord, TimestampNs, TrustTier, ValidInterval};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
-    time::Instant,
 };
 
 /// The same conclusion can occur in sibling subtrees with different proofs.
@@ -22,6 +21,7 @@ struct Trees<'a, F> {
     slice: &'a Slice,
     allowed: F,
     ancestors: BTreeSet<Triple>,
+    visible_head: Option<&'a dyn Fn(Triple) -> Result<bool, EngineError>>,
     // A public proof is valid only while each of its grounded witnesses
     // survives quarantine. Raw detection enumerates the unrestricted closure.
     visible_at: Option<TimestampNs>,
@@ -33,6 +33,11 @@ impl<F: Fn(Source, &FactHandle) -> bool> Trees<'_, F> {
         work: &mut Work<'_>,
     ) -> Result<Vec<Arc<ProofNode>>, EngineError> {
         work.visit(1)?;
+        if let Some(check) = self.visible_head
+            && !check(key)?
+        {
+            return Ok(Vec::new());
+        }
         if !self.ancestors.insert(key) {
             return Ok(Vec::new());
         }
@@ -219,7 +224,6 @@ fn selected_probability(proofs: &[RankedProof], budget: &Budget) -> Result<Dyadi
     let mut events = BTreeMap::<FactId, usize>::new();
     let mut formula = Vec::new();
     let mut work = Work::new(budget);
-    let started = Instant::now();
     for proof in proofs {
         let mut term = BTreeSet::new();
         let mut todo: Vec<_> = proof.tree.premises.iter().collect();
@@ -252,17 +256,33 @@ fn selected_probability(proofs: &[RankedProof], budget: &Budget) -> Result<Dyadi
         }
         formula.push(term.into_iter().collect());
     }
-    wmc::probability(&formula, &weights, &remaining(budget, &work, started))
+    wmc::probability(&formula, &weights, &work.remaining())
 }
 
-fn remaining(budget: &Budget, work: &Work<'_>, started: Instant) -> Budget {
-    Budget {
-        max_candidates: budget.max_candidates.saturating_sub(work.stats.candidates),
-        max_derived: budget.max_derived.saturating_sub(work.stats.derived),
-        max_bytes: budget.max_bytes.saturating_sub(work.stats.bytes),
-        timeout: budget.timeout.saturating_sub(started.elapsed()),
-        ..*budget
+/// The visible business-time certificate is exactly the selected instant,
+/// including in nested proofs. Snapshot-local projections never mutate stored evidence.
+fn clip_tree(
+    tree: &mut Arc<ProofNode>,
+    at: TimestampNs,
+    work: &mut Work<'_>,
+) -> std::result::Result<(), EngineError> {
+    work.visit(1)?;
+    work.allocate(
+        size_of::<ProofNode>() + tree.premises.len().saturating_mul(size_of::<Evidence>()),
+    )?;
+    let node = Arc::make_mut(tree);
+    node.valid = ValidInterval::at(at);
+    for premise in &mut node.premises {
+        match premise {
+            Evidence::Inferred(child) => clip_tree(child, at, work)?,
+            Evidence::Stated(row) => {
+                work.visit(1)?;
+                work.allocate(size_of::<FactRecord>())?;
+                Arc::make_mut(row).valid = ValidInterval::at(at);
+            }
+        }
     }
+    Ok(())
 }
 
 impl Engine {
@@ -279,6 +299,7 @@ impl Engine {
             slice,
             allowed: |_: Source, _: &FactHandle| true,
             ancestors: BTreeSet::new(),
+            visible_head: None,
             visible_at: None,
         }
         .expand(key, work)
@@ -296,6 +317,35 @@ impl Engine {
     ) -> Result<Option<Explanation>, EngineError> {
         self.explain_slots(key, at, |_, h| allowed(h), options, budget)
     }
+    /// Retrieval needs one stable grounded witness, irrespective of the
+    /// scores or multiplicity of other derivations. Reuse the quarantine-aware
+    /// elementary-tree enumerator and debit the caller's shared proof budget.
+    pub(crate) fn retrieval_proof(
+        &self,
+        key: Triple,
+        at: TimestampNs,
+        allowed: impl Fn(Source, &FactHandle) -> bool,
+        visible_head: &dyn Fn(Triple) -> Result<bool, EngineError>,
+        work: &mut Work<'_>,
+    ) -> Result<Option<Arc<ProofNode>>, EngineError> {
+        let Some(slice) = self.slice_at(at) else {
+            return Ok(None);
+        };
+        let proofs = Trees {
+            engine: self,
+            slice,
+            allowed,
+            ancestors: BTreeSet::new(),
+            visible_head: Some(visible_head),
+            visible_at: self.has_constraints.then_some(at),
+        }
+        .expand(key, work)?;
+        let mut proof = proofs.into_iter().find(|p| p.valid.contains(at));
+        if let Some(tree) = &mut proof {
+            clip_tree(tree, at, work)?;
+        }
+        Ok(proof)
+    }
     pub(crate) fn explain_slots(
         &self,
         key: Triple,
@@ -304,22 +354,32 @@ impl Engine {
         options: &ExplainOptions,
         budget: &Budget,
     ) -> Result<Option<Explanation>, EngineError> {
+        self.explain_with_work(key, at, allowed, options, None, &mut Work::new(budget))
+    }
+    pub(crate) fn explain_with_work(
+        &self,
+        key: Triple,
+        at: TimestampNs,
+        allowed: impl Fn(Source, &FactHandle) -> bool,
+        options: &ExplainOptions,
+        visible_head: Option<&dyn Fn(Triple) -> Result<bool, EngineError>>,
+        work: &mut Work<'_>,
+    ) -> Result<Option<Explanation>, EngineError> {
         if options.top_k == 0 {
             return Err(EngineError::Invalid("top_k must be positive"));
         }
         let Some(slice) = self.slice_at(at) else {
             return Ok(None);
         };
-        let started = Instant::now();
-        let mut work = Work::new(budget);
         let mut enumerator = Trees {
             engine: self,
             slice,
             allowed,
             ancestors: BTreeSet::new(),
+            visible_head,
             visible_at: self.has_constraints.then_some(at),
         };
-        let trees = enumerator.expand(key, &mut work)?;
+        let trees = enumerator.expand(key, work)?;
         let floor = options.min_confidence.map(Dyadic::from_confidence);
         let mut scores: Option<Scores> = None;
         let mut score_counts = BTreeMap::<Scores, u64>::new();
@@ -327,7 +387,7 @@ impl Engine {
         let mut monomial_counts = BTreeMap::<PolicyMonomial, u64>::new();
         let mut complete = true;
         for tree in trees {
-            let (proof, term) = summarize(tree, &mut work)?;
+            let (proof, term) = summarize(tree, work)?;
             if floor
                 .as_ref()
                 .is_some_and(|floor| proof.scores.viterbi < *floor)
@@ -361,6 +421,12 @@ impl Engine {
         });
         complete &= proofs.len() <= options.top_k;
         proofs.truncate(options.top_k);
+        // Debit disclosure before handing the entire remaining allowance to WMC.
+        if visible_head.is_some() {
+            for proof in &mut proofs {
+                clip_tree(&mut proof.tree, at, work)?;
+            }
+        }
         // Subset absorption is valid for presentation after checking every
         // contributing concrete proof with the caller's evaluator.
         let mut terms: Vec<_> = monomial_counts.keys().collect();
@@ -380,7 +446,7 @@ impl Engine {
             }
         }
         let probability = if options.exact_probability {
-            let value = selected_probability(&proofs, &remaining(budget, &work, started))?;
+            let value = selected_probability(&proofs, &work.remaining())?;
             Some(WeightedProbability {
                 value,
                 scope: if complete {

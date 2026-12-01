@@ -68,6 +68,28 @@ pub struct SegmentReader<'a> {
     contents: &'a Bytes,
     layout: Layout<'a>,
 }
+
+/// Zero-copy views of the two fixed-width sections used for plan costing.
+/// The parent OSEG directory is validated once when the snapshot is pinned.
+pub(crate) struct DegreeSynopsis {
+    nodes: Bytes,
+    degrees: Bytes,
+}
+impl DegreeSynopsis {
+    pub fn degree(&self, node: NodeId, direction: Direction) -> SegmentResult<u64> {
+        let Ok(index) = self
+            .nodes
+            .as_chunks::<8>()
+            .0
+            .binary_search(&node.to_be_bytes())
+        else {
+            return Ok(0);
+        };
+        let offset = index.checked_mul(16).ok_or(SegmentError::TooLarge)?;
+        let column = if direction == Direction::Out { 0 } else { 8 };
+        Ok(u64::from_be_bytes(fixed(&self.degrees, offset + column)?))
+    }
+}
 /// Live node/Passage ordinals belonging to one immutable content address.
 #[derive(Debug, Clone)]
 pub struct SegmentAliveBitmap {
@@ -101,6 +123,12 @@ impl<'a> SegmentReader<'a> {
     }
     pub fn header(&self) -> SegmentHeader {
         self.layout.header
+    }
+    pub(crate) fn degree_synopsis(&self) -> DegreeSynopsis {
+        DegreeSynopsis {
+            nodes: self.contents.slice_ref(self.layout.section(NODES).data),
+            degrees: self.contents.slice_ref(self.layout.section(DEGREES).data),
+        }
     }
     /// Return a shared, bounded section from an advertised modality. Opaque
     /// blocks on a Sprint 3 graph-only segment are never interpreted as a modality.

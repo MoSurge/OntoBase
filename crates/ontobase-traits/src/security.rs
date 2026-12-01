@@ -4,6 +4,59 @@ use crate::{FactId, Result, RoaringBitmap, SegmentId, SnapshotView, TenantId, as
 
 pub type PolicyTagSet = BTreeSet<Arc<str>>;
 
+/// One canonical union of authorized business intervals per input handle, in
+/// candidate order. An empty row denies that candidate for the entire history.
+#[derive(Debug)]
+pub struct HistoryGrants(Vec<Vec<crate::ValidInterval>>);
+
+impl HistoryGrants {
+    pub fn new(rows: Vec<Vec<crate::ValidInterval>>) -> Self {
+        Self(rows.into_iter().map(crate::ValidInterval::union).collect())
+    }
+    /// Explicit opt-in for a policy whose grants are independent of business time.
+    pub fn time_invariant(mask: &RoaringBitmap, count: usize) -> Result<Self> {
+        Self::from_mask(mask, count, crate::ValidInterval::ALL)
+    }
+    pub fn from_mask(
+        mask: &RoaringBitmap,
+        count: usize,
+        valid: crate::ValidInterval,
+    ) -> Result<Self> {
+        if mask.max().is_some_and(|i| i as usize >= count) {
+            return Err(crate::Error::PermissionDenied);
+        }
+        let mut rows = vec![Vec::new(); count];
+        for i in mask {
+            rows[i as usize].push(valid);
+        }
+        Ok(Self(rows))
+    }
+    pub fn into_rows(self, expected: usize) -> Result<Vec<Vec<crate::ValidInterval>>> {
+        if self.0.len() != expected {
+            return Err(crate::Error::PermissionDenied);
+        }
+        Ok(self.0)
+    }
+}
+
+/// Authorize at the caller's instant, or require the plugin's explicit history
+/// contract. No point decision can grant a second business instant.
+pub async fn authorized_intervals(
+    security: &dyn SecurityEvaluator,
+    ctx: &AuthContext,
+    handles: &[FactHandle],
+) -> Result<Vec<Vec<crate::ValidInterval>>> {
+    let grants = match ctx.snapshot.valid_at {
+        None => security.historical_grants(ctx, handles).await?,
+        Some(t) => HistoryGrants::from_mask(
+            &security.filter_facts(ctx, handles).await?,
+            handles.len(),
+            crate::ValidInterval::at(t),
+        )?,
+    };
+    grants.into_rows(handles.len())
+}
+
 /// Ordered by increasing taint. External passages and extracted facts must
 /// carry `ExternalUntrusted` through retrieval, reasoning and action dispatch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -135,6 +188,31 @@ pub enum ActionOutcome {
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    /// Check invocation rights on the pinned action (both slices empty before
+    /// execution). For candidates, authorize every full effective interval,
+    /// including replacement/retraction of prior protected rows. Read access
+    /// alone never authorizes a state change.
+    async fn authorize_action_effects(
+        &self,
+        _ctx: &AuthContext,
+        _action: &ActionSpec,
+        _previous: &[crate::FactRecord],
+        _proposed: &[crate::FactChange],
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
+
+    /// A history request (valid_at=None) requires an explicit grant for each
+    /// returned interval. Empty input also probes support without reading data.
+    async fn historical_grants(
+        &self,
+        _ctx: &AuthContext,
+        _candidates: &[FactHandle],
+    ) -> Result<HistoryGrants> {
+        Err(crate::Error::Unsupported {
+            operation: "historical authorization intervals",
+        })
+    }
     /// Select candidate indices at the auth snapshot. Inferred facts require a
     /// complete authorized derivation. Exclude candidates without such a proof.
     async fn filter_facts(
@@ -143,6 +221,8 @@ pub trait SecurityEvaluator: Send + Sync {
         candidates: &[FactHandle],
     ) -> Result<RoaringBitmap>;
     /// Return visible local ordinals for this immutable segment at the auth snapshot.
+    /// In a history view only include ordinals permitted throughout the view.
+    /// More granular fact grants further restrict the returned business intervals.
     async fn allowed_ordinals(&self, ctx: &AuthContext, seg_id: SegmentId)
     -> Result<RoaringBitmap>;
 
@@ -164,6 +244,22 @@ pub trait ActionRuntime: Send + Sync {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn history_unions_keep_extreme_instants_and_open_ends() {
+        use crate::{TimestampNs as T, ValidInterval as V};
+        let first = V::at(T(i64::MIN));
+        let last = V::at(T(i64::MAX));
+        let middle = V::new(T(i64::MIN + 1), Some(T(i64::MAX))).unwrap();
+        assert_eq!(V::union(vec![last, first, middle, first]), [V::ALL]);
+        assert_eq!(
+            V::intersect_unions(&[first, last], &[V::ALL]),
+            [first, last]
+        );
+        assert_eq!(first.intersection(middle), None);
+        assert!(last.contains(T(i64::MAX)));
+        assert!(HistoryGrants::new(vec![vec![last]]).into_rows(0).is_err());
+    }
 
     #[test]
     fn untrusted_premise_survives_trusted_context_and_requires_approval() {

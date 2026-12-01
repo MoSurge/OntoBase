@@ -27,6 +27,13 @@ struct GraphPolicy {
 
 #[async_trait]
 impl SecurityEvaluator for GraphPolicy {
+    async fn historical_grants(
+        &self,
+        ctx: &AuthContext,
+        facts: &[FactHandle],
+    ) -> Result<HistoryGrants> {
+        HistoryGrants::time_invariant(&self.filter_facts(ctx, facts).await?, facts.len())
+    }
     async fn allowed_ordinals(&self, _: &AuthContext, id: SegmentId) -> Result<RoaringBitmap> {
         // The fixture seals a single local ordinal per segment.
         Ok((id != self.hidden).then_some(0).into_iter().collect())
@@ -42,6 +49,87 @@ impl SecurityEvaluator for GraphPolicy {
             })
             .collect())
     }
+}
+
+#[test]
+fn authorized_adjacency_intersects_history_grants_and_hides_other_business_times() {
+    struct Windows;
+    #[async_trait]
+    impl SecurityEvaluator for Windows {
+        async fn allowed_ordinals(&self, _: &AuthContext, _: SegmentId) -> Result<RoaringBitmap> {
+            Ok((0..8).collect())
+        }
+        async fn filter_facts(
+            &self,
+            ctx: &AuthContext,
+            facts: &[FactHandle],
+        ) -> Result<RoaringBitmap> {
+            let at = ctx.snapshot.valid_at.unwrap().0;
+            Ok(if (8..12).contains(&at) || (15..18).contains(&at) {
+                (0..facts.len() as u32).collect()
+            } else {
+                RoaringBitmap::new()
+            })
+        }
+        async fn historical_grants(
+            &self,
+            ctx: &AuthContext,
+            facts: &[FactHandle],
+        ) -> Result<HistoryGrants> {
+            assert_eq!(ctx.snapshot.valid_at, None);
+            let windows = [(8, 12), (15, 18)]
+                .map(|(a, b)| ValidInterval::new(TimestampNs(a), Some(TimestampNs(b))).unwrap());
+            Ok(HistoryGrants::new(vec![windows.to_vec(); facts.len()]))
+        }
+    }
+    let dir = TestDir::new();
+    let db = LocalStorage::open(&dir.path, []).unwrap();
+    block_on(async {
+        let branch = db.ensure_main(TenantId(1)).unwrap();
+        let first = edge(&branch, 2, ChangeKind::Insert, Some(16));
+        let focus = first.fact.subject;
+        write(&db, &branch, 0, first).await.unwrap();
+        seal_graph(&db, &db, &branch, CommitEpoch(2), 8, &[], GRAPH_BUDGET)
+            .await
+            .unwrap();
+        write(
+            &db,
+            &branch,
+            2,
+            edge(&branch, 3, ChangeKind::Insert, Some(16)),
+        )
+        .await
+        .unwrap();
+        for (at, expected) in [
+            (None, vec![(10, 12), (10, 12), (15, 16), (15, 16)]),
+            (Some(11), vec![(11, 12), (11, 12)]),
+            (Some(13), vec![]),
+        ] {
+            let snapshot = SnapshotView {
+                branch: branch.clone(),
+                commit: CommitEpoch(3),
+                valid_at: at.map(TimestampNs),
+            };
+            let ctx = AuthContext {
+                snapshot: snapshot.clone(),
+                principal: "user".into(),
+                namespace: "local-graph".into(),
+                policy_tags: PolicyTagSet::new(),
+            };
+            let graph = SnapshotGraph::open(&db, &db, snapshot, GRAPH_BUDGET)
+                .await
+                .unwrap();
+            let mut actual = graph
+                .authorized_neighbors(focus, Direction::Out, &ctx, &Windows)
+                .await
+                .unwrap()
+                .into_iter()
+                .map(|r| (r.valid.start().0, r.valid.end().unwrap().0))
+                .collect::<Vec<_>>();
+            actual.sort();
+            assert_eq!(actual, expected);
+        }
+    });
 }
 
 #[test]

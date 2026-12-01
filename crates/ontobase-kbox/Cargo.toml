@@ -1,0 +1,23 @@
+[package]
+name = "ontobase-kbox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Deterministic WebAssembly action execution for OntoBase"
+
+[dependencies]
+wasmtime = { version = "=36.0.23", default-features = false, features = ["std", "runtime", "cranelift"] }
+ontobase-traits.workspace = true
+ontobase-metamodel.workspace = true
+ontobase-segment.workspace = true
+ontobase-id.workspace = true
+thiserror.workspace = true
+futures-util.workspace = true
+blake3.workspace = true
+
+[dev-dependencies]
+futures-executor.workspace = true
+ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }
+tempfile.workspace = true

@@ -1,0 +1,36 @@
+cargo test --release -p ontobase-query --test federation --test query_session -- --nocapture --test-threads=1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-msvc
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `release` profile [optimized] target(s) in 44.84s
+     Running tests\federation.rs (target/sprint7-week13-release\release\build\ontobase-query/bd6b8031cdbdb7b4\out\federation-bd6b8031cdbdb7b4.exe)
+
+running 4 tests
+test datafusion_scan_checks_business_time_and_policy_before_limit_projection_and_count ... ok
+test history_scans_apply_limits_to_certified_slices_and_require_support_for_empty_sources ... ok
+test registration_and_binding_fail_closed_on_untrusted_scope_schema_or_evidence ... ok
+test schema_preserves_type_width_scale_timestamp_unit_order_and_nullability ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\query_session.rs (target/sprint7-week13-release\release\build\ontobase-query/dafebc4f5497184e\out\query_session-dafebc4f5497184e.exe)
+
+running 2 tests
+test history::certified_history_intersects_each_witness_and_unions_authorized_proofs ... ok
+test request_pins_graph_federation_l1_and_authorized_l2_through_all_consistency_modes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+exit=0

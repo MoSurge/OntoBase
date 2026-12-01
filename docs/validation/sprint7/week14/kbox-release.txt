@@ -1,0 +1,24 @@
+cargo test --release -p ontobase-kbox --test sandbox -- --nocapture --test-threads=1
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Finished `release` profile [optimized] target(s) in 19.37s
+     Running tests\sandbox.rs (target/sprint7-week13-release\release\build\ontobase-kbox/06e10bc7c9b42aa4\out\sandbox-06e10bc7c9b42aa4.exe)
+
+running 5 tests
+test cancellation_and_deadlines_interrupt_running_guests_and_pending_host_reads ... running_guest_cancelled=true running_guest_timed_out=true pending_host_timed_out=true partial_commits=0
+ok
+test deterministic_receipt_and_error_classes_across_processes ... KBOX_REPLAY runs=100 nonempty_effect_bytes=70 classes=6 hash=1b392e50dcd170b0bb9921b628c875fa77e5a98a028d16f99ebc9d9f41acb581
+fresh_process_replays=100 success_bytes_and_6_error_classes_identical=true
+ok
+test hidden_rows_can_only_veto_action_preconditions ... hidden_positive_authorizations=0 hidden_max_count_vetoes=1 veto_guest=0 veto_writes=0 restored=true
+ok
+test no_host_imports_and_initially_empty_memory_stays_fixed_during_start ... ok
+test pinned_risk_shape_taint_and_candidate_writes_are_host_authorized ... catalog_risk=true precondition_shapes=true protected_effects=true cas=true shacl=true stable_replay=true tainted_guest=0 tainted_writes=0
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.36s
+
+exit code: 0

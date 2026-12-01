@@ -1,0 +1,72 @@
+cargo +1.90.0 build --workspace
+   Compiling smallvec v1.16.6
+   Compiling futures-sink v0.3.34
+   Compiling ahash v0.8.15
+   Compiling indexmap v2.14.2
+   Compiling futures-channel v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling uuid v1.29.3
+   Compiling icu_normalizer v2.4.0
+   Compiling arrow-array v58.4.2
+   Compiling futures-util v0.3.33
+   Compiling parking_lot v0.12.5
+   Compiling dashmap v6.2.1
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling bumpalo v3.20.4
+warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\D:\MoSurge\OntoBase\target\sprint7-review-914c585\build\x86_64-pc-windows-msvc\debug\incremental\ontobase_traits-33bu35rwy7776\s-honoh4u540-09yo5sg-working`
+
+   Compiling idna_adapter v1.2.2
+   Compiling egglog-concurrency v3.0.0
+   Compiling fjall v3.1.13
+   Compiling idna v1.1.0
+   Compiling petgraph v0.8.3
+   Compiling egglog-reports v3.0.0
+   Compiling egraph-serialize v0.3.0
+   Compiling egglog-union-find v3.0.0
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling url v2.5.9
+   Compiling egglog-core-relations v3.0.0
+warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\D:\MoSurge\OntoBase\target\sprint7-review-914c585\build\x86_64-pc-windows-msvc\debug\incremental\ontobase_metamodel-3b43e4hc4n89a\s-honoh5cjih-06b17hj-working`
+
+warning: `ontobase-traits` (lib) generated 1 warning
+   Compiling arrow-select v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling object_store v0.13.2
+   Compiling futures-executor v0.3.33
+   Compiling tantivy-sstable v0.27.0
+   Compiling futures v0.3.33
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling tantivy-columnar v0.27.0
+   Compiling egglog-bridge v3.0.0
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-ipc v58.4.2
+   Compiling tantivy v0.27.0
+   Compiling egglog v3.0.0
+   Compiling arrow-cast v58.4.2
+warning: `ontobase-metamodel` (lib) generated 1 warning
+   Compiling arrow-json v58.4.2
+   Compiling arrow-csv v58.4.2
+   Compiling arrow v58.4.2
+   Compiling datafusion-common v54.2.0
+   Compiling datafusion-expr-common v54.2.0
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling datafusion-expr v54.2.0
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling datafusion-execution v54.2.0
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling datafusion-functions v54.2.0
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling datafusion-session v54.2.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling datafusion-catalog v54.2.0
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 06s
+exit code: 0

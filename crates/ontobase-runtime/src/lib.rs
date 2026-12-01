@@ -1,6 +1,9 @@
 //! Composition root for an OntoBase instance. Applications supply all six plugins.
 #![forbid(unsafe_code)]
 
+mod action_context;
+pub use action_context::ActionContext;
+
 use std::sync::Arc;
 
 use ontobase_segment::{
@@ -41,6 +44,21 @@ pub struct ReasonedCommit {
 }
 
 impl OntoBase {
+    /// A reusable compiler and session factory over this instance's plugins.
+    pub fn query_engine(
+        &self,
+        config: ontobase_query::planner::PlannerConfig,
+    ) -> Result<ontobase_query::QueryEngine> {
+        let p = &self.plugins;
+        ontobase_query::QueryEngine::new(
+            p.storage.clone(),
+            p.catalog.clone(),
+            p.reasoner.clone(),
+            p.security.clone(),
+            p.federation.clone(),
+            config,
+        )
+    }
     /// Read the authorized _sys_conflicts relation at one business instant.
     pub async fn conflicts(
         &self,

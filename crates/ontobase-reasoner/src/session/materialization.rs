@@ -76,7 +76,12 @@ fn triple(f: &FactRecord) -> Triple {
     }
 }
 
-fn limit(epoch: CommitEpoch, resource: &'static str, used: usize, cap: usize) -> Result<()> {
+pub(super) fn limit(
+    epoch: CommitEpoch,
+    resource: &'static str,
+    used: usize,
+    cap: usize,
+) -> Result<()> {
     if used > cap {
         return Err(Error::ReasoningBudget {
             epoch,
@@ -100,15 +105,106 @@ fn deadline(epoch: CommitEpoch, start: Instant, budget: &Budget) -> Result<()> {
     )
 }
 
+/// Publication has a per-batch budget. A query owns its complete replay and
+/// debits all batches, including bootstrap and projected identity bookkeeping.
+pub(super) enum Replay {
+    Batch(Budget),
+    Query { left: Budget, started: Instant },
+}
+
+impl Replay {
+    pub(super) fn query(budget: Budget, started: Instant) -> Self {
+        Self::Query {
+            left: budget,
+            started,
+        }
+    }
+
+    pub(super) fn remaining(&self) -> Result<Budget> {
+        match self {
+            Self::Batch(b) => Ok(*b),
+            Self::Query { left, started } => {
+                let timeout = left
+                    .timeout
+                    .checked_sub(started.elapsed())
+                    .filter(|d| !d.is_zero())
+                    .ok_or(Error::Timeout {
+                        operation: "query entailment replay",
+                        timeout: left.timeout,
+                    })?;
+                Ok(Budget { timeout, ..*left })
+            }
+        }
+    }
+
+    fn debit(
+        &mut self,
+        epoch: CommitEpoch,
+        visits: usize,
+        derived: usize,
+        bytes: usize,
+    ) -> Result<()> {
+        if let Self::Query { left, .. } = self {
+            limit(
+                epoch,
+                "query replay candidates",
+                visits,
+                left.max_candidates,
+            )?;
+            limit(epoch, "query replay derivations", derived, left.max_derived)?;
+            limit(epoch, "query replay bytes", bytes, left.max_bytes)?;
+            left.max_candidates -= visits;
+            left.max_derived -= derived;
+            left.max_bytes -= bytes;
+            self.remaining()?;
+        }
+        Ok(())
+    }
+
+    fn source(&mut self, branch: &BranchName, src: &StatedCommit) -> Result<()> {
+        if matches!(self, Self::Query { .. }) {
+            // Charge the journal record, retained indexed copies and policy
+            // metadata before incorporating this transaction into the draft.
+            self.debit(
+                src.epoch,
+                1usize.saturating_add(src.changes.len()),
+                0,
+                src.changes
+                    .capacity()
+                    .saturating_mul(size_of::<FactChange>() + 128),
+            )?;
+            for change in &src.changes {
+                let h = &change.fact.handle;
+                self.debit(src.epoch, h.policy_tags.len(), 0, h.namespace.len())?;
+                for tag in &*h.policy_tags {
+                    self.debit(
+                        src.epoch,
+                        0,
+                        0,
+                        tag.len().saturating_add(size_of::<std::sync::Arc<str>>()),
+                    )?;
+                }
+            }
+        }
+        if src.changes.iter().any(|c| {
+            c.fact.handle.tenant != branch.tenant || c.fact.handle.kind != FactKind::Stated
+        }) {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(())
+    }
+}
+
 // Proof DAGs expose FactIds without a kind discriminator. Reserve explicit
 // identities permanently on the branch, including explicit rows later removed.
 // Replaying an older checkpoint reconstructs its own independent bindings.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Allocator {
     stated: BTreeSet<FactId>,
     consumed: u64,
 }
 
+#[derive(Clone)]
 pub(super) struct Materialization {
     pub engine: Engine,
     pub base: CommitEpoch,
@@ -118,7 +214,7 @@ pub(super) struct Materialization {
     // Retractions retain a key's ID until an explicit source claims that ID.
     ids: BTreeMap<Triple, FactId>,
     pub keys: BTreeMap<FactId, Triple>,
-    spans: BTreeMap<Triple, BTreeSet<Span>>,
+    pub(super) spans: BTreeMap<Triple, BTreeSet<Span>>,
 }
 
 impl Materialization {
@@ -135,7 +231,7 @@ impl Materialization {
         }
     }
 
-    async fn next(
+    pub(super) async fn next(
         storage: &dyn StorageBackend,
         branch: &BranchName,
         after: Option<CommitEpoch>,
@@ -153,11 +249,6 @@ impl Materialization {
         if source.epoch > target || after.is_some_and(|e| source.epoch <= e) {
             return Err(invalid("source journal", "non-monotone commit"));
         }
-        if source.changes.iter().any(|c| {
-            c.fact.handle.tenant != branch.tenant || c.fact.handle.kind != FactKind::Stated
-        }) {
-            return Err(Error::PermissionDenied);
-        }
         Ok(source)
     }
 
@@ -170,6 +261,33 @@ impl Materialization {
         budget: &Budget,
         target: CommitEpoch,
     ) -> Result<(Self, Vec<FactChange>)> {
+        Self::bootstrap_in(
+            storage,
+            branch,
+            program,
+            &mut Replay::Batch(*budget),
+            target,
+        )
+        .await
+    }
+
+    async fn bootstrap_in(
+        storage: &dyn StorageBackend,
+        branch: &BranchName,
+        program: &Program,
+        replay: &mut Replay,
+        target: CommitEpoch,
+    ) -> Result<(Self, Vec<FactChange>)> {
+        let budget = replay.remaining()?;
+        if matches!(replay, Replay::Query { .. }) {
+            // Initial Engine::apply builds request-owned rule names, weights,
+            // score factors and strata even for an empty source snapshot.
+            replay.debit(target, 0, 0, size_of::<Self>())?;
+            for r in program.rules() {
+                let bytes = size_of::<(String, RuleWeight, crate::semiring::Scores, usize)>();
+                replay.debit(target, 1, 0, bytes.saturating_add(r.id.len()))?;
+            }
+        }
         let mut explicit = BTreeMap::new();
         let mut allocator = Allocator::default();
         let mut cursor = None;
@@ -178,6 +296,7 @@ impl Materialization {
         let started = Instant::now();
         loop {
             let src = Self::next(storage, branch, cursor, target).await?;
+            replay.source(branch, &src)?;
             work = work.saturating_add(src.changes.len()).saturating_add(1);
             limit(
                 src.epoch,
@@ -185,7 +304,7 @@ impl Materialization {
                 work,
                 budget.max_candidates,
             )?;
-            deadline(src.epoch, started, budget)?;
+            deadline(src.epoch, started, &budget)?;
             digest = extend_digest(digest, &src);
             for c in src.changes {
                 allocator.stated.insert(c.fact.handle.id);
@@ -204,7 +323,7 @@ impl Materialization {
                 .saturating_mul(size_of::<FactRecord>())
                 .saturating_add(allocator.stated.len().saturating_mul(size_of::<FactId>()));
             limit(src.epoch, "bootstrap bytes", bytes, budget.max_bytes)?;
-            deadline(src.epoch, started, budget)?;
+            deadline(src.epoch, started, &budget)?;
             cursor = Some(src.epoch);
             if src.epoch == target {
                 if src.schema != program.schema() {
@@ -235,9 +354,9 @@ impl Materialization {
         };
         let stats = mat
             .engine
-            .apply(program, &changes, budget)
+            .apply(program, &changes, &replay.remaining()?)
             .map_err(|e| engine_error(program, target, e))?;
-        let net = mat.project(branch.tenant, stats, BTreeMap::new(), budget)?;
+        let net = mat.project(branch.tenant, stats, BTreeMap::new(), replay)?;
         Ok((mat, net))
     }
 
@@ -250,14 +369,14 @@ impl Materialization {
         target: CommitEpoch,
     ) -> Result<Vec<FactChange>> {
         let src = Self::next(storage, branch, Some(self.epoch), target).await?;
-        self.apply_source(branch, program, budget, &src)
+        self.apply_source(branch, program, &mut Replay::Batch(*budget), &src)
     }
 
-    fn apply_source(
+    pub(super) fn apply_source(
         &mut self,
         branch: &BranchName,
         program: &Program,
-        budget: &Budget,
+        replay: &mut Replay,
         src: &StatedCommit,
     ) -> Result<Vec<FactChange>> {
         if src.schema != program.schema() {
@@ -266,9 +385,10 @@ impl Materialization {
                 "schema changed; cannot incrementally apply a different program",
             ));
         }
+        replay.source(branch, src)?;
         let stats = self
             .engine
-            .apply(program, &src.changes, budget)
+            .apply(program, &src.changes, &replay.remaining()?)
             .map_err(|e| engine_error(program, src.epoch, e))?;
         self.digest = extend_digest(self.digest, src);
         self.epoch = src.epoch;
@@ -282,7 +402,7 @@ impl Materialization {
                 displaced.insert(key, id);
             }
         }
-        self.project(branch.tenant, stats, displaced, budget)
+        self.project(branch.tenant, stats, displaced, replay)
     }
 
     pub async fn recover(
@@ -292,12 +412,24 @@ impl Materialization {
         budget: &Budget,
         cp: &EntailedCheckpoint,
     ) -> Result<Self> {
+        Self::recover_in(storage, branch, program, &mut Replay::Batch(*budget), cp).await
+    }
+
+    pub(super) async fn recover_in(
+        storage: &dyn StorageBackend,
+        branch: &BranchName,
+        program: &Program,
+        replay: &mut Replay,
+        cp: &EntailedCheckpoint,
+    ) -> Result<Self> {
         if cp.rules != program.fingerprint() || cp.schema != program.schema() {
             return Err(invalid("reasoning program", "stored program differs"));
         }
         let start = Instant::now();
+        let budget = replay.remaining()?;
         let mut records = 0usize;
-        let (mut state, _) = Self::bootstrap(storage, branch, program, budget, first(cp)?).await?;
+        let (mut state, _) =
+            Self::bootstrap_in(storage, branch, program, replay, first(cp)?).await?;
         while state.epoch < cp.epoch {
             let src = Self::next(storage, branch, Some(state.epoch), cp.epoch).await?;
             records = records.saturating_add(src.changes.len()).saturating_add(1);
@@ -307,10 +439,10 @@ impl Materialization {
                 records,
                 budget.max_candidates,
             )?;
-            deadline(src.epoch, start, budget)?;
-            state.apply_source(branch, program, budget, &src)?;
+            deadline(src.epoch, start, &budget)?;
+            state.apply_source(branch, program, replay, &src)?;
         }
-        deadline(cp.epoch, start, budget)?;
+        deadline(cp.epoch, start, &budget)?;
         if state.checkpoint(program) != *cp {
             return Err(invalid(
                 "recovery",
@@ -382,8 +514,10 @@ impl Materialization {
         tenant: TenantId,
         mut stats: Stats,
         displaced: BTreeMap<Triple, FactId>,
-        budget: &Budget,
+        replay: &mut Replay,
     ) -> Result<Vec<FactChange>> {
+        replay.debit(self.epoch, stats.candidates, stats.derived, stats.bytes)?;
+        let budget = replay.remaining()?;
         let start = Instant::now();
         let mut removals = Vec::new();
         let mut additions = Vec::new();
@@ -396,8 +530,13 @@ impl Materialization {
             budget.max_bytes,
         )?;
         for key in stats.touched {
-            deadline(self.epoch, start, budget)?;
-            let new: BTreeSet<_> = self.engine.inferred_for(&key).into_iter().collect();
+            deadline(self.epoch, start, &budget)?;
+            replay.debit(self.epoch, 1, 0, 0)?;
+            let mut new = BTreeSet::new();
+            for span in self.engine.inferred_spans(&key) {
+                replay.debit(self.epoch, 1, 0, size_of::<Span>() + 48)?;
+                new.insert(span);
+            }
             let old = self.spans.remove(&key).unwrap_or_default();
             let previous_id = displaced.get(&key).or_else(|| self.ids.get(&key)).copied();
             let moved = displaced.contains_key(&key);
@@ -409,15 +548,17 @@ impl Materialization {
                     )
                 })?;
                 for span in old.iter().filter(|s| moved || !new.contains(s)) {
+                    replay.debit(self.epoch, 1, 0, 2 * size_of::<FactChange>())?;
                     removals.push(projected(tenant, id, key, *span, ChangeKind::Retract)?);
                 }
             }
             if !new.is_empty() {
                 let id = match self.ids.get(&key) {
                     Some(id) => *id,
-                    None => self.allocate(tenant, key, &mut probes, budget)?,
+                    None => self.allocate(tenant, key, &mut probes, &budget)?,
                 };
                 for span in new.iter().filter(|s| moved || !old.contains(s)) {
+                    replay.debit(self.epoch, 1, 0, 2 * size_of::<FactChange>())?;
                     additions.push(projected(tenant, id, key, *span, ChangeKind::Insert)?);
                 }
                 self.spans.insert(key, new);
@@ -432,7 +573,8 @@ impl Materialization {
                 budget.max_bytes,
             )?;
         }
-        deadline(self.epoch, start, budget)?;
+        replay.debit(self.epoch, probes, 0, 0)?;
+        deadline(self.epoch, start, &budget)?;
         removals.append(&mut additions);
         Ok(removals)
     }
@@ -441,7 +583,7 @@ impl Materialization {
     }
 }
 
-fn projected(
+pub(super) fn projected(
     tenant: TenantId,
     id: FactId,
     key: Triple,

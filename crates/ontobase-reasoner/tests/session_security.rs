@@ -30,6 +30,13 @@ impl FederationProvider for Policy {
 
 #[async_trait]
 impl SecurityEvaluator for Policy {
+    async fn historical_grants(
+        &self,
+        ctx: &AuthContext,
+        rows: &[FactHandle],
+    ) -> Result<HistoryGrants> {
+        HistoryGrants::time_invariant(&self.filter_facts(ctx, rows).await?, rows.len())
+    }
     async fn filter_facts(&self, ctx: &AuthContext, rows: &[FactHandle]) -> Result<RoaringBitmap> {
         Ok(rows
             .iter()
@@ -723,5 +730,7 @@ fn exhausted_rule_leaves_prior_watermark_and_schema_and_rule_mismatch_fail_close
         );
     });
 }
+#[path = "session_security/query_replay.rs"]
+mod query_replay;
 #[path = "session_security/week12.rs"]
 mod week12;

@@ -36,6 +36,13 @@ impl CatalogControlPlane for ReadOverride<'_> {
 }
 #[async_trait]
 impl SecurityEvaluator for AllFields {
+    async fn historical_grants(
+        &self,
+        ctx: &AuthContext,
+        facts: &[FactHandle],
+    ) -> Result<HistoryGrants> {
+        HistoryGrants::time_invariant(&self.filter_facts(ctx, facts).await?, facts.len())
+    }
     async fn allowed_ordinals(&self, _: &AuthContext, _: SegmentId) -> Result<RoaringBitmap> {
         Ok((0..8).collect())
     }
@@ -309,6 +316,12 @@ fn assert_revisions(
         .vectors(pred, model, &[0., 0.], 16, SearchBudget::default())
         .unwrap();
     let mut wanted = expected.to_vec();
+    if let Some(t) = index.snapshot.valid_at {
+        for (_, start, end) in &mut wanted {
+            *start = t.0;
+            *end = t.0.checked_add(1);
+        }
+    }
     wanted.sort_unstable();
     for (is_text, hits) in [(true, text), (false, vectors)] {
         let mut result = Vec::new();
@@ -431,6 +444,79 @@ fn shortening_a_live_field_preserves_half_open_intervals_and_transaction_history
                 MODEL,
                 &[(1, -5, None)],
             );
+        }
+    });
+}
+
+#[test]
+fn media_history_splits_hot_and_sealed_hits_at_permission_boundaries() {
+    struct Windows;
+    #[async_trait]
+    impl SecurityEvaluator for Windows {
+        async fn historical_grants(
+            &self,
+            ctx: &AuthContext,
+            rows: &[FactHandle],
+        ) -> Result<HistoryGrants> {
+            assert!(ctx.snapshot.valid_at.is_none());
+            Ok(HistoryGrants::new(vec![
+                vec![
+                    ValidInterval::new(TimestampNs(-5), Some(TimestampNs(2)))?,
+                    ValidInterval::new(TimestampNs(4), Some(TimestampNs(8)))?,
+                ];
+                rows.len()
+            ]))
+        }
+        async fn filter_facts(&self, _: &AuthContext, _: &[FactHandle]) -> Result<RoaringBitmap> {
+            panic!("history must use certified intervals")
+        }
+        async fn allowed_ordinals(&self, _: &AuthContext, _: SegmentId) -> Result<RoaringBitmap> {
+            Ok((0..8).collect())
+        }
+    }
+    let dir = TestDir::new();
+    block_on(async {
+        let db = LocalStorage::open(&dir.path, []).unwrap();
+        let main = db.ensure_main(TenantId(1)).unwrap();
+        let hot = write(
+            &db,
+            &main,
+            fields(&main, PRED, MODEL, 1, 0, Some(6)).to_vec(),
+            true,
+        )
+        .await
+        .unwrap();
+        let sealed = db
+            .compact(&main, CompactionOptions::default())
+            .await
+            .unwrap()
+            .snapshot
+            .commit;
+        for commit in [hot, sealed] {
+            let ctx = AuthContext {
+                snapshot: SnapshotView {
+                    branch: main.clone(),
+                    commit,
+                    valid_at: None,
+                },
+                principal: "reader".into(),
+                namespace: "docs".into(),
+                policy_tags: Default::default(),
+            };
+            let view = SnapshotSearch::open(
+                &db,
+                &db,
+                &Windows,
+                &ctx,
+                GraphBudget {
+                    max_nodes: 32,
+                    max_edges: 128,
+                    max_segments: 8,
+                },
+            )
+            .await
+            .unwrap();
+            assert_revisions(&view, PRED, MODEL, &[(1, 0, Some(2)), (1, 4, Some(6))]);
         }
     });
 }

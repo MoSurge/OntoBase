@@ -2,7 +2,9 @@
 use super::{Budget, Engine, EngineError, Source, Work};
 use crate::program::object_node;
 pub use ontobase_traits::AliasFact;
-use ontobase_traits::{FactChange, FactHandle, FactRecord, NodeId, PredId, TimestampNs};
+use ontobase_traits::{
+    FactChange, FactHandle, FactRecord, NodeId, PredId, TimestampNs, ValidInterval,
+};
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     sync::Arc,
@@ -286,7 +288,26 @@ impl Engine {
         budget: &Budget,
     ) -> Result<Vec<FactRecord>, EngineError> {
         let mut work = Work::new(budget);
+        self.alias_candidates_in(subject, at, &mut work)
+    }
+    pub(crate) fn alias_candidates_in(
+        &self,
+        subject: NodeId,
+        at: i64,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<FactRecord>, EngineError> {
         let mut result = BTreeMap::new();
+        self.add_alias_candidates(subject, at, work, &mut result)?;
+        Ok(result.into_values().collect())
+    }
+
+    fn add_alias_candidates(
+        &self,
+        subject: NodeId,
+        at: i64,
+        work: &mut Work<'_>,
+        result: &mut BTreeMap<Source, FactRecord>,
+    ) -> Result<(), EngineError> {
         let mut add = |row: &FactRecord, work: &mut Work<'_>| -> Result<(), EngineError> {
             work.visit(1)?;
             if live(row, at) && !self.source_quarantined(row, TimestampNs(at)) {
@@ -298,14 +319,30 @@ impl Engine {
             }
             Ok(())
         };
-        self.visit_member_rows(subject, at, |r| add(r, &mut work))?;
+        self.visit_member_rows(subject, at, |r| add(r, work))?;
         if let Some(s) = self.equivalence.slice(at) {
-            walk(&s.links, subject, &mut work, |row, work| {
+            walk(&s.links, subject, work, |row, work| {
                 add(row, work)?;
                 Ok(!self.source_quarantined(row, TimestampNs(at)))
             })?;
         }
-        Ok(result.into_values().collect())
+        Ok(())
+    }
+
+    pub(crate) fn alias_history_candidates(
+        &self,
+        subject: NodeId,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<FactRecord>, EngineError> {
+        let mut rows = BTreeMap::new();
+        for at in self.change_times(super::Span {
+            start: i64::MIN,
+            end: None,
+        }) {
+            work.visit(1)?;
+            self.add_alias_candidates(subject, at, work, &mut rows)?;
+        }
+        Ok(rows.into_values().collect())
     }
 
     /// Expand the subject over authorized equality evidence at one valid
@@ -319,10 +356,20 @@ impl Engine {
         budget: &Budget,
     ) -> Result<Vec<AliasFact>, EngineError> {
         let mut work = Work::new(budget);
+        self.alias_at(subject, at, allowed, &mut work)
+    }
+
+    pub(crate) fn alias_at(
+        &self,
+        subject: NodeId,
+        at: i64,
+        allowed: impl Fn(&FactRecord) -> bool,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<AliasFact>, EngineError> {
         let readable =
             |row: &FactRecord| !self.source_quarantined(row, TimestampNs(at)) && allowed(row);
         let parents = if let Some(s) = self.equivalence.slice(at) {
-            walk(&s.links, subject, &mut work, |row, _| Ok(readable(row)))?
+            walk(&s.links, subject, work, |row, _| Ok(readable(row)))?
         } else {
             BTreeMap::new()
         };
@@ -358,6 +405,73 @@ impl Engine {
             Ok(())
         })?;
         Ok(result)
+    }
+
+    /// On an elementary slice, both the equality graph and every certified
+    /// grant are constant. Recompute authorized paths after each boundary.
+    /// Coalesce unchanged witnesses so hidden changes cannot split outputs.
+    pub(crate) fn alias_history(
+        &self,
+        subject: NodeId,
+        grants: &BTreeMap<Source, Vec<ValidInterval>>,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<AliasFact>, EngineError> {
+        let mut times = BTreeSet::new();
+        let mut insert_time = |at| -> Result<(), EngineError> {
+            work.visit(1)?;
+            if times.insert(at) {
+                work.allocate(64)?;
+            }
+            Ok(())
+        };
+        for at in self.change_times(super::Span {
+            start: i64::MIN,
+            end: None,
+        }) {
+            insert_time(at)?;
+        }
+        for intervals in grants.values() {
+            for &interval in intervals {
+                insert_time(interval.start().0)?;
+                if let Some(end) = interval.end() {
+                    insert_time(end.0)?;
+                }
+            }
+        }
+        let mut times = times.into_iter().peekable();
+        let mut output: Vec<AliasFact> = Vec::new();
+        let mut latest: BTreeMap<Source, usize> = BTreeMap::new();
+        while let Some(start) = times.next() {
+            work.visit(1)?;
+            let end = times.peek().copied().map(TimestampNs);
+            let at = TimestampNs(start);
+            let allowed = |row: &FactRecord| {
+                grants.get(&Source::from(row)).is_some_and(|spans| {
+                    let i = spans.partition_point(|v| v.start() <= at);
+                    i > 0 && spans[i - 1].contains(at)
+                })
+            };
+            for mut row in self.alias_at(subject, start, allowed, work)? {
+                let slot = Source::from(&row.fact);
+                let mut from = at;
+                if let Some(&index) = latest.get(&slot) {
+                    let prior = &mut output[index];
+                    if prior.fact.valid.end() == Some(at) && prior.path == row.path {
+                        from = prior.fact.valid.start();
+                        prior.fact.valid = ValidInterval::new(from, end)
+                            .map_err(|_| EngineError::Invalid("alias interval"))?;
+                        continue;
+                    }
+                }
+                work.derive()?;
+                work.allocate(96)?;
+                row.fact.valid = ValidInterval::new(from, end)
+                    .map_err(|_| EngineError::Invalid("alias interval"))?;
+                latest.insert(slot, output.len());
+                output.push(row);
+            }
+        }
+        Ok(output)
     }
 }
 

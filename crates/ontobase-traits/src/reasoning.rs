@@ -41,8 +41,121 @@ pub struct DerivationProofDag {
     pub exact_probability: Option<f64>,
 }
 
+/// Read-only entailment over a pinned source epoch. Inline replay is bounded
+/// by both source commits and changes, and never publishes its draft.
+#[derive(Debug, Clone, Copy, Default)]
+pub enum EntailmentRead {
+    #[default]
+    EventualSnapshot,
+    ReadMyWrites,
+    StrictInlineDelta {
+        max_commits: usize,
+        max_changes: usize,
+    },
+}
+
+/// Per-request authorization, including both endpoints' segment ordinal grants.
+#[async_trait]
+pub trait QueryEvidence: Send + Sync {
+    /// Pinned liveness and ordinal grants for a logical proof head, including
+    /// rule constants that did not occur in a Stated leaf.
+    fn visible_endpoints(&self, _triple: crate::ReasoningTriple) -> Result<bool> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned proof endpoint grants",
+        })
+    }
+    async fn historical_grants(
+        &self,
+        _ctx: &crate::AuthContext,
+        _rows: &[crate::FactRecord],
+    ) -> Result<crate::HistoryGrants> {
+        Err(crate::Error::Unsupported {
+            operation: "historical query evidence",
+        })
+    }
+    async fn allowed(
+        &self,
+        ctx: &crate::AuthContext,
+        rows: &[crate::FactRecord],
+    ) -> Result<crate::RoaringBitmap>;
+}
+
+pub struct ReasonedRows {
+    pub facts: Vec<crate::FactRecord>,
+    pub visits: usize,
+}
+
+/// An immutable read session obtained from the injected scheduler. Row handles
+/// retain the physical witness across virtual L1 rewrites.
+#[async_trait]
+pub trait QueryEntailment: Send + Sync {
+    async fn alias_facts(
+        &self,
+        _ctx: &crate::AuthContext,
+        _subject: crate::NodeId,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Vec<crate::AliasFact>> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned alias facts",
+        })
+    }
+    async fn explain(
+        &self,
+        _ctx: &crate::AuthContext,
+        _goal: crate::ReasoningTriple,
+        _options: crate::ExplainOptions,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Option<crate::SnapshotExplanation>> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned graph explanation",
+        })
+    }
+    /// One grounded proof at the pinned instant, after checking each source
+    /// slot (including its endpoint grants). The visit count is executor-only.
+    async fn retrieval_proof(
+        &self,
+        _ctx: &crate::AuthContext,
+        _id: FactId,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<(Option<Arc<crate::ProofNode>>, usize)> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned retrieval proof",
+        })
+    }
+    fn branch(&self) -> &crate::BranchName;
+    fn schema(&self) -> SchemaEpoch;
+    fn epoch(&self) -> CommitEpoch;
+    fn rules(&self) -> [u8; 32];
+    fn govern(
+        &self,
+        row: &crate::FactRecord,
+        at: Option<crate::TimestampNs>,
+        budget: crate::ReasoningBudget,
+    ) -> Result<(Vec<crate::ValidInterval>, usize)>;
+    async fn scan(
+        &self,
+        ctx: &crate::AuthContext,
+        query: crate::L1Query,
+        evidence: &dyn QueryEvidence,
+        budget: crate::ReasoningBudget,
+    ) -> Result<ReasonedRows>;
+}
+
 #[async_trait]
 pub trait ReasoningScheduler: Send + Sync {
+    async fn pin_query(
+        &self,
+        _manifest: &crate::SemanticSnapshot,
+        _mode: EntailmentRead,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        Err(crate::Error::Unsupported {
+            operation: "pin query entailment",
+        })
+    }
     /// Read the authorized _sys_conflicts relation at one business instant.
     async fn conflicts(
         &self,

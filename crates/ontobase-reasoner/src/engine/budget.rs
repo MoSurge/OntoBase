@@ -48,6 +48,18 @@ pub(crate) struct Work<'a> {
 }
 
 impl<'a> Work<'a> {
+    pub(crate) fn remaining(&self) -> Budget {
+        Budget {
+            max_candidates: self
+                .budget
+                .max_candidates
+                .saturating_sub(self.stats.candidates),
+            max_bytes: self.budget.max_bytes.saturating_sub(self.stats.bytes),
+            max_derived: self.budget.max_derived.saturating_sub(self.stats.derived),
+            timeout: self.budget.timeout.saturating_sub(self.start.elapsed()),
+            ..*self.budget
+        }
+    }
     pub fn new(budget: &'a Budget) -> Self {
         Self {
             budget,
