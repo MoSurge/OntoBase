@@ -262,6 +262,46 @@ impl LocalStorage {
         })?;
         Ok(states)
     }
+    /// Inspect pre-index field identities without allocating historical text
+    /// or dense vectors. Node-liveness records have no fact identifiers.
+    pub(crate) fn visit_media_identities(
+        &self,
+        state: &SemanticSnapshot,
+        control: &ActionControl,
+        mut visit: impl FnMut(&FactRecord) -> Result<()>,
+    ) -> Result<()> {
+        self.visit_media(&state.branch, CommitEpoch(0), state.commit, |bytes| {
+            control.check()?;
+            let mut input = Cursor(bytes);
+            if input.array::<1>()? != [1] {
+                return Err(corrupt("media journal version"));
+            }
+            let node_bytes = input
+                .read_len()?
+                .checked_mul(9)
+                .ok_or_else(|| corrupt("node count overflow"))?;
+            input.take(node_bytes)?;
+            while !input.0.is_empty() {
+                let field = read_witness(&mut input, state.branch.tenant)?;
+                visit(&field.fact)?;
+                if input.flag()? {
+                    match field.format {
+                        FieldFormat::Text => {
+                            input.frame()?;
+                        }
+                        FieldFormat::Dense { dim, .. } => {
+                            let size = (dim as usize)
+                                .checked_mul(4)
+                                .ok_or_else(|| corrupt("dimension overflow"))?;
+                            input.take(size)?;
+                        }
+                    }
+                }
+            }
+            Ok(())
+        })
+    }
+
     fn visit_media(
         &self,
         branch: &BranchName,

@@ -1,0 +1,26 @@
+cargo test --release -p ontobase-storage-local --lib --test shacl action -- --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 22.15s
+     Running unittests src\lib.rs (target/sprint7-week13-release\release\build\ontobase-storage-local/16bdf2720fb1abbf\out\ontobase_storage_local-16bdf2720fb1abbf.exe)
+
+running 7 tests
+test recovery_tests::action_wal_subprocess ... ok
+test recovery_tests::action_cas_cancel_and_timeout_publish_nothing_and_read_only_preserves_epoch ... ok
+test reasoning_tests::imported_and_legacy_source_gaps_fail_closed_while_certified_compaction_replays ... ok
+test recovery_tests::concurrent_action_replays_share_one_commit_and_parameters_are_scoped ... ok
+test reasoning_tests::journal_and_entailed_history_survive_fork_gaps_shortening_retraction_and_reopen ... ok
+test recovery_tests::action_cannot_rebind_a_retired_stated_id_or_an_inferred_id_after_fork_and_restart ... ok
+test recovery_tests::action_wal_cut_recovers_effect_and_receipt_together ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 1.88s
+
+     Running tests\shacl.rs (target/sprint7-week13-release\release\build\ontobase-storage-local/5fda9151a61a3cef\out\shacl-5fda9151a61a3cef.exe)
+
+running 2 tests
+test rejected_action_publishes_neither_receipt_nor_partial_effects ... ok
+test inverse_paths_join_short_text_aliases_and_revalidate_on_retraction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.06s
+
+exit code: 0

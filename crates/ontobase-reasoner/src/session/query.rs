@@ -399,8 +399,171 @@ fn candidates<K: Ord + Copy, V>(
     Ok(found)
 }
 
+impl Pinned {
+    fn instant(&self, ctx: &AuthContext) -> Result<TimestampNs> {
+        if ctx.snapshot.branch != self.branch || ctx.snapshot.commit != self.epoch() {
+            return Err(Error::PermissionDenied);
+        }
+        ctx.snapshot
+            .valid_at
+            .ok_or_else(|| invalid("valid_at", "a point evidence view requires an instant"))
+    }
+    async fn granted_rows(
+        &self,
+        ctx: &AuthContext,
+        evidence: &dyn QueryEvidence,
+        rows: &[FactRecord],
+        work: &mut Work<'_>,
+    ) -> Result<BTreeSet<Source>> {
+        let mut allowed = BTreeSet::new();
+        for i in evidence.allowed(ctx, rows).await? {
+            let row = rows.get(i as usize).ok_or(Error::PermissionDenied)?;
+            work.visit(1)
+                .and_then(|()| work.allocate(96))
+                .map_err(|e| self.error(e))?;
+            allowed.insert(Source::from(row));
+        }
+        Ok(allowed)
+    }
+    async fn proof_leaves(
+        &self,
+        ctx: &AuthContext,
+        key: Triple,
+        at: TimestampNs,
+        evidence: &dyn QueryEvidence,
+        work: &mut Work<'_>,
+    ) -> Result<BTreeSet<Source>> {
+        let engine = &self.state.engine;
+        let candidates = engine
+            .candidate_leaves(key, at, work)
+            .map_err(|e| self.error(e))?;
+        work.allocate(candidates.len().saturating_mul(size_of::<FactRecord>()))
+            .map_err(|e| self.error(e))?;
+        let rows = candidates
+            .iter()
+            .map(|(slot, _)| {
+                engine
+                    .source_for(slot)
+                    .cloned()
+                    .ok_or_else(|| invalid("retrieval proof", "dangling source"))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        self.granted_rows(ctx, evidence, &rows, work).await
+    }
+}
+
+fn visible_heads(
+    evidence: &dyn QueryEvidence,
+) -> impl Fn(Triple) -> std::result::Result<bool, EngineError> + '_ {
+    move |key| {
+        evidence
+            .visible_endpoints(key)
+            .map_err(|_| EngineError::Invalid("proof head endpoint grant unavailable"))
+    }
+}
+
 #[async_trait]
 impl QueryEntailment for Pinned {
+    async fn alias_facts(
+        &self,
+        ctx: &AuthContext,
+        subject: NodeId,
+        evidence: &dyn QueryEvidence,
+        budget: Budget,
+    ) -> Result<Vec<AliasFact>> {
+        let at = self.instant(ctx)?;
+        let budget = cap(self.maximum, budget);
+        let mut work = Work::new(&budget);
+        let engine = &self.state.engine;
+        let candidates = engine
+            .alias_candidates_in(subject, at.0, &mut work)
+            .map_err(|e| self.error(e))?;
+        let granted = self
+            .granted_rows(ctx, evidence, &candidates, &mut work)
+            .await?;
+        let mut aliases = engine
+            .alias_at(
+                subject,
+                at.0,
+                |row| granted.contains(&Source::from(row)),
+                &mut work,
+            )
+            .map_err(|e| self.error(e))?;
+        for row in &mut aliases {
+            row.fact.valid = ValidInterval::at(at);
+        }
+        work.visit(0).map_err(|e| self.error(e))?;
+        Ok(aliases)
+    }
+    async fn explain(
+        &self,
+        ctx: &AuthContext,
+        goal: Triple,
+        options: ExplainOptions,
+        evidence: &dyn QueryEvidence,
+        budget: Budget,
+    ) -> Result<Option<SnapshotExplanation>> {
+        let at = self.instant(ctx)?;
+        if !evidence.visible_endpoints(goal)? {
+            return Ok(None);
+        }
+        let budget = cap(self.maximum, budget);
+        let mut work = Work::new(&budget);
+        let granted = self
+            .proof_leaves(ctx, goal, at, evidence, &mut work)
+            .await?;
+        let result = self
+            .state
+            .engine
+            .explain_with_work(
+                goal,
+                at,
+                |slot, _| granted.contains(&slot),
+                &options,
+                Some(&visible_heads(evidence)),
+                &mut work,
+            )
+            .map_err(|e| self.error(e))?;
+        if let Some(result) = result {
+            let projected = crate::explain::plugin_result(result);
+            return Ok(Some(SnapshotExplanation {
+                snapshot: ctx.snapshot.clone(),
+                result: projected,
+            }));
+        }
+        Ok(None)
+    }
+    async fn retrieval_proof(
+        &self,
+        ctx: &AuthContext,
+        id: FactId,
+        evidence: &dyn QueryEvidence,
+        budget: Budget,
+    ) -> Result<(Option<Arc<ProofNode>>, usize)> {
+        let at = self.instant(ctx)?;
+        let Some(&key) = self.state.keys.get(&id) else {
+            return Ok((None, 1));
+        };
+        if !evidence.visible_endpoints(key)? {
+            return Ok((None, 1));
+        }
+        let budget = cap(self.maximum, budget);
+        let mut work = Work::new(&budget);
+        let granted = self.proof_leaves(ctx, key, at, evidence, &mut work).await?;
+        let tree = self
+            .state
+            .engine
+            .retrieval_proof(
+                key,
+                at,
+                |slot, _| granted.contains(&slot),
+                &visible_heads(evidence),
+                &mut work,
+            )
+            .map_err(|e| self.error(e))?;
+        work.visit(0).map_err(|e| self.error(e))?;
+        Ok((tree, work.stats.candidates))
+    }
     fn branch(&self) -> &BranchName {
         &self.branch
     }

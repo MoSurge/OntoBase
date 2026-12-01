@@ -15,6 +15,9 @@ pub(crate) struct GraphRelation {
 
 #[async_trait]
 impl QueryEvidence for GraphRelation {
+    fn visible_endpoints(&self, triple: ReasoningTriple) -> Result<bool> {
+        self.visible(triple.subject, triple.object)
+    }
     async fn allowed(&self, ctx: &AuthContext, rows: &[FactRecord]) -> Result<RoaringBitmap> {
         self.graph.allowed_evidence(&self.grants, ctx, rows).await
     }
@@ -41,12 +44,15 @@ fn node(value: EncodedValue) -> Option<NodeId> {
 
 impl GraphRelation {
     pub(crate) fn endpoints_visible(&self, row: &FactRecord) -> Result<bool> {
-        if let Some(target) = node(row.object)
+        self.visible(row.subject, row.object)
+    }
+    fn visible(&self, subject: NodeId, object: EncodedValue) -> Result<bool> {
+        if let Some(target) = node(object)
             && !self.graph.endpoint_visible(&self.grants, target)?
         {
             return Ok(false);
         }
-        self.graph.endpoint_visible(&self.grants, row.subject)
+        self.graph.endpoint_visible(&self.grants, subject)
     }
     pub(crate) async fn open(
         storage: &dyn StorageBackend,

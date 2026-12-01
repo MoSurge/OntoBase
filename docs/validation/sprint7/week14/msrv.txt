@@ -1,0 +1,7 @@
+cargo +1.90.0 build --workspace
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `dev` profile [unoptimized] target(s) in 17.93s
+exit code: 0

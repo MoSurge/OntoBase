@@ -1,0 +1,18 @@
+cargo test --release -p ontobase-runtime --test week14 -- --nocapture --test-threads=1
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `release` profile [optimized] target(s) in 46.38s
+     Running tests\week14.rs (target/sprint7-week13-release\release\build\ontobase-runtime/696090f1851af9ae\out\week14-696090f1851af9ae.exe)
+
+running 1 test
+test same_contract_across_local_and_independent_memory_stacks ... stack=local query_rows=1 ppr_nodes=2 pcst_tokens=440 what_if_removed=1 taint_paths=3 blocked_guest_calls=0 blocked_commit_calls=0 clean_guest_calls=1 durable_actions=1
+stack=memory query_rows=1 ppr_nodes=2 pcst_tokens=440 what_if_removed=1 taint_paths=3 blocked_guest_calls=0 blocked_commit_calls=0 clean_guest_calls=1 durable_actions=1
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+exit code: 0

@@ -57,6 +57,13 @@ pub enum EntailmentRead {
 /// Per-request authorization, including both endpoints' segment ordinal grants.
 #[async_trait]
 pub trait QueryEvidence: Send + Sync {
+    /// Pinned liveness and ordinal grants for a logical proof head, including
+    /// rule constants that did not occur in a Stated leaf.
+    fn visible_endpoints(&self, _triple: crate::ReasoningTriple) -> Result<bool> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned proof endpoint grants",
+        })
+    }
     async fn historical_grants(
         &self,
         _ctx: &crate::AuthContext,
@@ -82,6 +89,42 @@ pub struct ReasonedRows {
 /// retain the physical witness across virtual L1 rewrites.
 #[async_trait]
 pub trait QueryEntailment: Send + Sync {
+    async fn alias_facts(
+        &self,
+        _ctx: &crate::AuthContext,
+        _subject: crate::NodeId,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Vec<crate::AliasFact>> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned alias facts",
+        })
+    }
+    async fn explain(
+        &self,
+        _ctx: &crate::AuthContext,
+        _goal: crate::ReasoningTriple,
+        _options: crate::ExplainOptions,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Option<crate::SnapshotExplanation>> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned graph explanation",
+        })
+    }
+    /// One grounded proof at the pinned instant, after checking each source
+    /// slot (including its endpoint grants). The visit count is executor-only.
+    async fn retrieval_proof(
+        &self,
+        _ctx: &crate::AuthContext,
+        _id: FactId,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<(Option<Arc<crate::ProofNode>>, usize)> {
+        Err(crate::Error::Unsupported {
+            operation: "pinned retrieval proof",
+        })
+    }
     fn branch(&self) -> &crate::BranchName;
     fn schema(&self) -> SchemaEpoch;
     fn epoch(&self) -> CommitEpoch;

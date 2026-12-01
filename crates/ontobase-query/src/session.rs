@@ -14,6 +14,8 @@ use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::sync::Arc;
 
+mod retrieval;
+
 pub struct QueryEngine {
     storage: Arc<dyn StorageBackend>,
     catalog: Arc<dyn CatalogControlPlane>,
@@ -143,6 +145,7 @@ impl QueryEngine {
                 security: self.security.clone(),
                 federation: self.federation.clone(),
                 reader: Arc::new(SessionRead {
+                    storage: self.storage.clone(),
                     graph,
                     view,
                     ctx,
@@ -180,6 +183,42 @@ pub struct QuerySession {
 }
 
 impl QuerySession {
+    /// Point-in-time aliases. Every equality hop and member assertion must
+    /// survive both endpoint grants before the reader can traverse the path.
+    pub async fn alias_facts(&self, subject: NodeId) -> Result<Vec<AliasFact>> {
+        let read = &self.reader;
+        tokio::time::timeout(
+            read.budget.timeout,
+            read.view
+                .alias_facts(&read.ctx, subject, &*read.graph, read.budget),
+        )
+        .await
+        .map_err(|_| Error::Timeout {
+            operation: "pinned alias facts",
+            timeout: read.budget.timeout,
+        })?
+    }
+    pub async fn explain(
+        &self,
+        goal: ReasoningTriple,
+        options: ExplainOptions,
+    ) -> Result<Option<SnapshotExplanation>> {
+        let read = &self.reader;
+        tokio::time::timeout(
+            read.budget.timeout,
+            read.view
+                .explain(&read.ctx, goal, options, &*read.graph, read.budget),
+        )
+        .await
+        .map_err(|_| Error::Timeout {
+            operation: "pinned graph explanation",
+            timeout: read.budget.timeout,
+        })?
+    }
+    pub fn schema_epoch(&self) -> SchemaEpoch {
+        self.manifest.schema
+    }
+
     pub fn context(&self) -> &AuthContext {
         &self.reader.ctx
     }
@@ -248,6 +287,7 @@ impl QuerySession {
 }
 
 struct SessionRead {
+    storage: Arc<dyn StorageBackend>,
     graph: Arc<GraphRelation>,
     view: Arc<dyn QueryEntailment>,
     ctx: AuthContext,

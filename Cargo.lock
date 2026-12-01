@@ -2440,7 +2440,10 @@ dependencies = [
  "futures-util",
  "ontobase-id",
  "ontobase-metamodel",
+ "ontobase-segment",
+ "ontobase-storage-local",
  "ontobase-traits",
+ "tempfile",
  "thiserror",
  "wasmtime",
 ]
@@ -2480,6 +2483,7 @@ dependencies = [
  "ontobase-segment",
  "ontobase-storage-local",
  "ontobase-traits",
+ "serde_json",
  "tempfile",
  "thiserror",
  "tokio",
@@ -2506,8 +2510,10 @@ dependencies = [
 name = "ontobase-runtime"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "futures-executor",
  "futures-util",
+ "ontobase-id",
  "ontobase-kbox",
  "ontobase-metamodel",
  "ontobase-query",

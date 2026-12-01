@@ -1,0 +1,36 @@
+cargo test --release -p ontobase-query --lib --test query_session retrieval:: -- --nocapture --test-threads=1
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Finished `release` profile [optimized] target(s) in 22.30s
+     Running unittests src\lib.rs (target/sprint7-week13-release\release\build\ontobase-query/0393e501b65c8b32\out\ontobase_query-0393e501b65c8b32.exe)
+
+running 4 tests
+test retrieval::tests::large_steiner_tree_obeys_certified_star_bound ... PCST large graph nodes=101 root plus 20 affordable leaves, prize=733333333211 certified upper=733333333211 final_tokens=1571 B=1571
+ok
+test retrieval::tests::large_tree_quality_against_independent_rooted_knapsack ... PCST 49-node planted Steiner branches B=450 tokens=408 prize=305950854675 independent optimum=305950854675 quality=1.000000
+PCST 49-node planted Steiner branches B=850 tokens=780 prize=468005697984 independent optimum=475051638161 quality=0.985168
+PCST 49-node planted Steiner branches B=1300 tokens=1300 prize=660210113955 independent optimum=660210113955 quality=1.000000
+PCST 49-node planted Steiner branches B=2000 tokens=1975 prize=838290598277 independent optimum=838290598277 quality=1.000000
+ok
+test retrieval::tests::personalized_distribution_matches_independent_dense_power_iteration ... PPR dense independent power iteration: damping=0 L1=0.000000000000
+PPR dense independent power iteration: damping=0.5 L1=0.000000000190
+PPR dense independent power iteration: damping=0.85 L1=0.000000000073
+ok
+test retrieval::tests::rooted_token_budget_matches_independent_edge_powerset ... PCST exhaustive edge subsets=256 byte budgets=74 exact mismatches=0
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+     Running tests\query_session.rs (target/sprint7-week13-release\release\build\ontobase-query/dcc1cbeedd6e6f68\out\query_session-dcc1cbeedd6e6f68.exe)
+
+running 1 test
+test retrieval::retrieval_twin_databases_agree_after_csr_l0_validity_and_proof_authorization ... Pinned aliases and EXPLAIN: hidden ordinal blocks a sameAs path, a member row, and a stronger two-premise proof; visible Viterbi/WMC=1/2; all proof times clipped
+Authorized isolated seed: dangling PPR mass=0.333333333, singleton 234 tokens, 5 unwitnessed or ineligible IDs excluded
+Pinned aliases and EXPLAIN: hidden ordinal blocks a sameAs path, a member row, and a stronger two-premise proof; visible Viterbi/WMC=1/2; all proof times clipped
+Authorized isolated seed: dangling PPR mass=0.333333333, singleton 234 tokens, 5 unwitnessed or ineligible IDs excluded
+Twin databases: 4 authorized nodes, 6 logical edges; PPR scores/rank, PCST bytes, visible evidence: 0 differences
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.74s
+
+exit code: 0

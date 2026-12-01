@@ -118,6 +118,69 @@ async fn write(
 }
 
 #[test]
+fn rejected_action_publishes_neither_receipt_nor_partial_effects() {
+    let dir = TestDir::new();
+    block_on(async {
+        let mut model = definition();
+        model.cbox.shapes.push(NodeShape {
+            id: "one-owner".into(),
+            target_nodes: vec![raw(entity(1))],
+            properties: vec![PropertyShape {
+                path: vec![PathStep::Forward(OWNER)],
+                max_count: Some(1),
+                ..Default::default()
+            }],
+            ..Default::default()
+        });
+        let db = LocalStorage::open(&dir.path, []).unwrap();
+        let branch = activate(&db, &model).await;
+        let head = db.read_manifest(&branch, None).await.unwrap().commit;
+        let key = ActionReceiptKey {
+            branch: branch.clone(),
+            principal: "operator".into(),
+            namespace: "shape-tests".into(),
+            action: "set-owner".into(),
+            key: "42".into(),
+        };
+        let mut req = ActionCommit {
+            key: key.clone(),
+            request_hash: [1; 32],
+            expected_head: head,
+            writes: WriteBatch {
+                changes: [2, 3]
+                    .map(|n| change(1, OWNER, reference(n), 0, None, ChangeKind::Insert))
+                    .into(),
+                ..Default::default()
+            },
+            output: Bytes::from_static(b"ok"),
+            control: ActionControl::new(std::time::Duration::from_secs(10)),
+        };
+        assert!(matches!(
+            db.commit_action(req.clone()).await,
+            Err(Error::ConstraintViolations { .. })
+        ));
+        assert_eq!(db.read_manifest(&branch, None).await.unwrap().commit, head);
+        assert!(
+            db.lookup_action_receipt(&key, req.request_hash)
+                .await
+                .unwrap()
+                .is_none()
+        );
+        // Either single edge satisfies maxCount; success here also proves both
+        // rejected edges were absent and the rejected key remained reusable.
+        req.writes.changes.remove(0);
+        req.request_hash = [2; 32];
+        let saved = db.commit_action(req.clone()).await.unwrap();
+        assert_eq!(
+            db.lookup_action_receipt(&key, req.request_hash)
+                .await
+                .unwrap(),
+            Some(saved)
+        );
+    });
+}
+
+#[test]
 fn validation_reopens_schema_and_checks_connected_candidate_changes_atomically() {
     let dir = TestDir::new();
     block_on(async {

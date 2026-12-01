@@ -288,8 +288,16 @@ impl Engine {
         budget: &Budget,
     ) -> Result<Vec<FactRecord>, EngineError> {
         let mut work = Work::new(budget);
+        self.alias_candidates_in(subject, at, &mut work)
+    }
+    pub(crate) fn alias_candidates_in(
+        &self,
+        subject: NodeId,
+        at: i64,
+        work: &mut Work<'_>,
+    ) -> Result<Vec<FactRecord>, EngineError> {
         let mut result = BTreeMap::new();
-        self.add_alias_candidates(subject, at, &mut work, &mut result)?;
+        self.add_alias_candidates(subject, at, work, &mut result)?;
         Ok(result.into_values().collect())
     }
 
@@ -351,7 +359,7 @@ impl Engine {
         self.alias_at(subject, at, allowed, &mut work)
     }
 
-    fn alias_at(
+    pub(crate) fn alias_at(
         &self,
         subject: NodeId,
         at: i64,

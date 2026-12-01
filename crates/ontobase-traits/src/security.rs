@@ -188,6 +188,20 @@ pub enum ActionOutcome {
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    /// Check invocation rights on the pinned action (both slices empty before
+    /// execution). For candidates, authorize every full effective interval,
+    /// including replacement/retraction of prior protected rows. Read access
+    /// alone never authorizes a state change.
+    async fn authorize_action_effects(
+        &self,
+        _ctx: &AuthContext,
+        _action: &ActionSpec,
+        _previous: &[crate::FactRecord],
+        _proposed: &[crate::FactChange],
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
+
     /// A history request (valid_at=None) requires an explicit grant for each
     /// returned interval. Empty input also probes support without reading data.
     async fn historical_grants(

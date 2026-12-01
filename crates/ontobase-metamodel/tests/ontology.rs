@@ -98,6 +98,7 @@ fn invoice() -> OntologyDefinition {
         name: "inspect".into(),
         input_class: child,
         preconditions: vec!["doc".into()],
+        module_digest: None,
         risk: Risk::ReadOnly,
     });
     d

@@ -1,6 +1,9 @@
 //! Composition root for an OntoBase instance. Applications supply all six plugins.
 #![forbid(unsafe_code)]
 
+mod action_context;
+pub use action_context::ActionContext;
+
 use std::sync::Arc;
 
 use ontobase_segment::{

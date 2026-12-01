@@ -1,6 +1,7 @@
 //! Fjall-backed bitemporal storage for the open-source runtime.
 #![deny(unsafe_code)]
 
+mod action;
 mod catalog;
 pub mod compaction;
 mod dictionary;
@@ -103,6 +104,8 @@ pub struct LocalStorage {
     history: Keyspace,
     journal: Keyspace,
     media_journal: Keyspace,
+    action_receipts: Keyspace,
+    action_ids: Keyspace,
     inference: Keyspace,
     options: LocalStorageOptions,
     schemas: Keyspace,
@@ -223,6 +226,8 @@ impl LocalStorage {
                 partition("segments")?,
             )?,
             models: partition("ontology-models")?,
+            action_receipts: partition("action-receipts")?,
+            action_ids: partition("action-fact-identities")?,
             compiled: Default::default(),
             db,
             indexes,
@@ -318,6 +323,7 @@ impl LocalStorage {
             };
             let mut batch = self.batch();
             self.stage_manifest(&mut batch, &scope, &state)?;
+            batch.insert(&self.action_ids, scope.as_slice(), [1].as_slice());
             batch.insert(
                 &self.inference,
                 [scope.as_slice(), b"S"].concat(),

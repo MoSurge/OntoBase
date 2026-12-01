@@ -76,7 +76,7 @@ struct Counters {
 pub struct JoinContext(Arc<Counters>);
 
 impl JoinContext {
-    pub(super) fn new(
+    pub(crate) fn new(
         options: JoinOptions,
         pool: &Arc<dyn MemoryPool>,
     ) -> datafusion_common::Result<Self> {

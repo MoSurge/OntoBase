@@ -282,6 +282,29 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Read an exact-parameter replay, or return IdempotencyConflict if the key
+    /// is bound to a different digest. Older backends fail closed for actions.
+    async fn lookup_action_receipt(
+        &self,
+        _key: &crate::ActionReceiptKey,
+        _request_hash: [u8; 32],
+    ) -> Result<Option<crate::ActionReceipt>> {
+        Err(Error::Unsupported {
+            operation: "action receipts",
+        })
+    }
+
+    /// Replay takes precedence over head CAS. A fresh commit validates SHACL
+    /// and publishes all effects and its receipt in one durable transaction.
+    /// Reject guest-selected IDs that name another Stated triple or an Inferred
+    /// identity anywhere in this branch's history, including retracted rows.
+    /// Receipt-only actions retain the current source epoch.
+    async fn commit_action(&self, _action: crate::ActionCommit) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic action commit",
+        })
+    }
+
     /// Verify that this snapshot's Stated scans include every asserted fact,
     /// including any segment-only imports. Required for complete L1 rewrites.
     async fn check_stated_snapshot(&self, _view: &SnapshotView) -> Result<()> {

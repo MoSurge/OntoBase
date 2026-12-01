@@ -11,3 +11,5 @@ pub mod federation;
 pub mod join;
 
 pub mod planner;
+
+pub mod retrieval;

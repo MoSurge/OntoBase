@@ -38,6 +38,8 @@ const DERIVED: u32 = 4;
 
 #[path = "query_session/history.rs"]
 mod history;
+#[path = "query_session/retrieval.rs"]
+mod retrieval;
 
 fn node(n: u64) -> NodeId {
     NodeId::Entity(EntityId::new(TENANT.0, n).unwrap())

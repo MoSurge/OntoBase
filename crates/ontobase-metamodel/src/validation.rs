@@ -82,10 +82,7 @@ impl Row {
 
 struct Graph<'a> {
     storage: &'a dyn StorageBackend,
-    reader: Option<(
-        &'a ontobase_traits::AuthContext,
-        &'a dyn ontobase_traits::SecurityEvaluator,
-    )>,
+    reader: Option<(&'a ontobase_traits::AuthContext, Visibility<'a>)>,
     view: SnapshotView,
     edits: BTreeMap<Scan, Vec<&'a FactChange>>,
     lists: BTreeMap<Scan, Vec<Row>>,
@@ -96,6 +93,18 @@ struct Graph<'a> {
     times: BTreeSet<TimestampNs>,
     all_times: bool,
     remaining: usize,
+    /// Set only when evaluating action preconditions. Bound the scope of the
+    /// evidence and propagate taint for the authorized inputs consulted.
+    precondition_roles: Option<BTreeSet<u32>>,
+    trust: ontobase_traits::TrustTier,
+}
+
+#[derive(Clone, Copy)]
+enum Visibility<'a> {
+    Policy(&'a dyn ontobase_traits::SecurityEvaluator),
+    Evidence(&'a dyn ontobase_traits::QueryEvidence),
+    /// Trusted integrity pass. Its evidence and diagnostics never leave the host.
+    CompleteStated,
 }
 
 fn node(term: EncodedValue) -> Option<NodeId> {
@@ -159,16 +168,32 @@ impl<'a> Graph<'a> {
             while let Some(row) = poll_fn(|cx| stream.as_mut().poll_next(cx)).await {
                 work(&mut self.remaining, 1)?;
                 let fact = row?.fact;
+                if self
+                    .precondition_roles
+                    .as_ref()
+                    .is_some_and(|roles| !roles.contains(&fact.predicate.get()))
+                {
+                    continue;
+                }
                 if let Some((ctx, security)) = self.reader {
                     if fact.handle.tenant != ctx.snapshot.branch.tenant {
                         return Err(Error::PermissionDenied.into());
                     }
-                    let allowed = security
-                        .filter_facts(ctx, std::slice::from_ref(&fact.handle))
-                        .await?;
-                    if !allowed.contains(0) {
+                    let allowed = match security {
+                        Visibility::Policy(policy) => policy
+                            .filter_facts(ctx, std::slice::from_ref(&fact.handle))
+                            .await?
+                            .contains(0),
+                        Visibility::Evidence(evidence) => evidence
+                            .allowed(ctx, std::slice::from_ref(&fact))
+                            .await?
+                            .contains(0),
+                        Visibility::CompleteStated => true,
+                    };
+                    if !allowed {
                         continue;
                     }
+                    self.trust = self.trust.combine(fact.handle.trust);
                 }
                 let other = match scan {
                     Scan::Out(_) => fact.object,
@@ -605,6 +630,17 @@ async fn check_focus(
     {
         return Ok(());
     }
+    check_constraints(graph, model, shape, n, time, report).await
+}
+
+async fn check_constraints(
+    graph: &mut Graph<'_>,
+    model: &CompiledOntology,
+    shape: &NodeShape,
+    n: NodeId,
+    time: TimestampNs,
+    report: &mut BTreeSet<Violation>,
+) -> Result<()> {
     if shape.closed {
         work(
             &mut graph.remaining,
@@ -635,6 +671,107 @@ async fn check_focus(
         check_property(graph, model, n, shape, prop, time, report).await?;
     }
     Ok(())
+}
+
+/// Check the input class and all explicitly declared precondition shapes on
+/// this particular focus, even when its ID is outside a shape's discovery
+/// targets. Only point-authorized Stated evidence can justify a precondition.
+/// The complete Stated graph can veto a shape whose maxCount, closed set, or
+/// other universal constraint fails because a value was invisible to the caller.
+pub async fn check_action_preconditions(
+    model: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    ctx: &ontobase_traits::AuthContext,
+    evidence: &dyn ontobase_traits::QueryEvidence,
+    action: &crate::ActionContract,
+    focus: NodeId,
+    budget: ValidationBudget,
+) -> Result<ontobase_traits::TrustTier> {
+    let time = ctx.snapshot.valid_at.ok_or_else(|| Error::InvalidInput {
+        field: "action valid_at",
+        reason: "requires a business instant".into(),
+    })?;
+    let mut roles = BTreeSet::from([model.definition().abox.type_predicate]);
+    let mut shapes = Vec::new();
+    let mut remaining = budget.max_work;
+    let mut closed = false;
+    for id in &action.preconditions {
+        let source = &model.definition().cbox.shapes;
+        work(&mut remaining, source.len())?;
+        let shape = source
+            .iter()
+            .find(|s| s.id == *id)
+            .ok_or_else(|| ValidationError::InvalidShape("unknown precondition".into()))?;
+        closed |= shape.closed;
+        for prop in &shape.properties {
+            if prop.path.len() > budget.max_path_steps {
+                return Err(ValidationError::BudgetExceeded);
+            }
+            work(&mut remaining, prop.path.len())?;
+            roles.extend(prop.path.iter().copied().map(PathStep::predicate));
+        }
+        shapes.push(shape);
+    }
+    let mut graph = Graph {
+        storage,
+        reader: Some((ctx, Visibility::Evidence(evidence))),
+        view: ctx.snapshot.clone(),
+        edits: BTreeMap::new(),
+        lists: BTreeMap::new(),
+        inline_by_id: BTreeMap::new(),
+        id_by_inline: BTreeMap::new(),
+        times: BTreeSet::new(),
+        all_times: false,
+        remaining,
+        precondition_roles: (!closed).then_some(roles),
+        trust: ontobase_traits::TrustTier::SystemVerified,
+    };
+    if !graph
+        .is_instance(
+            model,
+            EncodedValue::node(focus),
+            &[action.input_class],
+            time,
+        )
+        .await?
+    {
+        return Err(Error::PermissionDenied.into());
+    }
+    let mut report = BTreeSet::new();
+    for shape in &shapes {
+        check_constraints(&mut graph, model, shape, focus, time, &mut report).await?;
+    }
+    if !report.is_empty() {
+        return Err(Error::ConstraintViolations {
+            violations: report.into_iter().collect(),
+        }
+        .into());
+    }
+    let trust = graph.trust;
+    if !shapes.is_empty() {
+        storage
+            .check_stated_snapshot_readonly(&ctx.snapshot)
+            .await?;
+        graph.reader = Some((ctx, Visibility::CompleteStated));
+        // Reusing authorized adjacency lists would hide precisely the values
+        // this pass must check. Keep the remaining budget and dictionary cache.
+        graph.lists.clear();
+        for shape in shapes {
+            match check_constraints(&mut graph, model, shape, focus, time, &mut report).await {
+                Ok(()) if report.is_empty() => {}
+                Err(ValidationError::BudgetExceeded) => {
+                    return Err(ValidationError::BudgetExceeded);
+                }
+                Err(ValidationError::Storage(
+                    error @ (Error::Timeout { .. } | Error::Cancelled { .. }),
+                )) => return Err(error.into()),
+                // Full-graph diagnostics can mention private focus nodes,
+                // property paths, dictionary references or fact existence.
+                _ => return Err(Error::PermissionDenied.into()),
+            }
+        }
+    }
+    Ok(trust)
 }
 
 /// Evaluate the affected SHACL targets in the candidate graph. A point view
@@ -706,7 +843,7 @@ async fn validate(
     }
     let mut graph = Graph {
         storage,
-        reader,
+        reader: reader.map(|(ctx, policy)| (ctx, Visibility::Policy(policy))),
         view: view.clone(),
         edits: BTreeMap::new(),
         lists: BTreeMap::new(),
@@ -714,6 +851,8 @@ async fn validate(
         id_by_inline: BTreeMap::new(),
         times: view.valid_at.into_iter().collect(),
         all_times: view.valid_at.is_none(),
+        precondition_roles: None,
+        trust: ontobase_traits::TrustTier::SystemVerified,
         remaining,
     };
     let mut subjects = BTreeSet::new();

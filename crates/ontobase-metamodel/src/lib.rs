@@ -132,6 +132,15 @@ pub enum Risk {
     AutoCommit,
     HitlApprovalRequired,
 }
+impl From<&Risk> for ontobase_traits::ActionRisk {
+    fn from(risk: &Risk) -> Self {
+        match risk {
+            Risk::ReadOnly => Self::ReadOnly,
+            Risk::AutoCommit => Self::AutoCommit,
+            Risk::HitlApprovalRequired => Self::HitlApprovalRequired,
+        }
+    }
+}
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ActionContract {
@@ -139,6 +148,10 @@ pub struct ActionContract {
     pub input_class: u64,
     pub preconditions: Vec<String>,
     pub risk: Risk,
+    /// BLAKE3-256 of the deterministic guest module bound to this schema epoch.
+    /// Older schemas can still be read, but unbound actions cannot execute.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub module_digest: Option<[u8; 32]>,
 }
 
 /// Versioned catalog document. Assertions themselves live in the branch's

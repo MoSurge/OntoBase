@@ -20,8 +20,8 @@ use datafusion_physical_plan::{
 use futures_util::stream;
 use ontobase_traits::{EncodedValue, FactRecord, NodeId, PredId, async_trait};
 
-pub(crate) use budget::JoinContext;
 pub use budget::{JoinBudgetExceeded, JoinOptions};
+pub(crate) use budget::{JoinContext, JoinReservation};
 
 pub(crate) type RowStream =
     Pin<Box<dyn futures_core::Stream<Item = ontobase_traits::Result<FactRecord>> + Send>>;

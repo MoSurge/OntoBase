@@ -1,6 +1,7 @@
 //! Backend-neutral contracts shared by the OntoBase engine and its plugins.
 #![forbid(unsafe_code)]
 
+mod action;
 mod alias;
 mod catalog;
 mod explain;
@@ -11,6 +12,7 @@ mod security;
 mod semantics;
 mod storage;
 
+pub use action::*;
 pub use alias::*;
 pub use async_trait::async_trait;
 pub use bytes::Bytes;
@@ -79,6 +81,10 @@ pub enum Error {
     },
     #[error("permission denied")]
     PermissionDenied,
+    #[error("idempotency key is bound to different action parameters")]
+    IdempotencyConflict,
+    #[error("{operation} was cancelled")]
+    Cancelled { operation: &'static str },
     #[error("{operation} exceeded its timeout of {timeout:?}")]
     Timeout {
         operation: &'static str,
