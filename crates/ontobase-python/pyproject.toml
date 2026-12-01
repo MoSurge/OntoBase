@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+
+[project]
+name = "ontobase"
+version = "0.1.0"
+description = "Embedded OntoBase ontology database"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[tool.maturin]
+features = ["python"]
+module-name = "ontobase._native"
+python-source = "python"

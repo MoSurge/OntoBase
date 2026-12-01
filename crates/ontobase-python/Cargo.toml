@@ -1,0 +1,21 @@
+[package]
+name = "ontobase-python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3", "dep:ontobase-cli-sdk", "dep:ontobase-traits", "dep:serde_json", "dep:tokio"]
+
+[dependencies]
+pyo3 = { version = "=0.30.1", default-features = false, features = ["abi3-py310", "macros"], optional = true }
+ontobase-cli-sdk = { version = "0.1.0", path = "../ontobase-cli-sdk", optional = true }
+ontobase-traits = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt-multi-thread", "sync", "time"], optional = true }
