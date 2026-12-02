@@ -2,7 +2,7 @@
 
 准备一份本仓库源码、CPython 3.11–3.15（常规 GIL 构建，带 pip 22.3 或以上），以及与 [v0.1 制品清单](../release/v0.1/manifest.json) 匹配的 CLI 和 wheel。支持 Windows x64 与 Linux x86_64（glibc 2.28 或以上）。本示例使用三个档案节点、一个带权限的目标和一段外部审阅笔记。
 
-将所在平台的两个候选文件按清单中的原名放入同一目录，在仓库根目录运行：
+将所在平台的两个发布文件按清单中的原名放入同一目录，在仓库根目录运行：
 
 ```shell
 python quickstart/verify.py --artifacts ./dist/v0.1 --output quickstart-result.json
@@ -10,7 +10,7 @@ python quickstart/verify.py --artifacts ./dist/v0.1 --output quickstart-result.j
 
 `--artifacts` 也接受包含同名文件的 HTTPS 镜像根地址。验证器从取得制品开始计时，逐件核对长度和 SHA-256，在临时目录创建空虚拟环境并安装 wheel 与 CLI。运行只需上述两个制品，无需 Rust 编译器、模型权重或云账号。成功退出时输出分步耗时、制品摘要、已安装许可证的摘要和断言结果。
 
-终审完成、发布资产上传后，可直接从同版本源码检出运行：
+从 GitHub Releases 下载并运行（需检出对应 `v0.1.0` 源码）：
 
 ```shell
 python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/download/v0.1.0
