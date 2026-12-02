@@ -1,0 +1,9 @@
+cargo clippy --locked -p ontobase-python --features python --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Checking ontobase-python v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Finished `dev` profile [unoptimized] target(s) in 12.01s
+exit code: 0

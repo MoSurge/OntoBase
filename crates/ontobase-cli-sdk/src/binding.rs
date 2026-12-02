@@ -1,0 +1,388 @@
+//! Operations exposed by the trusted embedded-language binding. Tool calls use the MCP service.
+use crate::{
+    Embedded, InputChange, QueryFailure, invalid,
+    language::Dialect,
+    mcp::{CallCancel, Caller, DecisionService},
+    wire,
+};
+use ontobase_metamodel::Datatype;
+use ontobase_traits::*;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    collections::BTreeMap,
+    future::Future,
+    path::Path,
+    sync::{Arc, RwLock},
+    time::Duration,
+};
+
+pub struct Binding {
+    db: Embedded,
+    tools: RwLock<Arc<DecisionService>>,
+    principal: String,
+    namespace: String,
+}
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Request {
+    DefineSchema {
+        model: Value,
+        expected_schema: u64,
+    },
+    Write {
+        changes: Vec<InputChange>,
+        expected_head: Option<u64>,
+    },
+    Wait {
+        commit: u64,
+        timeout_ms: u64,
+    },
+    Snapshot {
+        commit: Option<u64>,
+        valid_at: Option<i64>,
+    },
+    Query {
+        commit: u64,
+        valid_at: Option<i64>,
+        dialect: String,
+        text: String,
+        params: BTreeMap<String, Value>,
+    },
+    Explain {
+        commit: u64,
+        valid_at: i64,
+        subject: String,
+        predicate: String,
+        object: Value,
+        top_k: usize,
+    },
+    Decision {
+        commit: u64,
+        valid_at: i64,
+    },
+    Tool {
+        name: String,
+        arguments: Value,
+    },
+    CloseDecision {
+        context_id: String,
+    },
+}
+impl Request {
+    pub fn may_commit(&self) -> bool {
+        matches!(self, Self::DefineSchema { .. } | Self::Write { .. })
+            || matches!(self,Self::Tool{name,..} if name=="onto_invoke_action")
+    }
+}
+pub fn diagnostic(error: &Error) -> Value {
+    let code = match error {
+        Error::ConstraintViolations { violations } => {
+            return json!({"code":"SHACLViolation","message":"write violates shapes","violations":violations.iter().map(|v|json!({"focus_node":wire::node_hex(v.focus_node),"shape_id":v.shape_id,"constraint":v.constraint,"path":v.path,"message":v.message})).collect::<Vec<_>>()});
+        }
+        Error::Conflict { expected, actual } => {
+            return json!({"code":"Conflict","message":"source commit changed","expected":expected.0.to_string(),"actual":actual.0.to_string()});
+        }
+        Error::SourceCommitted { epoch, source } => {
+            return json!({"code":"SourceCommitted","message":"source committed; entailment pending","commit":epoch.0.to_string(),"cause":diagnostic(source)});
+        }
+        Error::ReasoningBudget {
+            resource,
+            used,
+            limit,
+            ..
+        } => {
+            return json!({"code":"BudgetExceeded","message":"reasoning budget exhausted","resource":resource,"used":used,"limit":limit});
+        }
+        Error::PermissionDenied => "PermissionDenied",
+        Error::IdempotencyConflict => "IdempotencyConflict",
+        Error::Timeout { .. } => "Timeout",
+        Error::Cancelled { .. } => "Cancelled",
+        Error::InvalidInput { .. } => "InvalidInput",
+        Error::Unsupported { .. } => "Unsupported",
+        Error::NotEntailed { .. } => "NotEntailed",
+        Error::NotFound { .. } => "NotFound",
+        _ => "BackendError",
+    };
+    json!({"code":code,"message":error.to_string()})
+}
+pub fn failure(e: QueryFailure) -> Value {
+    match e {
+        QueryFailure::Engine(e) => diagnostic(&e),
+        QueryFailure::Language(e) => json!(e),
+    }
+}
+fn scores(s: &ExactScores) -> Value {
+    let exact = |n: &ExactDyadic| json!({"numerator_le":n.numerator_le.iter().map(ToString::to_string).collect::<Vec<_>>(),"fractional_bits":n.fractional_bits});
+    json!({"viterbi":exact(&s.viterbi),"godel":exact(&s.godel),"tropical":exact(&s.tropical)})
+}
+fn proof_tree(p: &ProofNode) -> Value {
+    let children=p.premises.iter().map(|child|match child{
+        Evidence::Inferred(node)=>proof_tree(node),
+        Evidence::Stated(f)=>json!({"fact_id":wire::node_hex(NodeId::Fact(f.handle.id)),"kind":"Stated","trust":format!("{:?}",f.handle.trust)}),
+    }).collect::<Vec<_>>();
+    json!({"rule":p.rule,"subject":wire::node_hex(p.conclusion.subject),"predicate":format!("{:08x}",p.conclusion.predicate.get()),
+        "valid_start_ns":p.valid.start().0.to_string(),"valid_end_ns":p.valid.end().map(|t|t.0.to_string()),"premises":children})
+}
+impl Binding {
+    pub async fn open(
+        path: &Path,
+        tenant: u16,
+        branch: &str,
+        principal: String,
+        namespace: String,
+    ) -> Result<Self> {
+        let db = Embedded::open(path, TenantId(tenant), branch).await?;
+        let tools = RwLock::new(Arc::new(DecisionService::new(db.host())));
+        Ok(Self {
+            db,
+            tools,
+            principal,
+            namespace,
+        })
+    }
+    pub fn caller(&self, trusted: bool) -> Result<Caller> {
+        let tenant = self.db.branch().tenant;
+        Ok(if trusted {
+            self.require_operator()?;
+            // This entry point is restricted to trusted in-process applications; the
+            // network transport never lets a model attest its own provenance.
+            let mut event = [0; 32];
+            getrandom::fill(&mut event).map_err(|_| invalid("event", "OS random unavailable"))?;
+            Caller::from_host_event(
+                tenant,
+                self.principal.as_str(),
+                self.namespace.as_str(),
+                Default::default(),
+                event,
+                TrustTier::UserDirect,
+            )
+        } else {
+            Caller::external(
+                tenant,
+                self.principal.as_str(),
+                self.namespace.as_str(),
+                Default::default(),
+            )
+        })
+    }
+    fn require_operator(&self) -> Result<()> {
+        if self.principal == "operator" {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    pub fn install(&self, bytes: &[u8]) -> Result<String> {
+        self.require_operator()?;
+        Ok(blake3::Hash::from_bytes(self.db.install_module(bytes)?)
+            .to_hex()
+            .to_string())
+    }
+    fn service(&self) -> Arc<DecisionService> {
+        self.tools.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+    async fn ctx(&self, c: Option<u64>, t: Option<i64>) -> Result<AuthContext> {
+        self.db
+            .context(
+                &self.principal,
+                &self.namespace,
+                c.map(CommitEpoch),
+                t.map(TimestampNs),
+            )
+            .await
+    }
+    pub async fn execute(
+        &self,
+        caller: &Caller,
+        request: Request,
+        cancel: &CallCancel,
+    ) -> std::result::Result<Value, Value> {
+        if cancel.is_cancelled() {
+            return Err(diagnostic(&Error::Cancelled {
+                operation: "embedded request",
+            }));
+        }
+        if matches!(
+            &request,
+            Request::DefineSchema { .. } | Request::Write { .. }
+        ) {
+            self.require_operator().map_err(|e| diagnostic(&e))?;
+        }
+        let writes = request.may_commit();
+        let execute = async {
+            self.dispatch(caller, request, cancel)
+                .await
+                .map_err(failure)
+        };
+        if writes {
+            execute.await
+        } else {
+            cancel_read(execute, cancel).await
+        }
+    }
+    async fn dispatch(
+        &self,
+        caller: &Caller,
+        request: Request,
+        cancel: &CallCancel,
+    ) -> std::result::Result<Value, QueryFailure> {
+        let output = match request {
+            Request::DefineSchema {
+                model,
+                expected_schema,
+            } => {
+                let host = self.db.host();
+                // Parse the catalog with serde_json's object-key deserializer.
+                // Serde's internally tagged enum buffer loses integer map keys.
+                let model =
+                    serde_json::from_value(model).map_err(|e| invalid("schema", e.to_string()))?;
+                let e = self
+                    .db
+                    .define_schema_controlled(&model, SchemaEpoch(expected_schema), cancel)
+                    .await?;
+                let new = self.db.host();
+                if !Arc::ptr_eq(&host, &new) {
+                    *self.tools.write().unwrap_or_else(|e| e.into_inner()) =
+                        Arc::new(DecisionService::new(new));
+                }
+                json!(e.0)
+            }
+            Request::Write {
+                changes,
+                expected_head,
+            } => json!(
+                self.db
+                    .write_inputs(
+                        changes,
+                        &self.namespace,
+                        expected_head.map(CommitEpoch),
+                        cancel
+                    )
+                    .await?
+                    .0
+            ),
+            Request::Wait { commit, timeout_ms } => json!(
+                self.db
+                    .wait(
+                        CommitEpoch(commit),
+                        Duration::from_millis(timeout_ms.min(300_000))
+                    )
+                    .await?
+                    .0
+            ),
+            Request::Snapshot { commit, valid_at } => {
+                json!(self.ctx(commit, valid_at).await?.snapshot.commit.0)
+            }
+            Request::Query {
+                commit,
+                valid_at,
+                dialect,
+                text,
+                params,
+            } => {
+                let rows = self
+                    .db
+                    .query(
+                        self.ctx(Some(commit), valid_at).await?,
+                        Dialect::parse(&dialect)?,
+                        &text,
+                        &params,
+                    )
+                    .await?;
+                json!(rows)
+            }
+            Request::Explain {
+                commit,
+                valid_at,
+                subject,
+                predicate,
+                object,
+                top_k,
+            } => {
+                if !(1..=128).contains(&top_k) {
+                    return Err(invalid("top_k", "expected 1..128").into());
+                }
+                let model = self.db.model_at(Some(CommitEpoch(commit))).await?;
+                let p = wire::pred(&predicate)?;
+                let datatype = model
+                    .tbox
+                    .predicates
+                    .get(&p.get())
+                    .map(|p| p.datatype)
+                    .or_else(|| (p.get() == model.abox.type_predicate).then_some(Datatype::Node))
+                    .ok_or_else(|| invalid("predicate", "unknown"))?;
+                let host = self.db.host();
+                let subject = wire::node(&subject)?;
+                let sess = self
+                    .db
+                    .session(self.ctx(Some(commit), Some(valid_at)).await?)
+                    .await?;
+                let Some(object) =
+                    wire::lookup_value(&object, &datatype, host.storage(), self.db.branch())
+                        .await?
+                else {
+                    return Ok(Value::Null);
+                };
+                let triple = ReasoningTriple {
+                    subject,
+                    predicate: p,
+                    object,
+                };
+                match sess
+                    .explain(
+                        triple,
+                        ExplainOptions {
+                            top_k,
+                            ..Default::default()
+                        },
+                    )
+                    .await?
+                {
+                    None => Value::Null,
+                    Some(ex) => {
+                        json!({"commit":ex.snapshot.commit.0,"complete":ex.result.complete,"scores":scores(&ex.result.scores),
+                                "proofs":ex.result.proofs.iter().map(|p|json!({"tree":proof_tree(&p.tree),"scores":scores(&p.scores),"trust":format!("{:?}",p.trust)})).collect::<Vec<_>>()})
+                    }
+                }
+            }
+            Request::Decision { commit, valid_at } => json!(
+                self.service()
+                    .start(
+                        caller,
+                        &self.db.branch().name,
+                        Some(CommitEpoch(commit)),
+                        TimestampNs(valid_at),
+                        cancel
+                    )
+                    .await?
+            ),
+            Request::Tool { name, arguments } => {
+                self.service()
+                    .call(caller, &name, arguments, cancel)
+                    .await?
+            }
+            Request::CloseDecision { context_id } => {
+                self.service().close(caller, &context_id).await;
+                Value::Null
+            }
+        };
+        Ok(output)
+    }
+}
+async fn cancel_read<F: Future<Output = std::result::Result<Value, Value>>>(
+    f: F,
+    cancel: &CallCancel,
+) -> std::result::Result<Value, Value> {
+    let mut f = std::pin::pin!(f);
+    loop {
+        if cancel.is_cancelled() {
+            return Err(diagnostic(&Error::Cancelled {
+                operation: "embedded read",
+            }));
+        }
+        if let Ok(r) = tokio::time::timeout(Duration::from_millis(10), &mut f).await {
+            return r;
+        }
+    }
+}

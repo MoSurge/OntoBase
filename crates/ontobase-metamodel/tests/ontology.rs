@@ -91,6 +91,7 @@ fn invoice() -> OntologyDefinition {
     d.anchors.push(MultimodalAnchor {
         owner_class: child,
         predicate: 1,
+        physical_model_id: None,
         model: "invoice-text".into(),
         kind: AnchorKind::FullText,
     });
@@ -98,6 +99,7 @@ fn invoice() -> OntologyDefinition {
         name: "inspect".into(),
         input_class: child,
         preconditions: vec!["doc".into()],
+        wire: None,
         module_digest: None,
         risk: Risk::ReadOnly,
     });

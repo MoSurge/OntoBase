@@ -1,0 +1,40 @@
+[package]
+name = "ontobase-cli-sdk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { version = "=4.6.10", default-features = false, features = ["std", "help", "usage", "derive"] }
+serde.workspace = true
+serde_json.workspace = true
+bytes.workspace = true
+http = "=1.5.0"
+http-body-util = "=0.1.5"
+hyper = { version = "=1.13.0", default-features = false, features = ["server", "http1"] }
+hyper-util = { version = "=0.1.21", default-features = false, features = ["tokio"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt-multi-thread", "net", "io-std", "io-util", "sync", "time"] }
+
+
+ontobase-id.workspace = true
+ontobase-traits.workspace = true
+ontobase-metamodel.workspace = true
+ontobase-segment.workspace = true
+ontobase-runtime = { version = "0.1.0", path = "../ontobase-runtime" }
+ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }
+ontobase-query = { version = "0.1.0", path = "../ontobase-query" }
+ontobase-reasoner = { version = "0.1.0", path = "../ontobase-reasoner" }
+ontobase-kbox = { version = "0.1.0", path = "../ontobase-kbox" }
+arrow = { version = "=58.4.2", default-features = false }
+futures-util.workspace = true
+thiserror.workspace = true
+blake3.workspace = true
+base64 = "=0.22.1"
+getrandom = "=0.4.3"
+
+[dev-dependencies]
+tempfile.workspace = true
+[[bin]]
+name = "ontobase"
+path = "src/main.rs"

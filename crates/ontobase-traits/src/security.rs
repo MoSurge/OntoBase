@@ -239,6 +239,20 @@ pub trait SecurityEvaluator: Send + Sync {
 pub trait ActionRuntime: Send + Sync {
     /// Execute an action released by the engine's security gate.
     async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome>;
+
+    /// Hosts exposing request cancellation must hand the same signal to their
+    /// atomic commit implementation. Legacy plugins can opt into this contract.
+    async fn invoke_controlled(
+        &self,
+        _req: ActionInvocation,
+        _ctx: &AuthContext,
+        control: crate::ActionControl,
+    ) -> Result<ActionOutcome> {
+        control.check()?;
+        Err(crate::Error::Unsupported {
+            operation: "cancellable action",
+        })
+    }
 }
 
 #[cfg(test)]

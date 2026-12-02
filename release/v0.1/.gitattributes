@@ -1,0 +1,5 @@
+# The two notice files preserve upstream whitespace.
+RUST-STDLIB-NOTICES.html -text whitespace=-blank-at-eol
+THIRD-PARTY-NOTICES.txt text eol=lf whitespace=-blank-at-eol
+SHA256SUMS text eol=lf
+manifest.json text eol=lf

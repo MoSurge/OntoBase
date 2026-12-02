@@ -1,0 +1,110 @@
+
+running 1 test
+seeds=100 steps=1000 SplitMix64(0x6c1100000000002a+i), even=dense self-recursive predicate, odd=two mutually recursive holdings predicates; nodes=4 with initial complete directed graph (12 directed edges), 19 physical slots, two valid-time slices and three authorization roles; exact independent vertex-simple path enumeration, integer products in 1/262144, holdings root-4 rule weight 5/8 and independent cost 2; workers=8
+seed=6c1100000000002a edits=1000 inserts=150 retracts=151 confidence=297 policy=286 shorten_or_extend=116 inverse_edits=124 authorized_proofs=57488 differences=0
+seed=6c1100000000002b edits=1000 inserts=149 retracts=153 confidence=325 policy=272 shorten_or_extend=101 inverse_edits=124 authorized_proofs=70305 differences=0
+seed=6c1100000000002c edits=1000 inserts=140 retracts=142 confidence=324 policy=274 shorten_or_extend=120 inverse_edits=124 authorized_proofs=57915 differences=0
+seed=6c1100000000002d edits=1000 inserts=138 retracts=139 confidence=332 policy=268 shorten_or_extend=123 inverse_edits=124 authorized_proofs=59425 differences=0
+seed=6c1100000000002e edits=1000 inserts=142 retracts=143 confidence=308 policy=298 shorten_or_extend=109 inverse_edits=124 authorized_proofs=62736 differences=0
+seed=6c1100000000002f edits=1000 inserts=127 retracts=128 confidence=341 policy=281 shorten_or_extend=123 inverse_edits=124 authorized_proofs=68711 differences=0
+seed=6c11000000000030 edits=1000 inserts=160 retracts=163 confidence=300 policy=273 shorten_or_extend=104 inverse_edits=124 authorized_proofs=57763 differences=0
+seed=6c11000000000031 edits=1000 inserts=161 retracts=160 confidence=275 policy=297 shorten_or_extend=107 inverse_edits=124 authorized_proofs=60496 differences=0
+seed=6c11000000000032 edits=1000 inserts=130 retracts=131 confidence=279 policy=322 shorten_or_extend=138 inverse_edits=124 authorized_proofs=63139 differences=0
+seed=6c11000000000033 edits=1000 inserts=113 retracts=114 confidence=370 policy=278 shorten_or_extend=125 inverse_edits=124 authorized_proofs=73179 differences=0
+seed=6c11000000000034 edits=1000 inserts=133 retracts=134 confidence=339 policy=285 shorten_or_extend=109 inverse_edits=124 authorized_proofs=64663 differences=0
+seed=6c11000000000035 edits=1000 inserts=146 retracts=144 confidence=333 policy=267 shorten_or_extend=110 inverse_edits=124 authorized_proofs=62806 differences=0
+seed=6c11000000000036 edits=1000 inserts=147 retracts=148 confidence=286 policy=308 shorten_or_extend=111 inverse_edits=124 authorized_proofs=58469 differences=0
+seed=6c11000000000037 edits=1000 inserts=150 retracts=150 confidence=310 policy=290 shorten_or_extend=100 inverse_edits=124 authorized_proofs=62989 differences=0
+seed=6c11000000000038 edits=1000 inserts=143 retracts=145 confidence=325 policy=275 shorten_or_extend=112 inverse_edits=124 authorized_proofs=66626 differences=0
+seed=6c11000000000039 edits=1000 inserts=147 retracts=149 confidence=313 policy=274 shorten_or_extend=117 inverse_edits=124 authorized_proofs=59871 differences=0
+seed=6c1100000000003a edits=1000 inserts=157 retracts=157 confidence=284 policy=302 shorten_or_extend=100 inverse_edits=124 authorized_proofs=63944 differences=0
+seed=6c1100000000003b edits=1000 inserts=140 retracts=144 confidence=290 policy=317 shorten_or_extend=109 inverse_edits=124 authorized_proofs=57925 differences=0
+seed=6c1100000000003c edits=1000 inserts=142 retracts=142 confidence=335 policy=264 shorten_or_extend=117 inverse_edits=124 authorized_proofs=64495 differences=0
+seed=6c1100000000003d edits=1000 inserts=147 retracts=149 confidence=312 policy=289 shorten_or_extend=103 inverse_edits=124 authorized_proofs=58468 differences=0
+seed=6c1100000000003e edits=1000 inserts=165 retracts=164 confidence=272 policy=296 shorten_or_extend=103 inverse_edits=124 authorized_proofs=58373 differences=0
+seed=6c1100000000003f edits=1000 inserts=143 retracts=141 confidence=303 policy=285 shorten_or_extend=128 inverse_edits=124 authorized_proofs=67154 differences=0
+seed=6c11000000000040 edits=1000 inserts=139 retracts=140 confidence=331 policy=275 shorten_or_extend=115 inverse_edits=124 authorized_proofs=60944 differences=0
+seed=6c11000000000041 edits=1000 inserts=145 retracts=147 confidence=311 policy=270 shorten_or_extend=127 inverse_edits=124 authorized_proofs=63175 differences=0
+seed=6c11000000000042 edits=1000 inserts=137 retracts=137 confidence=331 policy=270 shorten_or_extend=125 inverse_edits=124 authorized_proofs=62154 differences=0
+seed=6c11000000000043 edits=1000 inserts=109 retracts=109 confidence=350 policy=319 shorten_or_extend=113 inverse_edits=124 authorized_proofs=77022 differences=0
+seed=6c11000000000044 edits=1000 inserts=153 retracts=154 confidence=325 policy=271 shorten_or_extend=97 inverse_edits=124 authorized_proofs=60421 differences=0
+seed=6c11000000000045 edits=1000 inserts=126 retracts=127 confidence=323 policy=321 shorten_or_extend=103 inverse_edits=124 authorized_proofs=67880 differences=0
+seed=6c11000000000046 edits=1000 inserts=134 retracts=133 confidence=321 policy=304 shorten_or_extend=108 inverse_edits=124 authorized_proofs=62768 differences=0
+seed=6c11000000000047 edits=1000 inserts=149 retracts=150 confidence=328 policy=256 shorten_or_extend=117 inverse_edits=124 authorized_proofs=60423 differences=0
+seed=6c11000000000048 edits=1000 inserts=150 retracts=151 confidence=307 policy=279 shorten_or_extend=113 inverse_edits=124 authorized_proofs=66103 differences=0
+seed=6c11000000000049 edits=1000 inserts=145 retracts=146 confidence=316 policy=284 shorten_or_extend=109 inverse_edits=124 authorized_proofs=66656 differences=0
+seed=6c1100000000004a edits=1000 inserts=156 retracts=158 confidence=294 policy=278 shorten_or_extend=114 inverse_edits=124 authorized_proofs=59451 differences=0
+seed=6c1100000000004b edits=1000 inserts=158 retracts=159 confidence=300 policy=284 shorten_or_extend=99 inverse_edits=124 authorized_proofs=59543 differences=0
+seed=6c1100000000004c edits=1000 inserts=159 retracts=161 confidence=302 policy=273 shorten_or_extend=105 inverse_edits=124 authorized_proofs=59534 differences=0
+seed=6c1100000000004d edits=1000 inserts=136 retracts=137 confidence=321 policy=296 shorten_or_extend=110 inverse_edits=124 authorized_proofs=68870 differences=0
+seed=6c1100000000004e edits=1000 inserts=136 retracts=137 confidence=319 policy=285 shorten_or_extend=123 inverse_edits=124 authorized_proofs=65080 differences=0
+seed=6c1100000000004f edits=1000 inserts=145 retracts=145 confidence=318 policy=272 shorten_or_extend=120 inverse_edits=124 authorized_proofs=56514 differences=0
+seed=6c11000000000050 edits=1000 inserts=127 retracts=129 confidence=331 policy=298 shorten_or_extend=115 inverse_edits=124 authorized_proofs=68103 differences=0
+seed=6c11000000000051 edits=1000 inserts=147 retracts=146 confidence=319 policy=275 shorten_or_extend=113 inverse_edits=124 authorized_proofs=65091 differences=0
+seed=6c11000000000052 edits=1000 inserts=144 retracts=144 confidence=340 policy=269 shorten_or_extend=103 inverse_edits=124 authorized_proofs=56904 differences=0
+seed=6c11000000000053 edits=1000 inserts=159 retracts=160 confidence=302 policy=262 shorten_or_extend=117 inverse_edits=124 authorized_proofs=67006 differences=0
+seed=6c11000000000054 edits=1000 inserts=133 retracts=136 confidence=322 policy=285 shorten_or_extend=124 inverse_edits=124 authorized_proofs=54854 differences=0
+seed=6c11000000000055 edits=1000 inserts=134 retracts=136 confidence=323 policy=295 shorten_or_extend=112 inverse_edits=124 authorized_proofs=64480 differences=0
+seed=6c11000000000056 edits=1000 inserts=126 retracts=126 confidence=342 policy=286 shorten_or_extend=120 inverse_edits=124 authorized_proofs=66796 differences=0
+seed=6c11000000000057 edits=1000 inserts=132 retracts=135 confidence=354 policy=275 shorten_or_extend=104 inverse_edits=124 authorized_proofs=69956 differences=0
+seed=6c11000000000058 edits=1000 inserts=149 retracts=151 confidence=281 policy=289 shorten_or_extend=130 inverse_edits=124 authorized_proofs=62408 differences=0
+seed=6c11000000000059 edits=1000 inserts=141 retracts=142 confidence=325 policy=282 shorten_or_extend=110 inverse_edits=124 authorized_proofs=67716 differences=0
+seed=6c1100000000005a edits=1000 inserts=136 retracts=137 confidence=315 policy=301 shorten_or_extend=111 inverse_edits=124 authorized_proofs=67519 differences=0
+seed=6c1100000000005b edits=1000 inserts=144 retracts=145 confidence=293 policy=302 shorten_or_extend=116 inverse_edits=124 authorized_proofs=68719 differences=0
+seed=6c1100000000005c edits=1000 inserts=147 retracts=145 confidence=321 policy=258 shorten_or_extend=129 inverse_edits=124 authorized_proofs=64379 differences=0
+seed=6c1100000000005d edits=1000 inserts=146 retracts=148 confidence=309 policy=272 shorten_or_extend=125 inverse_edits=124 authorized_proofs=78291 differences=0
+seed=6c1100000000005e edits=1000 inserts=129 retracts=131 confidence=301 policy=317 shorten_or_extend=122 inverse_edits=124 authorized_proofs=61817 differences=0
+seed=6c1100000000005f edits=1000 inserts=136 retracts=137 confidence=304 policy=302 shorten_or_extend=121 inverse_edits=124 authorized_proofs=69227 differences=0
+seed=6c11000000000060 edits=1000 inserts=163 retracts=163 confidence=298 policy=258 shorten_or_extend=118 inverse_edits=124 authorized_proofs=57446 differences=0
+seed=6c11000000000061 edits=1000 inserts=129 retracts=127 confidence=326 policy=301 shorten_or_extend=117 inverse_edits=124 authorized_proofs=67246 differences=0
+seed=6c11000000000062 edits=1000 inserts=160 retracts=163 confidence=293 policy=273 shorten_or_extend=111 inverse_edits=124 authorized_proofs=54157 differences=0
+seed=6c11000000000063 edits=1000 inserts=159 retracts=161 confidence=288 policy=281 shorten_or_extend=111 inverse_edits=124 authorized_proofs=53281 differences=0
+seed=6c11000000000064 edits=1000 inserts=160 retracts=161 confidence=298 policy=286 shorten_or_extend=95 inverse_edits=124 authorized_proofs=61086 differences=0
+seed=6c11000000000065 edits=1000 inserts=158 retracts=156 confidence=299 policy=280 shorten_or_extend=107 inverse_edits=124 authorized_proofs=66974 differences=0
+seed=6c11000000000066 edits=1000 inserts=149 retracts=150 confidence=318 policy=281 shorten_or_extend=102 inverse_edits=124 authorized_proofs=56856 differences=0
+seed=6c11000000000067 edits=1000 inserts=134 retracts=136 confidence=327 policy=287 shorten_or_extend=116 inverse_edits=124 authorized_proofs=68746 differences=0
+seed=6c11000000000068 edits=1000 inserts=126 retracts=131 confidence=337 policy=302 shorten_or_extend=104 inverse_edits=124 authorized_proofs=68097 differences=0
+seed=6c11000000000069 edits=1000 inserts=152 retracts=152 confidence=319 policy=266 shorten_or_extend=111 inverse_edits=124 authorized_proofs=54219 differences=0
+seed=6c1100000000006a edits=1000 inserts=141 retracts=140 confidence=324 policy=299 shorten_or_extend=96 inverse_edits=124 authorized_proofs=65004 differences=0
+seed=6c1100000000006b edits=1000 inserts=152 retracts=153 confidence=287 policy=292 shorten_or_extend=116 inverse_edits=124 authorized_proofs=64370 differences=0
+seed=6c1100000000006c edits=1000 inserts=138 retracts=141 confidence=302 policy=291 shorten_or_extend=128 inverse_edits=124 authorized_proofs=65090 differences=0
+seed=6c1100000000006d edits=1000 inserts=139 retracts=139 confidence=325 policy=273 shorten_or_extend=124 inverse_edits=124 authorized_proofs=63306 differences=0
+seed=6c1100000000006e edits=1000 inserts=148 retracts=149 confidence=288 policy=283 shorten_or_extend=132 inverse_edits=124 authorized_proofs=57273 differences=0
+seed=6c1100000000006f edits=1000 inserts=144 retracts=144 confidence=303 policy=301 shorten_or_extend=108 inverse_edits=124 authorized_proofs=61574 differences=0
+seed=6c11000000000070 edits=1000 inserts=141 retracts=144 confidence=307 policy=292 shorten_or_extend=116 inverse_edits=124 authorized_proofs=68800 differences=0
+seed=6c11000000000071 edits=1000 inserts=141 retracts=144 confidence=314 policy=278 shorten_or_extend=123 inverse_edits=124 authorized_proofs=56467 differences=0
+seed=6c11000000000072 edits=1000 inserts=142 retracts=146 confidence=311 policy=299 shorten_or_extend=102 inverse_edits=124 authorized_proofs=73941 differences=0
+seed=6c11000000000073 edits=1000 inserts=132 retracts=132 confidence=311 policy=304 shorten_or_extend=121 inverse_edits=124 authorized_proofs=72220 differences=0
+seed=6c11000000000074 edits=1000 inserts=147 retracts=147 confidence=284 policy=300 shorten_or_extend=122 inverse_edits=124 authorized_proofs=59550 differences=0
+seed=6c11000000000075 edits=1000 inserts=140 retracts=143 confidence=348 policy=260 shorten_or_extend=109 inverse_edits=124 authorized_proofs=62927 differences=0
+seed=6c11000000000076 edits=1000 inserts=137 retracts=139 confidence=328 policy=272 shorten_or_extend=124 inverse_edits=124 authorized_proofs=62418 differences=0
+seed=6c11000000000077 edits=1000 inserts=141 retracts=141 confidence=310 policy=271 shorten_or_extend=137 inverse_edits=124 authorized_proofs=61593 differences=0
+seed=6c11000000000078 edits=1000 inserts=147 retracts=148 confidence=293 policy=287 shorten_or_extend=125 inverse_edits=124 authorized_proofs=60086 differences=0
+seed=6c11000000000079 edits=1000 inserts=142 retracts=141 confidence=315 policy=292 shorten_or_extend=110 inverse_edits=124 authorized_proofs=57093 differences=0
+seed=6c1100000000007a edits=1000 inserts=134 retracts=135 confidence=334 policy=284 shorten_or_extend=113 inverse_edits=124 authorized_proofs=64845 differences=0
+seed=6c1100000000007b edits=1000 inserts=133 retracts=134 confidence=348 policy=268 shorten_or_extend=117 inverse_edits=124 authorized_proofs=50353 differences=0
+seed=6c1100000000007c edits=1000 inserts=149 retracts=147 confidence=304 policy=277 shorten_or_extend=123 inverse_edits=124 authorized_proofs=64580 differences=0
+seed=6c1100000000007d edits=1000 inserts=155 retracts=158 confidence=288 policy=302 shorten_or_extend=97 inverse_edits=124 authorized_proofs=65466 differences=0
+seed=6c1100000000007e edits=1000 inserts=134 retracts=134 confidence=335 policy=303 shorten_or_extend=94 inverse_edits=124 authorized_proofs=75409 differences=0
+seed=6c1100000000007f edits=1000 inserts=130 retracts=131 confidence=329 policy=313 shorten_or_extend=97 inverse_edits=124 authorized_proofs=60725 differences=0
+seed=6c11000000000080 edits=1000 inserts=140 retracts=143 confidence=337 policy=274 shorten_or_extend=106 inverse_edits=124 authorized_proofs=67670 differences=0
+seed=6c11000000000081 edits=1000 inserts=143 retracts=143 confidence=320 policy=274 shorten_or_extend=120 inverse_edits=124 authorized_proofs=61344 differences=0
+seed=6c11000000000082 edits=1000 inserts=150 retracts=151 confidence=300 policy=271 shorten_or_extend=128 inverse_edits=124 authorized_proofs=58658 differences=0
+seed=6c11000000000083 edits=1000 inserts=116 retracts=117 confidence=327 policy=323 shorten_or_extend=117 inverse_edits=124 authorized_proofs=80364 differences=0
+seed=6c11000000000084 edits=1000 inserts=157 retracts=155 confidence=289 policy=281 shorten_or_extend=118 inverse_edits=124 authorized_proofs=57787 differences=0
+seed=6c11000000000085 edits=1000 inserts=149 retracts=148 confidence=310 policy=278 shorten_or_extend=115 inverse_edits=124 authorized_proofs=63337 differences=0
+seed=6c11000000000086 edits=1000 inserts=144 retracts=143 confidence=325 policy=276 shorten_or_extend=112 inverse_edits=124 authorized_proofs=65593 differences=0
+seed=6c11000000000087 edits=1000 inserts=136 retracts=136 confidence=299 policy=308 shorten_or_extend=121 inverse_edits=124 authorized_proofs=59281 differences=0
+seed=6c11000000000088 edits=1000 inserts=139 retracts=138 confidence=321 policy=303 shorten_or_extend=99 inverse_edits=124 authorized_proofs=65385 differences=0
+seed=6c11000000000089 edits=1000 inserts=148 retracts=150 confidence=283 policy=309 shorten_or_extend=110 inverse_edits=124 authorized_proofs=63224 differences=0
+seed=6c1100000000008a edits=1000 inserts=140 retracts=141 confidence=317 policy=273 shorten_or_extend=129 inverse_edits=124 authorized_proofs=75354 differences=0
+seed=6c1100000000008b edits=1000 inserts=135 retracts=134 confidence=299 policy=308 shorten_or_extend=124 inverse_edits=124 authorized_proofs=59313 differences=0
+seed=6c1100000000008c edits=1000 inserts=151 retracts=151 confidence=298 policy=278 shorten_or_extend=122 inverse_edits=124 authorized_proofs=62266 differences=0
+seed=6c1100000000008d edits=1000 inserts=128 retracts=130 confidence=326 policy=297 shorten_or_extend=119 inverse_edits=124 authorized_proofs=64386 differences=0
+family=Dense verified_edits=50000 inserts=7201 retracts=7250 confidence=15573 policy=14264 shorten_or_extend=5712 inverse_edits=6200 strong_root_downgrades=50 strong_root_removals=50 authorized_proofs=3142197 apply_p50_us=59 apply_p95_us=237 differences=0
+family=MutualOwnership verified_edits=50000 inserts=7049 retracts=7090 confidence=15801 policy=14351 shorten_or_extend=5709 inverse_edits=6200 strong_root_downgrades=50 strong_root_removals=50 authorized_proofs=3209707 apply_p50_us=66 apply_p95_us=246 differences=0
+verified_edits=100000 materialized_key_slices=800000 authorized_key_slice_role_checks=2400000 wall_seconds=17.717 differences=0
+test provenance_100k_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 17.72s
+

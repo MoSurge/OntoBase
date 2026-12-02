@@ -1,0 +1,659 @@
+{
+  "version": "ontobase-grounded-qa-v1",
+  "sources": {
+    "2wikimultihop": {
+      "url": "https://huggingface.co/datasets/xanhho/2WikiMultihopQA/blob/612bc50/dev.parquet",
+      "release_sha256": "c0d8b60b9026b728fb07ad74c5252a0f188f6942e8ba5c02df4dfa369502ea8d",
+      "license": "Apache-2.0",
+      "selection": "first 10 compositional rows in physical dev.parquet order; upstream Wikidata evidence triples only, questions rephrased"
+    },
+    "longmemeval": {
+      "url": "https://huggingface.co/datasets/xiaowu0162/longmemeval/blob/2ec2a55/longmemeval_oracle",
+      "release_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+      "license": "MIT",
+      "selection": "six explicit knowledge-update question IDs; session dates and annotated answer turns projected to dated facts; one early and one final question per topic, plus two prehistory abstentions"
+    }
+  },
+  "documents": [
+    {
+      "id": "W01a",
+      "text": "Polish-Russian War | director | Xawery Żuławski.",
+      "terms": [
+        "Polish-Russian War",
+        "director",
+        "Xawery Żuławski"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W01b",
+      "text": "Xawery Żuławski | mother | Małgorzata Braunek.",
+      "terms": [
+        "Xawery Żuławski",
+        "mother",
+        "Małgorzata Braunek"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W02a",
+      "text": "John V of Anhalt-Zerbst | father | Ernest I, Prince of Anhalt-Dessau.",
+      "terms": [
+        "John V of Anhalt-Zerbst",
+        "father",
+        "Ernest I, Prince of Anhalt-Dessau"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W02b",
+      "text": "Ernest I, Prince of Anhalt-Dessau | date of death | 12 June 1516.",
+      "terms": [
+        "Ernest I, Prince of Anhalt-Dessau",
+        "date of death",
+        "12 June 1516"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W03a",
+      "text": "Wearing Velvet Slippers under a Golden Umbrella | director | Wunna.",
+      "terms": [
+        "Wearing Velvet Slippers under a Golden Umbrella",
+        "director",
+        "Wunna"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W03b",
+      "text": "Wunna | award received | Myanmar Motion Picture Academy Awards.",
+      "terms": [
+        "Wunna",
+        "award received",
+        "Myanmar Motion Picture Academy Awards"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W04a",
+      "text": "Ronnie Rocket | director | David Lynch.",
+      "terms": [
+        "Ronnie Rocket",
+        "director",
+        "David Lynch"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W04b",
+      "text": "David Lynch | place of birth | Missoula, Montana.",
+      "terms": [
+        "David Lynch",
+        "place of birth",
+        "Missoula, Montana"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W05a",
+      "text": "Ștefan I. Nenițescu | father | Ioan S. Nenițescu.",
+      "terms": [
+        "Ștefan I. Nenițescu",
+        "father",
+        "Ioan S. Nenițescu"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W05b",
+      "text": "Ioan S. Nenițescu | place of birth | Galați.",
+      "terms": [
+        "Ioan S. Nenițescu",
+        "place of birth",
+        "Galați"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W06a",
+      "text": "Thomas Jefferson | director | Ken Burns.",
+      "terms": [
+        "Thomas Jefferson",
+        "director",
+        "Ken Burns"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W06b",
+      "text": "Ken Burns | place of birth | Brooklyn.",
+      "terms": [
+        "Ken Burns",
+        "place of birth",
+        "Brooklyn"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W07a",
+      "text": "Grand Duke Kirill Vladimirovich of Russia | spouse | Princess Victoria Melita of Saxe-Coburg and Gotha.",
+      "terms": [
+        "Grand Duke Kirill Vladimirovich of Russia",
+        "spouse",
+        "Princess Victoria Melita of Saxe-Coburg and Gotha"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W07b",
+      "text": "Princess Victoria Melita of Saxe-Coburg and Gotha | cause of death | stroke.",
+      "terms": [
+        "Princess Victoria Melita of Saxe-Coburg and Gotha",
+        "cause of death",
+        "stroke"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W08a",
+      "text": "Beat Girl | director | Edmond T. Gréville.",
+      "terms": [
+        "Beat Girl",
+        "director",
+        "Edmond T. Gréville"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W08b",
+      "text": "Edmond T. Gréville | place of death | Nice.",
+      "terms": [
+        "Edmond T. Gréville",
+        "place of death",
+        "Nice"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W09a",
+      "text": "Jean Martin | spouse | William Black.",
+      "terms": [
+        "Jean Martin",
+        "spouse",
+        "William Black"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W09b",
+      "text": "William Black | date of death | 1983.",
+      "terms": [
+        "William Black",
+        "date of death",
+        "1983"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W10a",
+      "text": "World and Time Enough | director | Eric Mueller.",
+      "terms": [
+        "World and Time Enough",
+        "director",
+        "Eric Mueller"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "W10b",
+      "text": "Eric Mueller | country of citizenship | United States.",
+      "terms": [
+        "Eric Mueller",
+        "country of citizenship",
+        "United States"
+      ],
+      "valid_from": 0,
+      "valid_to": null
+    },
+    {
+      "id": "M01a",
+      "text": "Charity 5K personal record: 27:12.",
+      "terms": [
+        "charity 5K",
+        "personal record"
+      ],
+      "valid_from": 20230525,
+      "valid_to": 20230527
+    },
+    {
+      "id": "M01b",
+      "text": "Charity 5K personal record: 25:50.",
+      "terms": [
+        "charity 5K",
+        "personal record"
+      ],
+      "valid_from": 20230527,
+      "valid_to": null
+    },
+    {
+      "id": "M02a",
+      "text": "Korean restaurants tried in town: three.",
+      "terms": [
+        "Korean restaurant",
+        "personal record"
+      ],
+      "valid_from": 20230811,
+      "valid_to": 20230930
+    },
+    {
+      "id": "M02b",
+      "text": "Korean restaurants tried in town: four.",
+      "terms": [
+        "Korean restaurant",
+        "personal record"
+      ],
+      "valid_from": 20230930,
+      "valid_to": null
+    },
+    {
+      "id": "M03a",
+      "text": "Weekday of the cocktail-making class: Thursday.",
+      "terms": [
+        "cocktail class",
+        "personal record"
+      ],
+      "valid_from": 20230616,
+      "valid_to": 20230630
+    },
+    {
+      "id": "M03b",
+      "text": "Weekday of the cocktail-making class: Friday.",
+      "terms": [
+        "cocktail class",
+        "personal record"
+      ],
+      "valid_from": 20230630,
+      "valid_to": null
+    },
+    {
+      "id": "M04a",
+      "text": "Short stories completed: four.",
+      "terms": [
+        "short stories",
+        "personal record"
+      ],
+      "valid_from": 20230521,
+      "valid_to": 20230530
+    },
+    {
+      "id": "M04b",
+      "text": "Short stories completed: seven.",
+      "terms": [
+        "short stories",
+        "personal record"
+      ],
+      "valid_from": 20230530,
+      "valid_to": null
+    },
+    {
+      "id": "M05a",
+      "text": "Current page of A Short History of Nearly Everything: 200.",
+      "terms": [
+        "books",
+        "personal record"
+      ],
+      "valid_from": 20230520,
+      "valid_to": 20230529
+    },
+    {
+      "id": "M05b",
+      "text": "Current page of A Short History of Nearly Everything: 220.",
+      "terms": [
+        "books",
+        "personal record"
+      ],
+      "valid_from": 20230529,
+      "valid_to": null
+    },
+    {
+      "id": "M06a",
+      "text": "Number of bicycles owned: three.",
+      "terms": [
+        "bicycles",
+        "personal record"
+      ],
+      "valid_from": 20230222,
+      "valid_to": 20231010
+    },
+    {
+      "id": "M06b",
+      "text": "Number of bicycles owned: four.",
+      "terms": [
+        "bicycles",
+        "personal record"
+      ],
+      "valid_from": 20231010,
+      "valid_to": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "wiki-01",
+      "source": "8813f87c0bdd11eba7f7acde48001122",
+      "question": "Who is the mother of the filmmaker who directed Polish-Russian War?",
+      "valid_at": 20240101,
+      "required": [
+        "W01a",
+        "W01b"
+      ],
+      "answers": [
+        "Małgorzata Braunek"
+      ]
+    },
+    {
+      "id": "wiki-02",
+      "source": "e2a3bf2a0bdd11eba7f7acde48001122",
+      "question": "Give the date of death of the father of John V of Anhalt-Zerbst.",
+      "valid_at": 20240101,
+      "required": [
+        "W02a",
+        "W02b"
+      ],
+      "answers": [
+        "12 June 1516"
+      ]
+    },
+    {
+      "id": "wiki-03",
+      "source": "0cd3bdea0bde11eba7f7acde48001122",
+      "question": "Which award went to the director of Wearing Velvet Slippers under a Golden Umbrella?",
+      "valid_at": 20240101,
+      "required": [
+        "W03a",
+        "W03b"
+      ],
+      "answers": [
+        "Myanmar Motion Picture Academy Awards"
+      ]
+    },
+    {
+      "id": "wiki-04",
+      "source": "f9dcb4a60bda11eba7f7acde48001122",
+      "question": "What was the birthplace of the director of Ronnie Rocket?",
+      "valid_at": 20240101,
+      "required": [
+        "W04a",
+        "W04b"
+      ],
+      "answers": [
+        "Missoula, Montana"
+      ]
+    },
+    {
+      "id": "wiki-05",
+      "source": "019bed300bde11eba7f7acde48001122",
+      "question": "In which city was the father of Ștefan I. Nenițescu born?",
+      "valid_at": 20240101,
+      "required": [
+        "W05a",
+        "W05b"
+      ],
+      "answers": [
+        "Galați"
+      ]
+    },
+    {
+      "id": "wiki-06",
+      "source": "464cfa460bd911eba7f7acde48001122",
+      "question": "Where was the director of the film Thomas Jefferson born?",
+      "valid_at": 20240101,
+      "required": [
+        "W06a",
+        "W06b"
+      ],
+      "answers": [
+        "Brooklyn"
+      ]
+    },
+    {
+      "id": "wiki-07",
+      "source": "c05e16a40bdd11eba7f7acde48001122",
+      "question": "What caused the death of the spouse of Grand Duke Kirill Vladimirovich of Russia?",
+      "valid_at": 20240101,
+      "required": [
+        "W07a",
+        "W07b"
+      ],
+      "answers": [
+        "stroke"
+      ]
+    },
+    {
+      "id": "wiki-08",
+      "source": "2935f1640bda11eba7f7acde48001122",
+      "question": "In which city did the director of Beat Girl die?",
+      "valid_at": 20240101,
+      "required": [
+        "W08a",
+        "W08b"
+      ],
+      "answers": [
+        "Nice"
+      ]
+    },
+    {
+      "id": "wiki-09",
+      "source": "dfe93efe0bdd11eba7f7acde48001122",
+      "question": "In what year did the husband of the singer Jean Martin die?",
+      "valid_at": 20240101,
+      "required": [
+        "W09a",
+        "W09b"
+      ],
+      "answers": [
+        "1983"
+      ]
+    },
+    {
+      "id": "wiki-10",
+      "source": "2207e9060bda11eba7f7acde48001122",
+      "question": "What is the country of citizenship of the director of World and Time Enough?",
+      "valid_at": 20240101,
+      "required": [
+        "W10a",
+        "W10b"
+      ],
+      "answers": [
+        "United States"
+      ]
+    },
+    {
+      "id": "memory-01-past",
+      "source": "6a1eabeb",
+      "question": "What is the runner’s personal record in the charity 5K?",
+      "valid_at": 20230525,
+      "required": [
+        "M01a"
+      ],
+      "answers": [
+        "27:12",
+        "27 minutes and 12 seconds"
+      ]
+    },
+    {
+      "id": "memory-01-current",
+      "source": "6a1eabeb",
+      "question": "What is the runner’s personal record in the charity 5K?",
+      "valid_at": 20230601,
+      "required": [
+        "M01b"
+      ],
+      "answers": [
+        "25:50",
+        "25 minutes and 50 seconds"
+      ]
+    },
+    {
+      "id": "memory-01-unrecorded",
+      "source": "6a1eabeb",
+      "question": "What is the runner’s personal record in the charity 5K?",
+      "valid_at": 20230101,
+      "required": [],
+      "answers": []
+    },
+    {
+      "id": "memory-02-past",
+      "source": "6aeb4375",
+      "question": "How many Korean restaurants has the speaker tried in town?",
+      "valid_at": 20230811,
+      "required": [
+        "M02a"
+      ],
+      "answers": [
+        "three",
+        "3"
+      ]
+    },
+    {
+      "id": "memory-02-current",
+      "source": "6aeb4375",
+      "question": "How many Korean restaurants has the speaker tried in town?",
+      "valid_at": 20231008,
+      "required": [
+        "M02b"
+      ],
+      "answers": [
+        "four",
+        "4"
+      ]
+    },
+    {
+      "id": "memory-03-past",
+      "source": "ce6d2d27",
+      "question": "On which weekday is the speaker’s cocktail-making class?",
+      "valid_at": 20230616,
+      "required": [
+        "M03a"
+      ],
+      "answers": [
+        "Thursday"
+      ]
+    },
+    {
+      "id": "memory-03-current",
+      "source": "ce6d2d27",
+      "question": "On which weekday is the speaker’s cocktail-making class?",
+      "valid_at": 20230712,
+      "required": [
+        "M03b"
+      ],
+      "answers": [
+        "Friday"
+      ]
+    },
+    {
+      "id": "memory-04-past",
+      "source": "a1eacc2a",
+      "question": "How many short stories has the speaker completed?",
+      "valid_at": 20230521,
+      "required": [
+        "M04a"
+      ],
+      "answers": [
+        "four",
+        "4"
+      ]
+    },
+    {
+      "id": "memory-04-current",
+      "source": "a1eacc2a",
+      "question": "How many short stories has the speaker completed?",
+      "valid_at": 20230614,
+      "required": [
+        "M04b"
+      ],
+      "answers": [
+        "seven",
+        "7"
+      ]
+    },
+    {
+      "id": "memory-05-past",
+      "source": "184da446",
+      "question": "How many pages of A Short History of Nearly Everything has the reader covered?",
+      "valid_at": 20230520,
+      "required": [
+        "M05a"
+      ],
+      "answers": [
+        "200"
+      ]
+    },
+    {
+      "id": "memory-05-current",
+      "source": "184da446",
+      "question": "How many pages of A Short History of Nearly Everything has the reader covered?",
+      "valid_at": 20230628,
+      "required": [
+        "M05b"
+      ],
+      "answers": [
+        "220"
+      ]
+    },
+    {
+      "id": "memory-05-unrecorded",
+      "source": "184da446",
+      "question": "How many pages of A Short History of Nearly Everything has the reader covered?",
+      "valid_at": 20230101,
+      "required": [],
+      "answers": []
+    },
+    {
+      "id": "memory-06-past",
+      "source": "89941a93",
+      "question": "How many bicycles does the speaker own?",
+      "valid_at": 20230222,
+      "required": [
+        "M06a"
+      ],
+      "answers": [
+        "three",
+        "3"
+      ]
+    },
+    {
+      "id": "memory-06-current",
+      "source": "89941a93",
+      "question": "How many bicycles does the speaker own?",
+      "valid_at": 20231029,
+      "required": [
+        "M06b"
+      ],
+      "answers": [
+        "four",
+        "4"
+      ]
+    }
+  ]
+}

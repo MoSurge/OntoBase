@@ -10,7 +10,7 @@ use crate::{
 };
 use ontobase_metamodel::{
     CompiledOntology,
-    validation::{ValidationBudget, ValidationError, validate_stated_batch},
+    validation::{ValidationBudget, ValidationError, validate_stated_with_texts},
 };
 use ontobase_traits::*;
 pub use ontobase_traits::{OverlayDelta, SandboxOutcome, SandboxRequest};
@@ -145,6 +145,7 @@ impl Limits {
 }
 type Rows = BTreeMap<Source, FactRecord>;
 
+#[cfg(test)]
 pub(crate) async fn simulate(
     program: &Program,
     ontology: &CompiledOntology,
@@ -153,6 +154,27 @@ pub(crate) async fn simulate(
     ctx: &AuthContext,
     request: &SandboxRequest,
 ) -> Result<SandboxOutcome> {
+    Ok(simulate_with_texts(
+        program,
+        ontology,
+        storage,
+        security,
+        ctx,
+        request,
+        &BTreeMap::new(),
+    )
+    .await?
+    .outcome)
+}
+pub(crate) async fn simulate_with_texts(
+    program: &Program,
+    ontology: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    security: &dyn SecurityEvaluator,
+    ctx: &AuthContext,
+    request: &SandboxRequest,
+    texts: &BTreeMap<u64, String>,
+) -> Result<SandboxEvidence> {
     let at = ctx
         .snapshot
         .valid_at
@@ -179,8 +201,8 @@ pub(crate) async fn simulate(
         changes: request.delta.changes.clone(),
         properties: vec![],
     };
-    let (violations, shacl_work) =
-        validate_stated_batch(ontology, storage, ctx, security, &writes, validation)
+    let (violations, shacl_work, shacl_trust) =
+        validate_stated_with_texts(ontology, storage, ctx, security, &writes, validation, texts)
             .await
             .map_err(|e| match e {
                 ValidationError::Storage(e) => e,
@@ -200,13 +222,35 @@ pub(crate) async fn simulate(
     // evidence to load; each world then evaluates its own actual roots.
     magic::discover(program, goal, &mut inputs, &mut limits).await?;
     let (before, after) = inputs.worlds(&mut limits)?;
+    limits.charge(
+        before.len().saturating_add(after.len()),
+        before.len().saturating_add(after.len()).saturating_mul(64),
+    )?;
+    let mut leaves = BTreeMap::new();
+    let mut trust = shacl_trust;
+    for fact in before
+        .values()
+        .chain(after.values())
+        .chain(request.delta.changes.iter().map(|change| &change.fact))
+    {
+        let tier = fact.handle.trust;
+        leaves
+            .entry(fact.handle.id)
+            .and_modify(|stored: &mut TrustTier| *stored = stored.combine(tier))
+            .or_insert(tier);
+        trust = trust.combine(tier);
+    }
     let (old, old_conflicts) = view(program, goal, before, at, &mut limits)?;
     let (new, new_conflicts) = view(program, goal, after, at, &mut limits)?;
-    Ok(SandboxOutcome {
-        added: new.difference(&old).copied().collect(),
-        removed: old.difference(&new).copied().collect(),
-        conflicts_added: new_conflicts.difference(&old_conflicts).cloned().collect(),
-        conflicts_removed: old_conflicts.difference(&new_conflicts).cloned().collect(),
+    Ok(SandboxEvidence {
+        trust,
+        leaves,
+        outcome: SandboxOutcome {
+            added: new.difference(&old).copied().collect(),
+            removed: old.difference(&new).copied().collect(),
+            conflicts_added: new_conflicts.difference(&old_conflicts).cloned().collect(),
+            conflicts_removed: old_conflicts.difference(&new_conflicts).cloned().collect(),
+        },
     })
 }
 

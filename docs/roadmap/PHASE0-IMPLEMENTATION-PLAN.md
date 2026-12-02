@@ -2,6 +2,8 @@
 
 **里程碑目标**：发布可编译、零外部依赖、可 5 分钟上手的 **OntoBase v0.1 OSS Core**（单二进制服务 + Rust/Python 嵌入式 SDK `pip install ontobase`），跑通 **双时态存储 + 数学严密混合推理 + 纯 Rust 过滤向量 + CSR 原生 PPR/PCST + Native MCP** 全链路，并同步公开四维可复现评测套件。
 
+**当前交付状态**：Sprint 1–8 已完成，v0.1 Release Candidate 提交终审。安装候选制品、复测命令及适用范围见 [Quickstart](../../quickstart/README.md) 与[公开评测报告](../validation/sprint8/week16/README.md)。
+
 ---
 
 ## 1. Crate 依赖拓扑（严禁循环依赖与反向依赖）
@@ -121,6 +123,7 @@ Sprint 1 冻结的标量编码及联邦句柄见 [ADR-006](../adr/ADR-006-Sprint
 | 5 | [ADR-011 · 源提交上的双时态增量推理](../adr/ADR-011-Reasoning-Sessions-and-Temporal-Publication.md) | [十万步对拍](../validation/sprint5/differential-release.txt) · [峰值工作集](../validation/sprint5/differential-rss.txt) |
 | 6 | [ADR-012 · 可逆证明与授权解释](../adr/ADR-012-Counted-Provenance-and-Authorized-Explanation.md) · [ADR-013 · 冲突、实体等价与假说沙盘](../adr/ADR-013-Conflicts-Equivalence-and-What-If.md) | [第 11 周十万步溯源对拍](../validation/sprint6/week11/provenance-release.txt) · [第 11 周门禁](../validation/sprint6/week11/gates.txt) · [第 12 周 Release 验收](../validation/sprint6/week12/acceptance-release.txt) · [第 12 周门禁](../validation/sprint6/week12/gates.txt) |
 | 7 | [ADR-014 · 快照查询与执行](../adr/ADR-014-Query-Snapshots-and-Execution.md) · [ADR-015 · 检索与行动沙箱](../adr/ADR-015-Retrieval-and-Action-Sandbox.md) | [第 13 周计划缓存、超级节点与历史授权](../validation/sprint7/week13/) · [第 14 周检索、沙箱、双后端与五项门禁](../validation/sprint7/week14/) |
+| 8 | [ADR-016 · 图查询、MCP 与 Python 嵌入接口](../adr/ADR-016-Protocol-and-Embedded-SDK.md) | [第 15 周双平台 ABI3、CLI 与六插件协议验收](../validation/sprint8/week15/README.md) · [第 16 周四维评测、Quickstart 与六项门禁](../validation/sprint8/week16/README.md) · [RC 制品清单](../../release/v0.1/manifest.json) |
 
 ---
 
@@ -156,7 +159,7 @@ Sprint 1 冻结的标量编码及联邦句柄见 [ADR-006](../adr/ADR-006-Sprint
   - 完成 `ontobase-query`（OLTP 快路径 Plan Cache + 预算受限 `egglog` + DataFusion `FreeJoinExec` + 度数感知超级节点翻转 + CSR 原生 **HippoRAG 2 PPR** & **G-Retriever PCST** 算子）；
   - 完成 `ontobase-kbox`（同步 `Wasmtime` 沙箱 + 风险分级拦截 + `TrustTier` 污点升级钩子）；
   - 完成 `ontobase-cli-sdk`（单二进制 Server：SQL:2023 PGQ / ISO GQL 核心子集 + **Native MCP Server 四原语** + Python `PyO3` 嵌入式包）；
-  - 交付 `benches/` 四维可复现评测套件（含 LUBM/带环删改/过滤 ANN/Multi-Hop QA 脚本与公开基线报告）。
+  - 交付 `benches/run.py` 四维可复现评测套件：带环删改与可逆溯源、过滤 ANN、同预算多跳/时态 QA、WAL 崩溃恢复与跨模态 MVCC。具体语料、比较对象和可选生成模型以第 16 周报告为准。
 - **Phase 0 最终 DoD（Definition of Done）**：
   - 全仓库一行命令 `cargo deny check && cargo build --release && cargo test --workspace` 零警告通过；
   - `OntoBaseBuilder` 完整解耦，验证可通过 Mock Trait 替换 6 大扩展后端；

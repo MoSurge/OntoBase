@@ -119,8 +119,8 @@ struct Event {
 }
 
 impl Event {
-    fn stress(lane: usize, step: usize) -> Self {
-        let slot = lane * SLOTS + (step * 13) % SLOTS;
+    fn stress(lane: usize, step: usize, offset: usize) -> Self {
+        let slot = lane * SLOTS + (step * 13 + offset) % SLOTS;
         let rev = (1_000 + step * WRITERS + lane) as u32;
         let edit = if (slot + step / SLOTS).is_multiple_of(2) {
             Edit::Delete
@@ -352,6 +352,7 @@ fn window(
     base: CommitEpoch,
     start: usize,
     end: usize,
+    offset: usize,
 ) -> usize {
     thread::scope(|scope| {
         let (tx, rx) = mpsc::sync_channel(WRITERS);
@@ -362,7 +363,7 @@ fn window(
                 gate.wait();
                 for n in (start..end).step_by(BATCH) {
                     let events = (n..(n + BATCH).min(end))
-                        .map(|step| Event::stress(lane, step))
+                        .map(|step| Event::stress(lane, step, offset))
                         .collect::<Vec<_>>();
                     let epoch = block_on(submit(db, branch, &events));
                     tx.send((epoch, events)).unwrap();
@@ -370,12 +371,20 @@ fn window(
             });
         }
         drop(tx);
+        let trace = std::env::var_os("ONTOBASE_BENCH_SEED").is_some();
         let readers = (0..READERS)
             .map(|_| {
                 let (tx, rx) = mpsc::sync_channel::<Check>(1);
                 scope.spawn(move || {
                     for (epoch, rows) in rx {
                         block_on(verify(db, branch, epoch, &rows, epoch.0.is_multiple_of(2)));
+                        if trace {
+                            eprintln!(
+                                "snapshot_case epoch={} node_states={} mismatches=0 ghosts=0",
+                                epoch.0,
+                                rows.len()
+                            );
+                        }
                     }
                 });
                 tx
@@ -405,6 +414,10 @@ fn window(
 }
 
 fn run(n: usize) {
+    let offset = std::env::var("ONTOBASE_BENCH_SEED")
+        .ok()
+        .map(|s| (s.parse::<u64>().unwrap() % SLOTS as u64) as usize)
+        .unwrap_or(0);
     let t = Instant::now();
     let dir = TestDir::new();
     let db = LocalStorage::open(&dir.path, []).unwrap();
@@ -430,7 +443,7 @@ fn run(n: usize) {
     let mut last_data = seed_epoch;
     for start in (0..n / WRITERS).step_by(WINDOW) {
         let end = (start + WINDOW).min(n / WRITERS);
-        let checked = window(&db, &branch, &mut reference, base, start, end);
+        let checked = window(&db, &branch, &mut reference, base, start, end, offset);
         commits += checked;
         last_data = CommitEpoch(base.0 + checked as u64);
         base = block_on(db.compact(&branch, CompactionOptions::default()))
@@ -452,7 +465,7 @@ fn run(n: usize) {
     block_on(verify(&db, &branch, last_data, &reference, false));
     block_on(verify(&db, &branch, base, &reference, true));
     let inserts = (0..n / WRITERS)
-        .flat_map(|step| (0..WRITERS).map(move |lane| Event::stress(lane, step)))
+        .flat_map(|step| (0..WRITERS).map(move |lane| Event::stress(lane, step, offset)))
         .filter(|e| matches!(e.edit, Edit::Insert))
         .count();
     eprintln!(

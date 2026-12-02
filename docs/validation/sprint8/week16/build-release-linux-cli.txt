@@ -1,0 +1,25 @@
+Windows x64 MSVC host -> x86_64-unknown-linux-gnu, Zig 0.14.1 glibc 2.28 target.
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo 1.90.0 (840b83a10 2025-07-30)
+Source HEAD: 001578a7b96ee597fb7bf117c14895d7b02e4901
+Current Cargo.lock SHA256: f65dcb9c41a3d74ff39961525c716a0f428adffd9009f7d00bea36ed4add1d50
+Workspace Cargo manifests, lock, crate build.rs and src/**/*.rs (UTF-8 LF) SHA256: 932bd7992710aa1e712f1803a3d47883c989cb9b24c45d288579b5f6997af95e
+Cache preparation: cargo +1.90.0 clean --release --target x86_64-unknown-linux-gnu -p ontobase-cli-sdk -p ontobase-id -p ontobase-kbox -p ontobase-metamodel -p ontobase-python -p ontobase-query -p ontobase-reasoner -p ontobase-runtime -p ontobase-segment -p ontobase-storage-local -p ontobase-traits
+     Removed 86 files, 169.0MiB total
+
+cargo +1.90.0 build --release --locked --offline --target x86_64-unknown-linux-gnu -p ontobase-cli-sdk --bin ontobase
+   Compiling ontobase-id v0.1.0 (<workspace>\crates\ontobase-id)
+   Compiling ontobase-traits v0.1.0 (<workspace>\crates\ontobase-traits)
+   Compiling ontobase-segment v0.1.0 (<workspace>\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (<workspace>\crates\ontobase-metamodel)
+   Compiling ontobase-reasoner v0.1.0 (<workspace>\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.1.0 (<workspace>\crates\ontobase-query)
+   Compiling ontobase-runtime v0.1.0 (<workspace>\crates\ontobase-runtime)
+   Compiling ontobase-kbox v0.1.0 (<workspace>\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.1.0 (<workspace>\crates\ontobase-storage-local)
+   Compiling ontobase-cli-sdk v0.1.0 (<workspace>\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 4m 25s
+
+exit=0
+ELF64 x86_64; maximum imported GLIBC_2.28; ELF SHA256 80c64f9b6635d04dc2ac99e1e248e07cd6ee31946242193fc0ce27b387ff23eb
+Artifact ontobase-x86_64-unknown-linux-gnu (34509976 bytes).

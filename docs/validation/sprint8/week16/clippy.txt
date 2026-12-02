@@ -1,0 +1,14 @@
+cargo clippy --workspace --all-targets --locked -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Checking ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Checking ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Checking ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Checking ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Checking ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Checking ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `dev` profile [unoptimized] target(s) in 18.58s
+exit code: 0

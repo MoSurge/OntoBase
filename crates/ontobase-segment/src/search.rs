@@ -416,4 +416,90 @@ impl SnapshotSearch {
         }
         Ok(ranked(hits, k, false))
     }
+
+    /// Apply a stricter proof scope before computing field ranks or corpus statistics.
+    /// The callback only sees fields that passed the snapshot's temporal and row grants.
+    pub fn restrict_fields(&mut self, mut keep: impl FnMut(&FactRecord) -> bool) {
+        self.hot.retain(|f| keep(&f.fact));
+        for p in &mut self.parts {
+            let removed: Vec<_> = p
+                .text_mask
+                .iter()
+                .filter(|&i| !keep(&p.fields.texts[i as usize].fact))
+                .collect();
+            for i in removed {
+                p.text_mask.remove(i);
+            }
+            for (key, mask) in &mut p.vector_mask {
+                let removed: Vec<_> = mask
+                    .iter()
+                    .filter(|&i| !keep(&p.fields.vectors[key][i as usize].fact))
+                    .collect();
+                for i in removed {
+                    mask.remove(i);
+                }
+            }
+        }
+    }
+    /// Deterministic grounding over authorized originals. A graph built with a
+    /// hidden row can choose a different ANN frontier even with a result mask.
+    pub fn grounded_vectors(
+        &self,
+        predicate: PredId,
+        model: u32,
+        query: &[f32],
+        max_components: usize,
+    ) -> Result<Vec<SearchHit>> {
+        if query.is_empty() || !query.iter().all(|v| v.is_finite()) {
+            return Err(invalid("query vector", "expected finite coordinates"));
+        }
+        let mut hits = Vec::new();
+        let mut work = 0usize;
+        let mut score = |witness: &FieldChange, vector: &[f32]| -> Result<()> {
+            work = work.saturating_add(query.len());
+            limit(work, max_components)?;
+            let distance = vector::squared_l2(query, vector).map_err(physical)?;
+            self.visible.emit(&mut hits, witness, distance);
+            Ok(())
+        };
+        for part in &self.parts {
+            if let Some(mask) = part.vector_mask.get(&(predicate, model)) {
+                let field = part
+                    .vectors
+                    .as_ref()
+                    .and_then(|idx| idx.field(predicate, model))
+                    .ok_or_else(|| corrupt("missing vector field"))?;
+                for row in mask {
+                    score(
+                        &part.fields.vectors[&(predicate, model)][row as usize],
+                        &field.values(row).map_err(physical)?,
+                    )?;
+                }
+            }
+        }
+        for row in &self.hot {
+            if row.fact.predicate == predicate
+                && row.model_id == model
+                && let Some(FieldValue::Dense(values)) = &row.value
+            {
+                score(row, values)?;
+            }
+        }
+        Ok(ranked(hits, usize::MAX, true))
+    }
+    /// BM25 document frequencies depend on authorized nonmatching documents too.
+    pub fn text_corpus_trust(&self, predicate: PredId, model: u32) -> TrustTier {
+        self.parts
+            .iter()
+            .flat_map(|p| p.text_mask.iter().map(|i| &p.fields.texts[i as usize]))
+            .chain(
+                self.hot
+                    .iter()
+                    .filter(|row| matches!(row.value, Some(FieldValue::Text(_)))),
+            )
+            .filter(|row| row.fact.predicate == predicate && row.model_id == model)
+            .fold(TrustTier::SystemVerified, |trust, row| {
+                trust.combine(row.fact.handle.trust)
+            })
+    }
 }

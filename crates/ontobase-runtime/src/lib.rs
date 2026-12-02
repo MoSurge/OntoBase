@@ -17,6 +17,7 @@ use ontobase_traits::{
 };
 
 /// Named, required inputs let the compiler check that every plugin was supplied.
+#[derive(Clone)]
 pub struct OntoBaseBuilder {
     pub storage: Arc<dyn StorageBackend>,
     pub catalog: Arc<dyn CatalogControlPlane>,
@@ -32,6 +33,7 @@ impl OntoBaseBuilder {
     }
 }
 
+#[derive(Clone)]
 pub struct OntoBase {
     plugins: OntoBaseBuilder,
 }
@@ -144,12 +146,32 @@ impl OntoBase {
 
     /// Evaluate the plugin policy and the mandatory taint floor before dispatch.
     pub async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome> {
+        self.dispatch(req, ctx, None).await
+    }
+
+    async fn dispatch(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: Option<ontobase_traits::ActionControl>,
+    ) -> Result<ActionOutcome> {
+        if let Some(control) = &control {
+            control.check()?;
+        }
         let decision = self
             .plugins
             .security
             .evaluate_action_escalation(req.action(), req.taint());
         match decision.enforce(req.action().risk, req.taint()) {
-            ActionGateDecision::Allow => self.plugins.action_runtime.invoke(req, ctx).await,
+            ActionGateDecision::Allow => match control {
+                Some(control) => {
+                    self.plugins
+                        .action_runtime
+                        .invoke_controlled(req, ctx, control)
+                        .await
+                }
+                None => self.plugins.action_runtime.invoke(req, ctx).await,
+            },
             ActionGateDecision::HitlApprovalRequired => Ok(ActionOutcome::ApprovalRequired),
             // Deny also covers decisions introduced by newer policy plugins.
             _ => Err(Error::PermissionDenied),

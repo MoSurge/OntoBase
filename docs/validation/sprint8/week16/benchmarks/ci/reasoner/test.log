@@ -1,0 +1,14 @@
+
+running 1 test
+seeds=4 steps=64 SplitMix64(0x6c1100000000002a+i), even=dense self-recursive predicate, odd=two mutually recursive holdings predicates; nodes=4 with initial complete directed graph (12 directed edges), 19 physical slots, two valid-time slices and three authorization roles; exact independent vertex-simple path enumeration, integer products in 1/262144, holdings root-4 rule weight 5/8 and independent cost 2; workers=8
+seed=6c1100000000002a edits=64 inserts=7 retracts=8 confidence=19 policy=16 shorten_or_extend=14 inverse_edits=7 authorized_proofs=9681 differences=0
+seed=6c1100000000002b edits=64 inserts=9 retracts=11 confidence=22 policy=15 shorten_or_extend=7 inverse_edits=7 authorized_proofs=6523 differences=0
+seed=6c1100000000002c edits=64 inserts=6 retracts=7 confidence=22 policy=18 shorten_or_extend=11 inverse_edits=7 authorized_proofs=6932 differences=0
+seed=6c1100000000002d edits=64 inserts=9 retracts=10 confidence=23 policy=16 shorten_or_extend=6 inverse_edits=7 authorized_proofs=6392 differences=0
+family=Dense verified_edits=128 inserts=13 retracts=15 confidence=41 policy=34 shorten_or_extend=25 inverse_edits=14 strong_root_downgrades=2 strong_root_removals=2 authorized_proofs=16613 apply_p50_us=28 apply_p95_us=56 differences=0
+family=MutualOwnership verified_edits=128 inserts=18 retracts=21 confidence=45 policy=31 shorten_or_extend=13 inverse_edits=14 strong_root_downgrades=2 strong_root_removals=2 authorized_proofs=12915 apply_p50_us=31 apply_p95_us=70 differences=0
+verified_edits=256 materialized_key_slices=2048 authorized_key_slice_role_checks=6144 wall_seconds=0.052 differences=0
+test provenance_ci_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.05s
+

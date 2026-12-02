@@ -1,0 +1,42 @@
+{
+  "platform": "linux-x86_64",
+  "system": "Linux-6.12.117+deb13-amd64-x86_64-with-glibc2.28",
+  "python": "3.13.18",
+  "acquisition": "HTTP transfer",
+  "cold": "new HOME, venv, install directories, pip cache and database",
+  "limit_seconds": 300,
+  "stages_seconds": {
+    "acquire_and_verify": 0.138,
+    "install_wheel_and_cli": 4.127,
+    "graph_mcp_action_restart": 1.018
+  },
+  "assets": {
+    "ontobase-x86_64-unknown-linux-gnu": "80c64f9b6635d04dc2ac99e1e248e07cd6ee31946242193fc0ce27b387ff23eb",
+    "ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl": "a55a33d00f91ceaafb5fd771f82a79851ef0b2547e1264dd0f86939b9ddf023c"
+  },
+  "cli_version": "ontobase 0.1.0",
+  "checks": {
+    "installed_notices_sha256": {
+      "LICENSE": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+      "THIRD-PARTY-NOTICES.txt": "9aa267780304095ad84322ea38058c61062dbabd24a29b54e506bac505d54dd1"
+    },
+    "schema_shacl_rejection": true,
+    "cycle_authorized_proof": true,
+    "private_proof_hidden": true,
+    "pgq_equals_gql": true,
+    "tools": 4,
+    "context_tokens": 830,
+    "token_limit": 8192,
+    "solver": "Optimal",
+    "what_if_removed": 2,
+    "journals_unchanged": 1,
+    "external_action": "hitl_approval_required",
+    "source_commit": 2,
+    "effect_commit": 3,
+    "idempotent_restart_receipt": true,
+    "historical_rows_unchanged": true
+  },
+  "elapsed_seconds": 5.286,
+  "status": "passed"
+}

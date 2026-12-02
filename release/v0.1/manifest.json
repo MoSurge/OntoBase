@@ -1,0 +1,35 @@
+{
+  "version": "0.1.0",
+  "status": "released",
+  "engine_revision": "001578a7b96ee597fb7bf117c14895d7b02e4901",
+  "artifacts": [
+    {
+      "platform": "windows-x86_64",
+      "kind": "cli",
+      "name": "ontobase-x86_64-pc-windows-msvc.exe",
+      "bytes": 33592832,
+      "sha256": "4a13af9bca8271307f76423c6f6980630bba60425c4a4b6916cd655cdac07ada"
+    },
+    {
+      "platform": "windows-x86_64",
+      "kind": "wheel",
+      "name": "ontobase-0.1.0-cp310-abi3-win_amd64.whl",
+      "bytes": 11508054,
+      "sha256": "09bc936a505a85c1003500f188596aaf4274fa4fffc2d9bffb63260e698f53e2"
+    },
+    {
+      "platform": "linux-x86_64",
+      "kind": "cli",
+      "name": "ontobase-x86_64-unknown-linux-gnu",
+      "bytes": 34509976,
+      "sha256": "80c64f9b6635d04dc2ac99e1e248e07cd6ee31946242193fc0ce27b387ff23eb"
+    },
+    {
+      "platform": "linux-x86_64",
+      "kind": "wheel",
+      "name": "ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl",
+      "bytes": 12467710,
+      "sha256": "a55a33d00f91ceaafb5fd771f82a79851ef0b2547e1264dd0f86939b9ddf023c"
+    }
+  ]
+}

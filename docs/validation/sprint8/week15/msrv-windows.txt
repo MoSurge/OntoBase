@@ -1,0 +1,4 @@
+cargo +1.90.0 build --locked --workspace
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 30.67s
+exit code: 0

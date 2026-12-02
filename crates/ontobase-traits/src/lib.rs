@@ -46,6 +46,12 @@ pub struct ConstraintViolation {
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum Error {
+    /// The Stated transaction is durable even when the subsequent entailment notification fails.
+    #[error("source commit {epoch:?} is durable; entailment failed: {source}")]
+    SourceCommitted {
+        epoch: CommitEpoch,
+        source: Box<Error>,
+    },
     #[error(
         "reasoning at {epoch:?}, SCC {stratum:?}, rule {rule:?} exceeded {resource}: {used} (limit {limit})"
     )]

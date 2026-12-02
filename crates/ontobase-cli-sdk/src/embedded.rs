@@ -1,0 +1,578 @@
+use crate::{invalid, language, mcp::CallCancel};
+use ontobase_kbox::{ActionDecision, KBox};
+use ontobase_metamodel::{HierarchyBudget, OntologyDefinition};
+use ontobase_query::{QueryEngine, QuerySession};
+use ontobase_reasoner::{ReasoningSession, program::Program};
+use ontobase_runtime::{OntoBase, OntoBaseBuilder};
+use ontobase_segment::graph::GraphBudget;
+use ontobase_storage_local::LocalStorage;
+use ontobase_traits::*;
+use serde_json::Value;
+use std::{
+    collections::BTreeMap,
+    fs,
+    io::{Read, Write},
+    path::{Path, PathBuf},
+    sync::{Arc, RwLock},
+    time::Duration,
+};
+use tokio::sync::Mutex;
+
+const GRAPH: GraphBudget = GraphBudget {
+    max_segments: 8,
+    max_nodes: 100_000,
+    max_edges: 500_000,
+};
+const MODULE_LIMIT: usize = 16 << 20;
+#[derive(Debug, thiserror::Error)]
+pub enum QueryFailure {
+    #[error(transparent)]
+    Engine(#[from] Error),
+    #[error(transparent)]
+    Language(#[from] language::LanguageError),
+}
+struct NamespacePolicy {
+    storage: Arc<LocalStorage>,
+    branch: BranchName,
+}
+impl NamespacePolicy {
+    fn permitted(&self, ctx: &AuthContext, h: &FactHandle) -> bool {
+        ctx.snapshot.branch == self.branch
+            && h.tenant == self.branch.tenant
+            && h.namespace == ctx.namespace
+            && h.policy_tags.is_subset(&ctx.policy_tags)
+    }
+}
+#[async_trait]
+impl SecurityEvaluator for NamespacePolicy {
+    async fn filter_facts(&self, ctx: &AuthContext, facts: &[FactHandle]) -> Result<RoaringBitmap> {
+        if facts.len() > u32::MAX as usize {
+            return Err(invalid("facts", "candidate count exceeds u32"));
+        }
+        Ok(facts
+            .iter()
+            .enumerate()
+            .filter(|(_, h)| self.permitted(ctx, h))
+            .map(|(i, _)| i as u32)
+            .collect())
+    }
+    async fn historical_grants(
+        &self,
+        ctx: &AuthContext,
+        facts: &[FactHandle],
+    ) -> Result<HistoryGrants> {
+        HistoryGrants::time_invariant(&self.filter_facts(ctx, facts).await?, facts.len())
+    }
+    async fn allowed_ordinals(&self, ctx: &AuthContext, seg: SegmentId) -> Result<RoaringBitmap> {
+        if ctx.snapshot.branch != self.branch {
+            return Err(Error::PermissionDenied);
+        }
+        let manifest = self
+            .storage
+            .read_manifest(&self.branch, Some(ctx.snapshot.commit))
+            .await?;
+        if !manifest.segments.contains(&seg) {
+            return Err(Error::PermissionDenied);
+        }
+        let mut mask = RoaringBitmap::new();
+        mask.insert_range(0..self.storage.open_segment(seg).await?.node_count);
+        Ok(mask)
+    }
+    async fn authorize_action_effects(
+        &self,
+        ctx: &AuthContext,
+        _: &ActionSpec,
+        prior: &[FactRecord],
+        effects: &[FactChange],
+    ) -> Result<()> {
+        if ctx.snapshot.branch == self.branch
+            && ctx.principal.as_ref() == "operator"
+            && prior
+                .iter()
+                .chain(effects.iter().map(|c| &c.fact))
+                .all(|f| self.permitted(ctx, &f.handle))
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+}
+struct EmptyFederation;
+#[async_trait]
+impl FederationProvider for EmptyFederation {
+    async fn resolve_table_provider(&self, _: &VirtualMappingId) -> Result<TableHandle> {
+        Err(Error::NotFound {
+            kind: "mapping",
+            key: "no registered mapping".into(),
+        })
+    }
+}
+
+struct Sessions {
+    host: Arc<OntoBase>,
+    query: QueryEngine,
+}
+struct ReasonedActions {
+    wasm: Arc<KBox>,
+    scheduler: Arc<ReasoningSession>,
+}
+impl ReasonedActions {
+    async fn execute(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: Option<ActionControl>,
+    ) -> Result<ActionOutcome> {
+        let result = self.wasm.invoke_receipted(req, ctx, control).await?;
+        if let ActionDecision::Committed(receipt) = &result {
+            self.scheduler
+                .submit_committed(&ctx.snapshot.branch, receipt.commit)
+                .await
+                .map_err(|source| Error::SourceCommitted {
+                    epoch: receipt.commit,
+                    source: Box::new(source),
+                })?;
+        }
+        Ok(result.into())
+    }
+}
+#[async_trait]
+impl ActionRuntime for ReasonedActions {
+    async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome> {
+        self.execute(req, ctx, None).await
+    }
+    async fn invoke_controlled(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        self.execute(req, ctx, Some(control)).await
+    }
+}
+async fn assemble(
+    store: &Arc<LocalStorage>,
+    branch: &BranchName,
+    policy: &Arc<NamespacePolicy>,
+    kbox: &Arc<KBox>,
+) -> Result<Sessions> {
+    let reasoner = Arc::new(
+        ReasoningSession::open(
+            store.clone(),
+            store.clone(),
+            branch.clone(),
+            None,
+            vec![],
+            Default::default(),
+            Default::default(),
+        )
+        .await?,
+    );
+    let actions = Arc::new(ReasonedActions {
+        wasm: kbox.clone(),
+        scheduler: reasoner.clone(),
+    });
+    let host = Arc::new(
+        OntoBaseBuilder {
+            storage: store.clone(),
+            catalog: store.clone(),
+            reasoner,
+            security: policy.clone(),
+            action_runtime: actions,
+            federation: Arc::new(EmptyFederation),
+        }
+        .build(),
+    );
+    let query = host.query_engine(Default::default())?;
+    Ok(Sessions { host, query })
+}
+fn io(e: std::io::Error) -> Error {
+    Error::Backend {
+        operation: "registered Wasm module",
+        source: Box::new(e),
+    }
+}
+fn module_path(dir: &Path, hash: [u8; 32]) -> PathBuf {
+    dir.join(format!("{}.wasm", blake3::Hash::from_bytes(hash).to_hex()))
+}
+
+/// Trusted local composition root. Protocol handlers and language execution accept injected hosts.
+pub struct Embedded {
+    store: Arc<LocalStorage>,
+    branch: BranchName,
+    policy: Arc<NamespacePolicy>,
+    kbox: Arc<KBox>,
+    modules: PathBuf,
+    sessions: RwLock<Arc<Sessions>>,
+    writes: Mutex<()>,
+}
+impl Embedded {
+    pub async fn open(path: &Path, tenant: TenantId, branch: &str) -> Result<Self> {
+        if branch.is_empty() || branch.len() > 255 {
+            return Err(invalid("branch", "expected 1–255 bytes"));
+        }
+        let store = Arc::new(LocalStorage::open(path, [])?);
+        let name = if branch == "main" {
+            store.ensure_main(tenant)?
+        } else {
+            BranchName {
+                tenant,
+                name: branch.into(),
+            }
+        };
+        let snap = store.read_manifest(&name, None).await?;
+        let policy = Arc::new(NamespacePolicy {
+            storage: store.clone(),
+            branch: name.clone(),
+        });
+        let kbox = Arc::new(KBox::new(
+            store.clone(),
+            store.clone(),
+            policy.clone(),
+            Default::default(),
+        )?);
+        let modules = path.join("wasm");
+        if let Some(model) = store.read_ontology(tenant, snap.schema).await? {
+            let model = OntologyDefinition::from_bytes(&model)
+                .map_err(|e| invalid("ontology", e.to_string()))?;
+            for hash in model.actions.iter().filter_map(|a| a.module_digest) {
+                let mut bytes = Vec::new();
+                match fs::File::open(module_path(&modules, hash)) {
+                    Ok(file) => file
+                        .take(MODULE_LIMIT as u64 + 1)
+                        .read_to_end(&mut bytes)
+                        .map_err(io)?,
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(e) => return Err(io(e)),
+                };
+                if bytes.len() > MODULE_LIMIT || blake3::hash(&bytes).as_bytes() != &hash {
+                    return Err(invalid("module", "corrupt registered module"));
+                }
+                kbox.install_module(&bytes)?;
+            }
+        }
+        let sessions = assemble(&store, &name, &policy, &kbox).await?;
+        if snap.schema.0 != 0 {
+            sessions
+                .host
+                .reasoner()
+                .submit_committed(&name, snap.commit)
+                .await?
+        }
+        Ok(Self {
+            store,
+            branch: name,
+            policy,
+            kbox,
+            modules,
+            sessions: RwLock::new(Arc::new(sessions)),
+            writes: Mutex::new(()),
+        })
+    }
+    fn sessions(&self) -> Arc<Sessions> {
+        self.sessions
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+    pub fn host(&self) -> Arc<OntoBase> {
+        self.sessions().host.clone()
+    }
+    pub fn branch(&self) -> &BranchName {
+        &self.branch
+    }
+    pub fn install_module(&self, bytes: &[u8]) -> Result<[u8; 32]> {
+        if bytes.len() > MODULE_LIMIT {
+            return Err(invalid("module", "module exceeds 16 MiB"));
+        }
+        let hash = self.kbox.install_module(bytes)?;
+        fs::create_dir_all(&self.modules).map_err(io)?;
+        let path = module_path(&self.modules, hash);
+        // Publish only complete bytes under the content-derived name. Distinct installers
+        // can race; a previously published file must contain this exact module.
+        let mut random = [0u8; 16];
+        getrandom::fill(&mut random).map_err(|_| invalid("module", "OS random unavailable"))?;
+        let temp = self
+            .modules
+            .join(format!(".{:032x}.tmp", u128::from_ne_bytes(random)));
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)
+            .map_err(io)?;
+        let result = (|| {
+            file.write_all(bytes).map_err(io)?;
+            file.sync_all().map_err(io)?;
+            drop(file);
+            if path.try_exists().map_err(io)? {
+                let mut existing = Vec::new();
+                fs::File::open(&path)
+                    .map_err(io)?
+                    .take(MODULE_LIMIT as u64 + 1)
+                    .read_to_end(&mut existing)
+                    .map_err(io)?;
+                if existing != bytes {
+                    return Err(invalid("module", "content address mismatch"));
+                }
+            } else {
+                fs::rename(&temp, &path).map_err(io)?;
+            }
+            #[cfg(unix)]
+            fs::File::open(&self.modules)
+                .and_then(|f| f.sync_all())
+                .map_err(io)?;
+            Ok(hash)
+        })();
+        let cleanup = match fs::remove_file(&temp) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            other => other,
+        };
+        result.and_then(|v| cleanup.map(|_| v).map_err(io))
+    }
+    pub async fn context(
+        &self,
+        principal: &str,
+        namespace: &str,
+        commit: Option<CommitEpoch>,
+        valid_at: Option<TimestampNs>,
+    ) -> Result<AuthContext> {
+        if principal.is_empty() || namespace.is_empty() {
+            return Err(invalid("identity", "empty identity or namespace"));
+        }
+        let snap = self.store.read_manifest(&self.branch, commit).await?;
+        if commit.is_some_and(|e| e != snap.commit) {
+            return Err(invalid("commit", "not a source commit of this branch"));
+        }
+        Ok(AuthContext {
+            principal: principal.into(),
+            namespace: namespace.into(),
+            policy_tags: Default::default(),
+            snapshot: SnapshotView {
+                branch: self.branch.clone(),
+                commit: snap.commit,
+                valid_at,
+            },
+        })
+    }
+    pub async fn define_schema(
+        &self,
+        model: &OntologyDefinition,
+        expected_schema: SchemaEpoch,
+    ) -> Result<CommitEpoch> {
+        self.define_schema_controlled(model, expected_schema, &CallCancel::default())
+            .await
+    }
+    pub(crate) async fn admit_write(
+        &self,
+        cancel: &CallCancel,
+    ) -> Result<tokio::sync::MutexGuard<'_, ()>> {
+        let guard = cancel.read(async { Ok(self.writes.lock().await) }).await?;
+        if cancel.is_cancelled() {
+            return Err(Error::Cancelled {
+                operation: "write admission",
+            });
+        }
+        Ok(guard)
+    }
+    pub(crate) async fn define_schema_controlled(
+        &self,
+        model: &OntologyDefinition,
+        expected_schema: SchemaEpoch,
+        cancel: &CallCancel,
+    ) -> Result<CommitEpoch> {
+        let _guard = self.admit_write(cancel).await?;
+        let mut snap = self.store.read_manifest(&self.branch, None).await?;
+        if snap.schema != expected_schema {
+            return Err(invalid("expected_schema", "schema changed"));
+        }
+        if model.epoch != snap.schema.0
+            && self
+                .store
+                .entailed_checkpoint(&self.branch, None)
+                .await?
+                .is_some()
+        {
+            return Err(Error::Unsupported {
+                operation: "in-place reasoning program migration",
+            });
+        }
+        let compiled = model
+            .compile(HierarchyBudget::default())
+            .map_err(|e| invalid("schema", e.to_string()))?;
+        Program::compile(&compiled, vec![], Default::default())
+            .map_err(|e| invalid("rules", e.to_string()))?;
+        // Registration is the first persistent operation. Finish publication once admitted.
+        cancel.read(async { Ok(()) }).await?;
+        self.store.register_ontology(self.branch.tenant, model)?;
+        if model.epoch == snap.schema.0 {
+            return Ok(snap.commit);
+        }
+        let expected_head = snap.commit;
+        snap.schema = SchemaEpoch(model.epoch);
+        let mut clock = expected_head;
+        let mut retries = 0;
+        let published = loop {
+            snap.commit = CommitEpoch(
+                clock
+                    .0
+                    .checked_add(1)
+                    .ok_or_else(|| invalid("commit", "overflow"))?,
+            );
+            match self
+                .store
+                .commit_manifest(ManifestDelta {
+                    expected_head,
+                    next: snap.clone(),
+                })
+                .await
+            {
+                // Branch CAS and the database-wide source clock are distinct.
+                // Another branch may already own the proposed source number.
+                Err(Error::Conflict { expected, actual })
+                    if expected == snap.commit && actual >= snap.commit && retries < 8 =>
+                {
+                    retries += 1;
+                    clock = actual;
+                    let current = self.store.read_manifest(&self.branch, None).await?.commit;
+                    if current != expected_head {
+                        return Err(Error::Conflict {
+                            expected: expected_head,
+                            actual: current,
+                        });
+                    }
+                }
+                result => break result?,
+            }
+        };
+        let sessions = assemble(&self.store, &self.branch, &self.policy, &self.kbox)
+            .await
+            .map_err(|source| Error::SourceCommitted {
+                epoch: published.commit,
+                source: Box::new(source),
+            })?;
+        let host = sessions.host.clone();
+        *self.sessions.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(sessions);
+        host.reasoner()
+            .submit_committed(&self.branch, published.commit)
+            .await
+            .map_err(|source| Error::SourceCommitted {
+                epoch: published.commit,
+                source: Box::new(source),
+            })?;
+        Ok(published.commit)
+    }
+    pub async fn write(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        expected_head: Option<CommitEpoch>,
+    ) -> Result<CommitEpoch> {
+        let _guard = self.writes.lock().await;
+        self.write_admitted(writes, media, expected_head).await
+    }
+    pub(crate) async fn write_admitted(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        expected_head: Option<CommitEpoch>,
+    ) -> Result<CommitEpoch> {
+        let epoch = self
+            .store
+            .apply_multimodal(
+                writes,
+                media,
+                WriteOptions {
+                    branch: self.branch.clone(),
+                    expected_head,
+                },
+            )
+            .await?;
+        self.host()
+            .reasoner()
+            .submit_committed(&self.branch, epoch)
+            .await
+            .map_err(|source| Error::SourceCommitted {
+                epoch,
+                source: Box::new(source),
+            })?;
+        Ok(epoch)
+    }
+    pub async fn wait(&self, epoch: CommitEpoch, timeout: Duration) -> Result<CommitEpoch> {
+        self.host().reasoner().wait_entailed(epoch, timeout).await
+    }
+    pub async fn session(&self, ctx: AuthContext) -> Result<QuerySession> {
+        self.sessions()
+            .query
+            .open(ctx, EntailmentRead::ReadMyWrites, GRAPH, Default::default())
+            .await
+    }
+    pub async fn query(
+        &self,
+        ctx: AuthContext,
+        dialect: language::Dialect,
+        text: &str,
+        params: &BTreeMap<String, Value>,
+    ) -> std::result::Result<language::QueryResult, QueryFailure> {
+        let query = language::parse(dialect, text)?;
+        let sessions = self.sessions();
+        let session = sessions
+            .query
+            .open(ctx, EntailmentRead::ReadMyWrites, GRAPH, Default::default())
+            .await?;
+        Ok(
+            language::execute_parsed(&sessions.host, &session, query, params, Default::default())
+                .await?,
+        )
+    }
+    pub async fn model_at(&self, commit: Option<CommitEpoch>) -> Result<OntologyDefinition> {
+        let snap = self.store.read_manifest(&self.branch, commit).await?;
+        let bytes = self
+            .store
+            .read_ontology(self.branch.tenant, snap.schema)
+            .await?
+            .ok_or_else(|| invalid("schema", "define an ontology before writing facts"))?;
+        OntologyDefinition::from_bytes(&bytes).map_err(|e| invalid("schema", e.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        rt.block_on(async {
+            let root = tempfile::tempdir().unwrap();
+            let db = Embedded::open(root.path(), TenantId(9), "main")
+                .await
+                .unwrap();
+            let before = db.store.read_manifest(db.branch(), None).await.unwrap();
+            let guard = db.writes.lock().await;
+            let token = CallCancel::default();
+            let model = OntologyDefinition::new(1, 1);
+            let mut queued = Box::pin(db.define_schema_controlled(&model, before.schema, &token));
+            assert!(
+                tokio::time::timeout(Duration::from_millis(5), &mut queued)
+                    .await
+                    .is_err()
+            );
+            token.cancel();
+            assert!(matches!(queued.await, Err(Error::Cancelled { .. })));
+            drop(guard);
+            let after = db.store.read_manifest(db.branch(), None).await.unwrap();
+            assert_eq!((before.commit, before.schema), (after.commit, after.schema));
+            assert!(
+                db.store
+                    .read_ontology(db.branch().tenant, SchemaEpoch(1))
+                    .await
+                    .unwrap()
+                    .is_none()
+            );
+        });
+    }
+}

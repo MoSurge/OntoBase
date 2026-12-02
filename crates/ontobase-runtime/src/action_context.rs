@@ -8,6 +8,7 @@ use ontobase_query::{
 use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::{
+    borrow::Cow,
     collections::BTreeMap,
     sync::Arc,
     time::{Duration, Instant},
@@ -16,11 +17,12 @@ use std::{
 /// All reads exposed to this decision accumulate taint before returning data.
 /// The host keeps this object across model/tool turns and consumes it on dispatch.
 pub struct ActionContext<'a> {
-    host: &'a OntoBase,
+    host: Cow<'a, OntoBase>,
     session: QuerySession,
     risks: BTreeMap<String, ActionRisk>,
     policy_timeout: Duration,
     taint: TrustTier,
+    model: Arc<OntologyDefinition>,
 }
 
 impl OntoBase {
@@ -76,8 +78,11 @@ impl OntoBase {
             return Err(Error::PermissionDenied);
         }
         let mut risks = BTreeMap::new();
-        for action in model.actions {
-            if risks.insert(action.name, (&action.risk).into()).is_some() {
+        for action in &model.actions {
+            if risks
+                .insert(action.name.clone(), (&action.risk).into())
+                .is_some()
+            {
                 return Err(Error::PermissionDenied);
             }
         }
@@ -85,16 +90,38 @@ impl OntoBase {
             return Err(timeout());
         }
         Ok(ActionContext {
-            host: self,
+            host: Cow::Borrowed(self),
             session,
             risks,
             policy_timeout: reasoning.timeout,
             taint: origin,
+            model: Arc::new(model),
         })
     }
 }
 
 impl ActionContext<'_> {
+    /// Keep the pinned session and its evidence across transport requests.
+    pub fn into_owned(self) -> ActionContext<'static> {
+        ActionContext {
+            host: Cow::Owned(self.host.into_owned()),
+            session: self.session,
+            risks: self.risks,
+            policy_timeout: self.policy_timeout,
+            taint: self.taint,
+            model: self.model,
+        }
+    }
+    pub fn model(&self) -> &OntologyDefinition {
+        &self.model
+    }
+    pub fn context(&self) -> &AuthContext {
+        self.session.context()
+    }
+    /// Trusted engine adapters register all disclosed evidence before publishing responses.
+    pub fn include_evidence(&mut self, trust: TrustTier) {
+        self.taint = self.taint.combine(trust);
+    }
     pub fn taint(&self) -> TrustTier {
         self.taint
     }
@@ -147,6 +174,25 @@ impl ActionContext<'_> {
         key: Arc<str>,
         input: Arc<[u8]>,
     ) -> Result<ActionOutcome> {
+        self.dispatch(name, key, input, None).await
+    }
+
+    pub async fn invoke_controlled(
+        &self,
+        name: Arc<str>,
+        key: Arc<str>,
+        input: Arc<[u8]>,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        self.dispatch(name, key, input, Some(control)).await
+    }
+    async fn dispatch(
+        &self,
+        name: Arc<str>,
+        key: Arc<str>,
+        input: Arc<[u8]>,
+        control: Option<ActionControl>,
+    ) -> Result<ActionOutcome> {
         let ctx = self.session.context();
         let risk = *self
             .risks
@@ -165,7 +211,11 @@ impl ActionContext<'_> {
             timeout: self.policy_timeout,
         })??;
         self.host
-            .invoke(ActionInvocation::new(spec, key, input, self.taint, []), ctx)
+            .dispatch(
+                ActionInvocation::new(spec, key, input, self.taint, []),
+                ctx,
+                control,
+            )
             .await
     }
 }

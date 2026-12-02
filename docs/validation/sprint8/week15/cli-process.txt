@@ -1,0 +1,29 @@
+Windows x86_64-pc-windows-msvc; Rust 1.90.0
+cargo +1.90.0 build --offline --locked -p ontobase-cli-sdk --bin ontobase
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized] target(s) in 47.10s
+build exit code: 0
+Installed CPython 3.13 ABI3 wheel fixture, same-database independent executable probes
+Windows real-process smoke; 3.13.2 (tags/v3.13.2:4f8bb39, Feb  4 2025, 15:23:48) [MSC v.1942 64 bit (AMD64)]
+binary = target/sprint8-week15/cli-process-final.exe (copy of ontobase.exe from locked MSRV build)
+sha256 = 457f0b8ae26400752d991c93c260fa5c44e474d7e085bdf5240a1274b0af0561
+fixture = empty database with no published ontology or entailed closure
+command = ontobase --db <fixture> query --dialect gql --commit 0 --valid-at-ns 0 "  OPTIONAL MATCH (a)-[:links]->(b) RETURN b"
+exit = 1; stdout = ; stderr = {"code":"UnsupportedFeature","dialect":"gql","feature":"OPTIONAL","message":"OPTIONAL","span":{"end":10,"start":2}}
+fixture = temporary on-disk database populated by installed ontobase 0.1.0; schema commit = 1; fact commit = 2
+command = ontobase --db <fixture> query --dialect gql --commit 2 --valid-at-ns 0 "MATCH (a)-[:links]->(b) RETURN b AS target"
+exit = 0; stdout = {"columns":["target"],"rows":[{"values":["0200010000000002"],"witnesses":[{"fact_id":"0300010000000001","kind":"Stated"}],"valid_start_ns":"0","valid_end_ns":"1","trust":"user_direct"}]}; stderr =
+command = ontobase --db <fixture> query --dialect pgq --commit 2 --valid-at-ns 0 "SELECT target FROM GRAPH_TABLE(g MATCH (a)-[:links]->(b) COLUMNS (b AS target))"
+exit = 0; stdout = {"columns":["target"],"rows":[{"values":["0200010000000002"],"witnesses":[{"fact_id":"0300010000000001","kind":"Stated"}],"valid_start_ns":"0","valid_end_ns":"1","trust":"user_direct"}]}; stderr =
+command = ontobase --db <fixture> query --dialect gql --commit 2 --valid-at-ns 0 "OPTIONAL MATCH (a)-[:links]->(b) RETURN b"
+exit = 1; stdout = ; stderr = {"code":"UnsupportedFeature","dialect":"gql","feature":"OPTIONAL","message":"OPTIONAL","span":{"end":8,"start":0}}
+command = ontobase --db <fixture> serve; stdin remains OPEN until discovery reply is fully read
+stdin = {"jsonrpc":"2.0","id":71,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"ontobase-cli-blackbox","version":"0.1"},"io.modelcontextprotocol/clientCapabilities":{}}}}
+stdout = {"id":71,"jsonrpc":"2.0","result":{"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"OntoBase","version":"0.1.0"}},"capabilities":{"tools":{}},"resultType":"complete","supportedVersions":["2026-07-28"]}}
+exit after stdin EOF = 0
+command = ontobase --db <fixture> serve --listen 127.0.0.1:0; OntoBase MCP listening on 127.0.0.1:64523
+POST /mcp; bearer = absent; status = 401; body = null
+POST /mcp; bearer = test credential; status = 200; body = {"id":72,"jsonrpc":"2.0","result":{"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"OntoBase","version":"0.1.0"}},"capabilities":{"tools":{}},"resultType":"complete","supportedVersions":["2026-07-28"]}}
+HTTP assertions passed; harness stops its owned listener.
+PASS; independent CLI invocations reopened the same database, PGQ/GQL rows matched, diagnostics preserved byte offsets, stdio and HTTP discovery verified
+exit code: 0

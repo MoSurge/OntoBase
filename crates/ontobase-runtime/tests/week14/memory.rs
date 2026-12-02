@@ -13,6 +13,7 @@ use std::{
 
 #[derive(Default)]
 struct State {
+    media: BTreeMap<CommitEpoch, MediaBatch>,
     journal: BTreeMap<CommitEpoch, StatedCommit>,
     inferred: BTreeMap<CommitEpoch, (EntailedCheckpoint, Vec<FactChange>)>,
     receipts: HashMap<ActionReceiptKey, ([u8; 32], ActionReceipt)>,
@@ -278,6 +279,28 @@ impl StorageBackend for Memory {
             .collect())
     }
     async fn apply_batch(&self, writes: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch> {
+        self.apply_multimodal(writes, MediaBatch::default(), opts)
+            .await
+    }
+    async fn media_delta(&self, view: &SnapshotView, after: CommitEpoch) -> Result<MediaBatch> {
+        self.scoped(&view.branch)?;
+        let mut result = MediaBatch::default();
+        let state = self.state.lock().unwrap();
+        for (_, batch) in state.media.range((
+            std::ops::Bound::Excluded(after),
+            std::ops::Bound::Included(view.commit),
+        )) {
+            result.nodes.extend_from_slice(&batch.nodes);
+            result.fields.extend_from_slice(&batch.fields);
+        }
+        Ok(result)
+    }
+    async fn apply_multimodal(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
         self.scoped(&opts.branch)?;
         let head = *self
             .state
@@ -296,7 +319,10 @@ impl StorageBackend for Memory {
             });
         }
         self.validate(head, &writes).await?;
-        Self::append(&mut self.state.lock().unwrap(), writes, Some(head))
+        let mut state = self.state.lock().unwrap();
+        let epoch = Self::append(&mut state, writes, Some(head))?;
+        state.media.insert(epoch, media);
+        Ok(epoch)
     }
     async fn lookup_action_receipt(
         &self,
@@ -414,7 +440,10 @@ impl StorageBackend for Memory {
             .dictionary
             .get(id as usize)
             .cloned()
-            .ok_or(Error::PermissionDenied)
+            .ok_or_else(|| Error::NotFound {
+                kind: "dictionary",
+                key: id.to_string(),
+            })
     }
     async fn lookup_text_id(&self, b: &BranchName, s: &str) -> Result<Option<u64>> {
         self.scoped(b)?;

@@ -9,6 +9,8 @@ members = [
     "crates/ontobase-reasoner",
     "crates/ontobase-query",
     "crates/ontobase-kbox",
+    "crates/ontobase-cli-sdk",
+    "crates/ontobase-python",
 ]
 resolver = "3"
 

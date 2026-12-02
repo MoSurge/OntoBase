@@ -1,0 +1,42 @@
+{
+  "platform": "windows-x86_64",
+  "system": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.10",
+  "acquisition": "HTTP transfer",
+  "cold": "new HOME, venv, install directories, pip cache and database",
+  "limit_seconds": 300,
+  "stages_seconds": {
+    "acquire_and_verify": 0.762,
+    "install_wheel_and_cli": 23.793,
+    "graph_mcp_action_restart": 3.132
+  },
+  "assets": {
+    "ontobase-x86_64-pc-windows-msvc.exe": "4a13af9bca8271307f76423c6f6980630bba60425c4a4b6916cd655cdac07ada",
+    "ontobase-0.1.0-cp310-abi3-win_amd64.whl": "09bc936a505a85c1003500f188596aaf4274fa4fffc2d9bffb63260e698f53e2"
+  },
+  "cli_version": "ontobase 0.1.0",
+  "checks": {
+    "installed_notices_sha256": {
+      "LICENSE": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+      "THIRD-PARTY-NOTICES.txt": "9aa267780304095ad84322ea38058c61062dbabd24a29b54e506bac505d54dd1"
+    },
+    "schema_shacl_rejection": true,
+    "cycle_authorized_proof": true,
+    "private_proof_hidden": true,
+    "pgq_equals_gql": true,
+    "tools": 4,
+    "context_tokens": 830,
+    "token_limit": 8192,
+    "solver": "Optimal",
+    "what_if_removed": 2,
+    "journals_unchanged": 1,
+    "external_action": "hitl_approval_required",
+    "source_commit": 2,
+    "effect_commit": 3,
+    "idempotent_restart_receipt": true,
+    "historical_rows_unchanged": true
+  },
+  "elapsed_seconds": 27.687,
+  "status": "passed"
+}
