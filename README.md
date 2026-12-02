@@ -8,7 +8,7 @@
 [![Rust](https://img.shields.io/badge/Built%20with-Rust-orange?logo=rust)](https://www.rust-lang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 [![CI](https://github.com/MoSurge/OntoBase/actions/workflows/ci.yml/badge.svg)](https://github.com/MoSurge/OntoBase/actions/workflows/ci.yml)
-[![Status](https://img.shields.io/badge/Status-v0.1%20Release%20Candidate-blue.svg)](./CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v0.1.0-brightgreen.svg)](./CHANGELOG.md)
 
 [为什么是本体](#为什么是本体而非知识库) · [方案对比](#与其他本体方案的对比优势) · [核心能力](#核心能力与架构全景) · [应用场景](#典型应用场景) · [开源与企业版](#开源版与企业版) · [开发路线](#项目进度与路线图) · [参与贡献](#参与贡献与社区)
 
@@ -16,7 +16,7 @@
 
 ---
 
-> **项目状态**：Phase 0 的八个 Sprint 已完成，v0.1 进入 Release Candidate 终审。可以用 Python 创建本体、追溯推理证据，再用 CLI 或 MCP 在同一获权快照上查询、模拟和执行受控行动。[5 分钟 Quickstart](./quickstart/README.md) · [v0.1 四维评测报告](./docs/validation/sprint8/week16/README.md)
+> **项目状态**：Phase 0 的八个 Sprint 已全部完成，**OntoBase v0.1.0 正式发布**！可以用 Python 创建本体、追溯推理证据，再用 CLI 或 MCP 在同一获权快照上查询、模拟和执行受控行动。[5 分钟 Quickstart](./quickstart/README.md) · [v0.1 四维评测报告](./docs/validation/sprint8/week16/README.md) · [v0.1.0 变更记录](./CHANGELOG.md)
 
 ---
 
@@ -146,7 +146,7 @@ OntoBase 坚持 **Open-Core** 理念：社区开源版（本仓库，**Apache-2.
 
 我们坚持 **工程先行、评测透明** 的原则——每一个里程碑均以可编译代码、完整自动化测试和公开可复现基准交付：
 
-- **Phase 0 · 开源单机本体内核（v0.1 Release Candidate）**
+- **Phase 0 · 开源单机本体内核（v0.1.0 已发布）**
   - [x] **Sprint 1**：Rust Edition 2024 Workspace、保序物理编码、词典基础、插件契约与多平台 CI
   - [x] **Sprint 2**：双时态本地持久化存储、属性块、崩溃恢复与热增量邻接视图
   - [x] **Sprint 3**：六元本体元模型、类/属性层次索引、SHACL 写入前增量校验、受限解码导出与不可变双向图段
@@ -162,13 +162,13 @@ OntoBase 坚持 **Open-Core** 理念：社区开源版（本仓库，**Apache-2.
 
 ## 5 分钟 Quickstart
 
-准备常规 CPython 3.11–3.15 和对应平台的两份候选制品。将 CLI 与 wheel 放入 `dist/v0.1/`，在仓库根目录运行：
+准备常规 CPython 3.11–3.15，直接从 GitHub Releases 获取对应平台的 CLI 与 wheel 并运行端到端验证：
 
 ```shell
-python quickstart/verify.py --artifacts dist/v0.1
+python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/download/v0.1.0
 ```
 
-脚本校验 SHA-256，创建独立环境，带你从建模、SHACL 拒绝与授权证明走到真实 MCP 调用、行动审批和重启回放。支持 Windows x64 与 Linux x86_64（glibc 2.28 及以上）。制品目录与 HTTPS 镜像用法见 [Quickstart](./quickstart/README.md)，版本及校验和见[候选清单](./release/v0.1/manifest.json)。
+若已将对应平台的两个发布制品放入本地 `dist/v0.1/`，也可离线执行 `python quickstart/verify.py --artifacts dist/v0.1`。脚本自动校验 SHA-256、创建独立环境，带你从建模、SHACL 拒绝与授权证明走到真实 MCP 调用、行动审批和重启回放。支持 Windows x64 与 Linux x86_64（glibc 2.28 及以上）。详见 [Quickstart 指南](./quickstart/README.md) 与 [v0.1.0 发布清单](./release/v0.1/manifest.json)。
 
 ## 从源码构建
 

@@ -1,13 +1,13 @@
 # OntoBase release notes
 
-## v0.1.0 Release Candidate
+## v0.1.0 (2026-12-02)
 
-The Phase 0 candidate is a single-node ontology database for embedded Python
+The Phase 0 release delivers a single-node ontology database for embedded Python
 applications and local services. The same source commit and business instant
 can be used to read graph facts, authorized proofs, text and vectors, and to
 simulate or request an action.
 
-| Area | Available in this candidate |
+| Area | Available in v0.1.0 |
 | --- | --- |
 | Modeling and storage | Versioned ontology, SHACL validation, bitemporal facts, immutable graph segments, branch snapshots and local WAL recovery |
 | Reasoning | Query-time hierarchy rewriting, incremental acyclic and recursive rules, reversible proof scores, authorized explanations, conflict isolation and What-If |
@@ -19,7 +19,7 @@ On broad vector filters, the one-hop search also seeds its beam from bounded,
 evenly spaced ranks in the authorized rows. This recovers a missed neighborhood
 in the 50% filtered, seed-42 regression while honoring the caller's score budget.
 
-**Installation.** The local candidate contains a native CLI and a full-engine
+**Installation.** The v0.1.0 release provides a native CLI and a full-engine
 `cp310-abi3` wheel for each of Windows x64 and Linux x86_64 (glibc 2.28+).
 The supported Python matrix is conventional CPython 3.11–3.15. Each wheel
 carries the project license and third-party notices. Distribute the accompanying
