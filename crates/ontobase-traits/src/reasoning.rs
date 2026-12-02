@@ -177,6 +177,25 @@ pub trait ReasoningScheduler: Send + Sync {
             operation: "alias_facts",
         })
     }
+    /// Evaluate request-local dictionary values alongside grounded evidence.
+    async fn what_if_with_texts(
+        &self,
+        ctx: &crate::AuthContext,
+        request: crate::SandboxRequest,
+        texts: &std::collections::BTreeMap<u64, String>,
+        security: &dyn crate::SecurityEvaluator,
+    ) -> Result<crate::SandboxEvidence> {
+        if !texts.is_empty() {
+            return Err(crate::Error::Unsupported {
+                operation: "request-local dictionary",
+            });
+        }
+        Ok(crate::SandboxEvidence {
+            outcome: self.what_if(ctx, request, security).await?,
+            trust: crate::TrustTier::ExternalUntrusted,
+            leaves: Default::default(),
+        })
+    }
     /// Evaluate an isolated overlay at the requested source snapshot.
     async fn what_if(
         &self,

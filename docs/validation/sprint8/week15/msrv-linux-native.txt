@@ -1,0 +1,399 @@
+Guest-native compiler recheck of the first dependency snapshot. Against 64b7421: identical Cargo.lock, 157 matching Rust sources after line-ending normalization, 12 equivalent parsed Cargo manifests. Python packaging files were added after this Rust-only snapshot.
+QEMU WHPX, Debian glibc 2.28 x86_64, no installed Python, network or shared disk.
+Complete userspace command output follows.
+
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+Native Linux compiler; no Python or pip executable on PATH.
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+gcc (Debian 8.3.0-6) 8.3.0
+f65dcb9c41a3d74ff39961525c716a0f428adffd9009f7d00bea36ed4add1d50  Cargo.lock
+cargo build --offline --locked --workspace
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.228
+   Compiling libc v0.2.191
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.228
+   Compiling libm v0.2.16
+   Compiling memchr v2.8.3
+   Compiling allocator-api2 v0.2.22
+   Compiling autocfg v1.5.1
+   Compiling foldhash v0.2.0
+   Compiling equivalent v1.0.3
+   Compiling syn v3.0.10
+   Compiling num-traits v0.2.19
+   Compiling hashbrown v0.17.2
+   Compiling itoa v1.0.19
+   Compiling once_cell v1.21.4
+   Compiling zerocopy v0.8.66
+   Compiling bytes v1.12.2
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.228
+   Compiling zerocopy-derive v0.8.66
+   Compiling serde_json v1.0.154
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.6
+   Compiling stable_deref_trait v1.2.1
+   Compiling jobserver v0.1.35
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling num-integer v0.1.47
+   Compiling cc v1.12.0
+   Compiling thiserror v2.0.18
+   Compiling getrandom v0.4.3
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v2.0.18
+   Compiling indexmap v2.14.2
+   Compiling version_check v0.9.5
+   Compiling futures-core v0.3.34
+   Compiling synstructure v0.14.0
+   Compiling bitflags v2.13.2
+   Compiling pin-project-lite v0.2.18
+   Compiling num-complex v0.4.6
+   Compiling zerofrom-derive v0.1.8
+   Compiling crossbeam-utils v0.8.23
+   Compiling yoke-derive v0.8.4
+   Compiling regex-syntax v0.8.12
+   Compiling zerofrom v0.1.8
+   Compiling siphasher v1.0.4
+   Compiling iana-time-zone v0.1.65
+   Compiling phf_shared v0.12.1
+   Compiling chrono v0.4.45
+   Compiling yoke v0.8.4
+   Compiling ahash v0.8.15
+   Compiling half v2.7.1
+   Compiling chrono-tz v0.10.4
+   Compiling futures-sink v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling arrow-buffer v58.4.2
+   Compiling phf v0.12.1
+   Compiling arrow-schema v58.4.2
+   Compiling zerovec-derive v0.11.7
+   Compiling async-trait v0.1.89
+   Compiling futures-macro v0.3.33
+   Compiling futures-io v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling zerovec v0.11.9
+   Compiling arrow-data v58.4.2
+   Compiling futures-util v0.3.33
+   Compiling displaydoc v0.2.7
+   Compiling aho-corasick v1.1.5
+   Compiling scopeguard v1.2.0
+   Compiling either v1.19.0
+   Compiling lock_api v0.4.14
+   Compiling regex-automata v0.4.19
+   Compiling getrandom v0.3.4
+   Compiling parking_lot_core v0.9.12
+   Compiling itertools v0.14.0
+   Compiling arrow-array v58.4.2
+   Compiling regex v1.13.2
+   Compiling lexical-util v1.0.7
+   Compiling tinystr v0.8.5
+   Compiling pkg-config v0.3.34
+   Compiling writeable v0.6.4
+   Compiling rustc-hash v2.1.3
+   Compiling litemap v0.8.3
+   Compiling utf_types v1.0.0
+   Compiling rustversion v1.0.23
+   Compiling utf8_iter v1.1.0
+   Compiling arrow-select v58.4.2
+   Compiling icu_locale_core v2.4.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling ryu v1.0.23
+   Compiling semver v1.0.28
+   Compiling rustc_version v0.4.1
+   Compiling lexical-write-float v1.0.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling tokio-macros v2.7.2
+   Compiling http v1.5.0
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling zstd-safe v7.4.2
+   Compiling unicode-width v0.2.3
+   Compiling unicode-segmentation v1.13.3
+   Compiling tokio v1.54.1
+   Compiling comfy-table v7.2.2
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling lexical-core v1.0.6
+   Compiling flatbuffers v25.12.19
+   Compiling arrow-ord v58.4.2
+   Compiling uuid v1.29.3
+   Compiling atoi v2.0.0
+   Compiling csv-core v0.1.13
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rustix v1.1.6
+   Compiling foldhash v0.1.5
+   Compiling base64 v0.22.1
+   Compiling arrow-cast v58.4.2
+   Compiling hashbrown v0.15.5
+   Compiling csv v1.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling rand_core v0.9.5
+   Compiling ppv-lite86 v0.2.21
+   Compiling twox-hash v2.1.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling percent-encoding v2.3.2
+   Compiling form_urlencoded v1.2.3
+   Compiling lz4_flex v0.13.2
+   Compiling rand_chacha v0.9.0
+   Compiling zstd v0.13.6
+   Compiling idna v1.1.0
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing-core v0.1.36
+   Compiling simdutf8 v0.1.5
+   Compiling heck v0.5.0
+   Compiling same-file v1.0.6
+   Compiling tracing v0.1.44
+   Compiling walkdir v2.5.1
+   Compiling arrow-json v58.4.2
+   Compiling url v2.5.9
+   Compiling arrow-ipc v58.4.2
+   Compiling rand v0.9.5
+   Compiling arrow-csv v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling parking_lot v0.12.5
+   Compiling strsim v0.11.1
+   Compiling humantime v2.4.0
+   Compiling arrow v58.4.2
+   Compiling object_store v0.13.2
+   Compiling fastrand v2.5.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling tempfile v3.24.0
+   Compiling pin-project-internal v1.2.0
+   Compiling bumpalo v3.20.4
+   Compiling hashbrown v0.14.5
+   Compiling byteorder v1.5.0
+   Compiling pin-project v1.2.0
+   Compiling datafusion-common v54.2.0
+   Compiling dashmap v6.2.1
+   Compiling anyhow v1.0.105
+   Compiling cranelift-srcgen v0.123.23
+   Compiling cranelift-assembler-x64-meta v0.123.23
+   Compiling crc32fast v1.5.6
+   Compiling constant_time_eq v0.6.2
+   Compiling futures-executor v0.3.33
+   Compiling crossbeam-channel v0.5.17
+   Compiling pulley-macros v36.0.23
+   Compiling fixedbitset v0.5.9
+   Compiling crunchy v0.2.4
+   Compiling datafusion-doc v54.2.0
+   Compiling arc-swap v1.9.5
+   Compiling blake3 v1.8.8
+   Compiling ownedbytes v0.9.0
+   Compiling cranelift-bitset v0.123.23
+   Compiling ordered-float v5.5.1
+   Compiling deranged v0.5.9
+   Compiling num-conv v0.2.2
+   Compiling ident_case v1.0.1
+   Compiling powerfmt v0.2.1
+   Compiling cranelift-isle v0.123.23
+   Compiling datafusion-expr-common v54.2.0
+   Compiling time-core v0.1.9
+   Compiling time v0.3.55
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling pulley-interpreter v36.0.23
+   Compiling datafusion-expr v54.2.0
+   Compiling darling_core v0.23.0
+   Compiling futures v0.3.33
+   Compiling hashbrown v0.16.1
+   Compiling arrayvec v0.7.9
+   Compiling cpufeatures v0.3.1
+   Compiling prettyplease v0.2.37
+   Compiling utf8parse v0.2.2
+   Compiling cranelift-codegen-shared v0.123.23
+   Compiling target-lexicon v0.13.6
+   Compiling typeid v1.0.3
+   Compiling cranelift-codegen-meta v0.123.23
+   Compiling darling_macro v0.23.0
+   Compiling anstyle-parse v1.0.0
+   Compiling bitpacking v0.9.3
+   Compiling tantivy-common v0.27.0
+   Compiling cranelift-entity v0.123.23
+   Compiling cranelift-assembler-x64 v0.123.23
+   Compiling fsst-rs v0.7.0
+   Compiling anstyle v1.0.14
+   Compiling erased-serde v0.4.11
+   Compiling rayon-core v1.13.0
+   Compiling utf8-ranges v1.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling bytemuck v1.25.2
+   Compiling colorchoice v1.0.5
+   Compiling anstream v1.0.0
+   Compiling roaring v0.11.5
+   Compiling tantivy-fst v0.5.0
+   Compiling ontobase-id v0.1.0 (/work/crates/ontobase-id)
+   Compiling cranelift-codegen v0.123.23
+   Compiling datafusion-execution v54.2.0
+   Compiling tantivy-bitpacker v0.27.0
+   Compiling darling v0.23.0
+   Compiling datafusion-macros v54.2.0
+   Compiling petgraph v0.8.3
+   Compiling crossbeam-queue v0.3.14
+   Compiling gimli v0.32.3
+   Compiling wasmtime-internal-math v36.0.23
+   Compiling arbitrary v1.5.0
+   Compiling minimal-lexical v0.2.1
+   Compiling hex v0.4.3
+   Compiling typetag v0.2.22
+   Compiling murmurhash32 v0.4.0
+   Compiling clap_lex v1.1.2
+   Compiling clap_builder v4.6.10
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling tantivy-stacker v0.27.0
+   Compiling datafusion-functions v54.2.0
+   Compiling nom v7.1.3
+   Compiling cranelift-control v0.123.23
+   Compiling crossbeam v0.8.5
+   Compiling bon-macros v3.9.3
+   Compiling tantivy-sstable v0.27.0
+   Compiling ontobase-traits v0.1.0 (/work/crates/ontobase-traits)
+   Compiling cranelift-bforest v0.123.23
+   Compiling regalloc2 v0.12.2
+   Compiling clap_derive v4.6.9
+   Compiling typetag-impl v0.2.22
+   Compiling egglog-numeric-id v3.0.0
+   Compiling object v0.37.3
+   Compiling fastdivide v0.4.2
+   Compiling fnv v1.0.7
+   Compiling wasmparser v0.236.1
+   Compiling downcast-rs v2.0.2
+   Compiling inventory v0.3.25
+   Compiling clap v4.6.10
+   Compiling tantivy-columnar v0.27.0
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling egglog-concurrency v3.0.0
+   Compiling rayon v1.12.0
+   Compiling bon v3.9.3
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling num-rational v0.4.2
+   Compiling num-iter v0.1.46
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling sketches-ddsketch v0.4.2
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling measure_time v0.9.0
+   Compiling lru v0.18.5
+   Compiling page_size v0.6.0
+   Compiling datasketches v0.5.0
+   Compiling web-time v1.1.0
+   Compiling lz4_flex v0.14.2
+   Compiling census v0.4.2
+   Compiling levenshtein_automata v0.2.1
+   Compiling oneshot v0.1.13
+   Compiling wasm-encoder v0.236.1
+   Compiling htmlescape v0.3.1
+   Compiling typenum v1.20.1
+   Compiling base64 v0.23.1
+   Compiling unwrap-infallible v1.0.0
+   Compiling tantivy v0.27.0
+   Compiling bitmaps v2.1.0
+   Compiling egglog-reports v3.0.0
+   Compiling anybytes v0.20.3
+   Compiling num v0.4.3
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling egglog-union-find v3.0.0
+   Compiling cobs v0.3.0
+   Compiling im-rc v15.1.0
+   Compiling wasmtime-internal-versioned-export-macros v36.0.23
+   Compiling rand_core v0.6.4
+   Compiling termcolor v1.4.1
+   Compiling dyn-clone v1.0.20
+   Compiling leb128fmt v0.1.0
+   Compiling wasmprinter v0.236.1
+   Compiling egglog-core-relations v3.0.0
+   Compiling rand_xoshiro v0.6.0
+   Compiling postcard v1.2.0
+   Compiling datafusion-session v54.2.0
+   Compiling ontobase-segment v0.1.0 (/work/crates/ontobase-segment)
+   Compiling sized-chunks v0.6.5
+   Compiling ontobase-metamodel v0.1.0 (/work/crates/ontobase-metamodel)
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling enum-map-derive v0.17.0
+   Compiling compare v0.0.6
+   Compiling xxhash-rust v0.8.21
+   Compiling egglog v3.0.0
+   Compiling httparse v1.10.1
+   Compiling wasmtime-internal-unwinder v36.0.23
+   Compiling glob v0.3.4
+   Compiling byteorder-lite v0.1.0
+   Compiling sfa v1.0.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling interval-heap v0.0.5
+   Compiling enum-map v2.7.3
+   Compiling egglog-bridge v3.0.0
+   Compiling wasmtime-environ v36.0.23
+   Compiling wasmtime v36.0.23
+   Compiling cranelift-frontend v0.123.23
+   Compiling cranelift-native v0.123.23
+   Compiling quick_cache v0.6.24
+   Compiling egraph-serialize v0.3.0
+   Compiling egglog-ast v3.0.0
+   Compiling crossbeam-skiplist v0.1.3
+   Compiling http-body v1.1.0
+   Compiling spin v0.9.9
+   Compiling egglog-add-primitive v3.0.0
+   Compiling enum_dispatch v0.3.13
+   Compiling self_cell v1.3.0
+   Compiling byteview v0.10.2
+   Compiling varint-rs v2.2.0
+   Compiling flume v0.12.0
+   Compiling lsm-tree v3.1.10
+   Compiling wasmtime-internal-cranelift v36.0.23
+   Compiling datafusion-catalog v54.2.0
+   Compiling wasmtime-internal-jit-icache-coherence v36.0.23
+   Compiling memfd v0.6.6
+   Compiling wasmtime-internal-asm-macros v36.0.23
+   Compiling atomic-waker v1.1.2
+   Compiling httpdate v1.0.3
+   Compiling wasmtime-internal-slab v36.0.23
+   Compiling hyper v1.13.0
+   Compiling fjall v3.1.13
+   Compiling memmap2 v0.9.12
+   Compiling ontobase-storage-local v0.1.0 (/work/crates/ontobase-storage-local)
+   Compiling hyper-util v0.1.21
+   Compiling ontobase-kbox v0.1.0 (/work/crates/ontobase-kbox)
+   Compiling ontobase-query v0.1.0 (/work/crates/ontobase-query)
+   Compiling http-body-util v0.1.5
+   Compiling ontobase-reasoner v0.1.0 (/work/crates/ontobase-reasoner)
+   Compiling ontobase-runtime v0.1.0 (/work/crates/ontobase-runtime)
+   Compiling ontobase-python v0.1.0 (/work/crates/ontobase-python)
+   Compiling ontobase-cli-sdk v0.1.0 (/work/crates/ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 25m 49s
+NATIVE_BUILD_EXIT=0
+cargo test --offline --locked -p ontobase-python --lib
+   Compiling ontobase-python v0.1.0 (/work/crates/ontobase-python)
+    Finished `test` profile [unoptimized] target(s) in 1.89s
+     Running unittests src/lib.rs (/target/debug/deps/_native-8c3c34c7a7126dce)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+NATIVE_NO_PYTHON_TEST_EXIT=0
+GUEST_VALIDATION_OK
+[ 1619.684927] reboot: Power down

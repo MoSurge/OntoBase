@@ -1,0 +1,4 @@
+cargo clippy --locked --workspace --all-targets -- -D warnings
+    Checking ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 10.54s
+exit code: 0

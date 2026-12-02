@@ -1,0 +1,2 @@
+# Preserve the final blank line emitted by Rust's test harness in raw logs.
+*.log text eol=lf whitespace=-blank-at-eof

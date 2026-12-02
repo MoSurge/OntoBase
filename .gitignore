@@ -19,6 +19,7 @@ build/
 *.ontoseg
 .ontobase_data/
 benches/results/
+/results/
 *.profraw
 *.profdata
 flamegraph.svg

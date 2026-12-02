@@ -1,0 +1,26 @@
+Windows x86_64-pc-windows-msvc
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo +1.90.0 test --locked --offline --release -p ontobase-cli-sdk --lib --test mcp_contract -- --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 5m 29s
+     Running unittests src\lib.rs (target\sprint7-week13-release\release\deps\ontobase_cli_sdk-d0e003d696c11bf6.exe)
+
+running 5 tests
+test language::tests::rejects_unsupported_grammar_at_original_byte_offsets ... ok
+test language::tests::typed_parameters_keep_exact_decimals_and_reject_binding_and_cardinality_errors ... ok
+test mcp::tests::conditional_schema_and_strict_rpc_metadata ... ok
+test embedded::tests::cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged ... ok
+test mcp::tests::expiration_retires_a_trusted_event ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests\mcp_contract.rs (target\sprint7-week13-release\release\deps\mcp_contract-21a276fa823ad95d.exe)
+
+running 1 test
+4 tools × 2 transports × 2 plugin stacks; hidden media twin equal; UTF-8 overlay dictionary writes=0; tainted guest/writes=0; clean replay guest/commit=1
+test four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+exit code: 0

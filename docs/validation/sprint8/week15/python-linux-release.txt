@@ -1,0 +1,178 @@
+Windows host, x86_64-unknown-linux-gnu target, Zig 0.14.1 glibc 2.28 baseline.
+Rust: rustc 1.90.0 (1159e78c4 2025-09-14)
+Cargo.lock: F65DCB9C41A3D74FF39961525C716A0F428ADFFD9009F7D00BEA36ED4ADD1D50
+maturin 1.16.0
+maturin build --release --locked --offline --target x86_64-unknown-linux-gnu --compatibility manylinux_2_28 --auditwheel check --manifest-path crates/ontobase-python/Cargo.toml
+🍹 Building a mixed python/rust project
+⚠️  Warning: Skipping 'python3': could not determine version from interpreter name 'python3'. Specify a version like 'python33.11'.
+🐍 Found CPython 3.11, CPython 3.12, CPython 3.13, CPython 3.14, CPython 3.15
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.1.0 (<workspace>\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (<workspace>\crates\ontobase-metamodel)
+   Compiling datafusion-datasource v54.2.0
+   Compiling wasmtime-internal-unwinder v36.0.23
+   Compiling egglog v3.0.0
+   Compiling httparse v1.10.1
+   Compiling enum-map v2.7.3
+   Compiling im-rc v15.1.0
+   Compiling wasmtime-environ v36.0.23
+   Compiling egglog-bridge v3.0.0
+   Compiling wasmtime v36.0.23
+   Compiling pyo3-ffi v0.30.1
+   Compiling cranelift-native v0.123.23
+   Compiling cranelift-frontend v0.123.23
+   Compiling quick_cache v0.6.24
+   Compiling egglog-ast v3.0.0
+   Compiling egraph-serialize v0.3.0
+   Compiling crossbeam-skiplist v0.1.3
+   Compiling http-body v1.1.0
+   Compiling spin v0.9.9
+   Compiling egglog-add-primitive v3.0.0
+   Compiling self_cell v1.3.0
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling byteview v0.10.2
+   Compiling varint-rs v2.2.0
+   Compiling lsm-tree v3.1.10
+   Compiling flume v0.12.0
+   Compiling wasmtime-internal-cranelift v36.0.23
+   Compiling datafusion-catalog v54.2.0
+   Compiling wasmtime-internal-jit-icache-coherence v36.0.23
+   Compiling memfd v0.6.6
+   Compiling wasmtime-internal-asm-macros v36.0.23
+   Compiling atomic-waker v1.1.2
+   Compiling wasmtime-internal-slab v36.0.23
+   Compiling httpdate v1.0.3
+   Compiling hyper v1.13.0
+   Compiling ontobase-query v0.1.0 (<workspace>\crates\ontobase-query)
+   Compiling fjall v3.1.13
+   Compiling pyo3 v0.30.1
+   Compiling memmap2 v0.9.12
+   Compiling ontobase-storage-local v0.1.0 (<workspace>\crates\ontobase-storage-local)
+   Compiling pyo3-macros v0.30.1
+   Compiling ontobase-runtime v0.1.0 (<workspace>\crates\ontobase-runtime)
+   Compiling ontobase-kbox v0.1.0 (<workspace>\crates\ontobase-kbox)
+   Compiling hyper-util v0.1.21
+   Compiling http-body-util v0.1.5
+   Compiling ontobase-reasoner v0.1.0 (<workspace>\crates\ontobase-reasoner)
+   Compiling ontobase-cli-sdk v0.1.0 (<workspace>\crates\ontobase-cli-sdk)
+   Compiling ontobase-python v0.1.0 (<workspace>\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 23m 29s
+📦 Built wheel for abi3 Python ≥ 3.10 to <isolated-build>\release-final-wheels\ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+exit=0
+
+Wheel: ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl (12652368 bytes), SHA256 6b39d5945d1076d7670931b893355b21895fbee16bf2a63ab266eb8c99f79d4d
+Wheel-Version: 1.0
+Generator: maturin (1.16.0)
+Root-Is-Purelib: false
+Tag: cp310-abi3-manylinux_2_28_x86_64
+Requires-Python: >=3.11
+Snapshot Cargo.toml, Cargo.lock and crates/ (206 files) SHA256: adaab707df1ede78c233902ab1ad9da90cef02745c6f38016f308357039640b5
+6 RECORD file hashes/sizes checked; native ELF64 x86_64 (34180544 bytes), maximum import GLIBC_2.28.
+wheel_contract.py SHA256: d14260b118d2ee60a2337bc67ea9e3c0d9221b946a8cc7383461da24f7e273cd
+
+Offline Linux guest under QEMU WHPX; Debian buster userspace + Debian kernel; no network or shared disk.
+QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+CPython archive SHA-256: d873f435e58d396a18858d4f52a335f1abe8cea385cb9d411ec511f958249d54
+Wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl SHA-256: 6b39d5945d1076d7670931b893355b21895fbee16bf2a63ab266eb8c99f79d4d
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+PYTHON 3.11.18 (main, Nov 24 2026, 16:57:34) [Clang 23.1.3 ]
+GLIBC glibc 2.28
+pip 26.3 from /opt/python/lib/python3.11/site-packages/pip (python 3.11)
+Processing ./work/ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Cannot read termcap database;
+using dumb terminal settings.
+Installing collected packages: ontobase
+Successfully installed ontobase-0.1.0
+3.11.18 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+GUEST_VALIDATION_OK
+[    4.295267] reboot: Power down
+
+Offline Linux guest under QEMU WHPX; Debian buster userspace + Debian kernel; no network or shared disk.
+QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+CPython archive SHA-256: 7e1adaea26c959d13aa1120be1ae62a1ea1bb52adcb382679fffe9217e22adff
+Wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl SHA-256: 6b39d5945d1076d7670931b893355b21895fbee16bf2a63ab266eb8c99f79d4d
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+PYTHON 3.12.16 (main, Nov 24 2026, 16:58:06) [Clang 23.1.3 ]
+GLIBC glibc 2.28
+pip 26.3 from /opt/python/lib/python3.12/site-packages/pip (python 3.12)
+Processing ./work/ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Cannot read termcap database;
+using dumb terminal settings.
+Installing collected packages: ontobase
+Successfully installed ontobase-0.1.0
+3.12.16 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+GUEST_VALIDATION_OK
+[    4.363984] reboot: Power down
+
+Offline Linux guest under QEMU WHPX; Debian buster userspace + Debian kernel; no network or shared disk.
+QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+CPython archive SHA-256: b56ceb4fc1d8f0c49b7bd4dc91cd176bad7b86a88b9fc509bae6b10b3ee36692
+Wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl SHA-256: 6b39d5945d1076d7670931b893355b21895fbee16bf2a63ab266eb8c99f79d4d
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+PYTHON 3.13.18 (main, Nov 24 2026, 16:58:49) [Clang 23.1.3 ]
+GLIBC glibc 2.28
+pip 26.3 from /opt/python/lib/python3.13/site-packages/pip (python 3.13)
+Processing ./work/ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Cannot read termcap database;
+using dumb terminal settings.
+Installing collected packages: ontobase
+Successfully installed ontobase-0.1.0
+3.13.18 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+GUEST_VALIDATION_OK
+[    5.753969] reboot: Power down
+
+Offline Linux guest under QEMU WHPX; Debian buster userspace + Debian kernel; no network or shared disk.
+QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+CPython archive SHA-256: 73ee0629c19e9f87077f318cd50d7e703137c274479ce8e8fd5723e75c86c9bc
+Wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl SHA-256: 6b39d5945d1076d7670931b893355b21895fbee16bf2a63ab266eb8c99f79d4d
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+PYTHON 3.14.10 (main, Nov 24 2026, 16:56:41) [Clang 23.1.3 ]
+GLIBC glibc 2.28
+pip 26.3 from /opt/python/lib/python3.14/site-packages/pip (python 3.14)
+Processing ./work/ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Cannot read termcap database;
+using dumb terminal settings.
+Installing collected packages: ontobase
+Successfully installed ontobase-0.1.0
+3.14.10 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+GUEST_VALIDATION_OK
+[    6.389309] reboot: Power down
+
+Offline Linux guest under QEMU WHPX; Debian buster userspace + Debian kernel; no network or shared disk.
+QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+CPython archive SHA-256: d94bcba1ca1c63f591fa63109c3eeaacc76ee6796844ac7bdf2ae10715646f05
+Wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl SHA-256: 6b39d5945d1076d7670931b893355b21895fbee16bf2a63ab266eb8c99f79d4d
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+<isolated-build>\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+PYTHON 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]
+GLIBC glibc 2.28
+pip 26.3 from /opt/python/lib/python3.15/site-packages/pip (python 3.15)
+Processing ./work/ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Cannot read termcap database;
+using dumb terminal settings.
+Installing collected packages: ontobase
+Successfully installed ontobase-0.1.0
+3.15.2 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+GUEST_VALIDATION_OK
+[    5.898306] reboot: Power down

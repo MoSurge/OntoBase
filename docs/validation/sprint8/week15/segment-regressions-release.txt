@@ -1,0 +1,123 @@
+Source frozen for the SDK; MSRV release target shared with the final full-engine wheel.
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo +1.90.0 test --locked --release -p ontobase-storage-local --test multimodal hundred_thousand_concurrent_multimodal_mutations -- --ignored --nocapture
+   Compiling serde_core v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling blake3 v1.8.8
+   Compiling futures-util v0.3.33
+   Compiling windows-sys v0.61.2
+   Compiling aho-corasick v1.1.5
+   Compiling smallvec v1.16.6
+   Compiling serde v1.0.228
+   Compiling deranged v0.5.9
+   Compiling tempfile v3.24.0
+   Compiling time v0.3.55
+   Compiling serde_json v1.0.154
+   Compiling regex-automata v0.4.19
+   Compiling tantivy-common v0.27.0
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling nom v7.1.3
+   Compiling tantivy-stacker v0.27.0
+   Compiling ontobase-id v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling tantivy-sstable v0.27.0
+   Compiling ordered-float v5.5.1
+   Compiling erased-serde v0.4.11
+   Compiling regex v1.13.2
+   Compiling hashbrown v0.16.1
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling quick_cache v0.6.24
+   Compiling tantivy-columnar v0.27.0
+   Compiling typetag v0.2.22
+   Compiling uuid v1.29.3
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling lru v0.18.5
+   Compiling parking_lot_core v0.9.12
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling sketches-ddsketch v0.4.2
+   Compiling tantivy v0.27.0
+   Compiling lsm-tree v3.1.10
+   Compiling dashmap v6.2.1
+   Compiling anybytes v0.20.3
+   Compiling fjall v3.1.13
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling futures-executor v0.3.33
+    Finished `release` profile [optimized] target(s) in 5m 17s
+     Running tests\multimodal.rs (target/sprint7-week13-release\release\deps\multimodal-090b7919d3194e46.exe)
+
+running 1 test
+mutations=3200 receipts=64 sealed=CommitEpoch(67) elapsed=1.0767296s
+mutations=6400 receipts=128 sealed=CommitEpoch(132) elapsed=1.1872768s
+mutations=9600 receipts=192 sealed=CommitEpoch(197) elapsed=1.2975923s
+mutations=12800 receipts=256 sealed=CommitEpoch(262) elapsed=1.3935337s
+mutations=16000 receipts=320 sealed=CommitEpoch(327) elapsed=1.5814359s
+mutations=19200 receipts=384 sealed=CommitEpoch(392) elapsed=1.680258s
+mutations=22400 receipts=448 sealed=CommitEpoch(457) elapsed=1.7770018s
+mutations=25600 receipts=512 sealed=CommitEpoch(522) elapsed=1.8853564s
+mutations=28800 receipts=576 sealed=CommitEpoch(587) elapsed=1.9911984s
+mutations=32000 receipts=640 sealed=CommitEpoch(652) elapsed=2.1003606s
+mutations=35200 receipts=704 sealed=CommitEpoch(717) elapsed=2.1927202s
+mutations=38400 receipts=768 sealed=CommitEpoch(782) elapsed=2.2906093s
+mutations=41600 receipts=832 sealed=CommitEpoch(847) elapsed=2.3932221s
+mutations=44800 receipts=896 sealed=CommitEpoch(912) elapsed=2.4943269s
+mutations=48000 receipts=960 sealed=CommitEpoch(977) elapsed=2.6027152s
+mutations=51200 receipts=1024 sealed=CommitEpoch(1042) elapsed=2.71015s
+mutations=54400 receipts=1088 sealed=CommitEpoch(1107) elapsed=2.8122526s
+mutations=57600 receipts=1152 sealed=CommitEpoch(1172) elapsed=2.9141384s
+mutations=60800 receipts=1216 sealed=CommitEpoch(1237) elapsed=3.0446871s
+mutations=64000 receipts=1280 sealed=CommitEpoch(1302) elapsed=3.5191038s
+mutations=67200 receipts=1344 sealed=CommitEpoch(1367) elapsed=3.9399537s
+mutations=70400 receipts=1408 sealed=CommitEpoch(1432) elapsed=4.3888322s
+mutations=73600 receipts=1472 sealed=CommitEpoch(1497) elapsed=4.8623861s
+mutations=76800 receipts=1536 sealed=CommitEpoch(1562) elapsed=5.3332201s
+mutations=80000 receipts=1600 sealed=CommitEpoch(1627) elapsed=5.7811149s
+mutations=83200 receipts=1664 sealed=CommitEpoch(1692) elapsed=6.2263879s
+mutations=86400 receipts=1728 sealed=CommitEpoch(1757) elapsed=6.7279757s
+mutations=89600 receipts=1792 sealed=CommitEpoch(1822) elapsed=7.1639743s
+mutations=92800 receipts=1856 sealed=CommitEpoch(1887) elapsed=7.6184562s
+mutations=96000 receipts=1920 sealed=CommitEpoch(1952) elapsed=8.1107185s
+mutations=99200 receipts=1984 sealed=CommitEpoch(2017) elapsed=8.5784664s
+mutations=100000 receipts=2000 sealed=CommitEpoch(2034) elapsed=8.7471314s
+mutations=100000 inserts=50000 deletes=50000 writers=4 readers=2 writer_snapshots=2000 publications=33 logical_nodes=256 exhaustive_node_states=512000 mismatches=0 ghosts=0 elapsed=14.2447891s
+test hundred_thousand_concurrent_multimodal_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 14.82s
+
+exit code: 0
+cargo +1.90.0 test --locked --release -p ontobase-segment --lib filtered_recall_1m_1024d -- --ignored --nocapture
+   Compiling regex-automata v0.4.19
+   Compiling regex v1.13.2
+   Compiling tantivy v0.27.0
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 3m 35s
+     Running unittests src\lib.rs (target/sprint7-week13-release\release\deps\ontobase_segment-ffca6caba27f33aa.exe)
+
+running 1 test
+data_seed=0xda54bca10867322a query_seed=0x37d18f7617b984cb geometry_seed=0x13579bdffdb97531 mask_seed=0x7f4a7c15ab91c507 rows=1000000 dim=1024 shards=4 bits=4 queries=16 k=10
+64 equiprobable topics; topic-specific rank=6 affine subspace; center,basis=U[-1,1); z=sum(6*U[-1,1))/sqrt(2); x=center+0.65/sqrt(6)*basis*z+0.08*U[-1,1) independent residual; no normalization
+mask=independent seeded shuffle per shard, exact nested cardinalities; default budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+scored=visible row evaluations + routing prototype evaluations; reranked=additional full-precision reads of previously scored candidates; visible=sum of filtered row counts over queries and shards
+exact_kernel_backend=AVX2
+one independent warmup query per shard and rate; alternate ANN/SIMD order; per-query latency=sum timed serial shard searches including global top-k merge; P95=nearest rank; decoded top-k compared to independent native-f32 exhaustive oracle
+shard=0 oseg_bytes=1187224320 build_ms=56345
+test vector::tests::recall_tests::filtered_recall_1m_1024d has been running for over 60 seconds
+shard=0 total_elapsed_ms=64465
+shard=1 oseg_bytes=1187224320 build_ms=63150
+shard=1 total_elapsed_ms=138825
+shard=2 oseg_bytes=1187224320 build_ms=56928
+shard=2 total_elapsed_ms=206509
+shard=3 oseg_bytes=1187224320 build_ms=55879
+shard=3 total_elapsed_ms=271597
+sigma=0.5% route=Direct recall@10=1.00000 (160/160) scored=80000 visible=80000 scored/visible=1.00000 routing_scores=0 links=0 reranked=0 ann_mean_ms/query=9.531 ann_p95_ms/query=11.167 simd_scan_mean_ms/query=9.404 simd_scan_p95_ms/query=11.479 speedup=0.99x
+sigma=1.0% route=Acorn1 recall@10=1.00000 (160/160) scored=26568 visible=160000 scored/visible=0.16605 routing_scores=19136 links=1621850 reranked=7337 ann_mean_ms/query=11.394 ann_p95_ms/query=12.823 simd_scan_mean_ms/query=18.074 simd_scan_p95_ms/query=22.771 speedup=1.59x
+sigma=5.0% route=Acorn1 recall@10=1.00000 (160/160) scored=29983 visible=800000 scored/visible=0.03748 routing_scores=19136 links=912329 reranked=7680 ann_mean_ms/query=8.439 ann_p95_ms/query=10.308 simd_scan_mean_ms/query=84.830 simd_scan_p95_ms/query=106.009 speedup=10.05x
+sigma=25.0% route=Acorn1 recall@10=1.00000 (160/160) scored=55696 visible=4000000 scored/visible=0.01392 routing_scores=19136 links=645328 reranked=7680 ann_mean_ms/query=9.747 ann_p95_ms/query=12.462 simd_scan_mean_ms/query=402.840 simd_scan_p95_ms/query=476.078 speedup=41.33x
+peak_working_set_bytes=3414581248
+test vector::tests::recall_tests::filtered_recall_1m_1024d ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 272.38s
+
+exit code: 0

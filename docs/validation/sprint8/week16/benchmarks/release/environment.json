@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-01T22:48:06.635691+00:00",
+  "profile": "release",
+  "root_seed": 42,
+  "cargo_profile": "release",
+  "git_head_at_measurement": "001578a7b96ee597fb7bf117c14895d7b02e4901",
+  "uncommitted_source_at_measurement": false,
+  "source_sha256": "508fbc96ed9055eb75c3ce85b9f4ec6b94e426f0d84882fdc4f0e97355a34f70",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "logical_cpus": 16,
+  "ram_bytes": 34071240704,
+  "accelerator": "CPU",
+  "cargo_build_jobs": "6",
+  "rustflags": "",
+  "rss_method": "Kernel PeakWorkingSetSize of test process, sampled every 20 ms and at exit",
+  "timing": "wall clock; Rust compilation excluded from test process timing"
+}

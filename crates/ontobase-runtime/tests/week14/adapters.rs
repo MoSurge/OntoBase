@@ -76,6 +76,19 @@ impl ReasoningScheduler for ScopedScheduler {
         self.simulations.fetch_add(1, Ordering::Relaxed);
         self.inner.what_if(ctx, req, sec).await
     }
+    async fn what_if_with_texts(
+        &self,
+        ctx: &AuthContext,
+        request: SandboxRequest,
+        texts: &std::collections::BTreeMap<u64, String>,
+        sec: &dyn SecurityEvaluator,
+    ) -> Result<SandboxEvidence> {
+        self.accept(&ctx.snapshot.branch)?;
+        self.simulations.fetch_add(1, Ordering::Relaxed);
+        self.inner
+            .what_if_with_texts(ctx, request, texts, sec)
+            .await
+    }
     async fn conflicts(
         &self,
         ctx: &AuthContext,
@@ -141,6 +154,18 @@ impl ScopedActions {
 
 #[async_trait]
 impl ActionRuntime for ScopedActions {
+    async fn invoke_controlled(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        if ctx.snapshot.branch != self.branch || ctx.principal != self.principal {
+            return Err(Error::PermissionDenied);
+        }
+        self.calls.fetch_add(1, Ordering::Relaxed);
+        self.inner.invoke_controlled(req, ctx, control).await
+    }
     async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome> {
         if ctx.snapshot.branch != self.branch || ctx.principal != self.principal {
             return Err(Error::PermissionDenied);

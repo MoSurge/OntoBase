@@ -1,0 +1,24 @@
+Windows x64 MSVC host -> x86_64-unknown-linux-gnu, Zig 0.14.1 glibc 2.28 target.
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo 1.90.0 (840b83a10 2025-07-30)
+Source HEAD: 001578a7b96ee597fb7bf117c14895d7b02e4901
+Current Cargo.lock SHA256: f65dcb9c41a3d74ff39961525c716a0f428adffd9009f7d00bea36ed4add1d50
+Workspace Cargo manifests, lock, crate build.rs and src/**/*.rs (UTF-8 LF) SHA256: 932bd7992710aa1e712f1803a3d47883c989cb9b24c45d288579b5f6997af95e
+Reused workspace dependencies explicitly rebuilt for CLI in this checkout.
+Windows host, x86_64-unknown-linux-gnu target, Zig 0.14.1 glibc 2.28 baseline.
+Rust: rustc 1.90.0 (1159e78c4 2025-09-14)
+Cargo.lock: F65DCB9C41A3D74FF39961525C716A0F428ADFFD9009F7D00BEA36ED4ADD1D50
+maturin 1.16.0
+maturin build --release --locked --offline --target x86_64-unknown-linux-gnu --compatibility manylinux_2_28 --auditwheel check --manifest-path crates/ontobase-python/Cargo.toml
+🍹 Building a mixed python/rust project
+⚠️  Warning: Skipping 'python3': could not determine version from interpreter name 'python3'. Specify a version like 'python33.11'.
+🐍 Found CPython 3.11, CPython 3.12, CPython 3.13, CPython 3.14, CPython 3.15
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling ontobase-python v0.1.0 (<workspace>\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+📦 Built wheel for abi3 Python ≥ 3.10 to <workspace>\target\sprint8-week15-linux\week16-final-wheels\ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+exit=0
+ELF64 x86_64; maximum imported GLIBC_2.28; ELF SHA256 6d775c3d326f322aa37b110bef62f8e6e96bfbcd22adf3851d18cdcf2cce2327
+Raw wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl, 12652175 bytes, SHA256 1cb2a5cffbe62d847da32a91d743b45706c2b0fd48a0a046e15f36f0b829f29e.
+Verified 6 RECORD member hashes and sizes, cp310-abi3-manylinux_2_28_x86_64 tag.

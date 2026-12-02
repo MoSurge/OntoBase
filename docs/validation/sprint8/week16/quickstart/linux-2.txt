@@ -1,0 +1,105 @@
+Offline Linux guest under QEMU WHPX; Debian buster userspace + Debian kernel; no network or shared disk.
+QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+CPython archive SHA-256: b56ceb4fc1d8f0c49b7bd4dc91cd176bad7b86a88b9fc509bae6b10b3ee36692
+Wheel ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl SHA-256: a55a33d00f91ceaafb5fd771f82a79851ef0b2547e1264dd0f86939b9ddf023c
+D:\MoSurge\OntoBase\target\sprint8-week15-linux\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+D:\MoSurge\OntoBase\target\sprint8-week15-linux\qemu\qemu-system-x86_64.exe: failed to get xsave state: No error
+GUEST_VALIDATION_START
+Linux 6.12.117+deb13-amd64 x86_64 GNU/Linux
+GNU C Library (Debian GLIBC 2.28-10+deb10u1) stable release version 2.28.
+acquire_and_verify: 0.111s
+Processing ./ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Cannot read termcap database;
+using dumb terminal settings.
+Installing collected packages: ontobase
+Successfully installed ontobase-0.1.0
+install_wheel_and_cli: 3.754s
+graph_mcp_action_restart: 1.006s
+{
+  "platform": "linux-x86_64",
+  "system": "Linux-6.12.117+deb13-amd64-x86_64-with-glibc2.28",
+  "python": "3.13.18",
+  "acquisition": "HTTP transfer",
+  "cold": "new HOME, venv, install directories, pip cache and database",
+  "limit_seconds": 300,
+  "stages_seconds": {
+    "acquire_and_verify": 0.111,
+    "install_wheel_and_cli": 3.754,
+    "graph_mcp_action_restart": 1.006
+  },
+  "assets": {
+    "ontobase-x86_64-unknown-linux-gnu": "80c64f9b6635d04dc2ac99e1e248e07cd6ee31946242193fc0ce27b387ff23eb",
+    "ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl": "a55a33d00f91ceaafb5fd771f82a79851ef0b2547e1264dd0f86939b9ddf023c"
+  },
+  "cli_version": "ontobase 0.1.0",
+  "checks": {
+    "installed_notices_sha256": {
+      "LICENSE": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+      "THIRD-PARTY-NOTICES.txt": "9aa267780304095ad84322ea38058c61062dbabd24a29b54e506bac505d54dd1"
+    },
+    "schema_shacl_rejection": true,
+    "cycle_authorized_proof": true,
+    "private_proof_hidden": true,
+    "pgq_equals_gql": true,
+    "tools": 4,
+    "context_tokens": 830,
+    "token_limit": 8192,
+    "solver": "Optimal",
+    "what_if_removed": 2,
+    "journals_unchanged": 1,
+    "external_action": "hitl_approval_required",
+    "source_commit": 2,
+    "effect_commit": 3,
+    "idempotent_restart_receipt": true,
+    "historical_rows_unchanged": true
+  },
+  "elapsed_seconds": 4.87,
+  "status": "passed"
+}
+BEGIN_SAMPLE_JSON
+{
+  "platform": "linux-x86_64",
+  "system": "Linux-6.12.117+deb13-amd64-x86_64-with-glibc2.28",
+  "python": "3.13.18",
+  "acquisition": "HTTP transfer",
+  "cold": "new HOME, venv, install directories, pip cache and database",
+  "limit_seconds": 300,
+  "stages_seconds": {
+    "acquire_and_verify": 0.111,
+    "install_wheel_and_cli": 3.754,
+    "graph_mcp_action_restart": 1.006
+  },
+  "assets": {
+    "ontobase-x86_64-unknown-linux-gnu": "80c64f9b6635d04dc2ac99e1e248e07cd6ee31946242193fc0ce27b387ff23eb",
+    "ontobase-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl": "a55a33d00f91ceaafb5fd771f82a79851ef0b2547e1264dd0f86939b9ddf023c"
+  },
+  "cli_version": "ontobase 0.1.0",
+  "checks": {
+    "installed_notices_sha256": {
+      "LICENSE": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+      "THIRD-PARTY-NOTICES.txt": "9aa267780304095ad84322ea38058c61062dbabd24a29b54e506bac505d54dd1"
+    },
+    "schema_shacl_rejection": true,
+    "cycle_authorized_proof": true,
+    "private_proof_hidden": true,
+    "pgq_equals_gql": true,
+    "tools": 4,
+    "context_tokens": 830,
+    "token_limit": 8192,
+    "solver": "Optimal",
+    "what_if_removed": 2,
+    "journals_unchanged": 1,
+    "external_action": "hitl_approval_required",
+    "source_commit": 2,
+    "effect_commit": 3,
+    "idempotent_restart_receipt": true,
+    "historical_rows_unchanged": true
+  },
+  "elapsed_seconds": 4.87,
+  "status": "passed"
+}
+END_SAMPLE_JSON
+GUEST_VALIDATION_OK
+[    6.760465] reboot: Power down

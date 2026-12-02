@@ -92,3 +92,11 @@ pub struct SandboxOutcome {
     pub conflicts_added: Vec<ConflictRecord>,
     pub conflicts_removed: Vec<ConflictRecord>,
 }
+
+/// Evidence influencing a request-local preview, including SHACL and both worlds.
+#[derive(Debug, Clone)]
+pub struct SandboxEvidence {
+    pub outcome: SandboxOutcome,
+    pub trust: crate::TrustTier,
+    pub leaves: std::collections::BTreeMap<FactId, crate::TrustTier>,
+}

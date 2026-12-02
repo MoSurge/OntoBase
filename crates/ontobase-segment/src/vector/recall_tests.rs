@@ -21,8 +21,8 @@ struct Corpus {
 }
 
 impl Corpus {
-    fn new(dim: usize) -> Self {
-        let mut rng = Random(GEOMETRY);
+    fn new(dim: usize, seed: u64) -> Self {
+        let mut rng = Random(seed);
         let geometry = (0..TOPICS * (RANK + 1) * dim).map(|_| rng.next()).collect();
         Self { dim, geometry }
     }
@@ -218,7 +218,7 @@ fn check_results(runs: &[Vec<QueryRun>], rates: &[usize], size: usize, acceptanc
     let mut failures = Vec::new();
     for (&p, by_query) in rates.iter().zip(runs) {
         let mut matches = 0;
-        for run in by_query {
+        for (query, run) in by_query.iter().enumerate() {
             let ids = ordered_ids(&run.truth);
             assert_eq!(
                 ordered_ids(&run.exact),
@@ -227,6 +227,15 @@ fn check_results(runs: &[Vec<QueryRun>], rates: &[usize], size: usize, acceptanc
             );
             let actual = ordered_ids(&run.actual);
             matches += ids.iter().filter(|row| actual.contains(row)).count();
+            if std::env::var_os("ONTOBASE_BENCH_SEED").is_some() {
+                println!(
+                    "vector_case sigma_per_mille={p} query={query} truth={ids:?} actual={actual:?} scored={} visible={} ann_ns={} scan_ns={}",
+                    run.scored,
+                    run.visible,
+                    run.ann_time.as_nanos(),
+                    run.scan_time.as_nanos()
+                );
+            }
         }
         let possible = K * by_query.len();
         let recall = matches as f64 / possible as f64;
@@ -279,10 +288,16 @@ fn recall(size: usize, dim: usize, shards: usize, query_count: usize) {
     } else {
         &[5, 10, 50, 250, 500]
     };
-    let corpus = Corpus::new(dim);
-    let mut data_rng = Random(DATA);
-    let mut query_rng = Random(QUERIES);
-    let mut mask_rng = Random(FILTER);
+    let seed = std::env::var("ONTOBASE_BENCH_SEED")
+        .ok()
+        .map(|s| s.parse::<u64>().unwrap())
+        .unwrap_or(0);
+    let (geometry, data, query, mask) =
+        (GEOMETRY ^ seed, DATA ^ seed, QUERIES ^ seed, FILTER ^ seed);
+    let corpus = Corpus::new(dim, geometry);
+    let mut data_rng = Random(data);
+    let mut query_rng = Random(query);
+    let mut mask_rng = Random(mask);
     let queries: Vec<_> = (0..query_count + 1)
         .map(|_| {
             let mut v = vec![0.; dim];
@@ -293,7 +308,7 @@ fn recall(size: usize, dim: usize, shards: usize, query_count: usize) {
     let (warm_query, queries) = queries.split_last().unwrap();
     let mut runs = vec![vec![QueryRun::default(); query_count]; rates.len()];
     println!(
-        "data_seed={DATA:#x} query_seed={QUERIES:#x} geometry_seed={GEOMETRY:#x} mask_seed={FILTER:#x} rows={} dim={dim} shards={shards} bits=4 queries={query_count} k={K}",
+        "data_seed={data:#x} query_seed={query:#x} geometry_seed={geometry:#x} mask_seed={mask:#x} rows={} dim={dim} shards={shards} bits=4 queries={query_count} k={K}",
         size * shards
     );
     println!(

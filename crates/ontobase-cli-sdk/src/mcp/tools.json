@@ -1,0 +1,1088 @@
+{
+  "resultType": "complete",
+  "tools": [
+    {
+      "name": "onto_ground_entities",
+      "description": "Bind a decision or continue one, and ground a text or dense query on authorized evidence.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/$defs/scope"
+          },
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "query": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "dense": {
+                    "$ref": "#/$defs/dense"
+                  }
+                },
+                "required": [
+                  "dense"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "dense": {
+                    "$ref": "#/$defs/dense"
+                  }
+                },
+                "required": [
+                  "text",
+                  "dense"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128
+          }
+        },
+        "required": [
+          "query",
+          "top_k"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "scope"
+            ]
+          },
+          {
+            "required": [
+              "context_id"
+            ]
+          }
+        ],
+        "$defs": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "branch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "commit": {
+                "$ref": "#/$defs/epoch"
+              },
+              "valid_at_ns": {
+                "$ref": "#/$defs/time"
+              }
+            },
+            "required": [
+              "branch",
+              "valid_at_ns"
+            ],
+            "additionalProperties": false
+          },
+          "epoch": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "description": "Parse as u64 and check range."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+            "description": "Parse as signed i64 nanoseconds and check range."
+          },
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "dense": {
+            "type": "object",
+            "properties": {
+              "model_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "predicate": {
+                "$ref": "#/$defs/predicate"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 65536
+              }
+            },
+            "required": [
+              "model_id",
+              "predicate",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "predicate": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "commit": {
+            "$ref": "#/$defs/epoch"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/hit"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "context_id",
+          "commit",
+          "hits"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "epoch": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "description": "Parse as u64 and check range."
+          },
+          "hit": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "$ref": "#/$defs/id"
+              },
+              "concepts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "maxItems": 128
+              },
+              "score": {
+                "type": "number"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 1,
+                "maxItems": 256
+              }
+            },
+            "required": [
+              "entity",
+              "concepts",
+              "score",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "fact_id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "Stated",
+                  "Inferred"
+                ]
+              },
+              "trust": {
+                "type": "string",
+                "enum": [
+                  "system_verified",
+                  "user_direct",
+                  "external_untrusted"
+                ]
+              }
+            },
+            "required": [
+              "fact_id",
+              "kind",
+              "trust"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "name": "onto_expand_context",
+      "description": "Retrieve authorized evidence under a hard context budget.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/seed"
+            },
+            "minItems": 1,
+            "maxItems": 128
+          },
+          "root": {
+            "$ref": "#/$defs/id"
+          },
+          "budget_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1048576
+          },
+          "include_proofs": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "context_id",
+          "seeds",
+          "root",
+          "budget_tokens"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "seed": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "weight"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Optimal",
+              "Feasible",
+              "RootOverBudget",
+              "NoLegalConnected"
+            ]
+          },
+          "tokenizer": {
+            "const": "ontobase-utf8-byte-v1"
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1048576
+          },
+          "context_ndjson": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "context_id",
+          "status",
+          "tokenizer",
+          "tokens",
+          "context_ndjson"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "RootOverBudget",
+                    "NoLegalConnected"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "tokens": {
+                  "const": 0
+                },
+                "context_ndjson": {
+                  "const": ""
+                }
+              }
+            }
+          }
+        ],
+        "$defs": {
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      }
+    },
+    {
+      "name": "onto_simulate_hypothesis",
+      "description": "Evaluate an authorized in-memory overlay at the decision snapshot.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "goal": {
+            "$ref": "#/$defs/goal"
+          },
+          "delta": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/change"
+            },
+            "minItems": 0,
+            "maxItems": 1024
+          }
+        },
+        "required": [
+          "context_id",
+          "goal",
+          "delta"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "goal": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/id"
+              },
+              "predicate": {
+                "$ref": "#/$defs/predicate"
+              },
+              "object": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "required": [
+              "predicate"
+            ],
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "subject"
+                ]
+              },
+              {
+                "required": [
+                  "object"
+                ]
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "predicate": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "node"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 65536
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "i64": {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "description": "Parse as i64 and check range."
+                  }
+                },
+                "required": [
+                  "i64"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "timestamp_ns": {
+                    "$ref": "#/$defs/time"
+                  }
+                },
+                "required": [
+                  "timestamp_ns"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "f64": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "f64"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "decimal": {
+                    "type": "string",
+                    "maxLength": 42,
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  }
+                },
+                "required": [
+                  "decimal"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "bool": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "bool"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+            "description": "Parse as signed i64 nanoseconds and check range."
+          },
+          "change": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "insert"
+                  },
+                  "fact": {
+                    "$ref": "#/$defs/factAt"
+                  }
+                },
+                "required": [
+                  "op",
+                  "fact"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "retract"
+                  },
+                  "fact_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "valid_start_ns": {
+                    "$ref": "#/$defs/time"
+                  },
+                  "triple": {
+                    "$ref": "#/$defs/triple"
+                  }
+                },
+                "required": [
+                  "op",
+                  "fact_id",
+                  "valid_start_ns",
+                  "triple"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "shorten"
+                  },
+                  "fact_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "valid_start_ns": {
+                    "$ref": "#/$defs/time"
+                  },
+                  "end_ns": {
+                    "$ref": "#/$defs/time"
+                  },
+                  "triple": {
+                    "$ref": "#/$defs/triple"
+                  }
+                },
+                "required": [
+                  "op",
+                  "fact_id",
+                  "valid_start_ns",
+                  "end_ns",
+                  "triple"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "factAt": {
+            "type": "object",
+            "properties": {
+              "fact_id": {
+                "$ref": "#/$defs/id"
+              },
+              "triple": {
+                "$ref": "#/$defs/triple"
+              },
+              "valid": {
+                "$ref": "#/$defs/span"
+              }
+            },
+            "required": [
+              "fact_id",
+              "triple",
+              "valid"
+            ],
+            "additionalProperties": false
+          },
+          "triple": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/id"
+              },
+              "predicate": {
+                "$ref": "#/$defs/predicate"
+              },
+              "object": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "required": [
+              "subject",
+              "predicate",
+              "object"
+            ],
+            "additionalProperties": false
+          },
+          "span": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/time"
+              },
+              "end": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/triple"
+            },
+            "minItems": 0,
+            "maxItems": 65536
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/triple"
+            },
+            "minItems": 0,
+            "maxItems": 65536
+          },
+          "conflicts_added": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/conflict"
+            },
+            "minItems": 0,
+            "maxItems": 4096
+          },
+          "conflicts_removed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/conflict"
+            },
+            "minItems": 0,
+            "maxItems": 4096
+          }
+        },
+        "required": [
+          "context_id",
+          "added",
+          "removed",
+          "conflicts_added",
+          "conflicts_removed"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "triple": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/id"
+              },
+              "predicate": {
+                "$ref": "#/$defs/predicate"
+              },
+              "object": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "required": [
+              "subject",
+              "predicate",
+              "object"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "predicate": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "node"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 65536
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "i64": {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "description": "Parse as i64 and check range."
+                  }
+                },
+                "required": [
+                  "i64"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "timestamp_ns": {
+                    "$ref": "#/$defs/time"
+                  }
+                },
+                "required": [
+                  "timestamp_ns"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "f64": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "f64"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "decimal": {
+                    "type": "string",
+                    "maxLength": 42,
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  }
+                },
+                "required": [
+                  "decimal"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "bool": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "bool"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+            "description": "Parse as signed i64 nanoseconds and check range."
+          },
+          "conflict": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "disjoint_classes",
+                  "functional_property"
+                ]
+              },
+              "left": {
+                "$ref": "#/$defs/triple"
+              },
+              "right": {
+                "$ref": "#/$defs/triple"
+              },
+              "valid": {
+                "$ref": "#/$defs/span"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 256
+              }
+            },
+            "required": [
+              "kind",
+              "left",
+              "right",
+              "valid",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "span": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/time"
+              },
+              "end": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "fact_id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "Stated",
+                  "Inferred"
+                ]
+              },
+              "trust": {
+                "type": "string",
+                "enum": [
+                  "system_verified",
+                  "user_direct",
+                  "external_untrusted"
+                ]
+              }
+            },
+            "required": [
+              "fact_id",
+              "kind",
+              "trust"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "name": "onto_invoke_action",
+      "description": "Invoke a registered action through the host gate with an idempotency key.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "$ref": "#/$defs/context"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "focus": {
+            "$ref": "#/$defs/id"
+          },
+          "args": {
+            "type": "object",
+            "description": "Validated against the input schema of the action at the pinned catalog epoch; bounded before decoding."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "context_id",
+          "action",
+          "focus",
+          "args",
+          "idempotency_key"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "context": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "completed"
+              },
+              "receipt_b64": {
+                "type": "string",
+                "contentEncoding": "base64",
+                "maxLength": 349528
+              }
+            },
+            "required": [
+              "status",
+              "receipt_b64"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "hitl_approval_required"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  ]
+}

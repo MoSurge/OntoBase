@@ -122,6 +122,9 @@ pub struct MultimodalAnchor {
     pub owner_class: u64,
     pub predicate: u32,
     pub model: String,
+    /// Physical field identifier for catalogs with symbolic model names.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub physical_model_id: Option<u32>,
     pub kind: AnchorKind,
 }
 
@@ -152,6 +155,27 @@ pub struct ActionContract {
     /// Older schemas can still be read, but unbound actions cannot execute.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub module_digest: Option<[u8; 32]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wire: Option<ActionWire>,
+}
+
+/// The field order and encoder belong to this action's versioned module binding.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionWire {
+    pub encoder: ActionEncoder,
+    pub fields: Vec<ActionField>,
+}
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+pub enum ActionEncoder {
+    #[serde(rename = "ordered-be-v1")]
+    OrderedBeV1,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionField {
+    pub name: String,
+    pub datatype: Datatype,
 }
 
 /// Versioned catalog document. Assertions themselves live in the branch's
@@ -346,6 +370,20 @@ impl OntologyDefinition {
         let shape_ids: BTreeSet<_> = self.cbox.shapes.iter().map(|s| s.id.as_str()).collect();
         let mut actions = BTreeSet::new();
         for a in &self.actions {
+            if let Some(wire) = &a.wire {
+                let mut names = BTreeSet::new();
+                if a.module_digest.is_none()
+                    || wire.fields.len() > 128
+                    || wire.fields.iter().any(|field| {
+                        field.name.is_empty()
+                            || field.name.len() > 256
+                            || field.datatype.catalog().is_err()
+                            || !names.insert(&field.name)
+                    })
+                {
+                    return Err(ModelError::invalid("invalid action wire binding"));
+                }
+            }
             if a.name.is_empty()
                 || !actions.insert(&a.name)
                 || !t.classes.contains_key(&a.input_class)

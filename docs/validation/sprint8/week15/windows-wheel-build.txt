@@ -1,0 +1,14 @@
+maturin build --release --locked | x86_64-pc-windows-msvc | Rust 1.90.0
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+🍹 Building a mixed python/rust project
+🐍 Not using a specific python interpreter (automatically generating windows import library)
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling ontobase-python v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 1m 57s
+📦 Built wheel for abi3 Python ≥ 3.10 to ../../target/sprint8-week15/wheels\ontobase-0.1.0-cp310-abi3-win_amd64.whl
+exit code: 0

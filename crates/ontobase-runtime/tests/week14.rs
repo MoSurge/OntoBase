@@ -79,6 +79,7 @@ fn model() -> OntologyDefinition {
         input_class,
         preconditions: vec![],
         risk: Risk::AutoCommit,
+        wire: None,
         module_digest: Some(*blake3::hash(ECHO).as_bytes()),
     });
     m
