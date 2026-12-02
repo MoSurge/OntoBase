@@ -2,194 +2,151 @@
 
 # OntoBase
 
-### **The Next-Generation Neuro-Symbolic & Actionable Ontology Database**
-**面向企业决策智能与 AI Agent 时代的新一代可推理、可演进、可行动本体数据库**
+### **The Neuro-Symbolic & Actionable Ontology Database**
+Formal reasoning, bitemporal evolution, multimodal grounding, and guarded actions in a single zero-GC Rust kernel.
+
+**English** · [简体中文](./README.zh-CN.md)
 
 [![Rust](https://img.shields.io/badge/Built%20with-Rust-orange?logo=rust)](https://www.rust-lang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 [![CI](https://github.com/MoSurge/OntoBase/actions/workflows/ci.yml/badge.svg)](https://github.com/MoSurge/OntoBase/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v0.1.0-brightgreen.svg)](./CHANGELOG.md)
+[![Release](https://img.shields.io/github/v/release/MoSurge/OntoBase?color=brightgreen)](https://github.com/MoSurge/OntoBase/releases)
 
-[为什么是本体](#为什么是本体而非知识库) · [方案对比](#与其他本体方案的对比优势) · [核心能力](#核心能力与架构全景) · [应用场景](#典型应用场景) · [开源与企业版](#开源版与企业版) · [开发路线](#项目进度与路线图) · [参与贡献](#参与贡献与社区)
+[Why Ontology](#why-an-ontology-database) · [Comparison](#how-ontobase-compares) · [Architecture](#architecture) · [Capabilities](#core-capabilities) · [Quickstart](#quickstart) · [Use Cases](#use-cases) · [Open Core](#open-source-and-enterprise) · [Community](#documentation-and-community)
 
 </div>
 
 ---
 
-> **项目状态**：Phase 0 的八个 Sprint 已全部完成，**OntoBase v0.1.0 正式发布**！可以用 Python 创建本体、追溯推理证据，再用 CLI 或 MCP 在同一获权快照上查询、模拟和执行受控行动。[5 分钟 Quickstart](./quickstart/README.md) · [v0.1 四维评测报告](./docs/validation/sprint8/week16/README.md) · [v0.1.0 变更记录](./CHANGELOG.md)
+## Why an Ontology Database
 
----
+**OntoBase is not another document knowledge base or RAG wrapper—it is a native ontology database engineered from first principles for enterprise decision intelligence and autonomous AI agents.**
 
-## 为什么是本体而非知识库
+Conventional knowledge bases, vector stores, and loosely typed graphs operate at the level of *storage and similarity lookup*. They store text chunks or unconstrained entity links, but cannot represent a domain's formal concepts, causal rules, integrity contracts, temporal evolution, or action guardrails. Once applications move into high-compliance decisions or agentic execution, a knowledge base without an ontology kernel hits structural walls: semantic ambiguity, logical hallucinations, conflicting historical states, and read-only silos.
 
-**OntoBase 不是又一个“文档知识库”或 RAG 封装，而是以本体论（Ontology）为第一性原理构建的新一代语义与决策数据库。**
+An **Ontology** is a formal, executable, evolving model of business reality. OntoBase embeds a complete **Six-Part Executable Ontology** directly inside the database kernel so semantics, logical reasoning, multimodal grounding, and guarded actions operate over one atomic source of truth:
 
-在企业数字化与 AI 落地进程中，传统「知识库 / 向量库 / 松散图谱」只停留在**“信息存储与相似度召回”**层面——它们保存文本切片或弱约束的实体连线，却无法表达真实业务世界的严密概念体系、因果规则、约束边界、时间演化与行动后果。当业务进入高合规决策或自主 AI 协作阶段，缺乏本体内核的知识库必然暴露出**语义歧义、逻辑幻觉、新旧状态冲突、只读难闭环**等结构性天花板。
-
-**本体（Ontology）**的本质，是对现实业务世界进行**形式化、可执行、可演进的统一建模**。OntoBase 将完整的**六元本体模型**直接下沉为数据库原生内核，让语义认知、逻辑推理与业务行动在同一套数据底座上严丝合缝：
-
-| 本体六元构成 | 核心职责 | 为企业与 AI 带来的根本价值 |
+| Ontology Primitive | Core Responsibility | Value for Enterprises & AI Agents |
 |---|---|---|
-| **概念体系（`TBox`）** | 定义领域类层次、关系语义、属性规范与继承结构 | 建立跨部门、跨系统、人机一致的**统一业务语义语言**，消除口径分歧 |
-| **逻辑规则（`RBox`）** | 承载声明式领域公理与推理规则，支持动态增量推导 | 让隐含关联、多层穿透与合规结论**自动浮现**，且每步推导具备可审计证明链 |
-| **闭合契约（`CBox`）** | 基于闭合世界约束（SHACL）在写入瞬间执行严格校验 | 将违背业务公理的脏数据、非法状态与模型抽取幻觉**拦截在入库之前** |
-| **双时态事实（`ABox`）** | 原生追踪业务有效时间与系统事务时间的高阶事实演进 | 精确区分“历史上曾生效的事实”与“当下的最新真相”，支持**语义级时间旅行** |
-| **神经语义锚点（`A⁺`）** | 将多模态非结构化内容的神经向量直接锚定在本体实体上 | 打通直觉语义感知与严谨符号逻辑，彻底消除多库双写带来的**幽灵结果** |
-| **受控行动（`KBox`）** | 定义挂载于本体对象上的可执行业务动作与安全边界 | 让本体从“只读认知模型”跃升为可预演（What-If）、可审计的**行动与决策中枢** |
+| **Concepts (`TBox`)** | Defines class hierarchies, relation semantics, attributes, and inheritance | Establishes one shared, unambiguous domain language across teams, systems, and models |
+| **Rules (`RBox`)** | Encodes declarative axioms and incremental reasoning rules | Automatically entails hidden multi-hop relations and risk paths with auditable proofs |
+| **Contracts (`CBox`)** | Enforces closed-world SHACL validation at write time | Blocks invalid states, dirty writes, and LLM extraction hallucinations before commit |
+| **Bitemporal Facts (`ABox`)** | Tracks both business valid time and system transaction time natively | Distinguishes historical truth from current state with semantic time travel |
+| **Neural Anchors (`A⁺`)** | Grounds dense vectors and full-text directly on ontology entities | Bridges unstructured perception and symbolic logic with zero dual-write ghost data |
+| **Guarded Actions (`KBox`)** | Binds executable operations, What-If simulation, and safety gates to domain objects | Elevates the ontology from passive read-only knowledge into an auditable decision core |
 
-> 简言之：知识库回答的是“**哪段文档看起来相关**”；而 **OntoBase 本体数据库**回答的是“**根据严密的业务语义、逻辑法则与历史演进，真实世界现在处于什么状态、为什么得出该结论、以及下一步允许采取什么安全行动**”。
+> In short: a knowledge base answers *"which text chunk looks similar?"* — **OntoBase** answers *"given formal domain semantics, logical rules, and historical state, what is true right now, why is it entailed, and what guarded action is permitted next?"*
 
 ---
 
-## 与其他本体方案的对比优势
+## How OntoBase Compares
 
-本体方法论已在语义网、企业数据治理和高端决策智能平台中演进二十余年，但现有方案往往在**严谨推理、高频动态演进、AI 多模态融合、业务行动闭环与开源开放性**之间顾此失彼。OntoBase 吸收各路线精华，实现代际融合：
+Ontology technology has evolved across Semantic Web stores, semantic metric layers, closed commercial operational platforms, and GraphRAG toolkits—yet each category leaves critical gaps between formal rigor, dynamic mutation, multimodal AI, actionability, and openness:
 
-| 对比维度 | 传统语义网三元组库 / OWL 推理库 | 虚拟语义层 / 指标语义层 | 封闭商业操作型本体平台 | 普通知识图谱 / GraphRAG 工具 | **OntoBase（新一代本体数据库）** |
+| Dimension | Traditional Triplestores / OWL Reasoners | Virtual / Metric Semantic Layers | Closed Commercial Operational Ontology Platforms | Loose Knowledge Graphs / GraphRAG Tools | **OntoBase** |
 |---|---|---|---|---|---|
-| **本体建模与形式推理** | 支持 OWL/RDF 标准，但偏重静态批处理；高频删改易触发推理抖动或环路性能雪崩 | 仅做字段/指标语义映射与查询重写，缺乏深度图拓扑与递归逻辑推理 | 强于业务对象与流程编排，但缺乏标准形式化逻辑推理与自动证明链 | 弱模式“实体-边”抽取，几乎无严谨本体公理与可验证逻辑推导 | **完整六元本体内核**：标准类/属性继承、规则增量推理与可审计证明树（`EXPLAIN REASONING`） |
-| **写入校验与数据治理** | 偏重开放世界假设，默认难以拦截缺漏与违背业务契约的脏数据 | 依赖底层数仓质量，缺乏原生图级闭合约束治理 | 依赖平台内部重型治理流程，定制与迁移成本高 | 抽取出什么存什么，冲突与噪声极易累积污染图谱 | **原生闭合世界契约（SHACL）**：写入前置增量校验 + 冲突隔离，保障本体高洁净度 |
-| **高频变更与双时态演进** | 多数面向静态知识发布，缺乏原生双时态模型与高效删改维护 | 仅映射底层快照，难以原生追踪关系与本体的联合演化历史 | 支持部分业务状态记录，但架构封闭厚重 | 增量更新易造成旧关系残留与新旧事实打架 | **原生双时态（有效时间 + 事务时间）**：新旧状态自动演进归档，支持任意历史截面回放 |
-| **神经符号多模态融合** | 缺乏原生向量与多模态检索，需外挂拼装，存在跨库一致性断层 | 面向结构化 BI 指标，难以统一纳管非结构化文档与复杂多模态证据 | 需依赖闭源生态套件二次集成 | 向量与图双库拼装，高过滤条件召回坍塌且易现“幽灵数据” | **跨模态原子快照**：图拓扑、稠密向量与全文检索共享统一事务版本，检索即合规 |
-| **行动闭环与决策推演** | 纯只读语义查询库，无业务行动建模与假说推演能力 | 只读分析层，无法承载写回与决策动作闭环 | 核心强项（对象-关系-行动闭环），但强绑定专有平台与高昂授权 | 仅做文本问答辅助，缺乏安全写回与后果推演护栏 | **原生可行动本体（Actionable Ontology）**：内置 What-If 假说沙盘、确定性行动沙箱与信任污点防线 |
-| **开放性、性能与落地门槛** | 多为重型 JVM 栈，GC 停顿明显，传统手工建本体门槛极高 | 需依附大型数仓与复杂建模团队 | 高度闭源锁定、部署极重、成本高昂，中小企业难以企及 | 易上手但难入生产核心，缺乏企业级语义与治理根基 | **Apache-2.0 开源 · 纯 Rust 零 GC**：单二进制与嵌入式 SDK 极速起步，支持大模型受限解码低成本构建本体 |
+| **Formal Ontology & Reasoning** | Supports OWL/RDF standards, mostly batch-oriented; frequent deletes can trigger retraction stalls or cyclic ghost loops | Maps BI fields and SQL rewrites; lacks deep graph topology and recursive logical entailment | Strong operational object/action workflows, but lacks standard formal logical reasoning and automatic proof chains | Weak-schema entity-edge extraction with little formal ontology or verifiable derivation | **Six-part executable kernel**: hierarchy rewriting, hybrid acyclic/cyclic incremental reasoning, and auditable proofs (`EXPLAIN REASONING`) |
+| **Write Validation & Governance** | Open-world defaults make blocking missing fields and contract violations difficult | Relies on upstream warehouse hygiene without graph-level closed-world enforcement | Heavy proprietary governance workflows with high customization and migration cost | Stores noisy extractions as-is, accumulating contradictions over time | **Closed-world SHACL contracts**: pre-write incremental validation plus paraconsistent conflict quarantine |
+| **Dynamic Updates & Bitemporality** | Optimized for static knowledge publishing; rarely offers native bitemporal history | Reflects underlying warehouse snapshots without native temporal relation evolution | Tracks select operational state inside a heavy proprietary runtime | Incremental updates leave stale links and conflicting old/new facts | **Native bitemporal engine**: automatic state evolution across valid and transaction time with point-in-time replay |
+| **Neuro-Symbolic Multimodality** | No native vector retrieval; external glue layers introduce cross-store consistency gaps | Focused on structured BI metrics rather than unstructured multimodal evidence | Requires closed ecosystem add-ons for multimodal workflows | Separate vector and graph stores suffer recall collapse under strict filters and ghost reads | **Cross-modal atomic snapshots**: graph topology, filtered dense vectors, and full-text share one MVCC version |
+| **Actionability & Simulation** | Read-only semantic query store; no native action modeling or hypothesis testing | Read-only analytics layer with no guarded write-back loop | Core strength (objects-relations-actions), but locked into costly closed platforms | Q&A helper only; lacks safe write-back and consequence simulation | **Actionable ontology**: built-in What-If sandboxes, deterministic Wasm execution, and mandatory taint escalation |
+| **Openness & Footprint** | Heavy JVM stacks with GC pauses and high manual ontology-authoring cost | Requires large data-warehouse infrastructure and specialized modeling teams | Closed-source lock-in, heavy deployment, and steep licensing cost | Easy to prototype, hard to harden into a governed system of record | **Apache-2.0 · Pure Rust · Zero-GC**: single binary and embedded Python/Rust SDKs with constrained-decoding schema export |
 
-**OntoBase 的核心差异化定位：**
-1. **对传统本体/语义网的升级**：保留形式化语义与可证明推理的严谨基因，彻底补齐高频动态更新、双时态演进、闭合契约校验、零 GC 高性能与原生多模态检索的工程短板；
-2. **对商业操作型本体范式的开源重塑**：将「对象-关系-规则-行动」的决策闭环思想，与标准形式化逻辑推理、开放数据标准和 Apache-2.0 开源内核合二为一，打破闭源高墙；
-3. **对普通知识库 / GraphRAG 的降维跨越**：以本体作为企业与 AI 共同信赖的**可执行世界模型**，而非松散的文本切片仓库。
-
----
-
-## 核心能力与架构全景
-
-### 1. 形式化本体建模与可解释推理
-- **严密本体语义与显隐隔离**：原生承载概念继承、关系推导、规则推理与 SHACL 闭合约束；显式断言事实与规则推导事实清晰分层，支持冲突隔离而不污染事实底座。
-- **每条结论皆可证明（Explainable by Design）**：内建推导溯源与证明链查询（`EXPLAIN REASONING`），让每一个风险预警、合规判定与决策建议都有据可查。
-
-### 2. 语义版本与双时态时间旅行
-- **事实与本体协同演进**：同时追踪业务有效时间（事实何时在现实中生效）与系统事务时间（系统何时记录该变更），告别“覆盖写入丢历史、追加写入新旧打架”。
-- **任意历史截面回放**：支持按历史时间点还原当时的业务全貌与推理结论，满足金融审计、医疗回溯与复杂业务复盘需求。
-
-### 3. 神经符号融合与低门槛本体构建
-- **跨模态原生原子快照**：在同一事务快照内统一执行本体拓扑推理、稠密向量语义检索与稀疏全文过滤，零外部同步延迟、零幽灵数据。
-- **降低本体工程门槛**：支持将本体元模型与 SHACL 约束直接导出为大模型受限解码语法与结构化 Schema，让非结构化文档、研报与业务流低成本、零格式幻觉地沉淀为严格合规的本体事实。
-
-### 4. 可行动本体（Actionable Ontology）与安全护栏
-- **What-If 假说推演沙盘**：在正式改变现实业务状态前，先在隔离内存沙箱中预演变更带来的连锁规则推导与约束影响，不污染生产数据。
-- **内建安全与信任边界**：全链路追踪事实来源信任等级，防范非信任外部文本诱导越权执行；细粒度权限裁剪确保推导结论绝不泄露无权访问的源事实。
-
-### 5. 为 AI Agent 时代提供“世界模型”乘数效应
-- **从“外挂记忆”升维为“可执行世界模型”**：本体不仅服务企业业务系统与人类专家，更为 AI Agent 提供严密的概念边界、可验证推理链与安全行动接口。
-- **Token 预算最优的精准上下文**：输出结构连通、信息密度高且严控预算的本体子图上下文，配合原生 **MCP（Model Context Protocol）** 接口，显著压低大模型幻觉与推理成本。
-
-### 6. 零 GC Rust 原生底座与开放生态
-- **轻量极速、拒绝锁定**：纯 Rust（Edition 2024）构建，零 JVM/GC 停顿，支持单二进制服务与 Rust / Python 嵌入式 SDK；拥抱主流图/SQL 查询范式与开放数据湖格式，数据资产始终属于企业自身。
-
-```mermaid
-flowchart TB
-    USERS["企业决策系统 · 业务应用 · 领域专家 · AI Agents (MCP)"]
-
-    subgraph CORE["OntoBase Core (Apache-2.0 · Pure Rust)"]
-        direction TB
-        API["统一访问与协议层\nSQL/PGQ · GQL · Native MCP · Rust / Python SDK"]
-
-        subgraph ONTO["六元本体内核（Executable Ontology Kernel）"]
-            direction LR
-            SEM["语义与逻辑引擎\n概念体系 TBox · 增量推理 RBox\n闭合契约 CBox (SHACL) · 证明溯源"]
-            ACT["演进与行动中枢\n双时态事实 ABox · What-If 沙盘\n受控行动 KBox · 安全护栏与信任隔离"]
-            NEURO["神经符号桥梁\n多模态语义锚点 A⁺ · 受限解码导出\n预算最优本体子图上下文"]
-        end
-
-        STORAGE["一体化跨模态存储引擎\n双时态热存 · 不可变图/向量/全文统一快照段 · 开放列存导出"]
-    end
-
-    OPEN["开放数据生态\nApache Iceberg · Parquet · Arrow · 外部业务数据源"]
-
-    USERS <--> API
-    API <--> SEM
-    API <--> ACT
-    API <--> NEURO
-    SEM <--> STORAGE
-    ACT <--> STORAGE
-    NEURO <--> STORAGE
-    STORAGE <--> OPEN
-```
+**Three generational shifts in one engine:**
+1. **Modernizing Formal Ontologies**: Keeps formal semantics and provable reasoning while solving dynamic cyclic retraction, bitemporal history, closed-world validation, zero-GC performance, and native multimodal search.
+2. **Opening Operational Ontologies**: Combines the object-relation-rule-action decision loop with formal reasoning, open formats, and a zero-lock-in Apache-2.0 core.
+3. **Moving Beyond Knowledge Bases & GraphRAG**: Replaces loose text-chunk repositories with an executable, verifiable world model trusted by both enterprise systems and AI agents.
 
 ---
 
-## 典型应用场景
+## Architecture
 
-- **企业级业务本体与决策智能中枢**：打通客户、订单、供应链、合同与风控指标的跨部门概念体系，构建可推理、可 What-If 推演、可执行业务动作的企业统一数字语义底座。
-- **金融风控与高合规本体推理**：穿透多层股权、担保、授信与异常交易网络，在高频状态变更下实时推导风险传导路径，并输出满足监管审计的完整证明链与历史截面回放。
-- **生物医药与科研领域本体发现**：将靶点、通路、分子结构、临床试验与文献多模态证据锚定在同一套严谨生物医学本体上，兼顾跨模态探索与可验证因果推理。
-- **工业数字孪生与操作型运维本体**：将产线拓扑、设备机理规则与高频状态跃迁实时映射为故障根因推理与影响面推演，在安全护栏下协同人机与运维 Agent 闭环处置。
-- **高可信 AI Agent 世界模型**：为复杂多轮企业 Agent 提供具备严格模式约束、双时态演进、可审计逻辑推理与安全写回护栏的底层世界模型。
-
----
-
-## 开源版与企业版
-
-OntoBase 坚持 **Open-Core** 理念：社区开源版（本仓库，**Apache-2.0**）提供完整、独立、可直接投入单机与嵌入式生产的六元本体数据库内核；面向超大规模与强治理企业客户，我们将提供完全兼容的 **OntoBase Enterprise** 商业版本：
-
-| 能力维度 | OntoBase OSS（本仓库 · Apache-2.0） | OntoBase Enterprise（商业版 · 规划中） |
-|---|---|---|
-| **本体核心引擎** | 完整六元本体内核、增量规则推理、SHACL 校验、双时态、跨模态检索、What-If 沙盘、Native MCP | 100% 共享开源内核，单机本体数据平滑升配集群 |
-| **部署与扩展** | 单机服务 / 嵌入式 SDK（Rust & Python），零外部依赖 | 云原生分布式高可用集群、弹性扩缩容与百亿级高速灌库 |
-| **本体治理与演进** | 单实例版本快照与历史回放 | 多租户强隔离、类 Git 团队本体分支协作与零停机在线规则切换 |
-| **安全与合规** | 命名空间隔离、策略标签过滤、完整证明树溯源 | 企业级细粒度关系权限（防推理越权）、客户自管密钥（BYOK）与合规审计链 |
-| **行动与数据协同** | 确定性行动沙箱与安全污点拦截 | 人机协同（HITL）审批流、外部系统事务补偿、多 Agent 事件驱动与存量数据零搬迁联邦 |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/architecture-light.svg" />
+  <img alt="OntoBase Architecture — Six-Part Executable Ontology Kernel" src="./docs/assets/architecture-light.svg" width="100%" />
+</picture>
 
 ---
 
-## 项目进度与路线图
+## Core Capabilities
 
-我们坚持 **工程先行、评测透明** 的原则——每一个里程碑均以可编译代码、完整自动化测试和公开可复现基准交付：
-
-- **Phase 0 · 开源单机本体内核（v0.1.0 已发布）**
-  - [x] **Sprint 1**：Rust Edition 2024 Workspace、保序物理编码、词典基础、插件契约与多平台 CI
-  - [x] **Sprint 2**：双时态本地持久化存储、属性块、崩溃恢复与热增量邻接视图
-  - [x] **Sprint 3**：六元本体元模型、类/属性层次索引、SHACL 写入前增量校验、受限解码导出与不可变双向图段
-  - [x] **Sprint 4**：格式兼容与增量压实、原生向量/全文多模态段与跨模态原子快照
-  - [x] **Sprint 5**：L1 查询重写、SCC 分层的 DBSP/FBF 增量推理与双时态推导发布
-  - [x] **Sprint 6**：可逆证明溯源、授权解释、冲突隔离、实体等价簇与假说沙盘
-  - [x] **Sprint 7**：快照查询、度数感知 Free Join、PPR/PCST 检索与确定性行动沙箱
-  - [x] **Sprint 8**：CLI、Native MCP、Python SDK、四维可复现评测与双平台 5 分钟 Quickstart
-- **Phase 1 · 神经符号全闭环与开放湖仓**：复杂多模态文档本体锚定、双时态记忆巩固与衰减、开放湖仓归档协同。
-- **Phase 2 · 本体标准生态完备**：更多语义网标准与行业本体模板、社区生态连接器。
+- **Formal Reasoning & Auditable Provenance**: Supports class/property hierarchy rewriting, acyclic and cyclic incremental materialization without self-supporting ghost cycles, reversible semiring proof scores (Viterbi, Gödel, Tropical), exact shared-event WMC, paraconsistent conflict quarantine, and adaptive `owl:sameAs` equivalence clusters with lossless unmerge.
+- **Native Bitemporal Time Travel**: Tracks both business valid time and system transaction time across stated facts, inferred closures, conflicts, and multimodal indexes—enabling exact historical replay and regulatory auditing.
+- **Cross-Modal Atomic Snapshots & Low-Friction Authoring**: Unifies bidirectional graph CSR, filtered dense vector search, and full-text retrieval under a single MVCC snapshot with zero ghost nodes. Exports ontology definitions and SHACL constraints as constrained-decoding grammars (EBNF) and JSON Schema to eliminate structural extraction hallucinations.
+- **Actionable Ontology with Built-In Guardrails**: Evaluates request-scoped What-If hypotheses without touching persistent state, executes candidate mutations inside a deterministic Wasm sandbox with atomic idempotent commits, and enforces a mandatory taint floor that escalates `ExternalUntrusted`-influenced `AUTO_COMMIT` actions to human approval.
+- **Grounded World Model for AI Agents**: Delivers connected, authorized, strictly token-budgeted ontology subgraphs (PPR + PCST) and exposes native **MCP (Model Context Protocol)** tools (`onto_ground_entities`, `onto_expand_context`, `onto_simulate_hypothesis`, `onto_invoke_action`) over stdio and Streamable HTTP.
+- **Pure Rust & Pluggable Open Architecture**: Built in Rust (Edition 2024) with zero JVM/GC pauses. Runs as a zero-dependency standalone binary or embedded Rust/Python SDK, supports SQL:2023 PGQ and ISO GQL graph-pattern subsets, integrates with Apache Arrow, and decouples storage, catalog, reasoning, security, action, and federation behind six clean extension traits.
 
 ---
 
-## 5 分钟 Quickstart
+## Quickstart
 
-准备常规 CPython 3.11–3.15，直接从 GitHub Releases 获取对应平台的 CLI 与 wheel 并运行端到端验证：
+### 5-Minute Verified Demo (Prebuilt Binary + Python Wheel)
+
+Requires CPython `3.11–3.15` on Windows x64 or Linux x86_64 (`glibc 2.28+`). Clone the repository and run the end-to-end verifier against the official release assets:
 
 ```shell
-python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/download/v0.1.0
-```
-
-若已将对应平台的两个发布制品放入本地 `dist/v0.1/`，也可离线执行 `python quickstart/verify.py --artifacts dist/v0.1`。脚本自动校验 SHA-256、创建独立环境，带你从建模、SHACL 拒绝与授权证明走到真实 MCP 调用、行动审批和重启回放。支持 Windows x64 与 Linux x86_64（glibc 2.28 及以上）。详见 [Quickstart 指南](./quickstart/README.md) 与 [v0.1.0 发布清单](./release/v0.1/manifest.json)。
-
-## 从源码构建
-
-> 前置要求：Rust `1.90+`（Edition 2024）
-
-```bash
 git clone https://github.com/MoSurge/OntoBase.git
 cd OntoBase
+python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download
+```
 
-# 运行完整测试套件
+The script verifies SHA-256 checksums, installs the native CLI and embedded Python wheel into an isolated environment, and walks through ontology modeling, SHACL rejection, cyclic reasoning with authorized proofs, PGQ/GQL parity, live MCP tool calls, What-If simulation, taint-triggered approval escalation, deterministic Wasm action replay, and crash-safe restart. See [quickstart/README.md](./quickstart/README.md) for offline mirror and usage details.
+
+### Build & Test from Source
+
+Requires Rust `1.90+` (Edition 2024):
+
+```shell
+git clone https://github.com/MoSurge/OntoBase.git
+cd OntoBase
 cargo test --workspace
 ```
 
+### Reproducible Benchmarks
+
+Run the four-dimension verification suite (cyclic reasoning, filtered ANN, equal-token grounded retrieval, and WAL crash recovery / cross-modal MVCC):
+
+```shell
+python benches/run.py --suite all --profile ci --seed 42 --output results/ci
+```
+
+Full release-profile methodology, hardware specs, and raw per-case results are published in the [Evaluation Report](./docs/validation/sprint8/week16/README.md).
+
 ---
 
-## 参与贡献与社区
+## Use Cases
 
-OntoBase 采用宽松友好的 **Apache License 2.0** 协议，欢迎每一位对本体论工程、数据库内核、形式化推理或 AI Agent 世界模型感兴趣的开发者加入：
+- **Enterprise Decision Intelligence**: Unify customers, orders, supply chains, contracts, and compliance rules under one executable semantic model supporting live reasoning, What-If simulation, and guarded operational actions.
+- **Financial Risk & Regulatory Compliance**: Traverse deep ownership, guarantee, and transaction networks under high-frequency updates with auditable proof chains, historical point-in-time replay, and inference-proof access control.
+- **Life Sciences & Biomedical Discovery**: Anchor targets, pathways, molecules, clinical trials, and multimodal literature onto a rigorous biomedical ontology combining cross-modal search with verifiable causal reasoning.
+- **Industrial Digital Twins & Operations**: Map physical topologies, domain mechanics, and live telemetry state transitions into root-cause reasoning and guarded remediation workflows.
+- **High-Assurance AI Agent World Models**: Equip production agents with strict schema boundaries, bitemporal state tracking, provable context assembly, and prompt-injection-resistant action gates.
 
-- 贡献流程与 Commit 规范：请参阅 [CONTRIBUTING.md](./CONTRIBUTING.md)
-- 安全策略与漏洞上报：请参阅 [SECURITY.md](./SECURITY.md)
-- 面向贡献者的架构设计与开发规范：请参阅 [docs/](./docs/architecture/00-Architecture-Overview.md) 与 [AGENTS.md](./AGENTS.md)
+---
 
-如果 OntoBase 的方向对你有启发，欢迎点亮右上角的 **Star** ⭐ 支持我们！
+## Open Source and Enterprise
+
+OntoBase follows an **Open-Core** model. This repository (**Apache-2.0**) delivers the complete, standalone ontology database engine for single-node services and embedded production workloads. For large-scale, multi-team enterprise deployments, **OntoBase Enterprise** builds directly on the same open core:
+
+| Capability | OntoBase OSS (This Repository · Apache-2.0) | OntoBase Enterprise (Planned) |
+|---|---|---|
+| **Ontology Engine** | Complete six-part kernel: incremental reasoning, SHACL, bitemporal snapshots, multimodal search, What-If, Wasm actions, Native MCP | 100% shared open core with seamless upgrade from single-node data |
+| **Deployment & Scale** | Standalone binary & embedded Rust/Python SDKs with zero external dependencies | Cloud-native distributed high-availability clusters, elastic scaling, and massive bulk ingestion |
+| **Governance & Evolution** | Single-instance snapshots and historical replay | Strong multi-tenant isolation, Git-like collaborative ontology branching, and zero-downtime rule transitions |
+| **Security & Compliance** | Namespace isolation, policy-tag filtering, inference-proof authorization, and full proof lineage | Fine-grained enterprise relationship access control, BYOK encryption, and compliance audit trails |
+| **Actions & Data Integration** | Deterministic Wasm sandbox, idempotent commits, and taint escalation floor | Human-in-the-loop approval workflows, external transactional orchestration, and zero-copy enterprise data federation |
+
+---
+
+## Documentation and Community
+
+OntoBase is licensed under the permissive [Apache License 2.0](./LICENSE).
+
+- **Releases & Changelog**: [GitHub Releases](https://github.com/MoSurge/OntoBase/releases) · [CHANGELOG.md](./CHANGELOG.md)
+- **Architecture & ADRs**: [Architecture Overview](./docs/architecture/00-Architecture-Overview.md) · [ADR Directory](./docs/adr/)
+- **Benchmarks & Quickstart**: [Evaluation Report](./docs/validation/sprint8/week16/README.md) · [Quickstart Guide](./quickstart/README.md) · [Benchmark Runner](./benches/README.md)
+- **Contributing & Governance**: [CONTRIBUTING.md](./CONTRIBUTING.md) · [SECURITY.md](./SECURITY.md) · [AGENTS.md](./AGENTS.md)
+
+If OntoBase resonates with your work, consider starring the repository to support the project.
