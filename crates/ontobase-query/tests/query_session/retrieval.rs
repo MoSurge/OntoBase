@@ -14,7 +14,14 @@ fn change(n: u64, s: u64, p: u32, o: u64, hidden: bool) -> FactChange {
     row
 }
 
-async fn run_twin(secret: bool) -> (Vec<(NodeId, f64)>, String, Vec<String>) {
+#[derive(Debug, PartialEq)]
+struct VisibleRetrieval {
+    scores: Vec<(NodeId, f64)>,
+    subgraph: String,
+    explanations: Vec<String>,
+    approval_evidence: [u8; 32],
+}
+async fn run_twin(secret: bool) -> VisibleRetrieval {
     let tmp = tempfile::tempdir().unwrap();
     let db = Arc::new(LocalStorage::open(tmp.path(), []).unwrap());
     let branch = db.ensure_main(TENANT).unwrap();
@@ -338,7 +345,12 @@ async fn run_twin(secret: bool) -> (Vec<(NodeId, f64)>, String, Vec<String>) {
             .iter()
             .any(|e| e.contains("privileged-witness"))
     );
-    (ranking.scores().to_vec(), all.text, explanations)
+    VisibleRetrieval {
+        scores: ranking.scores().to_vec(),
+        subgraph: all.text,
+        explanations,
+        approval_evidence: g.evidence_digest(),
+    }
 }
 #[test]
 fn retrieval_twin_databases_agree_after_csr_l0_validity_and_proof_authorization() {

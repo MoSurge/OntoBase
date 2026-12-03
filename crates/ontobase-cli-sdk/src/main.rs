@@ -31,6 +31,25 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
+    /// Submit one extraction envelope from a UTF-8 JSON file at an explicit source commit.
+    Extract {
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        valid_at_ns: i64,
+        input: PathBuf,
+    },
+    /// Export a constrained grammar for one class at a pinned snapshot.
+    Grammar {
+        #[arg(long)]
+        class: String,
+        #[arg(long, default_value = "llguidance")]
+        format: String,
+        #[arg(long)]
+        commit: Option<u64>,
+        #[arg(long)]
+        valid_at_ns: Option<i64>,
+    },
     /// Serve MCP on stdio or a bearer-authenticated loopback HTTP listener.
     Serve {
         #[arg(long)]
@@ -70,6 +89,59 @@ async fn run(cli: Cli) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?;
     match cli.command {
+        Command::Extract {
+            commit,
+            valid_at_ns,
+            input,
+        } => {
+            use std::io::Read;
+            let mut buf = Vec::new();
+            std::fs::File::open(input)
+                .and_then(|f| f.take((1 << 20) + 1).read_to_end(&mut buf))
+                .map_err(|e| e.to_string())?;
+            if buf.len() > 1 << 20 {
+                return Err("input exceeds 1 MiB".into());
+            }
+            let input = serde_json::from_slice(&buf).map_err(|e| e.to_string())?;
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    Some(TimestampNs(valid_at_ns)),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let control = ontobase_traits::ActionControl::new(std::time::Duration::from_secs(20));
+            let value =
+                ontobase_cli_sdk::extraction::submit(&database.host(), &ctx, input, control)
+                    .await
+                    .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            println!("{value}");
+            Ok(())
+        }
+        Command::Grammar {
+            class,
+            format,
+            commit,
+            valid_at_ns,
+        } => {
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    commit.map(CommitEpoch),
+                    valid_at_ns.map(TimestampNs),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let value =
+                ontobase_cli_sdk::extraction::grammar(&database.host(), &ctx, &class, &format)
+                    .await
+                    .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            println!("{value}");
+            Ok(())
+        }
         Command::Serve { listen } => {
             let service = Arc::new(DecisionService::new(database.host()));
             let caller = Caller::external(tenant, cli.principal, cli.namespace, Default::default());

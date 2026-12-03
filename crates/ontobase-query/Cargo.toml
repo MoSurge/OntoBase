@@ -8,6 +8,7 @@ repository.workspace = true
 description = "Snapshot-scoped graph query planning and execution"
 
 [dependencies]
+blake3.workspace = true
 ontobase-id.workspace = true
 ontobase-traits.workspace = true
 ontobase-segment.workspace = true

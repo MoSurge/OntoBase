@@ -1,0 +1,20 @@
+host: Windows AMD64 CPython 3.13.2
+llguidance: 1.9.1 license: MIT
+wheel: llguidance-1.9.1-cp39-abi3-win_amd64.whl 8aaa55958adb4871016700e9140543ccbd9d6b5136d0a1756a114af706cc50c1
+expected compile rejection: at 2(8): failed to compile JSON schema: Unimplemented keys: ["uniqueItems"]
+escaped enum: accepted through EOS
+numeric endpoints: accepted through EOS
+unknown predicate: masked
+wrong item type: masked
+out-of-range number: masked
+array length: masked
+missing required property: masked
+unfinished object at EOS: masked
+duplicate array values requiring host check: accepted through EOS
+reverse object-key order: masked
+expected compile rejection: at 2(8): failed to compile JSON schema: Failed to generate regex for integer range: min=Some(-9223372036854775808), max=Some(9223372036854775807)
+-9223372036854775809: masked
+-9223372036854775808: accepted through EOS
+9223372036854775807: accepted through EOS
+9223372036854775808: masked
+PASS: two expected compiler diagnostics and 14 token-mask cases

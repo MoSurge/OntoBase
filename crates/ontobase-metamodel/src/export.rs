@@ -8,6 +8,8 @@ use crate::{
     CompiledOntology, Datatype, Literal, ModelError, NodeShape, PathStep, PropertyShape, Result,
 };
 
+pub mod extraction;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GrammarFormat {
     JsonSchema,
@@ -15,6 +17,7 @@ pub enum GrammarFormat {
 }
 
 struct Field<'a> {
+    predicate: u32,
     datatype: Datatype,
     min: u32,
     max: Option<u32>,
@@ -31,6 +34,15 @@ impl CompiledOntology {
         target_classes: &[u64],
         format: GrammarFormat,
     ) -> Result<String> {
+        self.export_fields(target_classes, format, false)
+    }
+
+    fn export_fields(
+        &self,
+        target_classes: &[u64],
+        format: GrammarFormat,
+        extraction: bool,
+    ) -> Result<String> {
         let ids: BTreeSet<_> = target_classes.iter().copied().collect();
         if ids.is_empty() {
             return Err(ModelError::invalid("select at least one target class"));
@@ -38,7 +50,7 @@ impl CompiledOntology {
         let mut schemas = Vec::new();
         let mut grammars = Vec::new();
         for (n, class) in ids.iter().enumerate() {
-            let fields = self.fields(*class)?;
+            let fields = self.fields(*class, extraction)?;
             match format {
                 GrammarFormat::JsonSchema => {
                     let mut props = serde_json::Map::new();
@@ -56,7 +68,7 @@ impl CompiledOntology {
                     }
                     schemas.push(json!({"type":"object","properties":props,"required":required,"additionalProperties":false}));
                 }
-                GrammarFormat::XGrammar => grammars.push(self.object_grammar(n, &fields)?),
+                GrammarFormat::XGrammar => grammars.push(self.object_grammar(n, &fields, false)?),
             }
         }
         match format {
@@ -79,7 +91,7 @@ impl CompiledOntology {
         }
     }
 
-    fn fields(&self, class: u64) -> Result<BTreeMap<&str, Field<'_>>> {
+    fn fields(&self, class: u64, extraction: bool) -> Result<BTreeMap<&str, Field<'_>>> {
         let d = self.definition();
         if !d.tbox.classes.contains_key(&class) {
             return Err(ModelError::invalid("unknown target class"));
@@ -96,6 +108,24 @@ impl CompiledOntology {
             .collect();
         let mut fields = BTreeMap::new();
         for (&p, property) in &d.tbox.predicates {
+            // In extraction-enabled catalogs only the host supplies identity
+            // *relations*, provenance and review metadata. The lexical identity
+            // field itself remains available to the constrained decoder.
+            if extraction
+                && d.extraction.is_some_and(|binding| {
+                    [
+                        binding.source,
+                        binding.witness,
+                        binding.pending,
+                        binding.conflict,
+                        d.abox.type_predicate,
+                    ]
+                    .contains(&p)
+                        || d.rbox.same_as == Some(p)
+                })
+            {
+                continue;
+            }
             let rules: Vec<_> = shapes
                 .iter()
                 .flat_map(|s| &s.properties)
@@ -150,6 +180,7 @@ impl CompiledOntology {
                 fields.insert(
                     property.name.as_str(),
                     Field {
+                        predicate: p,
                         datatype: property.datatype,
                         min,
                         max,
@@ -237,11 +268,17 @@ impl CompiledOntology {
 
     // Two linear chains encode the optional fields. The second chain carries
     // whether a previous field emitted a value and therefore needs a comma.
-    fn object_grammar(&self, n: usize, fields: &BTreeMap<&str, Field<'_>>) -> Result<String> {
-        let mut src = format!("object{n} ::= \"{{\" f{n}_0_0 \"}}\"\n");
+    fn object_grammar(
+        &self,
+        n: usize,
+        fields: &BTreeMap<&str, Field<'_>>,
+        lark: bool,
+    ) -> Result<String> {
+        let define = if lark { ": " } else { " ::= " };
+        let mut src = format!("object{n}{define}\"{{\" f{n}_0_0 \"}}\"\n");
         for (i, (name, field)) in fields.iter().enumerate() {
             let v = format!("v{n}_{i}");
-            let body = self.item_grammar(field)?;
+            let body = self.item_grammar(field, lark)?;
             let max = if body.is_none() { Some(0) } else { field.max };
             if max.is_some_and(|m| m < field.min) {
                 return Err(ModelError::Projection(format!(
@@ -249,7 +286,7 @@ impl CompiledOntology {
                 )));
             }
             if let Some(body) = body {
-                src.push_str(&format!("{v} ::= {body}\n"));
+                src.push_str(&format!("{v}{define}{body}\n"));
             }
             let array = array_grammar(&v, field.min, max);
             let key = serde_json::to_string(&format!("{}:", serde_json::to_string(name)?))?;
@@ -257,7 +294,7 @@ impl CompiledOntology {
                 let separator = if comma == 1 { "\",\" " } else { "" };
                 let next = i + 1;
                 src.push_str(&format!(
-                    "f{n}_{i}_{comma} ::= {separator}{key} {array} f{n}_{next}_1"
+                    "f{n}_{i}_{comma}{define}{separator}{key} {array} f{n}_{next}_1"
                 ));
                 if field.min == 0 {
                     src.push_str(&format!(" | f{n}_{next}_{comma}"));
@@ -266,12 +303,13 @@ impl CompiledOntology {
             }
         }
         for comma in 0..=1 {
-            src.push_str(&format!("f{n}_{}_{comma} ::= \"\"\n", fields.len()));
+            let empty = if lark { "" } else { "\"\"" };
+            src.push_str(&format!("f{n}_{}_{comma}{define}{empty}\n", fields.len()));
         }
         Ok(src)
     }
 
-    fn item_grammar(&self, field: &Field<'_>) -> Result<Option<String>> {
+    fn item_grammar(&self, field: &Field<'_>, lark: bool) -> Result<Option<String>> {
         if let Some(values) = self.values(field) {
             if values.is_empty() {
                 return Ok(None);
@@ -281,6 +319,9 @@ impl CompiledOntology {
                 .map(|v| serde_json::to_string(&v.to_string()))
                 .collect::<std::result::Result<Vec<_>, _>>()?;
             return Ok(Some(literals.join(" | ")));
+        }
+        if lark && !matches!(field.datatype, Datatype::Int64 | Datatype::TimestampNs) {
+            return Ok(Some(format!("%json {}", self.items_schema(field)?)));
         }
         let patterns: BTreeSet<_> = field
             .rules
@@ -331,7 +372,11 @@ impl CompiledOntology {
                 if lo > hi {
                     return Ok(None);
                 }
-                integer_range(lo, hi)
+                if lark {
+                    format!("/{}/", integer_range(lo, hi, REGEX))
+                } else {
+                    integer_range(lo, hi, EBNF)
+                }
             }
             _ if bounded => {
                 return Err(ModelError::Projection(
@@ -393,23 +438,50 @@ fn array_grammar(v: &str, min: u32, max: Option<u32>) -> String {
     format!("\"[\" {content} \"]\"")
 }
 
-fn integer_range(lo: i64, hi: i64) -> String {
+// Both notations use the same interval decomposition. Only terminal quoting
+// and concatenation differ between a compact regex and the v0.1 EBNF rules.
+#[derive(Clone, Copy)]
+struct Digits {
+    quote: &'static str,
+    space: &'static str,
+}
+const EBNF: Digits = Digits {
+    quote: "\"",
+    space: " ",
+};
+const REGEX: Digits = Digits {
+    quote: "",
+    space: "",
+};
+
+impl Digits {
+    fn literal(self, byte: u8) -> String {
+        format!("{q}{}{q}", char::from(byte), q = self.quote)
+    }
+    fn alternatives(self, options: &[String]) -> String {
+        options.join(if self.space.is_empty() { "|" } else { " | " })
+    }
+}
+
+fn integer_range(lo: i64, hi: i64, notation: Digits) -> String {
     let mut options = Vec::new();
     if lo < 0 {
         options.push(format!(
-            "\"-\" ({})",
-            unsigned_range(hi.min(-1).unsigned_abs(), lo.unsigned_abs())
+            "{}{}({})",
+            notation.literal(b'-'),
+            notation.space,
+            unsigned_range(hi.min(-1).unsigned_abs(), lo.unsigned_abs(), notation)
         ));
     }
     if hi >= 0 {
-        options.push(unsigned_range(lo.max(0) as u64, hi as u64));
+        options.push(unsigned_range(lo.max(0) as u64, hi as u64, notation));
     }
-    options.join(" | ")
+    notation.alternatives(&options)
 }
 
 /// Decimal intervals split into a lower fringe, full subtrees and an upper
 /// fringe. Their grammar grows with the digit count, not the numeric span.
-fn unsigned_range(lo: u64, hi: u64) -> String {
+fn unsigned_range(lo: u64, hi: u64, notation: Digits) -> String {
     let first = lo.to_string();
     let last = hi.to_string();
     let mut parts = Vec::new();
@@ -424,56 +496,61 @@ fn unsigned_range(lo: u64, hi: u64) -> String {
         } else {
             "9".repeat(n)
         };
-        parts.push(digits(a.as_bytes(), b.as_bytes()));
+        parts.push(digits(a.as_bytes(), b.as_bytes(), notation));
     }
-    parts.join(" | ")
+    notation.alternatives(&parts)
 }
-fn digits(a: &[u8], b: &[u8]) -> String {
+fn digits(a: &[u8], b: &[u8], notation: Digits) -> String {
     if a.is_empty() {
         return String::new();
     }
     let first = a[0];
     let last = b[0];
     let n = a.len() - 1;
+    let space = notation.space;
     let any = match n {
         0 => String::new(),
-        1 => " [0-9]".into(),
-        _ => format!(" [0-9]{{{n}}}"),
+        1 => format!("{space}[0-9]"),
+        _ => format!("{space}[0-9]{{{n}}}"),
     };
     let to_low = a[1..].iter().all(|d| *d == b'0');
     let to_high = b[1..].iter().all(|d| *d == b'9');
     if first == last {
         return if n == 0 {
-            format!("\"{}\"", char::from(first))
+            notation.literal(first)
         } else {
-            format!("\"{}\" ({})", char::from(first), digits(&a[1..], &b[1..]))
+            format!(
+                "{}{space}({})",
+                notation.literal(first),
+                digits(&a[1..], &b[1..], notation)
+            )
         };
     }
     let mut choices = Vec::new();
     if !to_low {
         choices.push(format!(
-            "\"{}\" ({})",
-            char::from(first),
-            digits(&a[1..], &vec![b'9'; n])
+            "{}{space}({})",
+            notation.literal(first),
+            digits(&a[1..], &vec![b'9'; n], notation)
         ));
     }
     let x = first + u8::from(!to_low);
     let y = last - u8::from(!to_high);
     if x <= y {
         if x == y {
-            choices.push(format!("\"{}\"{any}", char::from(x)));
+            choices.push(format!("{}{any}", notation.literal(x)));
         } else {
             choices.push(format!("[{}-{}]{any}", char::from(x), char::from(y)));
         }
     }
     if !to_high {
         choices.push(format!(
-            "\"{}\" ({})",
-            char::from(last),
-            digits(&vec![b'0'; n], &b[1..])
+            "{}{space}({})",
+            notation.literal(last),
+            digits(&vec![b'0'; n], &b[1..], notation)
         ));
     }
-    choices.join(" | ")
+    notation.alternatives(&choices)
 }
 
 // A portable subset of SHACL regex whose matched bytes can be written inside

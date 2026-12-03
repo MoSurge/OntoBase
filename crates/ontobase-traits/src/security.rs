@@ -138,6 +138,8 @@ pub struct ActionInvocation {
     idempotency_key: Arc<str>,
     input: Arc<[u8]>,
     taint: TrustTier,
+    evidence_digest: [u8; 32],
+    impact: crate::ApprovalImpact,
 }
 
 impl ActionInvocation {
@@ -154,11 +156,37 @@ impl ActionInvocation {
             idempotency_key,
             input,
             taint: context.into_iter().fold(origin, TrustTier::combine),
+            evidence_digest: [0; 32],
+            impact: crate::ApprovalImpact::NotSimulated,
         }
     }
 
     pub fn action(&self) -> &ActionSpec {
         &self.action
+    }
+
+    pub fn with_evidence_digest(mut self, digest: [u8; 32]) -> Self {
+        self.evidence_digest = digest;
+        self
+    }
+    pub fn evidence_digest(&self) -> &[u8; 32] {
+        &self.evidence_digest
+    }
+    /// A trusted adapter attaches the projection of an authorized sandbox run
+    /// generated for these exact catalog-bound arguments.
+    pub fn with_simulation(mut self, preview: &crate::SandboxEvidence) -> Self {
+        let outcome = &preview.outcome;
+        self.impact = crate::ApprovalImpact::Simulated {
+            additions: outcome.added.len() as u64,
+            withdrawals: outcome.removed.len() as u64,
+            conflicts_added: outcome.conflicts_added.len() as u64,
+            conflicts_removed: outcome.conflicts_removed.len() as u64,
+        };
+        self.taint = self.taint.combine(preview.trust);
+        self
+    }
+    pub fn approval_impact(&self) -> &crate::ApprovalImpact {
+        &self.impact
     }
 
     /// Caller-supplied key shared by all attempts at this logical action.
@@ -184,10 +212,44 @@ impl ActionInvocation {
 pub enum ActionOutcome {
     Completed(Arc<[u8]>),
     ApprovalRequired,
+    ApprovalPending(crate::ApprovalTicket),
 }
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    /// Authorize tenant catalog administration or full schema-rule disclosure.
+    /// Row-level grants alone do not entitle a caller to catalog metadata.
+    async fn authorize_catalog(
+        &self,
+        _ctx: &AuthContext,
+        _branch: &crate::BranchName,
+        _permission: crate::CatalogPermission,
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
+    /// Grant access to the complete object-local projection of this class.
+    async fn authorize_grammar(&self, _ctx: &AuthContext, _class: crate::ConceptId) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
+    /// Revalidate both actors at the current head before using a trusted decision.
+    async fn authorize_approval(
+        &self,
+        _approver: &AuthContext,
+        _requester: &AuthContext,
+        _action: &ActionSpec,
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
+
+    /// A pending ticket is scoped to a caller; returning a durable receipt
+    /// after the source head has advanced additionally requires current read rights.
+    async fn authorize_receipt_read(
+        &self,
+        _ctx: &AuthContext,
+        _key: &crate::ActionReceiptKey,
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
     /// Check invocation rights on the pinned action (both slices empty before
     /// execution). For candidates, authorize every full effective interval,
     /// including replacement/retraction of prior protected rows. Read access
@@ -237,6 +299,28 @@ pub trait SecurityEvaluator: Send + Sync {
 
 #[async_trait]
 pub trait ActionRuntime: Send + Sync {
+    /// Negotiated only after the mandatory gate has stopped execution. This
+    /// method records a pending decision and must never execute the guest.
+    async fn request_approval(
+        &self,
+        _req: ActionInvocation,
+        _ctx: &AuthContext,
+        control: crate::ActionControl,
+    ) -> Result<ActionOutcome> {
+        control.check()?;
+        Ok(ActionOutcome::ApprovalRequired)
+    }
+    async fn resume_approved(
+        &self,
+        _decision: &crate::TrustedApproval,
+        _requester: &AuthContext,
+        control: crate::ActionControl,
+    ) -> Result<ActionOutcome> {
+        control.check()?;
+        Err(crate::Error::Unsupported {
+            operation: "trusted approval recovery",
+        })
+    }
     /// Execute an action released by the engine's security gate.
     async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome>;
 

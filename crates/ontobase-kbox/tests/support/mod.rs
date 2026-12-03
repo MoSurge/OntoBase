@@ -7,7 +7,10 @@ use ontobase_metamodel::{
 };
 use ontobase_storage_local::LocalStorage;
 use ontobase_traits::*;
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
 pub const ECHO: &[u8] = include_bytes!("../fixtures/echo.wasm");
 pub const TENANT: TenantId = TenantId(7);
@@ -45,9 +48,41 @@ pub fn fact(effect: CandidateEffect, trust: TrustTier) -> FactChange {
         },
     }
 }
-pub struct Policy;
+#[derive(Default)]
+pub struct Policy {
+    pub deny_writes: AtomicBool,
+    pub deny_receipts: AtomicBool,
+}
 #[async_trait]
 impl SecurityEvaluator for Policy {
+    async fn authorize_approval(
+        &self,
+        officer: &AuthContext,
+        requester: &AuthContext,
+        _: &ActionSpec,
+    ) -> Result<()> {
+        if officer.principal.as_ref() == "approval-officer"
+            && officer.namespace == requester.namespace
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_receipt_read(
+        &self,
+        ctx: &AuthContext,
+        key: &ActionReceiptKey,
+    ) -> Result<()> {
+        if !self.deny_receipts.load(Ordering::Acquire)
+            && ctx.principal == key.principal
+            && ctx.namespace == key.namespace
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn allowed_ordinals(&self, _: &AuthContext, _: SegmentId) -> Result<RoaringBitmap> {
         Ok((0..1024).collect())
     }
@@ -68,7 +103,8 @@ impl SecurityEvaluator for Policy {
         previous: &[FactRecord],
         proposed: &[FactChange],
     ) -> Result<()> {
-        if ctx.principal.as_ref() == "operator"
+        if !self.deny_writes.load(Ordering::Acquire)
+            && ctx.principal.as_ref() == "operator"
             && previous
                 .iter()
                 .all(|f| f.handle.policy_tags.is_subset(&ctx.policy_tags))
@@ -87,6 +123,7 @@ impl SecurityEvaluator for Policy {
 }
 
 pub struct Fixture {
+    pub policy: Arc<Policy>,
     pub kbox: Arc<KBox>,
     pub db: Arc<LocalStorage>,
     pub ctx: AuthContext,
@@ -101,7 +138,8 @@ impl Fixture {
         let dir = tempfile::tempdir().unwrap();
         let db = Arc::new(LocalStorage::open(dir.path(), []).unwrap());
         let branch = db.ensure_main(TENANT).unwrap();
-        let kbox = Arc::new(KBox::new(db.clone(), db.clone(), Arc::new(Policy), limits).unwrap());
+        let policy = Arc::new(Policy::default());
+        let kbox = Arc::new(KBox::new(db.clone(), db.clone(), policy.clone(), limits).unwrap());
         let class = ConceptId::new(7, 1).unwrap();
         let class_word = u64::from_be_bytes(class.to_be_bytes());
         let mut model = OntologyDefinition::new(1, 1);
@@ -184,6 +222,7 @@ impl Fixture {
         });
         Self {
             kbox,
+            policy,
             db,
             ctx: AuthContext {
                 snapshot: SnapshotView {

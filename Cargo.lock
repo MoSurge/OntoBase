@@ -2554,6 +2554,7 @@ dependencies = [
  "blake3",
  "futures-executor",
  "futures-util",
+ "getrandom 0.4.3",
  "ontobase-id",
  "ontobase-metamodel",
  "ontobase-segment",
@@ -2593,6 +2594,7 @@ version = "0.1.0"
 dependencies = [
  "arrow",
  "async-trait",
+ "blake3",
  "datafusion-catalog",
  "datafusion-common",
  "datafusion-execution",
@@ -2638,6 +2640,7 @@ name = "ontobase-runtime"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "fjall",
  "futures-executor",
  "futures-util",
  "ontobase-id",
@@ -2648,6 +2651,7 @@ dependencies = [
  "ontobase-segment",
  "ontobase-storage-local",
  "ontobase-traits",
+ "serde_json",
  "tempfile",
  "tokio",
 ]

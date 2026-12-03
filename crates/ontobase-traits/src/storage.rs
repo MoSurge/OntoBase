@@ -282,6 +282,112 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Resolve immutable source links at this commit. Backends without extraction
+    /// writes have no such links. Empty inner sets denote ordinary Stated roots.
+    async fn extraction_supports(
+        &self,
+        _view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSupport>>> {
+        Ok(vec![Vec::new(); ids.len()])
+    }
+    async fn extraction_sources(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSource>>> {
+        Ok(self
+            .extraction_supports(view, ids)
+            .await?
+            .into_iter()
+            .map(|proofs| proofs.into_iter().map(|p| p.source).collect())
+            .collect())
+    }
+    /// Read potential Stated roots for stored decision witnesses. Results require authorization.
+    async fn decision_facts(
+        &self,
+        _view: &SnapshotView,
+        _ids: &[crate::FactId],
+    ) -> Result<Vec<FactRecord>> {
+        Err(Error::Unsupported {
+            operation: "extraction decision witnesses",
+        })
+    }
+    /// Dictionary, lineage, business facts and the receipt must publish in one fenced batch.
+    async fn commit_extraction(
+        &self,
+        _request: crate::ExtractionCommit,
+    ) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic extraction",
+        })
+    }
+    /// Issuing a newer lease fences all earlier holders of this branch.
+    async fn acquire_write_lease(
+        &self,
+        _version: &crate::BranchVersion,
+        _ttl: std::time::Duration,
+    ) -> Result<crate::WriteLease> {
+        Err(Error::Unsupported {
+            operation: "write lease",
+        })
+    }
+    async fn apply_conditional(
+        &self,
+        _writes: WriteBatch,
+        _media: crate::MediaBatch,
+        _lease: &crate::WriteLease,
+        _expected: CommitEpoch,
+    ) -> Result<CommitEpoch> {
+        Err(Error::Unsupported {
+            operation: "fenced write",
+        })
+    }
+    /// Derive the closed set of objects from the specified source snapshot.
+    async fn export_bundle(
+        &self,
+        _source: &crate::BranchVersion,
+        _limits: crate::BundleLimits,
+    ) -> Result<crate::BundleManifest> {
+        Err(Error::Unsupported {
+            operation: "export bundle",
+        })
+    }
+    /// Read a bounded portion of a declared content-addressed component.
+    async fn read_bundle_chunk(
+        &self,
+        _source: &crate::BranchVersion,
+        _object: &crate::BundleObject,
+        _offset: u64,
+        _length: u32,
+    ) -> Result<Bytes> {
+        Err(Error::Unsupported {
+            operation: "read bundle chunk",
+        })
+    }
+    /// Stage an invisible chunk under a manifest digest. Identical retries are idempotent.
+    async fn stage_bundle_chunk(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _chunk: crate::BundleChunk,
+        _limits: crate::BundleLimits,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "stage bundle chunk",
+        })
+    }
+    /// Verify contents, source coverage and cross-object references before publishing by CAS.
+    async fn import_bundle(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _limits: crate::BundleLimits,
+    ) -> Result<crate::SemanticSnapshot> {
+        Err(Error::Unsupported {
+            operation: "import bundle",
+        })
+    }
     /// Read an exact-parameter replay, or return IdempotencyConflict if the key
     /// is bound to a different digest. Older backends fail closed for actions.
     async fn lookup_action_receipt(
@@ -375,6 +481,28 @@ pub trait StorageBackend: Send + Sync {
         })
     }
     /// Publish graph and search-field changes under the same commit.
+    async fn apply_multimodal_v2(
+        &self,
+        writes: WriteBatch,
+        media: crate::media_v2::MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
+        let fields = media
+            .fields
+            .into_iter()
+            .map(TryInto::try_into)
+            .collect::<Result<_>>()?;
+        self.apply_multimodal(
+            writes,
+            crate::MediaBatch {
+                nodes: media.nodes,
+                fields,
+            },
+            opts,
+        )
+        .await
+    }
+
     async fn apply_multimodal(
         &self,
         writes: WriteBatch,
@@ -436,6 +564,17 @@ pub trait StorageBackend: Send + Sync {
             ids.push(self.intern_text(branch, text).await?);
         }
         Ok(ids)
+    }
+    /// Resolve a previously authorized object under an explicit scratch-memory bound.
+    async fn resolve_text_bounded(
+        &self,
+        _view: &SnapshotView,
+        _id: u64,
+        _max_bytes: usize,
+    ) -> Result<String> {
+        Err(Error::Unsupported {
+            operation: "bounded dictionary lookup",
+        })
     }
     async fn resolve_text(&self, branch: &BranchName, id: u64) -> Result<String>;
     /// Find an existing dictionary ID without inserting a row. RDF inverse

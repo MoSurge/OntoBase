@@ -1,0 +1,98 @@
+Windows x64 MSVC, Rust 1.90.0, test profile (unoptimized); DEBUG=0, INCREMENTAL=0.
+cargo +1.90.0 test --locked --offline -p ontobase-storage-local -p ontobase-cli-sdk -p ontobase-runtime --test catalog_diff --test catalog_lifecycle --test bundle_contract --test composition --lib
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 53.24s
+     Running unittests src\lib.rs (target/phase1/sprint9/build\debug\deps\ontobase_cli_sdk-02a7c88bbdc644b2.exe)
+
+running 5 tests
+test language::tests::rejects_unsupported_grammar_at_original_byte_offsets ... ok
+test mcp::tests::conditional_schema_and_strict_rpc_metadata ... ok
+test language::tests::typed_parameters_keep_exact_decimals_and_reject_binding_and_cardinality_errors ... ok
+test embedded::tests::cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged ... ok
+test mcp::tests::expiration_retires_a_trusted_event ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+     Running tests\catalog_diff.rs (target/phase1/sprint9/build\debug\deps\catalog_diff-2028f6c43a73244b.exe)
+
+running 1 test
+test diff_pins_both_epochs_and_applies_row_and_catalog_grants_before_reporting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+
+     Running unittests src\lib.rs (target/phase1/sprint9/build\debug\deps\ontobase_runtime-1d14bc8871d36fae.exe)
+
+running 2 tests
+test catalog_ops::tests::differences_are_exact_and_include_the_final_tick ... ok
+test extraction::deadline_tests::pending_plugin_reads_stop_and_an_admitted_transaction_returns_its_receipt ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\composition.rs (target/phase1/sprint9/build\debug\deps\composition-7a909c0ef695315e.exe)
+
+running 6 tests
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target/phase1/sprint9/build\debug\deps\ontobase_storage_local-2f526cdc098144cf.exe)
+
+running 26 tests
+test props::tests::truncated_directory_or_out_of_range_field_returns_an_error ... ok
+test index::tests::valid_start_descends_across_the_signed_domain ... ok
+test props::tests::directory_is_sorted_big_endian_and_keeps_empty_fields ... ok
+test dictionary::tests::warm_resolves_use_the_scope_table_and_still_verify_each_row ... ok
+test dictionary::tests::invalid_stored_row_rolls_back_the_whole_batch ... ok
+test dictionary::tests::dictionary_rejects_corrupted_manifest_and_row ... ok
+test dictionary::tests::one_batch_promotes_once_and_preserves_positions_across_restart ... ok
+test dictionary::tests::dictionary_promotes_on_bytes_and_explicit_bulk_training ... ok
+test dictionary::tests::dictionary_retains_probed_ids_through_promotion_and_restart ... ok
+test dictionary::tests::dictionary_restores_fsst_trained_on_repeated_and_trailing_nuls ... ok
+test recovery_tests::action_wal_subprocess ... ok
+test dictionary::tests::cold_validation_and_first_fork_lookup_share_the_verified_table ... ok
+test reasoning_tests::imported_and_legacy_source_gaps_fail_closed_while_certified_compaction_replays ... ok
+test recovery_tests::wal_writer_subprocess ... ok
+test storage::retry_tests::retry_only_head_races_and_stop_at_configured_bound ... ok
+test dictionary::tests::dictionary_cold_restart_restores_raw_and_fsst_without_retraining ... ok
+test reasoning_tests::journal_and_entailed_history_survive_fork_gaps_shortening_retraction_and_reopen ... ok
+test recovery_tests::action_cas_cancel_and_timeout_publish_nothing_and_read_only_preserves_epoch ... ok
+test reasoning_tests::racing_inference_cas_exposes_one_complete_publication_per_reader ... ok
+test reasoning_tests::pre_sprint5_hot_branches_certify_from_retained_manifest_history ... ok
+test recovery_tests::concurrent_action_replays_share_one_commit_and_parameters_are_scoped ... ok
+test recovery_tests::orphan_after_segment_rename_is_reusable_without_publishing_a_partial_manifest ... ok
+test recovery_tests::action_cannot_rebind_a_retired_stated_id_or_an_inferred_id_after_fork_and_restart ... ok
+test reasoning_tests::crash_at_entailed_publication_exposes_all_or_none ... ok
+test recovery_tests::action_wal_cut_recovers_effect_and_receipt_together ... ok
+test recovery_tests::wal_crash_restart_before_and_after_sync_recovers_atomic_head_indexes_props_and_l0 ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.70s
+
+     Running tests\bundle_contract.rs (target/phase1/sprint9/build\debug\deps\bundle_contract-81e3e7442ddfd83d.exe)
+
+running 1 test
+test independent_chunked_transfer_requires_complete_verified_closure_and_atomic_expected_head ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\catalog_lifecycle.rs (target/phase1/sprint9/build\debug\deps\catalog_lifecycle-e4d84b33fa2e5d94.exe)
+
+running 4 tests
+test catalog_diff_compares_independent_branch_programs_at_their_exact_checkpoints ... ok
+test schema_cas_never_leaves_an_unreferenced_model_and_pinned_warmup_is_read_only ... ok
+test leases_expire_are_superseded_and_never_resurrect_after_restart ... ok
+test retired_generation_survives_reopen_and_history_is_readable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s

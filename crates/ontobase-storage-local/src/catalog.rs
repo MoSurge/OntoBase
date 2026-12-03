@@ -108,6 +108,46 @@ impl LocalStorage {
 
 #[async_trait]
 impl CatalogControlPlane for LocalStorage {
+    async fn branch_version(&self, name: &BranchName) -> Result<BranchVersion> {
+        self.active_branch(name)?.version()
+    }
+    async fn list_branches(
+        &self,
+        tenant: TenantId,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<BranchVersion>> {
+        self.live_branches(tenant, after, limit)
+    }
+    async fn delete_branch(&self, expected: &BranchVersion) -> Result<()> {
+        self.retire(expected)
+    }
+    async fn publish_schema(
+        &self,
+        expected: &BranchVersion,
+        ontology: Bytes,
+    ) -> Result<SemanticSnapshot> {
+        self.publish_model(expected, &ontology)
+    }
+    async fn diff_rules(
+        &self,
+        left: &DiffSnapshot,
+        right: &DiffSnapshot,
+        budget: ReasoningBudget,
+    ) -> Result<RuleDiff> {
+        self.rule_difference(left, right, budget)
+    }
+    async fn warmup(&self, hint: &WarmupHint) -> Result<()> {
+        self.warm_snapshot(hint)
+    }
+    async fn read_ontology_bounded(
+        &self,
+        source: &BranchVersion,
+        limit: usize,
+    ) -> Result<Option<Bytes>> {
+        self.pinned_version(source)?;
+        self.bounded_model(source, limit)
+    }
     async fn read_ontology(&self, tenant: TenantId, epoch: SchemaEpoch) -> Result<Option<Bytes>> {
         self.ontology_bytes(tenant, epoch)
     }
@@ -117,7 +157,7 @@ impl CatalogControlPlane for LocalStorage {
         at: Option<CommitEpoch>,
     ) -> Result<SemanticSnapshot> {
         let Some(at) = at else {
-            return Ok(self.branch(name)?.published.load().state.clone());
+            return Ok(self.active_branch(name)?.published.load().state.clone());
         };
         let (branch, published) = self.pin(name, at)?;
         if at == published.state.commit {
@@ -130,7 +170,7 @@ impl CatalogControlPlane for LocalStorage {
         if name.tenant != tenant {
             return Err(Error::PermissionDenied);
         }
-        let epoch = self.branch(name)?.published.load().state.schema;
+        let epoch = self.active_branch(name)?.published.load().state.schema;
         if epoch.0 == 0 {
             return Ok(Arc::new(ImmutableTBox {
                 epoch,
@@ -161,6 +201,7 @@ impl CatalogControlPlane for LocalStorage {
         // Files and their receipts are immutable. Recheck the branch head after
         // validating its proposed graph without holding the database writer.
         let mut clock = self.writer()?;
+        branch.ensure_live()?;
         let head = branch.published.load();
         check_head(delta.expected_head, head.state.commit)?;
         if state.commit <= head.state.commit {
@@ -247,7 +288,7 @@ impl CatalogControlPlane for LocalStorage {
         if self.branches.load().contains_key(name) {
             return Err(invalid("branch", "name already exists"));
         }
-        let source = self.branch(from)?;
+        let source = self.active_branch(from)?;
         let id = clock
             .branch_id
             .checked_add(1)
@@ -273,6 +314,7 @@ impl CatalogControlPlane for LocalStorage {
             &self.history,
             &self.properties,
             &self.action_ids,
+            &self.extraction_origins,
             self.dictionary.space(),
             &self.journal,
             &self.media_journal,

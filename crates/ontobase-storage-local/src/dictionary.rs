@@ -106,7 +106,7 @@ impl DictionaryStore {
     }
 
     /// Publish a newly trained table only after its manifest is durable.
-    fn cache_table(&self, prefix: &[u8], table: &Arc<SymbolTable>) {
+    pub(crate) fn cache_table(&self, prefix: &[u8], table: &Arc<SymbolTable>) {
         let digest = *blake3::hash(&table.to_bytes()).as_bytes();
         let shared = self.tables.get_or_insert(digest, table.clone());
         self.active
@@ -177,6 +177,36 @@ impl DictionaryStore {
         self.space.contains_key(row_key(prefix, id)).map_err(io)
     }
 
+    pub(crate) fn resolve_bounded(
+        &self,
+        prefix: &[u8],
+        id: u64,
+        epoch: ontobase_traits::CommitEpoch,
+        limit: usize,
+    ) -> Result<String> {
+        let length = self
+            .space
+            .size_of(row_key(prefix, id))
+            .map_err(io)?
+            .ok_or_else(|| Error::NotFound {
+                kind: "dictionary row",
+                key: id.to_string(),
+            })? as usize;
+        // One stored byte expands to at most eight FSST bytes. Also reserve the input
+        // and space for the caller's owned, canonical result while it copies the text.
+        let needed = length.saturating_mul(17);
+        if needed > limit {
+            return Err(Error::ReasoningBudget {
+                epoch,
+                stratum: None,
+                rule: None,
+                resource: "dictionary bytes",
+                used: needed,
+                limit,
+            });
+        }
+        self.resolve(prefix, id)
+    }
     pub(crate) fn resolve(&self, prefix: &[u8], id: u64) -> Result<String> {
         let bytes = self
             .space
@@ -214,8 +244,25 @@ impl DictionaryStore {
         prefix: &[u8],
         texts: &[&str],
     ) -> Result<Vec<u64>> {
+        let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
+        let (ids, promoted) = self.stage_many(&mut batch, prefix, texts)?;
+        if !batch.is_empty() {
+            batch.commit().map_err(io)?;
+            if let Some(table) = promoted {
+                self.cache_table(prefix, &table);
+            }
+        }
+        Ok(ids)
+    }
+
+    pub(crate) fn stage_many(
+        &self,
+        batch: &mut fjall::OwnedWriteBatch,
+        prefix: &[u8],
+        texts: &[&str],
+    ) -> Result<(Vec<u64>, Option<Arc<SymbolTable>>)> {
         if texts.is_empty() {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), None));
         }
         let mut state = match self.cached_table(prefix) {
             // V1 rows never update the durable V0 sampling counters.
@@ -225,7 +272,6 @@ impl DictionaryStore {
             },
             None => self.load_manifest(prefix)?,
         };
-        let mut batch = db.batch().durability(Some(PersistMode::SyncAll));
         let mut seen = HashMap::new();
         let mut raw_samples = Vec::new();
         let mut ids = Vec::with_capacity(texts.len());
@@ -265,14 +311,15 @@ impl DictionaryStore {
             }
             u32::try_from(batch.len())
                 .map_err(|_| crate::invalid("dictionary batch", "too many WAL entries"))?;
-            batch.commit().map_err(io)?;
-            if !raw_samples.is_empty()
-                && let Some(table) = &state.table
-            {
-                self.cache_table(prefix, table);
-            }
         }
-        Ok(ids)
+        Ok((
+            ids,
+            if raw_samples.is_empty() {
+                None
+            } else {
+                state.table
+            },
+        ))
     }
 
     /// A staged row occupies its probe position before it becomes visible to Fjall.

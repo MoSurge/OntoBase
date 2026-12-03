@@ -1,0 +1,12 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 2m 08s
+     Running tests\mcp_contract.rs (target\phase1\sprint9\build\release\deps\mcp_contract-6751fc266aa551db.exe)
+
+running 2 tests
+stdio create + HTTP merge; independent source retained, both roots withdrawn, historical snapshot restored; PGQ/GQL, aliases, EXPLAIN, ground, expand, What-If and KBox checked
+test extracted_sources::passage_replacement_preserves_independent_sources_and_closed_snapshots_across_protocols ... ok
+4 tools × 2 transports × 2 plugin stacks; hidden media twin equal; UTF-8 overlay dictionary writes=0; tainted guest/writes=0; clean replay guest/commit=1
+test four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s

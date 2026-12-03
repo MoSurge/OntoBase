@@ -125,10 +125,27 @@ pub trait QueryEntailment: Send + Sync {
             operation: "pinned retrieval proof",
         })
     }
+    /// Return only authorized rows. Physical predicate names and visit counts stay in the executor.
+    async fn closure_rows(
+        &self,
+        _ctx: &crate::AuthContext,
+        _declared: &std::collections::BTreeSet<crate::PredId>,
+        _all: bool,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Vec<crate::FactRecord>> {
+        Err(crate::Error::Unsupported {
+            operation: "authorized closure comparison",
+        })
+    }
     fn branch(&self) -> &crate::BranchName;
     fn schema(&self) -> SchemaEpoch;
     fn epoch(&self) -> CommitEpoch;
     fn rules(&self) -> [u8; 32];
+    /// True only if the pinned catalog completely describes the program, weights and governance.
+    fn catalog_program(&self) -> bool {
+        false
+    }
     fn govern(
         &self,
         row: &crate::FactRecord,

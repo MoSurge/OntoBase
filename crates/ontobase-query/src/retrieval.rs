@@ -110,6 +110,28 @@ impl RetrievalGraph {
     pub fn explanations(&self) -> impl Iterator<Item = &str> {
         self.edges.iter().map(|e| e.line.as_str())
     }
+    /// Bind the complete authorized graph disclosed to an in-process decision,
+    /// including Passage-only seeds with no traversable edge.
+    pub fn evidence_digest(&self) -> [u8; 32] {
+        let mut hash = blake3::Hasher::new_derive_key("OntoBase authorized retrieval evidence v1");
+        for count in [self.seeds.len(), self.nodes.len(), self.edges.len()] {
+            hash.update(&(count as u64).to_be_bytes());
+        }
+        for (node, weight) in &self.seeds {
+            hash.update(&node.to_be_bytes())
+                .update(&weight.to_bits().to_be_bytes());
+        }
+        for record in self
+            .nodes
+            .iter()
+            .map(|n| &n.line)
+            .chain(self.edges.iter().map(|e| &e.line))
+        {
+            hash.update(&(record.len() as u64).to_be_bytes())
+                .update(record.as_bytes());
+        }
+        *hash.finalize().as_bytes()
+    }
     fn meter(&self, workspace: usize) -> Result<Meter> {
         limit(
             self.ctx.snapshot.commit,

@@ -214,6 +214,76 @@ fn runtime(security: Arc<Security>, actions: Arc<Actions>) -> OntoBase {
     .build()
 }
 
+#[test]
+fn v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins() {
+    use ontobase_metamodel::GrammarFormat as Grammar;
+    let describe = |f: FieldFormat| match f {
+        FieldFormat::Text => "text",
+        FieldFormat::Dense {
+            metric: VectorMetric::SquaredL2,
+            ..
+        } => "l2",
+    };
+    let describe_value = |v: FieldValue| match v {
+        FieldValue::Text(_) => "text",
+        FieldValue::Dense(_) => "dense",
+    };
+    let dialect = |f: Grammar| match f {
+        Grammar::JsonSchema => "schema",
+        Grammar::XGrammar => "grammar",
+    };
+    assert_eq!(
+        (
+            describe(FieldFormat::Text),
+            describe_value(FieldValue::Text("x".into())),
+            dialect(Grammar::XGrammar)
+        ),
+        ("text", "text", "grammar")
+    );
+    let old_unit = ActionOutcome::ApprovalRequired;
+    block_on(async {
+        let ctx = context();
+        let runtime = runtime(Arc::default(), Arc::default());
+        let control = || ActionControl::new(Duration::from_secs(1));
+        let old = Actions::default();
+        assert_eq!(
+            old.request_approval(
+                action("update", TrustTier::ExternalUntrusted),
+                &ctx,
+                control()
+            )
+            .await
+            .unwrap(),
+            old_unit
+        );
+        let decision = ApprovalAuthority::default().attest("example".into(), ctx.clone());
+        assert!(matches!(
+            runtime.resume_approved(&decision, &ctx, control()).await,
+            Err(Error::Unsupported { .. })
+        ));
+        assert!(matches!(
+            runtime.catalog().branch_version(&ctx.snapshot.branch).await,
+            Err(Error::Unsupported { .. })
+        ));
+        let options = WriteOptions {
+            branch: ctx.snapshot.branch.clone(),
+            expected_head: Some(ctx.snapshot.commit),
+        };
+        assert_eq!(
+            runtime
+                .storage()
+                .apply_multimodal_v2(
+                    WriteBatch::default(),
+                    media_v2::MediaBatch::default(),
+                    options
+                )
+                .await
+                .unwrap(),
+            CommitEpoch(42)
+        );
+    });
+}
+
 fn context() -> AuthContext {
     AuthContext {
         snapshot: SnapshotView {
@@ -434,4 +504,61 @@ fn apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry
             })
         ));
     });
+}
+
+#[test]
+fn original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations() {
+    block_on(async {
+        let host = runtime(Default::default(), Default::default());
+        let ctx = context();
+        let version = BranchVersion {
+            branch: ctx.snapshot.branch.clone(),
+            generation: 1,
+            head: ctx.snapshot.commit,
+            schema: SchemaEpoch(1),
+        };
+        assert!(matches!(
+            host.list_branches(&ctx, None, 1).await,
+            Err(Error::PermissionDenied) | Err(Error::Unsupported { .. })
+        ));
+        assert!(matches!(
+            host.catalog().branch_version(&version.branch).await,
+            Err(Error::Unsupported { .. })
+        ));
+        assert!(matches!(
+            host.catalog().delete_branch(&version).await,
+            Err(Error::Unsupported { .. })
+        ));
+        assert!(matches!(
+            host.catalog().publish_schema(&version, Bytes::new()).await,
+            Err(Error::Unsupported { .. })
+        ));
+        assert!(matches!(
+            host.storage()
+                .acquire_write_lease(&version, Duration::from_secs(1))
+                .await,
+            Err(Error::Unsupported { .. })
+        ));
+        assert!(matches!(
+            host.storage()
+                .export_bundle(
+                    &version,
+                    BundleLimits {
+                        max_objects: 1,
+                        max_bytes: 1,
+                        max_chunk_bytes: 1
+                    }
+                )
+                .await,
+            Err(Error::Unsupported { .. })
+        ));
+        host.catalog()
+            .warmup(&WarmupHint {
+                view: version,
+                max_segments: 0,
+                max_bytes: 0,
+            })
+            .await
+            .unwrap();
+    })
 }

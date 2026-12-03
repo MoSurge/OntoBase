@@ -122,6 +122,7 @@ impl LocalStorage {
         // New commits concurrently track every external manifest change. Merge
         // the older limit under the writer lock so a racing import stays visible.
         let _guard = self.writer()?;
+        branch.ensure_live()?;
         let mut batch = self.batch();
         if let Some(first) = first_uncovered {
             let key = [scope.as_slice(), b"U"].concat();
@@ -275,6 +276,7 @@ impl LocalStorage {
         changes: &[FactChange],
     ) -> Result<()> {
         let (branch, _) = self.pin(name, checkpoint.epoch)?;
+        branch.ensure_live()?;
         let mut digest = blake3::Hasher::new();
         if let Some(prior) = expected {
             digest.update(&[1]);
@@ -331,6 +333,7 @@ impl LocalStorage {
             cursor = Some(source.epoch);
         }
         let _guard = self.writer()?;
+        branch.ensure_live()?;
         let instant = self.db.snapshot();
         if let Some(stored) = instant
             .get(&self.inference, &key)

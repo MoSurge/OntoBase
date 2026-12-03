@@ -16,7 +16,7 @@ use std::{
 };
 use thiserror::Error;
 
-pub use export::GrammarFormat;
+pub use export::{GrammarFormat, extraction};
 pub use hierarchy::{Hierarchy, HierarchyBudget};
 pub use shacl::{CBox, Literal, NodeShape, PathStep, PropertyShape};
 
@@ -183,6 +183,9 @@ pub struct ActionField {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct OntologyDefinition {
+    /// Trusted predicate bindings published with the schema, never supplied by extraction clients.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extraction: Option<ExtractionMapping>,
     pub format_version: u8,
     pub epoch: u64,
     pub tbox: TBox,
@@ -196,6 +199,7 @@ pub struct OntologyDefinition {
 impl Default for OntologyDefinition {
     fn default() -> Self {
         Self {
+            extraction: None,
             format_version: 1,
             epoch: 0,
             tbox: TBox::default(),
@@ -206,6 +210,16 @@ impl Default for OntologyDefinition {
             actions: Vec::new(),
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExtractionMapping {
+    pub identity: u32,
+    pub source: u32,
+    pub witness: u32,
+    pub pending: u32,
+    pub conflict: u32,
 }
 
 pub struct CompiledOntology {
@@ -289,6 +303,37 @@ impl OntologyDefinition {
         self.version()?;
         let t = &self.tbox;
         let r = &self.rbox;
+        if let Some(m) = self.extraction {
+            let roles = [m.source, m.witness, m.pending, m.conflict];
+            let reserved: BTreeSet<_> = roles.into_iter().collect();
+            if reserved.len() != roles.len()
+                || reserved.contains(&m.identity)
+                || reserved.contains(&self.abox.type_predicate)
+                || r.same_as
+                    .is_some_and(|p| reserved.contains(&p) || p == m.identity)
+                || t.predicates.get(&m.identity).map(|p| p.datatype) != Some(Datatype::Utf8)
+                || roles
+                    .iter()
+                    .any(|p| t.predicates.get(p).map(|v| v.datatype) != Some(Datatype::Node))
+                || r.subproperty
+                    .iter()
+                    .chain(&r.equivalent_properties)
+                    .chain(&r.inverses)
+                    .any(|(p, q)| reserved.contains(p) || reserved.contains(q))
+                || r.chains.iter().any(|(p, chains)| {
+                    reserved.contains(p) || chains.iter().flatten().any(|q| reserved.contains(q))
+                })
+                || r.transitive
+                    .iter()
+                    .chain(&r.symmetric)
+                    .chain(&r.functional)
+                    .any(|p| reserved.contains(p))
+            {
+                return Err(ModelError::invalid(
+                    "invalid or overlapping extraction predicates",
+                ));
+            }
+        }
         let classes = Hierarchy::build(
             t.classes.keys().copied(),
             &t.subclass,

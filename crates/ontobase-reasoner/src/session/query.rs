@@ -564,6 +564,85 @@ impl QueryEntailment for Pinned {
         work.visit(0).map_err(|e| self.error(e))?;
         Ok((tree, work.stats.candidates))
     }
+    async fn closure_rows(
+        &self,
+        ctx: &AuthContext,
+        declared: &std::collections::BTreeSet<PredId>,
+        all: bool,
+        evidence: &dyn QueryEvidence,
+        budget: Budget,
+    ) -> Result<Vec<FactRecord>> {
+        if self.branch != ctx.snapshot.branch || self.epoch() != ctx.snapshot.commit {
+            return Err(Error::PermissionDenied);
+        }
+        let mut left = cap(self.maximum, budget);
+        let started = Instant::now();
+        let limit = left.timeout;
+        let exhausted = || Error::ReasoningBudget {
+            epoch: self.epoch(),
+            stratum: None,
+            rule: None,
+            resource: "closure comparison",
+            used: budget.max_candidates.saturating_add(1),
+            limit: budget.max_candidates,
+        };
+        let debit = |counter: &mut usize, n: usize| -> Result<()> {
+            *counter = counter.checked_sub(n).ok_or_else(exhausted)?;
+            Ok(())
+        };
+        let clock = || {
+            limit.checked_sub(started.elapsed()).ok_or(Error::Timeout {
+                operation: "closure comparison",
+                timeout: budget.timeout,
+            })
+        };
+        let mut wanted = std::collections::BTreeSet::new();
+        let mut visit = |p| -> Result<()> {
+            clock()?;
+            debit(&mut left.max_candidates, 1)?;
+            if wanted.insert(p) {
+                debit(&mut left.max_bytes, 64)?;
+            }
+            Ok(())
+        };
+        for &p in declared {
+            visit(p)?;
+        }
+        if all {
+            for source in self.state.engine.source_index().keys() {
+                visit(source.triple.predicate)?;
+            }
+            for head in self.state.spans.keys() {
+                visit(head.predicate)?;
+            }
+        }
+        let mut out = Vec::new();
+        for predicate in wanted {
+            left.timeout = clock()?;
+            let rows = self
+                .scan(
+                    ctx,
+                    L1Query {
+                        subject: None,
+                        predicate,
+                        object: None,
+                    },
+                    evidence,
+                    left,
+                )
+                .await
+                .map_err(|e| pin_error(e, self.epoch(), budget))?;
+            debit(&mut left.max_candidates, rows.visits.saturating_add(1))?;
+            debit(&mut left.max_derived, rows.facts.len())?;
+            debit(
+                &mut left.max_bytes,
+                rows.facts.len().saturating_mul(2 * size_of::<FactRecord>()),
+            )?;
+            out.extend(rows.facts);
+        }
+        clock()?;
+        Ok(out)
+    }
     fn branch(&self) -> &BranchName {
         &self.branch
     }
@@ -572,6 +651,9 @@ impl QueryEntailment for Pinned {
     }
     fn epoch(&self) -> CommitEpoch {
         self.state.epoch
+    }
+    fn catalog_program(&self) -> bool {
+        self.program.catalog_program()
     }
     fn rules(&self) -> [u8; 32] {
         self.program.fingerprint()

@@ -3,6 +3,7 @@
 
 pub mod binding;
 mod embedded;
+pub mod extraction;
 pub mod language;
 pub mod mcp;
 pub mod wire;

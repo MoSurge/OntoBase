@@ -54,3 +54,13 @@ in-flight operations and releases the local storage handle.
 The [installed-wheel test](tests/wheel_contract.py) exercises both APIs, a
 registered Wasm action, a SHACL failure, evidence-based approval, simulation and
 durable receipt replay. Run it from an installed wheel with `python -I`.
+
+## Snapshot-bound extraction
+
+Both synchronous and asynchronous snapshots expose `grammar(class_id, dialect)`
+and `extract(class_id=..., passage=..., body_fact=..., document=..., query=...,
+idempotency_key=...)`. Use a point snapshot for a write. Pass the original JSON
+text in `document` to preserve duplicate-field diagnostics. With an asynchronous
+snapshot, await both methods. If cancellation races with commit admission the
+SDK returns the durable outcome. The [CLI extraction guide](../ontobase-cli-sdk/README.md#extracting-facts-from-a-passage)
+describes the source witness and schema bindings.

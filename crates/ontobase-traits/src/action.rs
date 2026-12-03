@@ -9,6 +9,65 @@ use std::{
 
 use crate::{BranchName, Bytes, CommitEpoch, Error, Result, WriteBatch};
 
+/// Public correlation data. Possession grants no authority to execute an action.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApprovalTicket {
+    pub id: Arc<str>,
+    pub snapshot: crate::SnapshotView,
+    pub schema: crate::SchemaEpoch,
+    pub branch_identity: u64,
+    pub impact: ApprovalImpact,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ApprovalImpact {
+    NotSimulated,
+    Simulated {
+        additions: u64,
+        withdrawals: u64,
+        conflicts_added: u64,
+        conflicts_removed: u64,
+    },
+}
+
+/// Kept exclusively by the trusted approval adapter at host composition.
+/// An authority created elsewhere cannot attest to this runtime's decisions.
+#[derive(Default, Clone)]
+pub struct ApprovalAuthority(Arc<()>);
+
+/// Process-local attestation. Deliberately has no wire representation.
+pub struct TrustedApproval {
+    issuer: ApprovalAuthority,
+    ticket_id: Arc<str>,
+    approver: crate::AuthContext,
+}
+
+impl TrustedApproval {
+    pub fn ticket_id(&self) -> &str {
+        &self.ticket_id
+    }
+}
+
+impl ApprovalAuthority {
+    /// The host adapter supplies the authenticated approval officer.
+    pub fn attest(&self, ticket_id: Arc<str>, approver: crate::AuthContext) -> TrustedApproval {
+        TrustedApproval {
+            issuer: self.clone(),
+            ticket_id,
+            approver,
+        }
+    }
+
+    pub fn verify<'a>(&self, decision: &'a TrustedApproval) -> Result<&'a crate::AuthContext> {
+        if Arc::ptr_eq(&self.0, &decision.issuer.0) {
+            Ok(&decision.approver)
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+}
+
 /// Keys are private to a principal and namespace on one tenant-qualified branch.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ActionReceiptKey {
