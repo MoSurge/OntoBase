@@ -1,0 +1,920 @@
+Isolated git archive of fc7bedd, Windows x64 MSVC, default workspace features.
+No python/python3/py on PATH; no PyO3 interpreter; dev/test debuginfo=0, jobs=8.
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-pc-windows-msvc
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+cargo +1.90.0 tree --locked --workspace --target x86_64-pc-windows-msvc -e normal,build,dev --prefix none
+Default resolved graph: no pyo3 / pyo3-* packages
+cargo +1.90.0 build --locked --workspace
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.228
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.228
+   Compiling windows-link v0.2.1
+   Compiling libm v0.2.16
+   Compiling memchr v2.8.3
+   Compiling allocator-api2 v0.2.22
+   Compiling autocfg v1.5.1
+   Compiling foldhash v0.2.0
+   Compiling equivalent v1.0.3
+   Compiling num-traits v0.2.19
+   Compiling hashbrown v0.17.2
+   Compiling itoa v1.0.19
+   Compiling windows-sys v0.61.2
+   Compiling once_cell v1.21.4
+   Compiling zerocopy v0.8.66
+   Compiling bytes v1.12.2
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling getrandom v0.4.3
+   Compiling log v0.4.35
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling stable_deref_trait v1.2.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling jobserver v0.1.35
+   Compiling num-integer v0.1.47
+   Compiling thiserror v2.0.18
+   Compiling num-bigint v0.4.8
+   Compiling futures-core v0.3.34
+   Compiling cc v1.12.0
+   Compiling version_check v0.9.5
+   Compiling pin-project-lite v0.2.19
+   Compiling indexmap v2.14.2
+   Compiling num-complex v0.4.6
+   Compiling crossbeam-utils v0.8.23
+   Compiling regex-syntax v0.8.12
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.12.1
+   Compiling ahash v0.8.15
+   Compiling chrono v0.4.45
+   Compiling chrono-tz v0.10.4
+   Compiling futures-sink v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling arrow-schema v58.4.2
+   Compiling phf v0.12.1
+   Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling aho-corasick v1.1.5
+   Compiling scopeguard v1.2.0
+   Compiling either v1.19.0
+   Compiling lock_api v0.4.14
+   Compiling getrandom v0.3.4
+   Compiling parking_lot_core v0.9.12
+   Compiling itertools v0.14.0
+   Compiling winapi-util v0.1.11
+   Compiling bitflags v2.13.2
+   Compiling regex-automata v0.4.19
+   Compiling synstructure v0.14.0
+   Compiling lexical-util v1.0.7
+   Compiling pkg-config v0.3.34
+   Compiling writeable v0.6.4
+   Compiling rustversion v1.0.23
+   Compiling rustc-hash v2.1.3
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling utf8_iter v1.1.0
+   Compiling icu_properties_data v2.4.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling ryu v1.0.23
+   Compiling semver v1.0.28
+   Compiling regex v1.13.2
+   Compiling serde_derive v1.0.228
+   Compiling zerocopy-derive v0.8.66
+   Compiling thiserror-impl v2.0.18
+   Compiling futures-macro v0.3.33
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling async-trait v0.1.89
+   Compiling futures-util v0.3.33
+   Compiling zerofrom v0.1.8
+   Compiling displaydoc v0.2.7
+   Compiling yoke v0.8.4
+   Compiling tokio-macros v2.7.2
+   Compiling zerovec v0.11.9
+   Compiling lexical-write-float v1.0.6
+   Compiling zerotrie v0.2.5
+   Compiling rustc_version v0.4.1
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling http v1.5.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling unicode-width v0.2.3
+   Compiling zstd-safe v7.4.2
+   Compiling unicode-segmentation v1.13.3
+   Compiling smallvec v1.16.6
+   Compiling icu_provider v2.4.0
+   Compiling tokio v1.54.1
+   Compiling comfy-table v7.2.2
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling lexical-core v1.0.6
+   Compiling flatbuffers v25.12.19
+   Compiling uuid v1.29.3
+   Compiling atoi v2.0.0
+   Compiling csv-core v0.1.13
+   Compiling foldhash v0.1.5
+   Compiling libc v0.2.191
+   Compiling crossbeam-epoch v0.9.21
+   Compiling base64 v0.22.1
+   Compiling csv v1.4.0
+   Compiling hashbrown v0.15.5
+   Compiling idna_adapter v1.2.2
+   Compiling rand_core v0.9.5
+   Compiling percent-encoding v2.3.2
+   Compiling twox-hash v2.1.5
+   Compiling form_urlencoded v1.2.3
+   Compiling zstd v0.13.6
+   Compiling lz4_flex v0.13.2
+   Compiling idna v1.1.0
+   Compiling tracing-attributes v0.1.31
+   Compiling same-file v1.0.6
+   Compiling tracing-core v0.1.36
+   Compiling simdutf8 v0.1.5
+   Compiling half v2.7.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling heck v0.5.0
+   Compiling walkdir v2.5.1
+   Compiling url v2.5.9
+   Compiling arrow-buffer v58.4.2
+   Compiling rand_chacha v0.9.0
+   Compiling parking_lot v0.12.5
+   Compiling strsim v0.11.1
+   Compiling humantime v2.4.0
+   Compiling rand v0.9.5
+   Compiling crossbeam-deque v0.8.8
+   Compiling fastrand v2.5.0
+   Compiling pin-project-internal v1.2.0
+   Compiling tracing v0.1.44
+   Compiling arrow-data v58.4.2
+   Compiling tempfile v3.24.0
+   Compiling bumpalo v3.20.4
+   Compiling hashbrown v0.14.5
+   Compiling byteorder v1.5.0
+   Compiling arrow-array v58.4.2
+   Compiling object_store v0.13.2
+   Compiling cranelift-srcgen v0.123.23
+   Compiling anyhow v1.0.105
+   Compiling pin-project v1.2.0
+   Compiling dashmap v6.2.1
+   Compiling cranelift-assembler-x64-meta v0.123.23
+   Compiling crc32fast v1.5.6
+   Compiling futures-executor v0.3.33
+   Compiling pulley-macros v36.0.23
+   Compiling constant_time_eq v0.6.2
+   Compiling crossbeam-channel v0.5.17
+   Compiling fixedbitset v0.5.9
+   Compiling crunchy v0.2.4
+   Compiling datafusion-doc v54.2.0
+   Compiling cranelift-bitset v0.123.23
+   Compiling arc-swap v1.9.5
+   Compiling blake3 v1.8.8
+   Compiling deranged v0.5.9
+   Compiling ordered-float v5.5.1
+   Compiling ownedbytes v0.9.0
+   Compiling powerfmt v0.2.1
+   Compiling cranelift-isle v0.123.23
+   Compiling ident_case v1.0.1
+   Compiling arrow-select v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling time-core v0.1.9
+   Compiling num-conv v0.2.2
+   Compiling pulley-interpreter v36.0.23
+   Compiling time v0.3.55
+   Compiling darling_core v0.23.0
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-ipc v58.4.2
+   Compiling arrow-cast v58.4.2
+   Compiling futures v0.3.33
+   Compiling hashbrown v0.16.1
+   Compiling once_cell_polyfill v1.70.2
+   Compiling cpufeatures v0.3.1
+   Compiling target-lexicon v0.13.6
+   Compiling arrow-json v58.4.2
+   Compiling arrow-csv v58.4.2
+   Compiling cranelift-codegen-shared v0.123.23
+   Compiling arrayvec v0.7.9
+   Compiling arrow v58.4.2
+   Compiling prettyplease v0.2.37
+   Compiling datafusion-common v54.2.0
+   Compiling utf8parse v0.2.2
+   Compiling typeid v1.0.3
+   Compiling anstyle v1.0.14
+   Compiling winapi v0.3.9
+   Compiling anstyle-wincon v3.0.11
+   Compiling anstyle-parse v1.0.0
+   Compiling cranelift-codegen-meta v0.123.23
+   Compiling darling_macro v0.23.0
+   Compiling bitpacking v0.9.3
+   Compiling tantivy-common v0.27.0
+   Compiling cranelift-assembler-x64 v0.123.23
+   Compiling cranelift-entity v0.123.23
+   Compiling fsst-rs v0.7.0
+   Compiling anstyle-query v1.1.5
+   Compiling erased-serde v0.4.11
+   Compiling bytemuck v1.25.2
+   Compiling colorchoice v1.0.5
+   Compiling utf8-ranges v1.0.5
+   Compiling rayon-core v1.13.0
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling tantivy-fst v0.5.0
+   Compiling anstream v1.0.0
+   Compiling roaring v0.11.5
+   Compiling ontobase-id v0.1.0 (<isolated-source>\crates\ontobase-id)
+   Compiling darling v0.23.0
+   Compiling tantivy-bitpacker v0.27.0
+   Compiling datafusion-macros v54.2.0
+   Compiling datafusion-expr-common v54.2.0
+   Compiling cranelift-codegen v0.123.23
+   Compiling petgraph v0.8.3
+   Compiling crossbeam-queue v0.3.14
+   Compiling gimli v0.32.3
+   Compiling wasmtime-internal-math v36.0.23
+   Compiling typetag v0.2.22
+   Compiling minimal-lexical v0.2.1
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling murmurhash32 v0.4.0
+   Compiling clap_lex v1.1.2
+   Compiling hex v0.4.3
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling arbitrary v1.5.0
+   Compiling clap_builder v4.6.10
+   Compiling tantivy-stacker v0.27.0
+   Compiling nom v7.1.3
+   Compiling datafusion-expr v54.2.0
+   Compiling cranelift-control v0.123.23
+   Compiling crossbeam v0.8.5
+   Compiling bon-macros v3.9.3
+   Compiling tantivy-sstable v0.27.0
+   Compiling ontobase-traits v0.1.0 (<isolated-source>\crates\ontobase-traits)
+   Compiling cranelift-bforest v0.123.23
+   Compiling regalloc2 v0.12.2
+   Compiling clap_derive v4.6.9
+   Compiling datafusion-execution v54.2.0
+   Compiling datafusion-functions v54.2.0
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling typetag-impl v0.2.22
+   Compiling object v0.37.3
+   Compiling inventory v0.3.25
+   Compiling wasmparser v0.236.1
+   Compiling fastdivide v0.4.2
+   Compiling downcast-rs v2.0.2
+   Compiling egglog-numeric-id v3.0.0
+   Compiling windows_x86_64_msvc v0.53.1
+   Compiling fnv v1.0.7
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling egglog-concurrency v3.0.0
+   Compiling tantivy-columnar v0.27.0
+   Compiling bon v3.9.3
+   Compiling clap v4.6.10
+   Compiling rayon v1.12.0
+   Compiling page_size v0.6.0
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling sketches-ddsketch v0.4.2
+   Compiling num-rational v0.4.2
+   Compiling num-iter v0.1.46
+   Compiling measure_time v0.9.0
+   Compiling lru v0.18.5
+   Compiling htmlescape v0.3.1
+   Compiling levenshtein_automata v0.2.1
+   Compiling lz4_flex v0.14.2
+   Compiling typenum v1.20.1
+   Compiling unwrap-infallible v1.0.0
+   Compiling wasm-encoder v0.236.1
+   Compiling oneshot v0.1.13
+   Compiling datasketches v0.5.0
+   Compiling web-time v1.1.0
+   Compiling census v0.4.2
+   Compiling base64 v0.23.1
+   Compiling egglog-reports v3.0.0
+   Compiling tantivy v0.27.0
+   Compiling bitmaps v2.1.0
+   Compiling num v0.4.3
+   Compiling anybytes v0.20.3
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling egglog-union-find v3.0.0
+   Compiling cobs v0.3.0
+   Compiling wasmtime-internal-versioned-export-macros v36.0.23
+   Compiling termcolor v1.4.1
+   Compiling im-rc v15.1.0
+   Compiling leb128fmt v0.1.0
+   Compiling rand_core v0.6.4
+   Compiling dyn-clone v1.0.20
+   Compiling egglog-core-relations v3.0.0
+   Compiling wasmprinter v0.236.1
+   Compiling rand_xoshiro v0.6.0
+   Compiling postcard v1.2.0
+   Compiling windows-targets v0.53.5
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling sized-chunks v0.6.5
+   Compiling ontobase-metamodel v0.1.0 (<isolated-source>\crates\ontobase-metamodel)
+   Compiling enum-map-derive v0.17.0
+   Compiling egglog v3.0.0
+   Compiling compare v0.0.6
+   Compiling httparse v1.10.1
+   Compiling xxhash-rust v0.8.21
+   Compiling glob v0.3.4
+   Compiling byteorder-lite v0.1.0
+   Compiling wasmtime-internal-unwinder v36.0.23
+   Compiling sfa v1.0.0
+   Compiling enum-map v2.7.3
+   Compiling interval-heap v0.0.5
+   Compiling windows-sys v0.60.2
+   Compiling wasmtime-environ v36.0.23
+   Compiling datafusion-session v54.2.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling egglog-bridge v3.0.0
+   Compiling wasmtime v36.0.23
+   Compiling quick_cache v0.6.24
+   Compiling egglog-ast v3.0.0
+   Compiling egraph-serialize v0.3.0
+   Compiling crossbeam-skiplist v0.1.3
+   Compiling http-body v1.1.0
+   Compiling egglog-add-primitive v3.0.0
+   Compiling enum_dispatch v0.3.13
+   Compiling spin v0.9.9
+   Compiling self_cell v1.3.0
+   Compiling varint-rs v2.2.0
+   Compiling byteview v0.10.2
+   Compiling flume v0.12.0
+   Compiling datafusion-catalog v54.2.0
+   Compiling lsm-tree v3.1.10
+   Compiling wasmtime-internal-jit-icache-coherence v36.0.23
+   Compiling wasmtime-internal-asm-macros v36.0.23
+   Compiling wasmtime-internal-slab v36.0.23
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling hyper v1.13.0
+   Compiling memmap2 v0.9.12
+   Compiling http-body-util v0.1.5
+   Compiling ontobase-reasoner v0.1.0 (<isolated-source>\crates\ontobase-reasoner)
+   Compiling hyper-util v0.1.21
+   Compiling ontobase-python v0.1.0 (<isolated-source>\crates\ontobase-python)
+   Compiling ontobase-segment v0.1.0 (<isolated-source>\crates\ontobase-segment)
+   Compiling fjall v3.1.13
+   Compiling cranelift-frontend v0.123.23
+   Compiling cranelift-native v0.123.23
+   Compiling wasmtime-internal-cranelift v36.0.23
+   Compiling ontobase-storage-local v0.1.0 (<isolated-source>\crates\ontobase-storage-local)
+   Compiling ontobase-query v0.1.0 (<isolated-source>\crates\ontobase-query)
+   Compiling ontobase-runtime v0.1.0 (<isolated-source>\crates\ontobase-runtime)
+   Compiling ontobase-kbox v0.1.0 (<isolated-source>\crates\ontobase-kbox)
+   Compiling ontobase-cli-sdk v0.1.0 (<isolated-source>\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 2m 31s
+exit=0
+cargo +1.90.0 test --locked --workspace
+   Compiling rand_xorshift v0.4.0
+   Compiling unarray v0.1.4
+   Compiling ontobase-query v0.1.0 (<isolated-source>\crates\ontobase-query)
+   Compiling ontobase-kbox v0.1.0 (<isolated-source>\crates\ontobase-kbox)
+   Compiling ontobase-cli-sdk v0.1.0 (<isolated-source>\crates\ontobase-cli-sdk)
+   Compiling proptest v1.11.0
+   Compiling ontobase-runtime v0.1.0 (<isolated-source>\crates\ontobase-runtime)
+   Compiling ontobase-reasoner v0.1.0 (<isolated-source>\crates\ontobase-reasoner)
+   Compiling ontobase-id v0.1.0 (<isolated-source>\crates\ontobase-id)
+   Compiling ontobase-storage-local v0.1.0 (<isolated-source>\crates\ontobase-storage-local)
+   Compiling ontobase-metamodel v0.1.0 (<isolated-source>\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (<isolated-source>\crates\ontobase-segment)
+   Compiling ontobase-traits v0.1.0 (<isolated-source>\crates\ontobase-traits)
+   Compiling ontobase-python v0.1.0 (<isolated-source>\crates\ontobase-python)
+    Finished `test` profile [unoptimized] target(s) in 26.36s
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_cli_sdk-6704de0e989a99c2.exe)
+
+running 5 tests
+test language::tests::rejects_unsupported_grammar_at_original_byte_offsets ... ok
+test mcp::tests::conditional_schema_and_strict_rpc_metadata ... ok
+test language::tests::typed_parameters_keep_exact_decimals_and_reject_binding_and_cardinality_errors ... ok
+test mcp::tests::expiration_retires_a_trusted_event ... ok
+test embedded::tests::cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running unittests src\main.rs (<probe>\build\debug\deps\ontobase-b6fa1225168e530d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\language.rs (<probe>\build\debug\deps\language-b9335d10c0a252ad.exe)
+
+running 4 tests
+test empty_database_reports_unsupported_syntax_before_waiting_for_entailment ... ok
+test schema_installation_rejects_the_empty_program_and_preserves_published_history ... ok
+test pgq_gql_and_native_join_agree_on_cross_segment_l0_bags_and_authorized_history ... ok
+test explain_hidden_and_uninterned_long_literals_have_identical_history_and_point_results ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests\mcp_contract.rs (<probe>\build\debug\deps\mcp_contract-92c6a4278efbec6f.exe)
+
+running 1 test
+test four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_id-b2e8df6b7d9e6f19.exe)
+
+running 12 tests
+test tests::decimal_bytes_are_exact_scaled_coefficients ... ok
+test dictionary::tests::truncated_and_full_hash_collisions_preserve_each_value ... ok
+test tests::malformed_or_noncanonical_slots_are_rejected ... ok
+test dictionary::tests::blake3_reference_and_embedded_nuls_round_trip ... ok
+test tests::text_chooses_fixed_inline_slot_or_dictionary ... ok
+test tests::scalar_bytes_at_signed_boundaries ... ok
+test tests::empty_training_samples_accept_empty_and_nul_values ... ok
+test tests::routed_ids_and_predicates_have_fixed_bytes ... ok
+test tests::float_bytes_and_canonical_nan_order ... ok
+test dictionary::format::tests::malformed_table_and_invalid_codes_return_errors ... ok
+test dictionary::tests::trained_table_compresses_shared_prefixes_and_decodes_in_arbitrary_order ... ok
+test dictionary::format::tests::row_size_limit_includes_header_and_fsst_escapes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\key_order.rs (<probe>\build\debug\deps\key_order-db68f086baa630c0.exe)
+
+running 6 tests
+test decimal_order_and_roundtrip ... ok
+test routed_id_parts_and_predicate_width ... ok
+test signed_int_and_timestamp_order ... ok
+test floating_order_including_zeros_and_nan_payloads ... ok
+test one_million_seeded_physical_key_comparisons ... ok
+test short_string_order_and_roundtrip ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_kbox-714502058c4a2feb.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\sandbox.rs (<probe>\build\debug\deps\sandbox-c80cbc7c90c5083f.exe)
+
+running 5 tests
+test hidden_rows_can_only_veto_action_preconditions ... ok
+test no_host_imports_and_initially_empty_memory_stays_fixed_during_start ... ok
+test pinned_risk_shape_taint_and_candidate_writes_are_host_authorized ... ok
+test cancellation_and_deadlines_interrupt_running_guests_and_pending_host_reads ... ok
+test deterministic_receipt_and_error_classes_across_processes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.21s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_metamodel-8a34e456fff394b0.exe)
+
+running 2 tests
+test hierarchy::tests::limits_and_unknown_endpoints_fail_closed ... ok
+test hierarchy::tests::scc_intervals_and_cross_labels_match_transitive_closure ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\ontology.rs (<probe>\build\debug\deps\ontology-a598a2ea16b1c77e.exe)
+
+running 3 tests
+test taxonomy_and_extraction_contract_survive_a_six_part_round_trip ... ok
+test week12_same_as_omission_preserves_v1_bytes_and_role_must_be_an_object_property ... ok
+test invalid_references_and_unrepresentable_patterns_are_diagnostic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\_native-56d448e2dbbdcb66.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_query-9057ad8199571591.exe)
+
+running 10 tests
+test join::tests::benchmark::supernode_flip_100k ... ignored, 100k-edge mmap FreeJoinExec performance acceptance, use --release
+test join::tests::empty_third_domain_rejects_prefix_before_multiplying_duplicate_witnesses ... ok
+test retrieval::tests::large_steiner_tree_obeys_certified_star_bound ... ok
+test retrieval::tests::personalized_distribution_matches_independent_dense_power_iteration ... ok
+test retrieval::tests::large_tree_quality_against_independent_rooted_knapsack ... ok
+test retrieval::tests::rooted_token_budget_matches_independent_edge_powerset ... ok
+test planner::optimizer::tests::extracts_only_real_egraph_alternatives_and_bounds_generated_nodes ... ok
+test join::tests::execution_has_memory_visit_probe_row_and_pending_io_deadlines ... ok
+test join::tests::bag_cycles_intervals_literals_and_permutations_match_an_independent_interpreter ... ok
+test join::tests::benchmark::cross_segment_and_hot_hub_join_preserves_authorized_temporal_evidence ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests\federation.rs (<probe>\build\debug\deps\federation-db1660e679cce097.exe)
+
+running 4 tests
+test schema_preserves_type_width_scale_timestamp_unit_order_and_nullability ... ok
+test registration_and_binding_fail_closed_on_untrusted_scope_schema_or_evidence ... ok
+test history_scans_apply_limits_to_certified_slices_and_require_support_for_empty_sources ... ok
+test datafusion_scan_checks_business_time_and_policy_before_limit_projection_and_count ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\planner.rs (<probe>\build\debug\deps\planner-e921c24fc72b888d.exe)
+
+running 2 tests
+test parameterized_templates_cache_shape_keep_evidence_and_check_scopes ... ok
+test bounds_reject_overcommit_and_return_a_complete_bindable_plan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\planner_release.rs (<probe>\build\debug\deps\planner_release-814bd4e8d91f605b.exe)
+
+running 1 test
+test compile_latency_under_concurrent_saturation ... ignored, Release planner latency and concurrent egglog contention acceptance
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\query_session.rs (<probe>\build\debug\deps\query_session-a746741acf0dd075.exe)
+
+running 3 tests
+test request_pins_graph_federation_l1_and_authorized_l2_through_all_consistency_modes ... ok
+test history::certified_history_intersects_each_witness_and_unions_authorized_proofs ... ok
+test retrieval::retrieval_twin_databases_agree_after_csr_l0_validity_and_proof_authorization ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_reasoner-97182c8ffa1e705d.exe)
+
+running 45 tests
+test engine::equivalence::tests::week12_identity_definitions_require_an_existing_equivalence_path ... ok
+test engine::equivalence::tests::week12_same_batch_bridge_and_retracted_derived_anchor_never_ground_a_join ... ok
+test engine::tests::acyclic_join_counts_simultaneous_deltas_and_alternate_intermediates ... ok
+test engine::tests::conflict_cases::conflict_aliased_subjects_require_the_connecting_path_in_diagnostics ... ok
+test engine::tests::a_and_a_times_b_are_distinct_counted_monomials ... ok
+test engine::equivalence::tests::week12_fused_member_replacement_retraction_and_historical_view ... ok
+test engine::tests::conflict_cases::conflict_disjoint_l1_and_derived_claim_suppresses_only_its_witness ... ok
+test engine::equivalence::tests::week12_single_atom_constants_and_repeated_variables_require_the_actual_bridge ... ok
+test engine::tests::conflict_cases::conflict_diagnostics_hidden_same_as_is_observationally_invisible ... ok
+test engine::equivalence::tests::week12_same_as_authorized_alternate_paths_taint_and_hidden_member_in_both_tiers ... ok
+test engine::arrangement::tests::path_copy_matches_ordered_map_including_rotations_and_removals ... ok
+test engine::tests::conflict_cases::conflict_confidence_diagnostics_compare_only_authorized_groundings ... ok
+test engine::tests::ql_alone_never_allocates_materialized_alias_rows ... ok
+test program::tests::compiler_rejects_unbound_head_unknown_predicate_and_budget_exhaustion ... ok
+test program::tests::class_ordinals_domain_range_and_inverse_projection_are_lossless ... ok
+test program::tests::inferred_subproperty_dependency_closes_the_mutual_scc_before_its_consumer ... ok
+test engine::equivalence::tests::week12_cross_entity_rule_witness_requires_authorized_bridges_and_retracts ... ok
+test engine::tests::rule_factors_keep_identity_program_compatible_and_cost_independent_of_confidence ... ok
+test engine::equivalence::tests::week12_same_as_threshold_bridge_temporal_split_and_redundancy ... ok
+test program::tests::rewrite_stops_before_the_next_candidate_on_budget_exhaustion ... ok
+test engine::tests::strong_and_weak_roots_are_reversible_without_loop_carried_scores ... ok
+test engine::tests::exact_temporal_witnesses_survive_metadata_replacement_without_absorption ... ok
+test engine::tests::conflict_cases::conflict_functional_temporal_same_as_and_namespace_preference_ties ... ok
+test engine::tests::conflict_cases::conflict_quarantine_restores_exact_bags_after_shorten_and_retract ... ok
+test sandbox::tests::week12_sandbox_outcome_and_navigation_ignore_hidden_competitor_and_bridge ... ok
+test sandbox::tests::week12_disjoint_classes_follow_hypothetical_subject_bridge_in_both_directions ... ok
+test program::tests::subclass_subproperty_and_inverse_deltas_drive_recursive_rules_and_retract ... ok
+test semiring::tests::wire_words_and_order_cover_wide_integers ... ok
+test semiring::tests::binary16_chains_are_exact_at_depth_128 ... ok
+test sandbox::tests::week12_budget_counts_both_worlds_and_diagnostics_in_one_request ... ok
+test sandbox::tests::week12_bound_join_reaches_alias_only_through_authorized_bridge ... ok
+test wmc::tests::depth_budget_applies_to_the_compiled_diagram_and_128_factors_stay_exact ... ok
+test sandbox::tests::week12_shacl_forged_handle_timeout_and_cancel_drop_request_without_persistence ... ok
+test wmc::tests::shared_events_are_counted_once_even_when_proofs_repeat ... ok
+test sandbox::tests::week12_conflict_delta_follows_equality_targets_and_moved_rule_head ... ok
+test semiring::tests::all_three_semirings_distribute_and_reassociate ... ok
+test sandbox::tests::week12_recursive_magic_opposite_overlays_only_visit_bound_component ... ok
+test semiring::tests::compare_and_add_match_independent_u128_alignment ... ok
+test wmc::tests::compiled_lineage_agrees_with_enumeration_for_every_boolean_world ... ok
+test engine::tests::disconnected_work_is_independent_of_unrelated_rule_component ... ok
+test engine::equivalence::tests::week12_same_as_temporal_components_match_independent_transitive_closure ... ok
+test engine::tests::conflict_cases::conflict_cyclic_alternatives_match_independent_temporal_oracle ... ok
+test program::tests::l1_reads_a_schema_zero_branch_without_a_registered_ontology ... ok
+test session::materialization::tests::explicit_ids_displace_inference_atomically_and_replay_preserves_historical_ids ... ok
+test program::tests::l1_query_reads_pos_and_spo_at_pinned_epoch_without_materialising ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests\differential.rs (<probe>\build\debug\deps\differential-80c28f06b574bc6d.exe)
+
+running 3 tests
+test differential_100k_edits ... ignored, release acceptance: 100,000 verified non-no-op temporal edits
+test cross_ownership ... ok
+test high_cycle_density ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.39s
+
+     Running tests\explanation_limits.rs (<probe>\build\debug\deps\explanation_limits-65598670eaac2d91.exe)
+
+running 1 test
+test public_explain_exactly_handles_depth_128_and_rejects_129_on_a_two_mib_stack ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\l1_recursive_session.rs (<probe>\build\debug\deps\l1_recursive_session-5ccdb60c1cca41b4.exe)
+
+running 2 tests
+test memory::retry_after_first_publication_failure_reconstructs_the_complete_batch ... ok
+test physical_subclass_subproperty_and_inverse_changes_activate_and_retract_a_recursive_scc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests\provenance_differential.rs (<probe>\build\debug\deps\provenance_differential-7e50a3c6f6150a37.exe)
+
+running 5 tests
+test provenance_100k_edits ... ignored, release: 100,000 real edits, all exact confidence scores, policy bags & visible proofs
+test provenance_ci_edits ... ignored, scaled seeded provenance benchmark
+test strong_root_falls_back_at_every_vertex_of_a_240_edge_recursive_component ... ok
+test dense_cycles_metadata_and_permissions ... ok
+test mutual_ownership_metadata_and_permissions ... ok
+
+test result: ok. 3 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 5.67s
+
+     Running tests\session_security.rs (<probe>\build\debug\deps\session_security-3140188d335769fd.exe)
+
+running 11 tests
+test week12::week12_namespace_policy_is_bound_to_the_checkpoint_on_reopen ... ok
+test runtime_uses_injected_security_and_scored_program_survives_restart ... ok
+test week12::week12_public_entry_times_out_pending_security_and_drops_cancelled_requests ... ok
+test week12::week12_conflict_alias_overlay_and_recovery_share_one_source_epoch ... ok
+test candidate_indices_stay_bound_to_physical_slots_when_two_handles_compare_equal ... ok
+test exhausted_rule_leaves_prior_watermark_and_schema_and_rule_mismatch_fail_closed ... ok
+test query_replay::historical_cache_miss_and_inline_replay_share_a_request_budget ... ok
+test authorized_explain_weights_a_shared_stated_event_once_and_distinguishes_truncation ... ok
+test permissions_follow_complete_alternative_proofs_at_the_pinned_commit_after_restart ... ok
+test public_scores_lineage_and_threshold_are_isolated_across_history_and_restart ... ok
+test checkpoint_v1::sprint5_checkpoint_replays_metadata_only_changes_with_original_inferred_ids ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_runtime-d75eff8d1813ace2.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\composition.rs (<probe>\build\debug\deps\composition-9748feff18cf581f.exe)
+
+running 4 tests
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\week14.rs (<probe>\build\debug\deps\week14-64d58fda01c101e1.exe)
+
+running 1 test
+test same_contract_across_local_and_independent_memory_stacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_segment-c6447a8c581db210.exe)
+
+running 26 tests
+test tests::writer_rejects_ambiguous_edges_foreign_tenants_and_duplicate_nodes ... ok
+test tests::aligned_directory_is_checked_without_reading_modality_payloads ... ok
+test text::tests::mounted_files_retain_original_slice_address_and_owner ... ok
+test tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint ... ok
+test vector::compatibility::open_and_query_original_fixed_degree_multifield_segment ... ok
+test tests::directory_rejects_invalid_capability_combinations_offsets_and_duplicates ... ok
+test tests::self_consistent_hashes_cannot_hide_invalid_cross_codes_rows_or_identity ... ok
+test tests::manifest_requires_matching_cross_segment_projections_and_node_liveness ... ok
+test tests::deterministic_bidirectional_csr_preserves_order_degree_and_full_edge_metadata ... ok
+test vector::tests::recall_tests::filtered_recall_1m_1024d ... ignored, release acceptance, four physical OSEG shards and one million vectors
+test vector::tests::recall_tests::filtered_recall_250k_1024d ... ignored, development check on one 250k OSEG using release acceptance thresholds
+test vector::tests::multiple_fields_historical_rows_exact_mask_and_structural_validation ... ok
+test vector::routing::tests::routing_trailer_checks_lengths_scale_and_permutation ... ok
+test text::tests::empty_index_preserves_empty_visible_corpus ... ok
+test text::tests::visible_cold_postings_and_hot_text_share_bm25_statistics ... ok
+test text::tests::document_bindings_reject_mismatched_uuid_source_or_ordinal ... ok
+test tests::optional_groups_round_trip_share_the_original_bytes_and_retain_owners ... ok
+test vector::search::tests::disconnected_mask_uses_bounded_restarts ... ok
+test vector::search::tests::partial_routing_still_returns_k_distinct_rows_under_tight_budgets ... ok
+test vector::search::tests::beam_converges_before_the_visit_limit_on_both_graph_routes ... ok
+test vector::navigation::tests::graph_retains_near_neighbors_and_short_multiscale_paths ... ok
+test vector::tests::quantized_distances_agree_bit_for_bit_for_four_code_widths_and_tail_lanes ... ok
+test vector::tests::selectivity_counts_distinct_visible_nodes_in_the_segment ... ok
+test vector::tests::acorn_crosses_an_invisible_bridge_and_honors_work_limits ... ok
+test vector::tests::recall_tests::uniform_unclustered_vectors_obey_sparse_masks_and_search_budgets ... ok
+test vector::tests::recall_tests::filtered_recall_10k_128d ... ok
+
+test result: ok. 24 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 5.01s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_storage_local-2f526cdc098144cf.exe)
+
+running 26 tests
+test index::tests::valid_start_descends_across_the_signed_domain ... ok
+test props::tests::truncated_directory_or_out_of_range_field_returns_an_error ... ok
+test props::tests::directory_is_sorted_big_endian_and_keeps_empty_fields ... ok
+test dictionary::tests::warm_resolves_use_the_scope_table_and_still_verify_each_row ... ok
+test dictionary::tests::dictionary_promotes_on_bytes_and_explicit_bulk_training ... ok
+test recovery_tests::action_wal_subprocess ... ok
+test dictionary::tests::dictionary_rejects_corrupted_manifest_and_row ... ok
+test dictionary::tests::invalid_stored_row_rolls_back_the_whole_batch ... ok
+test dictionary::tests::one_batch_promotes_once_and_preserves_positions_across_restart ... ok
+test recovery_tests::wal_writer_subprocess ... ok
+test storage::retry_tests::retry_only_head_races_and_stop_at_configured_bound ... ok
+test dictionary::tests::dictionary_retains_probed_ids_through_promotion_and_restart ... ok
+test dictionary::tests::cold_validation_and_first_fork_lookup_share_the_verified_table ... ok
+test dictionary::tests::dictionary_restores_fsst_trained_on_repeated_and_trailing_nuls ... ok
+test dictionary::tests::dictionary_cold_restart_restores_raw_and_fsst_without_retraining ... ok
+test reasoning_tests::imported_and_legacy_source_gaps_fail_closed_while_certified_compaction_replays ... ok
+test reasoning_tests::journal_and_entailed_history_survive_fork_gaps_shortening_retraction_and_reopen ... ok
+test recovery_tests::concurrent_action_replays_share_one_commit_and_parameters_are_scoped ... ok
+test recovery_tests::action_cas_cancel_and_timeout_publish_nothing_and_read_only_preserves_epoch ... ok
+test reasoning_tests::racing_inference_cas_exposes_one_complete_publication_per_reader ... ok
+test reasoning_tests::pre_sprint5_hot_branches_certify_from_retained_manifest_history ... ok
+test recovery_tests::orphan_after_segment_rename_is_reusable_without_publishing_a_partial_manifest ... ok
+test recovery_tests::action_cannot_rebind_a_retired_stated_id_or_an_inferred_id_after_fork_and_restart ... ok
+test reasoning_tests::crash_at_entailed_publication_exposes_all_or_none ... ok
+test recovery_tests::wal_crash_restart_before_and_after_sync_recovers_atomic_head_indexes_props_and_l0 ... ok
+test recovery_tests::action_wal_cut_recovers_effect_and_receipt_together ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+
+     Running tests\bitemporal.rs (<probe>\build\debug\deps\bitemporal-521f5c9995a77174.exe)
+
+running 5 tests
+test secondary_tuple_bounds_exclude_all_versions_of_an_endpoint ... ok
+test tenant_and_branch_isolation_in_all_indexes ... ok
+test bitemporal_all_indexes_choose_latest_visible_version_per_valid_start ... ok
+test streaming_scan_keeps_its_snapshot_and_one_version_per_group ... ok
+test repeated_interval_in_one_batch_keeps_last_change_after_restart ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests\catalog.rs (<probe>\build\debug\deps\catalog-456ff0336f4404da.exe)
+
+running 2 tests
+test catalog_recovers_schema_branch_head_and_immutable_segment ... ok
+test catalog_fork_copies_dictionary_and_rejects_unpublished_references ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests\compaction.rs (<probe>\build\debug\deps\compaction-b9027ecf712c5b57.exe)
+
+running 5 tests
+test imported_graph_without_hot_facts_survives_layout_bootstrap ... ok
+test external_manifest_cannot_publish_nine_verified_local_segments ... ok
+test rewrite_both_edge_owners_and_reuse_unopened_files_across_restart ... ok
+test level_promotion_bounds_live_manifest_and_branch_forks_keep_history ... ok
+test only_v1_journal_gaps_migrate_and_retractions_survive_the_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests\local_graph.rs (<probe>\build\debug\deps\local_graph-28c2fb4b945ce33c.exe)
+
+running 10 tests
+test hundred_thousand_concurrent_graph_mutations ... ignored, 100,000 concurrent graph mutations; run explicitly in release mode
+test shortening_a_sealed_interval_masks_its_old_edge_and_survives_reopen ... ok
+test authorized_adjacency_intersects_history_grants_and_hides_other_business_times ... ok
+test hot_insert_then_retract_keeps_the_earlier_view ... ok
+test manifest_rejects_an_orphaned_cross_segment_edge_before_advancing_head ... ok
+test only_the_winner_of_a_concurrent_head_check_publishes_edges ... ok
+test authorization_checks_both_endpoints_and_fact_tags_across_sealed_and_hot_edges ... ok
+test cross_segment_in_out_and_l0_match_spo_across_time_and_reopen ... ok
+test ten_thousand_concurrent_mutations_leave_no_ghost_edges ... ok
+test directory_lock_waits_for_the_last_fact_stream ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running tests\multimodal.rs (<probe>\build\debug\deps\multimodal-9b30b0f35bc8faf4.exe)
+
+running 3 tests
+test hundred_thousand_concurrent_multimodal_mutations ... ignored, 100k local release acceptance
+test independent_field_replacement_deletion_revival_and_permissions ... ok
+test ten_thousand_concurrent_multimodal_mutations ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.18s
+
+     Running tests\properties.rs (<probe>\build\debug\deps\properties-e7c5268127b9e2fb.exe)
+
+running 1 test
+test immutable_side_blocks_publish_atomically_and_respect_snapshot_and_tenant ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running tests\search_fields.rs (<probe>\build\debug\deps\search_fields-4ae0a5c031ff4fce.exe)
+
+running 6 tests
+test direct_vector_work_limits_each_segment_and_l0_independently ... ok
+test media_history_splits_hot_and_sealed_hits_at_permission_boundaries ... ok
+test hybrid_manifests_reject_shared_owners_at_publication_and_injected_catalog_read ... ok
+test field_search_isolates_model_predicate_tenant_and_fork_with_shared_node_ids ... ok
+test incompatible_vector_format_rejects_the_entire_write_after_fork_and_restart ... ok
+test shortening_a_live_field_preserves_half_open_intervals_and_transaction_history ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests\segment_files.rs (<probe>\build\debug\deps\segment_files-2f46c9841fb83b6a.exe)
+
+running 3 tests
+test open_large_segment_after_database_restart ... ignored, large OSEG cold-open measurement; run locally in release mode
+test immutable_file_checks_directory_on_open_and_payload_at_verify ... ok
+test first_open_after_restart_reads_only_metadata_and_rejects_foreign_tenant ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+     Running tests\shacl.rs (<probe>\build\debug\deps\shacl-0b36f6ff61bc947a.exe)
+
+running 7 tests
+test rejected_action_publishes_neither_receipt_nor_partial_effects ... ok
+test concurrent_writers_revalidate_max_count_at_the_winning_head ... ok
+test shortening_a_value_type_revalidates_the_focus_reached_by_the_path ... ok
+test cardinality_counts_inline_and_dictionary_encodings_of_one_text_once ... ok
+test validation_reopens_schema_and_checks_connected_candidate_changes_atomically ... ok
+test incremental_inverse_path_and_temporal_cardinality_match_full_oracle ... ok
+test inverse_paths_join_short_text_aliases_and_revalidate_on_retraction ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+
+     Running unittests src\lib.rs (<probe>\build\debug\deps\ontobase_traits-fd9e83396b29a61f.exe)
+
+running 5 tests
+test security::tests::mandatory_floor_preserves_denial_and_prior_approval_requirements ... ok
+test security::tests::untrusted_premise_survives_trusted_context_and_requires_approval ... ok
+test security::tests::history_unions_keep_extreme_instants_and_open_ends ... ok
+test storage::tests::validity_can_be_open_but_must_have_positive_duration ... ok
+test storage::tests::confidence_accepts_only_unit_binary16_scores ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_cli_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_id
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_kbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_metamodel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests _native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_query
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_reasoner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_segment
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_storage_local
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ontobase_traits
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0

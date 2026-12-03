@@ -1,0 +1,5 @@
+Isolated git archive of fc7bedd, Cargo.lock and deny.toml unchanged.
+cargo-deny 0.22.2
+cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0
