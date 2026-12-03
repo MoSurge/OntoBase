@@ -1,0 +1,16 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+maturin 1.16.0
+Wheel ontobase-0.1.0-cp310-abi3-win_amd64.whl bytes=12197646 SHA256=8812b23c087be17df6bed4abdd66442a2fdde575958008d417f0aacfde31f8c5
+
+RUSTUP_TOOLCHAIN=1.90.0
+maturin build --release --locked --offline --manifest-path crates/ontobase-python/Cargo.toml --out target/phase1/sprint9/sdk-wheels
+cargo +1.90.0 build --locked --offline --release -p ontobase-cli-sdk --bin ontobase
+python -m pip install --no-index --no-deps --force-reinstall target/phase1/sprint9/sdk-wheels/ontobase-0.1.0-cp310-abi3-win_amd64.whl
+python -I -u docs/validation/phase1/sprint9/sdk_extraction.py --cli target/phase1/sprint9/build/release/ontobase.exe
+
+Windows AMD64 3.13.2 0.1.0 Tag: cp310-abi3-win_amd64
+CLI SHA-256 da41ec6bc6c99f917148a587d5dd21d47dc895b8fe6f9ff3015828934198fd4b
+sync: three dialects, duplicate key/domain refusals, one atomic creation, identical replay
+async: same grammar, typed rejection, queued cancellation with unchanged head, successful next request
+CLI: byte-identical grammar, invalid extraction refused, create/reopen/replay retained one commit
+PASS: installed wheel and release CLI extraction contracts

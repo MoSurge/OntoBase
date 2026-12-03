@@ -1,12 +1,12 @@
 # ADR-017 · 插件契约演进与抽取写入门禁
 
-**提案，待 Sprint 9 第一次评审。** 基线为 `fc7bedd`。本文定义第 17–18 周可以实现和测试的行为。段包的数据搬运及新向量内核分别在 Sprint 12 和 Sprint 10 验收。[实施计划](../roadmap/PHASE1-IMPLEMENTATION-PLAN.md) · [隔离预检](../validation/phase1/sprint9/preflight/README.md)
+**首次评审已批准，第 17–18 周实现按本 ADR 报审。** 开发基线为 `fc7bedd`，首审提交为 `5a576f0`。段包的跨实例搬运与新向量内核分别在 Sprint 12 和 Sprint 10 验收。[实施计划](../roadmap/PHASE1-IMPLEMENTATION-PLAN.md) · [隔离预检](../validation/phase1/sprint9/preflight/README.md)
 
 ## 1. 兼容六个插件与持久化数据
 
 沿用六个 `Arc<dyn Trait>` 和 `OntoBaseBuilder` 的组装方式。新能力采用有默认实现的方法与独立请求类型。旧插件对需要持久化、授权证明或恢复的操作默认返回结构化 `Unsupported` 或拒绝，调用端必须处理这个结果。只读预热提示允许忽略。现有调用方仍可构造 `WriteOptions`、`SnapshotView` 和 `ActionOutcome::ApprovalRequired`，并使用原有签名。
 
-| 边界 | 提议的可观察行为 |
+| 边界 | 已批准的契约 |
 | --- | --- |
 | 分支列举与删除 | 在受权租户范围内按稳定顺序分页列出分支。删除要求预期分支身份及头纪元，保护 `main`。本地后端原子持久化墓碑和身份、纪元高水位。保留已固定读快照的版本与段，拒绝对已删除身份继续写入。本期保留墓碑名，避免旧 `BranchName` 在重启后解析为另一个分支。 |
 | `DIFF ENTAILMENT` | 固定左右两侧的租户、分支、源 E、schema、规则指纹及共同业务时间。目录返回经授权的规则增删改。需要结论差异时，由推理会话在两侧分别取得已覆盖该源提交的授权闭包，计算按事实和有效区间归一的双向差集。规则不可见、程序无法恢复、水位不足或预算耗尽时返回相应错误。分页固定两端快照。 |
@@ -14,7 +14,7 @@
 | 条件写与 fencing | 沿用既有 `Error::Conflict`。新请求绑定租户、分支身份、预期源 E、后端签发的单调 fencing token 与租约。以存储提交点为准，在同一原子操作中核验当前 token、到期时间和分支头。过期、被新持有者替代与头冲突可区分，无权者不获知其他租户或隐藏状态。持久化与重启不得复用旧 token。 |
 | 内容寻址段包 | `StorageBackend` 提供按块读写的后端无关导出、验证和发布契约。清单固定租户、分支、覆盖 E、schema/规则、段 ID、长度、摘要与引用闭包。闭包包含所需词典版本、属性、双时态数据、检查点后的 L0 变化及可验证的推理恢复资料。导入限制总量和各块尺寸，验证全段摘要、段间引用与覆盖后按预期头原子发布。同包重试幂等，损坏或中断时没有部分可见的导入快照。Sprint 9 用内存插件验证契约和旧插件的失败语义；完整本地导出/导入命令与跨实例对拍属于 Sprint 12。 |
 
-本地存储保有事务边界。运行时通过注入的插件请求原子能力，不能在网关先查租约、再调用无条件写来模拟它。分支名册目前用于恢复本地分支 ID，删除最后一个分支记录前须先解决高水位恢复。单独的 `import_segment` 只安装物理段，不能据此签发完整 Stated 覆盖或推理证书。[本地存储契约](ADR-008-Local-Bitemporal-Storage.md) · [推理发布](ADR-011-Reasoning-Sessions-and-Temporal-Publication.md)
+本地存储在持久事务内核对租约并执行条件写。分支墓碑与持久高水位保证重开后分支身份不会复用。单独的 `import_segment` 只安装物理段，不能据此签发完整 Stated 覆盖或推理证书。[本地存储契约](ADR-008-Local-Bitemporal-Storage.md) · [推理发布](ADR-011-Reasoning-Sessions-and-Temporal-Publication.md)
 
 ## 2. 审批及恢复
 
@@ -26,18 +26,26 @@
 
 ## 3. 媒体类型与字节兼容
 
-v0.1 在 crate 根导出的 `VectorMetric`、`FieldFormat`、`FieldValue` 均允许下游穷尽匹配，`FieldChange::key()` 以一个布尔值区别正文和向量。提议在 `media.rs` 内提供可单独导入的版本化类型，保留原出口，提供从旧类型到新类型的无损转换。新版 `VectorMetric` 支持 SquaredL2、Cosine、InnerProduct、Hamming、Tanimoto，新版 `FieldFormat` 区分正文、稠密、多向量、二值。扩展字段标识包含作用域、实体、4B 谓词、模型、模态及 valid_start，支持同谓词多模型和精确撤回。
+v0.1 在 crate 根导出的 `VectorMetric`、`FieldFormat`、`FieldValue` 均允许下游穷尽匹配，`FieldChange::key()` 以一个布尔值区别正文和向量。`media_v2` 提供可单独导入的版本化类型，保留原出口，提供从旧类型到新类型的无损转换。新版 `VectorMetric` 支持 SquaredL2、Cosine、InnerProduct、Hamming、Tanimoto，新版 `FieldFormat` 区分正文、稠密、多向量、二值。扩展字段标识包含作用域、实体、4B 谓词、模型、模态及 valid_start，支持同谓词多模型和精确撤回。
 
-v0.1 **witness** 的 dense/text 标签是 1/2，dense 的 SquaredL2 字节是 **0**。**OSEG** 的 dense kind 是 1，其元数据里的 SquaredL2 字节是 **1**。两种编码分别显式映射，旧字节保持可读。建议在新版 witness 的格式表中预留 3/4 给多向量/二值；新增 metric 在各自版本表中分配，禁止把 Rust 枚举顺序直接写盘。Sprint 9 可以描述预留类型，对未实现的存储或检索返回 `Unsupported`。Sprint 10 冻结新 OSEG 修订，保留图段和多字段段的既有二进制夹具。[媒体段布局](ADR-010-Compaction-And-Multimodal-Snapshots.md)
+v0.1 **witness** 的 dense/text 标签是 1/2，dense 的 SquaredL2 字节是 **0**。**OSEG** 的 dense kind 是 1，其元数据里的 SquaredL2 字节是 **1**。两种编码分别显式映射，旧字节保持可读。新版 witness 的格式表预留 3/4 给多向量/二值。新增 metric 在各自版本表中分配，禁止把 Rust 枚举顺序直接写盘。Sprint 9 可以描述预留类型，对未实现的存储或检索返回 `Unsupported`。Sprint 10 冻结新 OSEG 修订，保留图段和多字段段的既有二进制夹具。[媒体段布局](ADR-010-Compaction-And-Multimodal-Snapshots.md)
 
 ## 4. 从受限生成到原子写入
 
 1. **编译语法。** 以目标类和固定 schema 生成同一份对象局部约束。增加支持 `GrammarFormat::LLGuidance` 的版本化导出入口，保留旧两格式枚举及方法以支持旧调用方的穷尽匹配。CLI、MCP 可发现的只读 grammar resource、Python SDK 复用同一导出器，显式返回方言、schema epoch 与摘要。四个现有 MCP 工具保持可用。LLGuidance 1.9.1 不能直接编译现有 Schema 的 `uniqueItems`，严格数值范围也有限制。为完整 i64/时间戳范围复用现有十进制区间分解来生成 Lark 规则。生成器优先拒绝不支持的投影。对声明为宿主校验的集合唯一性，须在值被折叠前检查。LLGuidance 仅用于开发者互操作验证。[上游语法说明](https://github.com/guidance-ai/llguidance) · [官方探针结果](../validation/phase1/sprint9/preflight/README.md)
 2. **核对输入和来源。** 进程内宿主绑定租户、分支、E、有效时刻、调用者与 schema，核实 Passage 节点及原文版本的正文 `FactId`。候选携带声明的目标类与字段，解码者拒绝重复键、未知类/属性、越界值、脏类型和重复的规范化数组元素。抽取层的 decimal 是定尺度系数字符串，例如 `Decimal(38,2)` 的 `"123"` 表示 1.23。节点 ID、纳秒与 i64 按各自精确类型解码。传输层无权指定来源信任、命名空间权限或合并裁决。设字节数、候选数、检索工作量与墙钟预算。
-3. **召回与消歧。** 从当前 `onto_ground_entities` 抽出共用的获权向量和全文检索。先合并 CSR/L0、应用存活/双时态及证据授权，再做排名。RRF 用于产生候选。提议高置信自动归并须兼有唯一的、按当前模型配置的规范身份键一致和获权类型证据。将新事实关联到该既有实体，保留原始证据。只有相似性证据、多个同键命中或证据冲突时转审。有合法新身份且无命中时可新建实体。决策记录解析策略版本，公开结果对隐藏和过期诱饵保持一致。
+3. **召回与消歧。** 从当前 `onto_ground_entities` 抽出共用的获权向量和全文检索。先合并 CSR/L0、应用存活/双时态及证据授权，再做排名。RRF 用于产生候选。自动归并要求候选与唯一获权实体的规范身份键一致，并有获权的类型证据。规范身份键由当前模型指定。将新事实关联到该既有实体，保留原始证据。只有相似性证据、多个同键命中或证据冲突时转审。有合法新身份且无命中时可新建实体。决策记录解析策略版本，公开结果对隐藏和过期诱饵保持一致。
 4. **处理待审与矛盾。** 待审同一性记录与活动的 Stated `owl:sameAs` 使用不同谓词。接受后才在固定有效时间片通过 CAS 激活，撤回仅解除相应证据，不重写原事实。SHACL 违例返回结构化诊断并拒绝整批。未违反 SHACL 但语义无法裁决的候选进入 `_sys_conflicts` 的获权诊断视图。使用独立的待审证据记录，保留原有 disjoint/functional 冲突类型与隔离规则。未经裁决的候选不进入普通业务闭包。[等价与冲突视图](ADR-013-Conflicts-Equivalence-and-What-If.md)
 5. **提交与读取。** 用同一候选快照执行 `validate_batch` 的路径、类和值约束并检查写权限。每条落地事实取得稳定 `FactId`，以 `NodeId::Fact(id)` 指向原文 Passage，并记录对应正文见证。事实与溯源边均强制 `ExternalUntrusted`。读路径按调用者重新核实来源见证，求有效区间与授权区间的交，包含别名路径和推导前提。来源撤回/缩短后重算当前可见区间，旧 E 仍可历史读取。词典新行、事实、来源、待审处置及幂等记录应在一次受保护提交内发布。不能直接在校验前调用现有逐项 intern 的写入口。CAS 失败或取消发生在准入前时，业务状态零变化。已提交而推理通知失败沿用 `SourceCommitted(E)` 恢复。
 
 来源授权以单条支撑为单位，同一证明内共同求交，多条独立的授权证明按有效区间取并集。以 PGQ/GQL、ground/expand、别名与 EXPLAIN、What-If、行动前提分别验证正文撤权与独立可见来源仍存活的情况。全图 SHACL 可以拒绝写入。只有调用者能读取的证据才可出现在详细诊断内，涉及隐藏事实时返回统一拒绝，避免通过焦点、路径、个数或消息泄露隐藏值。
 
 验收以真实后端重开后的持久状态为准。必须同时覆盖合法归并/新建、待审与撤回、来源权限变化、并发或跨 schema 重放，以及绕过外部解码器直接提交的无效候选。定量分母和第 18 周停审材料见[实施计划](../roadmap/PHASE1-IMPLEMENTATION-PLAN.md)。
+
+## 5. 第二次评审的公开边界
+
+- **身份键的可见范围。** 先授权身份见证，再按同一租户、分支、源纪元和业务时刻核实该实体的类型。唯一的获权身份与兼容类型才可归并。仅存在于另一权限域的实体不能成为自动归并目标。公开结果只包含本次处置、获权主体及提交号。属于同一权限视图的无命中与隐藏诱饵使用相同决策流程。全图完整性拒绝对外只给统一诊断。管理员可以通过源证据审计具体提交。
+- **受信批准。** 公共 `ApprovalTicket` 只用于关联。部署向可信审批适配器发放实例专属的 `ApprovalAuthority`，由它签发无 wire 表示的 `TrustedApproval`。`resume_approved` 在当前头重验审批人、申请人、命名空间、写权限、分支身份、schema、有效时刻和模块，使用保存的参数与证据执行。已提交的同参调用另查当前回执读取权。业务写入由原有 KBox 的 SHACL、CAS 和原子回执完成。待审票据只驻内存，最长 300 秒、每实例最多 1,024 张；服务重启后申请新的审批。留存的业务回执仍按幂等契约读取。
+- **审批影响摘要。** 可信宿主可用 `ActionContext::preview_approval` 将目录动作及原始输入映射为同目标、同快照的 What-If，以授权后的结论和冲突变化生成摘要。一般 MCP 调用返回 `not_simulated`。两种路径都保留原始污点并在执行时重新鉴权。
+- **公开入口。** CLI 的 `grammar` / `extract`、Python 的同步与异步快照 API，以及 MCP 的 grammar resource 读取同一版本化导出。资源模板以 Base64URL 分支名、源提交、业务时刻、定长十六进制 ConceptId 和方言绑定。宿主按类授权，返回方言、schema、BLAKE3 和原始语法。MCP 的 `ontobase/extract` 扩展要求宿主持有的 `context_id`。候选文档使用原始 JSON 文本，便于拒绝重复字段。持久化身份、来源和审理谓词来自已发布的模型。新老客户端均可调用原有四个工具；`onto_invoke_action` 的 `approval_ticket` 显式协商结构化结果。
+- **格式与验证。** 新 Rust 类型在 `media_v2` 与 `extraction::GrammarFormat` 下导入。v0.1 标签映射与原有穷尽匹配保留。宿主在生成变更及暂存词典前检查规范化集合唯一性。官方 LLGuidance 1.9.1 直接消费 Rust 产出的原生 Lark 文本，查看字节 token 掩码、EOS 与有符号边界。[互操作验收](../validation/phase1/sprint9/llguidance.md)

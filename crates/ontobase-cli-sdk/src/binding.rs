@@ -26,6 +26,17 @@ pub struct Binding {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Request {
+    Extract {
+        commit: u64,
+        valid_at: i64,
+        input: crate::extraction::Input,
+    },
+    Grammar {
+        commit: u64,
+        valid_at: Option<i64>,
+        class: String,
+        dialect: String,
+    },
     DefineSchema {
         model: Value,
         expected_schema: u64,
@@ -71,8 +82,10 @@ pub enum Request {
 }
 impl Request {
     pub fn may_commit(&self) -> bool {
-        matches!(self, Self::DefineSchema { .. } | Self::Write { .. })
-            || matches!(self,Self::Tool{name,..} if name=="onto_invoke_action")
+        matches!(
+            self,
+            Self::DefineSchema { .. } | Self::Write { .. } | Self::Extract { .. }
+        ) || matches!(self,Self::Tool{name,..} if name=="onto_invoke_action")
     }
 }
 pub fn diagnostic(error: &Error) -> Value {
@@ -95,6 +108,8 @@ pub fn diagnostic(error: &Error) -> Value {
             return json!({"code":"BudgetExceeded","message":"reasoning budget exhausted","resource":resource,"used":used,"limit":limit});
         }
         Error::PermissionDenied => "PermissionDenied",
+        Error::Fenced => "Fenced",
+        Error::LeaseExpired => "LeaseExpired",
         Error::IdempotencyConflict => "IdempotencyConflict",
         Error::Timeout { .. } => "Timeout",
         Error::Cancelled { .. } => "Cancelled",
@@ -228,6 +243,33 @@ impl Binding {
         cancel: &CallCancel,
     ) -> std::result::Result<Value, QueryFailure> {
         let output = match request {
+            Request::Extract {
+                commit,
+                valid_at,
+                input,
+            } => {
+                crate::extraction::submit(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), Some(valid_at)).await?,
+                    input,
+                    cancel.write_control(),
+                )
+                .await?
+            }
+            Request::Grammar {
+                commit,
+                valid_at,
+                class,
+                dialect,
+            } => {
+                crate::extraction::grammar(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), valid_at).await?,
+                    &class,
+                    &dialect,
+                )
+                .await?
+            }
             Request::DefineSchema {
                 model,
                 expected_schema,

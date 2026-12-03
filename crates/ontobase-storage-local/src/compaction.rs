@@ -537,7 +537,7 @@ impl LocalStorage {
         if options.target_segment_bytes == 0 {
             return Err(invalid("target_segment_bytes", "must be positive"));
         }
-        let branch = self.branch(branch_name)?;
+        let branch = self.active_branch(branch_name)?;
         let state = branch.published.load_full().state.clone();
         let layout = self
             .compaction_index
@@ -611,6 +611,7 @@ impl LocalStorage {
             .write_compacted_segments(branch_name.tenant, jobs, baseline, prior_boundary)
             .await?;
         let mut clock = self.writer()?;
+        branch.ensure_live()?;
         check_head(state.commit, branch.published.load().state.commit)?;
         let publication = clock
             .epoch

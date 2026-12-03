@@ -1024,6 +1024,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 256
+          },
+          "approval_ticket": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1074,6 +1077,33 @@
             "properties": {
               "status": {
                 "const": "hitl_approval_required"
+              },
+              "ticket": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "minLength": 64, "maxLength": 64 },
+                  "impact": {
+                    "oneOf": [
+                      { "const": "not_simulated" },
+                      { "type": "object", "additionalProperties": false,
+                        "required": ["additions", "withdrawals", "conflicts_added", "conflicts_removed"],
+                        "properties": {
+                          "additions": { "type": "integer", "minimum": 0 },
+                          "withdrawals": { "type": "integer", "minimum": 0 },
+                          "conflicts_added": { "type": "integer", "minimum": 0 },
+                          "conflicts_removed": { "type": "integer", "minimum": 0 }
+                        }
+                      }
+                    ]
+                  },
+                  "branch": { "type": "string" },
+                  "branch_identity": { "type": "string" },
+                  "commit": { "type": "string" },
+                  "schema": { "type": "string" },
+                  "valid_at_ns": { "type": "string" }
+                },
+                "required": ["id", "impact", "branch", "branch_identity", "commit", "schema", "valid_at_ns"],
+                "additionalProperties": false
               }
             },
             "required": [

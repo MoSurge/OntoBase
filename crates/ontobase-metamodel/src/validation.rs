@@ -799,6 +799,20 @@ pub async fn validate_batch(
         .map(|(report, _, _)| report)
 }
 
+/// Validate the complete candidate graph using transaction-local dictionary assignments.
+pub async fn validate_batch_with_texts(
+    model: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    view: &SnapshotView,
+    writes: &WriteBatch,
+    budget: ValidationBudget,
+    texts: Option<&BTreeMap<u64, String>>,
+) -> Result<Vec<Violation>> {
+    validate(model, storage, view, writes, budget, None, texts)
+        .await
+        .map(|(report, _, _)| report)
+}
+
 /// Validate a hypothetical edit against the caller's visible explicit graph.
 /// Historical materialized conclusions may depend on an assertion being
 /// withdrawn by the hypothesis, so they cannot serve as SHACL input here.

@@ -1,0 +1,6 @@
+    Checking ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Checking ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Checking ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Checking ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `dev` profile [unoptimized] target(s) in 12.85s
+cargo clippy --workspace --all-targets -- -D warnings | exit 0

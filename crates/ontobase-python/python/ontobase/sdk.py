@@ -124,6 +124,15 @@ class OntoBase:
 
 
 class Snapshot:
+    def extract(self, *, class_id, passage, body_fact, document, query, idempotency_key, vector=None):
+        """Submit raw candidate JSON so the host can reject duplicate object keys."""
+        input_data = {"class": class_id, "passage": passage, "body_fact": body_fact,
+                      "document": document, "query": query, "idempotency_key": idempotency_key, "vector": vector}
+        return self._db._execute("extract", {**self._scope(), "input": input_data})
+
+    def grammar(self, class_id, dialect="llguidance"):
+        return self._db._execute("grammar", {**self._scope(), "class": class_id, "dialect": dialect})
+
     def __init__(self, db, commit, valid_at):
         self._db, self.commit, self.valid_at = db, commit, valid_at
 
@@ -175,8 +184,11 @@ class Decision:
     def simulate(self, goal, delta):
         return self._call("onto_simulate_hypothesis", dict(goal=goal, delta=delta))
 
-    def invoke(self, action, focus, args, idempotency_key):
-        return self._call("onto_invoke_action", dict(action=action, focus=focus, args=args, idempotency_key=idempotency_key))
+    def invoke(self, action, focus, args, idempotency_key, *, approval_ticket=False):
+        request = dict(action=action, focus=focus, args=args, idempotency_key=idempotency_key)
+        if approval_ticket:
+            request["approval_ticket"] = True
+        return self._call("onto_invoke_action", request)
 
 
 async def _run(db, op, args, origin=None, *, write=False):
@@ -262,6 +274,14 @@ class AsyncOntoBase:
 
 
 class AsyncSnapshot(Snapshot):
+    async def extract(self, *, class_id, passage, body_fact, document, query, idempotency_key, vector=None):
+        input_data = {"class": class_id, "passage": passage, "body_fact": body_fact,
+                      "document": document, "query": query, "idempotency_key": idempotency_key, "vector": vector}
+        return await _run(self._db, "extract", {**self._scope(), "input": input_data}, write=True)
+
+    async def grammar(self, class_id, dialect="llguidance"):
+        return await _run(self._db, "grammar", {**self._scope(), "class": class_id, "dialect": dialect})
+
     async def query(self, dialect, text, params=None):
         return await _run(self._db, "query", dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
 

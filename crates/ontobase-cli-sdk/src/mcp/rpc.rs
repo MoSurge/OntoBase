@@ -90,6 +90,8 @@ pub(super) fn domain(err: Error, action: bool) -> Value {
             resource, limit, ..
         } => json!({"code":"budget","resource":resource,"limit":limit}),
         Error::Conflict { .. } => json!({"code":"conflict"}),
+        Error::Fenced => json!({"code":"fenced"}),
+        Error::LeaseExpired => json!({"code":"lease_expired"}),
         Error::IdempotencyConflict => json!({"code":"idempotency_conflict"}),
         Error::Cancelled { .. } => json!({"code":"cancelled"}),
         Error::Timeout { .. } => json!({"code":"timeout"}),
@@ -136,7 +138,44 @@ pub(super) async fn dispatch(
     }
     let mut result = match msg["method"].as_str() {
         Some("server/discover") => {
-            json!({"resultType":"complete","supportedVersions":[VERSION],"capabilities":{"tools":{}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"OntoBase","version":env!("CARGO_PKG_VERSION")}}})
+            json!({"resultType":"complete","supportedVersions":[VERSION],"capabilities":{"tools":{},"resources":{},"experimental":{"io.ontobase/extraction-v1":{"method":"ontobase/extract","requires":"context_id"}}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"OntoBase","version":env!("CARGO_PKG_VERSION")}}})
+        }
+        Some("ontobase/extract") => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct ExtractParams {
+                context_id: String,
+                input: crate::extraction::Input,
+                #[serde(rename = "_meta")]
+                _metadata: Value,
+            }
+            let Ok(p) = serde_json::from_value::<ExtractParams>(msg["params"].clone()) else {
+                return error(id, -32602, "invalid extraction envelope");
+            };
+            match service
+                .extract(caller, &p.context_id, p.input, cancel)
+                .await
+            {
+                Ok(content) => {
+                    json!({"resultType":"complete","content":[],"structuredContent":content})
+                }
+                Err(e) => domain(e, true),
+            }
+        }
+        Some("resources/list") => json!({"resources":[]}),
+        Some("resources/templates/list") => {
+            json!({"resourceTemplates":[{"name":"ontology-grammar","uriTemplate":"ontobase://grammar/{branch_b64}/{commit}/{valid_at_ns}/{class_id}/{dialect}","mimeType":"application/json","description":"Base64url branch name, decimal source and instant, hexadecimal ConceptId and llguidance/xgrammar/json-schema dialect"}]})
+        }
+        Some("resources/read") => {
+            let Some(uri) = msg["params"]["uri"].as_str() else {
+                return error(id, -32602, "missing resource URI");
+            };
+            match cancel.read(service.read_grammar(caller, uri)).await {
+                Ok(resource) => {
+                    json!({"contents":[{"uri":uri,"mimeType":"application/json","text":resource.to_string()}]})
+                }
+                Err(_) => return error(id, -32002, "resource unavailable"),
+            }
         }
         Some("tools/list") => match schema::catalog() {
             Ok(v) => v.clone(),

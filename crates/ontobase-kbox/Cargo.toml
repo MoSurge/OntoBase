@@ -16,6 +16,7 @@ ontobase-id.workspace = true
 thiserror.workspace = true
 futures-util.workspace = true
 blake3.workspace = true
+getrandom = "=0.4.3"
 
 [dev-dependencies]
 futures-executor.workspace = true

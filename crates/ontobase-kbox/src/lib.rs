@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 mod abi;
+mod approval;
 mod effects;
 mod machine;
 
@@ -92,6 +93,7 @@ impl Default for KBoxLimits {
 }
 
 pub struct KBox {
+    approvals: approval::PendingActions,
     storage: Arc<dyn StorageBackend>,
     catalog: Arc<dyn CatalogControlPlane>,
     security: Arc<dyn SecurityEvaluator>,
@@ -137,6 +139,7 @@ impl KBox {
         limits: KBoxLimits,
     ) -> Result<Self> {
         Ok(Self {
+            approvals: Default::default(),
             storage,
             catalog,
             security,
@@ -187,9 +190,19 @@ impl KBox {
         ctx: &AuthContext,
         control: Option<ActionControl>,
     ) -> Result<ActionDecision> {
+        self.execute_request(req, ctx, control, None).await
+    }
+
+    async fn execute_request(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: Option<ActionControl>,
+        approval: Option<&approval::Pending>,
+    ) -> Result<ActionDecision> {
         let control = control.unwrap_or_else(|| ActionControl::new(self.limits.timeout));
         let control = control.bounded(self.limits.timeout);
-        let preparation = self.prepare(req, ctx, &control);
+        let preparation = self.prepare(req, ctx, &control, approval);
         match self.machine.until_ready(&control, preparation).await? {
             Prepared::Return(outcome) => Ok(outcome),
             Prepared::Commit(commit) => {
@@ -209,11 +222,58 @@ impl KBox {
             }
         }
     }
+    async fn precondition_taint(
+        &self,
+        req: &ActionInvocation,
+        ctx: &AuthContext,
+        manifest: &SemanticSnapshot,
+        compiled: &ontobase_metamodel::CompiledOntology,
+        action: &ontobase_metamodel::ActionContract,
+    ) -> Result<TrustTier> {
+        let focus = NodeId::from_be_bytes(
+            req.input()
+                .first_chunk()
+                .copied()
+                .ok_or(SandboxFault::Input)?,
+        )
+        .map_err(|_| SandboxFault::Input)?;
+        let graph = Arc::new(
+            SnapshotGraph::open_manifest(
+                self.storage.as_ref(),
+                manifest,
+                ctx.snapshot.clone(),
+                self.limits.graph,
+            )
+            .await?,
+        );
+        let grants = graph.authorize(ctx.clone(), self.security.clone()).await?;
+        let evidence = PinnedEvidence { graph, grants };
+        let precondition_trust = check_action_preconditions(
+            compiled,
+            self.storage.as_ref(),
+            ctx,
+            &evidence,
+            action,
+            focus,
+            self.limits.validation,
+        )
+        .await
+        .map_err(|e| match e {
+            ValidationError::Storage(error) => error,
+            ValidationError::BudgetExceeded => SandboxFault::Work.into(),
+            other => Error::Backend {
+                operation: "action preconditions",
+                source: Box::new(other),
+            },
+        })?;
+        Ok(req.taint().combine(precondition_trust))
+    }
     async fn prepare(
         &self,
         req: ActionInvocation,
         ctx: &AuthContext,
         control: &ActionControl,
+        approval: Option<&approval::Pending>,
     ) -> Result<Prepared> {
         control.check()?;
         let time = ctx.snapshot.valid_at.ok_or_else(|| Error::InvalidInput {
@@ -261,7 +321,7 @@ impl KBox {
         self.security
             .authorize_action_effects(ctx, &spec, &[], &[])
             .await?;
-        if self.approval(&spec, req.taint())? {
+        if self.approval(&spec, req.taint())? && approval.is_none() {
             return Ok(Prepared::Return(ActionDecision::ApprovalRequired));
         }
         let digest = action.module_digest.ok_or(SandboxFault::Module)?;
@@ -273,52 +333,39 @@ impl KBox {
             key: req.idempotency_key().into(),
         };
         let request_hash = request_hash(&req, ctx, time, manifest.schema, digest);
+        if let Some(pending) = approval
+            && (pending.hash != request_hash
+                || pending.request.action().name != spec.name
+                || pending.request.action().risk != spec.risk)
+        {
+            return Err(Error::PermissionDenied);
+        }
         control.check()?;
         if let Some(receipt) = self
             .storage
             .lookup_action_receipt(&key, request_hash)
             .await?
         {
+            if approval.is_some() {
+                self.security.authorize_receipt_read(ctx, &key).await?;
+            }
             return Ok(Prepared::Return(ActionDecision::Committed(receipt)));
         }
-        let focus = NodeId::from_be_bytes(
-            req.input()
-                .first_chunk()
-                .copied()
-                .ok_or(SandboxFault::Input)?,
-        )
-        .map_err(|_| SandboxFault::Input)?;
-        let graph = Arc::new(
-            SnapshotGraph::open_manifest(
-                self.storage.as_ref(),
-                &manifest,
-                ctx.snapshot.clone(),
-                self.limits.graph,
-            )
-            .await?,
-        );
-        let grants = graph.authorize(ctx.clone(), self.security.clone()).await?;
-        let evidence = PinnedEvidence { graph, grants };
-        let precondition_trust = check_action_preconditions(
-            &compiled,
-            self.storage.as_ref(),
-            ctx,
-            &evidence,
-            action,
-            focus,
-            self.limits.validation,
-        )
-        .await
-        .map_err(|e| match e {
-            ValidationError::Storage(error) => error,
-            ValidationError::BudgetExceeded => SandboxFault::Work.into(),
-            other => Error::Backend {
-                operation: "action preconditions",
-                source: Box::new(other),
-            },
-        })?;
-        let taint = req.taint().combine(precondition_trust);
-        if self.approval(&spec, taint)? {
+        if let Some(pending) = approval
+            && manifest.commit != pending.ticket.snapshot.commit
+        {
+            return Err(Error::Conflict {
+                expected: pending.ticket.snapshot.commit,
+                actual: manifest.commit,
+            });
+        }
+        let taint = self
+            .precondition_taint(&req, ctx, &manifest, &compiled, action)
+            .await?;
+        if approval.is_some_and(|p| p.effective_taint < taint) {
+            return Err(Error::PermissionDenied);
+        }
+        if self.approval(&spec, taint)? && approval.is_none() {
             return Ok(Prepared::Return(ActionDecision::ApprovalRequired));
         }
         let bytes = self.machine.execute(digest, req.input(), control)?;
@@ -367,18 +414,45 @@ fn request_hash(
     hash.update(&schema.0.to_be_bytes())
         .update(&digest)
         .update(&time.0.to_be_bytes())
-        .update(&[req.taint() as u8])
+        .update(&[match req.taint() {
+            TrustTier::SystemVerified => 0,
+            TrustTier::UserDirect => 1,
+            TrustTier::ExternalUntrusted => 2,
+        }])
         .update(&(req.input().len() as u64).to_be_bytes())
         .update(req.input());
     for tag in &ctx.policy_tags {
         hash.update(&(tag.len() as u64).to_be_bytes())
             .update(tag.as_bytes());
     }
+    // Preserve the v0.1 receipt hash for ordinary invocations.
+    if req.evidence_digest() != &[0; 32] {
+        hash.update(b"\xffapproval-evidence-v1")
+            .update(req.evidence_digest());
+    }
     *hash.finalize().as_bytes()
 }
 
 #[async_trait]
 impl ActionRuntime for KBox {
+    async fn request_approval(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        self.issue_ticket(req, ctx, control).await
+    }
+    async fn resume_approved(
+        &self,
+        decision: &TrustedApproval,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        self.resume_receipted(decision, ctx, control)
+            .await
+            .map(Into::into)
+    }
     async fn invoke_controlled(
         &self,
         req: ActionInvocation,

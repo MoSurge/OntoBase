@@ -3,10 +3,12 @@
 
 mod action;
 mod catalog;
+mod catalog_diff;
 pub mod compaction;
 mod dictionary;
 mod index;
 mod journal;
+mod lifecycle;
 mod manifest;
 use ontobase_segment::search_fields as media;
 mod ontology;
@@ -68,9 +70,11 @@ fn missing(kind: &'static str, key: impl Into<String>) -> Error {
 struct Clock {
     epoch: u64,
     branch_id: u64,
+    leases: HashMap<[u8; 10], (WriteLease, std::time::Instant)>,
 }
 struct Branch {
     scope: [u8; 10],
+    retired: std::sync::atomic::AtomicBool,
     published: ArcSwap<Published>,
 }
 struct Published {
@@ -101,11 +105,13 @@ pub struct LocalStorage {
     properties: Keyspace,
     dictionary: DictionaryStore,
     names: Keyspace,
+    fences: Keyspace,
     history: Keyspace,
     journal: Keyspace,
     media_journal: Keyspace,
     action_receipts: Keyspace,
     action_ids: Keyspace,
+    extraction_origins: Keyspace,
     inference: Keyspace,
     options: LocalStorageOptions,
     schemas: Keyspace,
@@ -188,12 +194,7 @@ impl LocalStorage {
                 t.try_into().map_err(|_| corrupt("invalid tenant"))?,
             ));
             let name = std::str::from_utf8(n).map_err(|_| corrupt("invalid branch name"))?;
-            let id = u64::from_be_bytes(
-                value
-                    .as_ref()
-                    .try_into()
-                    .map_err(|_| corrupt("invalid branch ID"))?,
-            );
+            let (id, retired) = lifecycle::decode_name(&value)?;
             let branch = BranchName {
                 tenant,
                 name: name.into(),
@@ -210,7 +211,11 @@ impl LocalStorage {
             )?;
             clock.epoch = clock.epoch.max(state.commit.0);
             clock.branch_id = clock.branch_id.max(id);
-            branches.insert(branch, Arc::new(Branch::new(scope, state, overlay)));
+            let restored = Branch::new(scope, state, overlay);
+            restored
+                .retired
+                .store(retired, std::sync::atomic::Ordering::Release);
+            branches.insert(branch, Arc::new(restored));
         }
         Ok(Self {
             options,
@@ -228,7 +233,9 @@ impl LocalStorage {
             models: partition("ontology-models")?,
             action_receipts: partition("action-receipts")?,
             action_ids: partition("action-fact-identities")?,
+            extraction_origins: partition("extraction-origins")?,
             compiled: Default::default(),
+            fences: partition("write-fences-v1")?,
             db,
             indexes,
             names,
@@ -361,7 +368,7 @@ impl LocalStorage {
     pub fn train_dictionary(&self, name: &BranchName, samples: &[&str]) -> Result<()> {
         let _guard = self.writer()?;
         self.dictionary
-            .train(&self.db, &self.branch(name)?.scope, samples)
+            .train(&self.db, &self.active_branch(name)?.scope, samples)
     }
 }
 
@@ -369,6 +376,7 @@ impl Branch {
     fn new(scope: [u8; 10], state: SemanticSnapshot, overlay: Overlay) -> Self {
         Self {
             scope,
+            retired: Default::default(),
             published: ArcSwap::from_pointee(Published {
                 state,
                 overlay: Arc::new(overlay),

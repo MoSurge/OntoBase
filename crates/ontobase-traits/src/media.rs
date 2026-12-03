@@ -53,3 +53,6 @@ pub struct MediaBatch {
     pub nodes: Vec<(NodeId, bool)>,
     pub fields: Vec<FieldChange>,
 }
+
+/// Additive media contracts. The unversioned v0.1 types remain exhaustively matchable.
+pub mod media_v2;

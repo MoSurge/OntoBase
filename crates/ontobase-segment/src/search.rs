@@ -417,6 +417,74 @@ impl SnapshotSearch {
         Ok(ranked(hits, k, false))
     }
 
+    /// Resolve an exact Stated body version using the same masks, liveness,
+    /// L0 replacement and historical authorization as full text retrieval.
+    pub fn source_witness(&self, passage: NodeId, body: FactId) -> Vec<FactRecord> {
+        let key = ExtractionSource { passage, body };
+        self.source_witnesses(&[key].into_iter().collect())
+            .remove(&key)
+            .unwrap_or_default()
+    }
+
+    /// Resolve independent source versions in one pass over visible witnesses.
+    pub fn source_witnesses(
+        &self,
+        requested: &BTreeSet<ExtractionSource>,
+    ) -> BTreeMap<ExtractionSource, Vec<FactRecord>> {
+        let mut result = BTreeMap::<ExtractionSource, Vec<FactRecord>>::new();
+        for f in self
+            .parts
+            .iter()
+            .flat_map(|p| p.text_mask.iter().map(|i| &p.fields.texts[i as usize]))
+            .chain(
+                self.hot
+                    .iter()
+                    .filter(|f| matches!(f.value, Some(FieldValue::Text(_)))),
+            )
+        {
+            let key = ExtractionSource {
+                passage: f.fact.subject,
+                body: f.fact.handle.id,
+            };
+            if f.fact.handle.kind != FactKind::Stated || !requested.contains(&key) {
+                continue;
+            }
+            let found = result.entry(key).or_default();
+            if matches!(self.visible, HitIntervals::Point(_)) {
+                found.push(f.fact.clone());
+            } else {
+                let mut rows = Vec::new();
+                self.visible.emit(&mut rows, f, 0.0);
+                found.extend(rows.into_iter().map(|r| r.fact));
+            }
+        }
+        result
+    }
+
+    /// Expose only eligible media witnesses whose exact versions contributed to a stored decision.
+    pub fn decision_witnesses(&self, ids: &BTreeSet<FactId>) -> Vec<FactRecord> {
+        let mut out = Vec::new();
+        let mut emit = |f: &FieldChange| {
+            if ids.contains(&f.fact.handle.id) {
+                self.visible.emit(&mut out, f, 0.0);
+            }
+        };
+        for p in &self.parts {
+            for i in &p.text_mask {
+                emit(&p.fields.texts[i as usize]);
+            }
+            for (key, mask) in &p.vector_mask {
+                for i in mask {
+                    emit(&p.fields.vectors[key][i as usize]);
+                }
+            }
+        }
+        for f in &self.hot {
+            emit(f);
+        }
+        out.into_iter().map(|hit| hit.fact).collect()
+    }
+
     /// Apply a stricter proof scope before computing field ranks or corpus statistics.
     /// The callback only sees fields that passed the snapshot's temporal and row grants.
     pub fn restrict_fields(&mut self, mut keep: impl FnMut(&FactRecord) -> bool) {

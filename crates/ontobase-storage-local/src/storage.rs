@@ -43,6 +43,29 @@ fn accept_candidate(
 
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn acquire_write_lease(
+        &self,
+        expected: &BranchVersion,
+        ttl: std::time::Duration,
+    ) -> Result<WriteLease> {
+        self.issue_lease(expected, ttl)
+    }
+    async fn apply_conditional(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        lease: &WriteLease,
+        expected: CommitEpoch,
+    ) -> Result<CommitEpoch> {
+        let opts = WriteOptions {
+            branch: lease.branch.clone(),
+            expected_head: Some(expected),
+        };
+        Ok(self
+            .write_checked(writes, media, opts, None, Some(lease))
+            .await?
+            .commit)
+    }
     async fn check_stated_snapshot_readonly(&self, view: &SnapshotView) -> Result<()> {
         self.check_complete_stated(view, false)
     }
@@ -88,6 +111,160 @@ impl StorageBackend for LocalStorage {
             .await
     }
 
+    async fn decision_facts(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<FactRecord>> {
+        use fjall::Readable;
+        use std::{future::poll_fn, ops::Bound};
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let snapshot = self.db.snapshot();
+        let mut output = Vec::new();
+        for id in ids {
+            let prefix = [branch.scope.as_slice(), &id.to_be_bytes()].concat();
+            for row in snapshot.prefix(&self.action_ids, &prefix) {
+                let raw = row
+                    .key()
+                    .map_err(|e| crate::backend("decision witness", e))?;
+                let mut payload = raw
+                    .get(prefix.len()..)
+                    .ok_or_else(|| crate::corrupt("decision witness key"))?;
+                let (subject, rest) = payload
+                    .split_first_chunk::<8>()
+                    .ok_or_else(|| crate::corrupt("decision subject"))?;
+                payload = rest;
+                let (role, obj) = payload
+                    .split_first_chunk::<4>()
+                    .ok_or_else(|| crate::corrupt("decision predicate"))?;
+                let key = SpoKey {
+                    kind: FactKind::Stated,
+                    subject: NodeId::from_be_bytes(*subject)
+                        .map_err(|e| crate::corrupt(e.to_string()))?,
+                    predicate: PredId::from_be_bytes(*role),
+                    object: EncodedValue::from_bytes(obj)
+                        .map_err(|e| crate::corrupt(e.to_string()))?,
+                };
+                let mut stream = self.indexes.scan_spo(
+                    &snapshot,
+                    &branch.scope,
+                    SpoRange {
+                        start: Bound::Included(key.clone()),
+                        end: Bound::Included(key),
+                    },
+                    view,
+                )?;
+                while let Some(f) = poll_fn(|cx| stream.as_mut().poll_next(cx)).await {
+                    let f = f?.fact;
+                    if f.handle.id == *id {
+                        output.push(f);
+                    }
+                    if output.len() > 65536 {
+                        return Err(invalid("decision witnesses", "read budget exceeded"));
+                    }
+                }
+            }
+        }
+        Ok(output)
+    }
+    async fn extraction_supports(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Vec<ExtractionSupport>>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let snap = self.db.snapshot();
+        use fjall::Readable;
+        if snap
+            .prefix(&self.extraction_origins, branch.scope)
+            .next()
+            .map(fjall::Guard::key)
+            .transpose()
+            .map_err(|e| crate::backend("read extraction coverage", e))?
+            .is_none()
+        {
+            return Ok(vec![Vec::new(); ids.len()]);
+        }
+        let mut result = Vec::with_capacity(ids.len());
+        for id in ids {
+            let prefix = [branch.scope.as_slice(), &id.to_be_bytes()].concat();
+            let mut roots = std::collections::BTreeSet::new();
+            for row in snap.prefix(&self.extraction_origins, &prefix) {
+                let (raw, guards) = row
+                    .into_inner()
+                    .map_err(|e| crate::backend("read extraction lineage", e))?;
+                let tail = raw
+                    .get(prefix.len()..)
+                    .filter(|tail| tail.len() == 24)
+                    .and_then(|s| s.as_chunks::<8>().0.try_into().ok())
+                    .ok_or_else(|| crate::corrupt("malformed extraction lineage"))?;
+                let [epoch, passage, body]: &[[u8; 8]; 3] = tail;
+                if u64::from_be_bytes(*epoch) > view.commit.0 {
+                    break;
+                }
+                let (frames, tail) = guards.as_chunks::<8>();
+                if !tail.is_empty() || frames.len() > 1024 {
+                    return Err(crate::corrupt("invalid decision evidence"));
+                }
+                let evidence = frames
+                    .iter()
+                    .map(|f| FactId::from_be_bytes(*f).map_err(|e| crate::corrupt(e.to_string())))
+                    .collect::<Result<_>>()?;
+                roots.insert(ExtractionSupport {
+                    evidence,
+                    source: ExtractionSource {
+                        passage: NodeId::from_be_bytes(*passage)
+                            .map_err(|e| crate::corrupt(e.to_string()))?,
+                        body: FactId::from_be_bytes(*body)
+                            .map_err(|e| crate::corrupt(e.to_string()))?,
+                    },
+                });
+                if roots.len() > 1024 {
+                    return Err(invalid("extraction", "source proof budget exceeded"));
+                }
+            }
+            result.push(roots.into_iter().collect());
+        }
+        Ok(result)
+    }
+    async fn commit_extraction(&self, req: ExtractionCommit) -> Result<ActionReceipt> {
+        let action = req.action;
+        let changed_ids: std::collections::BTreeSet<_> = action
+            .writes
+            .changes
+            .iter()
+            .map(|r| r.fact.handle.id)
+            .collect();
+        if action.writes.changes.is_empty()
+            || !changed_ids.iter().eq(req.origins.keys())
+            || action.writes.changes.iter().any(|c| {
+                c.fact.handle.trust != TrustTier::ExternalUntrusted
+                    || !req.origins.contains_key(&c.fact.handle.id)
+            })
+        {
+            return Err(Error::PermissionDenied);
+        }
+        if req.lease.branch != action.key.branch {
+            return Err(Error::Fenced);
+        }
+        let branch = self.branch(&action.key.branch)?;
+        let pending = action::PendingReceipt {
+            key: action::receipt_key(&branch.scope, &action.key)?,
+            request_hash: action.request_hash,
+            output: action.output,
+            control: action.control,
+            texts: req.texts,
+            origins: req.origins,
+        };
+        self.write_checked(
+            action.writes,
+            MediaBatch::default(),
+            WriteOptions {
+                branch: action.key.branch,
+                expected_head: Some(action.expected_head),
+            },
+            Some(pending),
+            Some(&req.lease),
+        )
+        .await
+    }
+
     async fn lookup_action_receipt(
         &self,
         key: &ActionReceiptKey,
@@ -101,6 +278,8 @@ impl StorageBackend for LocalStorage {
     async fn commit_action(&self, action: ActionCommit) -> Result<ActionReceipt> {
         let branch = self.branch(&action.key.branch)?;
         let pending = action::PendingReceipt {
+            origins: Default::default(),
+            texts: Default::default(),
             key: action::receipt_key(&branch.scope, &action.key)?,
             request_hash: action.request_hash,
             output: action.output,
@@ -114,6 +293,7 @@ impl StorageBackend for LocalStorage {
                 expected_head: Some(action.expected_head),
             },
             Some(pending),
+            None,
         )
         .await
     }
@@ -124,7 +304,10 @@ impl StorageBackend for LocalStorage {
         media: MediaBatch,
         opts: WriteOptions,
     ) -> Result<CommitEpoch> {
-        Ok(self.write_checked(writes, media, opts, None).await?.commit)
+        Ok(self
+            .write_checked(writes, media, opts, None, None)
+            .await?
+            .commit)
     }
 
     async fn media_delta(
@@ -182,12 +365,22 @@ impl StorageBackend for LocalStorage {
     async fn intern_text(&self, name: &BranchName, text: &str) -> Result<u64> {
         let _guard = self.writer()?;
         self.dictionary
-            .intern(&self.db, &self.branch(name)?.scope, text)
+            .intern(&self.db, &self.active_branch(name)?.scope, text)
     }
     async fn intern_texts(&self, name: &BranchName, texts: &[&str]) -> Result<Vec<u64>> {
         let _guard = self.writer()?;
         self.dictionary
-            .intern_many(&self.db, &self.branch(name)?.scope, texts)
+            .intern_many(&self.db, &self.active_branch(name)?.scope, texts)
+    }
+    async fn resolve_text_bounded(
+        &self,
+        view: &SnapshotView,
+        id: u64,
+        max_bytes: usize,
+    ) -> Result<String> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        self.dictionary
+            .resolve_bounded(&branch.scope, id, view.commit, max_bytes)
     }
     async fn resolve_text(&self, name: &BranchName, id: u64) -> Result<String> {
         self.dictionary.resolve(&self.branch(name)?.scope, id)
@@ -229,17 +422,32 @@ impl StorageBackend for LocalStorage {
 }
 
 impl LocalStorage {
-    async fn write_checked(
+    pub(crate) async fn write_checked(
         &self,
         writes: WriteBatch,
         media: MediaBatch,
         opts: WriteOptions,
         receipt: Option<action::PendingReceipt>,
+        lease: Option<&WriteLease>,
     ) -> Result<ActionReceipt> {
-        let branch = self.branch(&opts.branch)?;
+        let branch = if let Some(lease) = lease {
+            // Reject a wrong holder before reporting heads or evaluating SHACL on this branch.
+            let clock = self.writer()?;
+            let branch = self
+                .branches
+                .load()
+                .get(&opts.branch)
+                .cloned()
+                .ok_or(Error::Fenced)?;
+            self.check_fence(&branch, &clock, Some(lease))?;
+            branch
+        } else {
+            self.active_branch(&opts.branch)?
+        };
         let mut base = branch.published.load_full();
         if let Some(action) = &receipt {
-            let _clock = self.writer()?;
+            let clock = self.writer()?;
+            self.check_fence(&branch, &clock, lease)?;
             if let Some(saved) =
                 action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
             {
@@ -268,8 +476,12 @@ impl LocalStorage {
             if let Some(expected) = opts.expected_head {
                 check_head(expected, base.state.commit)?;
             }
-            let violation = shape_result(self.validate_candidate(&base.state, &writes).await)?;
+            let violation = shape_result(
+                self.validate_candidate(&base.state, &writes, receipt.as_ref().map(|r| &r.texts))
+                    .await,
+            )?;
             let clock = self.writer()?;
+            self.check_fence(&branch, &clock, lease)?;
             if let Some(action) = &receipt
                 && let Some(saved) =
                     action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
@@ -296,6 +508,7 @@ impl LocalStorage {
             let mut batch = self.batch();
             action.stage(&self.action_receipts, &mut batch, base.state.commit)?;
             action.control.check()?;
+            self.check_fence(&branch, &clock, lease)?;
             persist(batch)?;
             return Ok(ActionReceipt {
                 commit: base.state.commit,
@@ -319,6 +532,40 @@ impl LocalStorage {
             .chain(media.fields.iter().map(|field| &field.fact))
         {
             action::stage_identity(&self.action_ids, &mut batch, &branch.scope, row);
+        }
+        let mut promoted = None;
+        if let Some(action) = &receipt {
+            let texts = action
+                .texts
+                .values()
+                .map(String::as_str)
+                .collect::<Vec<_>>();
+            let (ids, table) = self
+                .dictionary
+                .stage_many(&mut batch, &branch.scope, &texts)?;
+            if !ids.iter().eq(action.texts.keys()) {
+                return Err(Error::IdempotencyConflict);
+            }
+            promoted = table;
+            for (id, source) in &action.origins {
+                let key = [
+                    branch.scope.as_slice(),
+                    &id.to_be_bytes(),
+                    &commit.0.to_be_bytes(),
+                    &source.source.passage.to_be_bytes(),
+                    &source.source.body.to_be_bytes(),
+                ]
+                .concat();
+                if source.evidence.len() > 1024 {
+                    return Err(invalid("decision witnesses", "too many roots"));
+                }
+                let guards = source
+                    .evidence
+                    .iter()
+                    .flat_map(|f| f.to_be_bytes())
+                    .collect::<Vec<_>>();
+                batch.insert(&self.extraction_origins, key, guards);
+            }
         }
         self.stage_specs(
             &mut batch,
@@ -348,6 +595,7 @@ impl LocalStorage {
                 .object
                 .decode(None)
                 .map_err(|e| invalid("object", e.to_string()))?
+                && !receipt.as_ref().is_some_and(|r| r.texts.contains_key(&id))
                 && !self.dictionary.contains(&branch.scope, id)?
             {
                 return Err(missing("dictionary row", id.to_string()));
@@ -384,9 +632,13 @@ impl LocalStorage {
         }
         #[cfg(test)]
         crate::recovery_tests::crash_at("before");
+        self.check_fence(&branch, &clock, lease)?;
         persist(batch)?;
         #[cfg(test)]
         crate::recovery_tests::crash_at("after");
+        if let Some(table) = promoted {
+            self.dictionary.cache_table(&branch.scope, &table);
+        }
         base.overlay.publish(commit, pending);
         branch.published.store(Arc::new(Published {
             state,
