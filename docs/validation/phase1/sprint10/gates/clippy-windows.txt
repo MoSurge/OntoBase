@@ -1,0 +1,4 @@
+command=cargo clippy --workspace --all-targets -- -D warnings
+    Checking ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Finished `dev` profile [unoptimized] target(s) in 2.82s
+exit=0

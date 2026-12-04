@@ -1,0 +1,59 @@
+{
+  "real-multi": {
+    "5": {
+      "navigation_matches": 320,
+      "quantized_matches": 320,
+      "unquantized_matches": 320,
+      "denominator": 320,
+      "candidate_limit": 50,
+      "score_budget_saturated": 0,
+      "link_budget_saturated": 0,
+      "lost_to_navigation": 0,
+      "gained_by_navigation": 0
+    },
+    "10": {
+      "navigation_matches": 320,
+      "quantized_matches": 320,
+      "unquantized_matches": 320,
+      "denominator": 320,
+      "candidate_limit": 100,
+      "score_budget_saturated": 0,
+      "link_budget_saturated": 0,
+      "lost_to_navigation": 0,
+      "gained_by_navigation": 0
+    },
+    "50": {
+      "navigation_matches": 316,
+      "quantized_matches": 316,
+      "unquantized_matches": 314,
+      "denominator": 320,
+      "candidate_limit": 172,
+      "score_budget_saturated": 0,
+      "link_budget_saturated": 0,
+      "lost_to_navigation": 0,
+      "gained_by_navigation": 0
+    },
+    "250": {
+      "navigation_matches": 312,
+      "quantized_matches": 312,
+      "unquantized_matches": 313,
+      "denominator": 320,
+      "candidate_limit": 425,
+      "score_budget_saturated": 0,
+      "link_budget_saturated": 0,
+      "lost_to_navigation": 0,
+      "gained_by_navigation": 0
+    },
+    "1000": {
+      "navigation_matches": 313,
+      "quantized_matches": 318,
+      "unquantized_matches": 318,
+      "denominator": 320,
+      "candidate_limit": 1536,
+      "score_budget_saturated": 32,
+      "link_budget_saturated": 0,
+      "lost_to_navigation": 5,
+      "gained_by_navigation": 0
+    }
+  }
+}

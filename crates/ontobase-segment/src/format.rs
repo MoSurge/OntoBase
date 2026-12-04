@@ -69,6 +69,7 @@ impl ExtensionBlock {
 
 pub(crate) fn capability(kind: u32) -> Option<u32> {
     match kind {
+        0x110..=0x116 => Some(VECTOR | 0x10),
         0x100..=0x17f => Some(VECTOR),
         0x180..=0x1ff => Some(TEXT),
         _ => None,
@@ -85,7 +86,11 @@ pub(crate) fn validate_groups(
     capabilities: u32,
     kinds: impl Iterator<Item = u32>,
 ) -> SegmentResult<()> {
-    if capabilities & GRAPH != GRAPH || capabilities & !(GRAPH | VECTOR | TEXT) != 0 {
+    let extended = capabilities & 0x10 != 0;
+    if capabilities & GRAPH != GRAPH
+        || capabilities & !(GRAPH | VECTOR | TEXT | 0x10) != 0
+        || (extended && capabilities & VECTOR == 0)
+    {
         return Err(Invalid("unsupported capabilities"));
     }
     // Sprint 3 authenticated opaque extension blocks even on graph-only files.
@@ -94,18 +99,24 @@ pub(crate) fn validate_groups(
     }
     let mut vector_parts = 0;
     let mut text_parts = 0;
+    let mut extended_parts = 0;
     for kind in kinds {
-        if capability(kind).is_some_and(|bit| capabilities & bit == 0) {
+        if capability(kind).is_some_and(|bits| capabilities & bits != bits) {
             return Err(Invalid("section without advertised capability"));
         }
         match kind {
+            0x110..=0x116 => extended_parts += 1,
+            0x100..=0x17f if extended => {
+                return Err(Invalid("mixed or unknown revision 3 vector group"));
+            }
             ExtensionBlock::VECTOR_META..=ExtensionBlock::VECTOR_F32 => vector_parts += 1,
             ExtensionBlock::TEXT_DIRECTORY..=ExtensionBlock::TEXT_DOC_MAP => text_parts += 1,
             _ => {}
         }
     }
     // The directory validates strict kind ordering, so each part occurs at most once.
-    if (capabilities & VECTOR != 0 && vector_parts != 5)
+    if (extended && extended_parts != 7)
+        || (capabilities & VECTOR != 0 && !extended && vector_parts != 5)
         || (capabilities & TEXT != 0 && text_parts != 3)
     {
         return Err(Invalid("missing required modality section"));

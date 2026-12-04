@@ -10,7 +10,8 @@ mod index;
 mod journal;
 mod lifecycle;
 mod manifest;
-use ontobase_segment::search_fields as media;
+mod media;
+mod media_wal;
 mod ontology;
 mod overlay;
 mod props;
@@ -101,6 +102,7 @@ impl Default for LocalStorageOptions {
 pub struct LocalStorage {
     db: Database,
     compaction_index: Keyspace,
+    settings: Keyspace,
     indexes: Indexes,
     properties: Keyspace,
     dictionary: DictionaryStore,
@@ -164,7 +166,9 @@ impl LocalStorage {
             .get("format-pos")
             .map_err(|e| backend("read POS configuration", e))?
         {
-            Some(stored) if stored.as_ref() != config => {
+            Some(stored)
+                if !matches!(stored.first(), Some(1 | 2)) || stored.get(1..) != config.get(1..) =>
+            {
                 return Err(invalid(
                     "pos_predicates",
                     "configuration differs from the durable index definition",
@@ -219,6 +223,7 @@ impl LocalStorage {
         }
         Ok(Self {
             options,
+            settings: meta,
             compaction_index: partition("compaction-index-v1")?,
             journal: partition("change-journal-v1")?,
             media_journal: partition("media-journal-v1")?,

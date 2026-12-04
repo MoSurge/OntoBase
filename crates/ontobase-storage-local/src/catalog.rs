@@ -64,7 +64,7 @@ impl LocalStorage {
         &self,
         tenant: TenantId,
         ids: &[SegmentId],
-    ) -> Result<Vec<ontobase_segment::vector::VectorSpec>> {
+    ) -> Result<Vec<crate::media::RegisteredSpec>> {
         let mut seen = HashSet::new();
         let mut graph = Vec::new();
         let mut specs = Vec::new();
@@ -241,7 +241,7 @@ impl CatalogControlPlane for LocalStorage {
             )?)
         };
         let mut batch = self.batch();
-        self.stage_specs(&mut batch, &branch.scope, specs)?;
+        self.stage_media_specs(&mut batch, &branch.scope, state.commit, &specs)?;
         if state.segments != head.state.segments || state.lake.is_some() {
             // An externally selected segment or lake view has no complete hot
             // SPO delta. Remember the earliest such epoch for historical L1.

@@ -37,6 +37,8 @@ mod memory;
 
 #[path = "mcp_contract/extracted_sources.rs"]
 mod extracted_sources;
+#[path = "mcp_contract/vector_slots.rs"]
+mod vector_slots;
 
 const TENANT: TenantId = TenantId(7);
 const SECRET: &str = "sprint8-test-only-local-credential";
@@ -213,6 +215,7 @@ impl<const MEM: bool> FederationProvider for Tables<MEM> {
     }
 }
 struct Fixture {
+    host: Arc<ontobase_runtime::OntoBase>,
     service: Arc<DecisionService>,
     guest: Arc<KBox>,
     store: Arc<dyn StorageBackend>,
@@ -336,8 +339,10 @@ async fn seed<const MEM: bool>(
         .await
         .unwrap();
     db.reasoner().submit_committed(&branch, e).await.unwrap();
+    let host = Arc::new(db);
     Fixture {
-        service: Arc::new(DecisionService::new(Arc::new(db))),
+        service: Arc::new(DecisionService::new(host.clone())),
+        host,
         guest,
         store,
         catalog,

@@ -1,0 +1,13 @@
+segment r16h4p32-512.oseg rows 10000 dimension 8192 cells 67 C 1536
+max_relative_error_against_native_quantized_scores 3.143856825324101e-16
+native_quantized_TopC_coverage_matches 32 / 32
+split 0 cells 67 mean budget 7600 quantized_full 318 visited 302 TopC 301
+split 0 cells 67 mean budget 8192 quantized_full 318 visited 314 TopC 312
+split 0 cells 67 sample2 budget 7600 quantized_full 318 visited 290 TopC 289
+split 0 cells 67 sample2 budget 8192 quantized_full 318 visited 308 TopC 307
+split 96 cells 163 mean budget 7600 quantized_full 318 visited 307 TopC 306
+split 96 cells 163 mean budget 8192 quantized_full 318 visited 314 TopC 312
+split 48 cells 278 mean budget 7600 quantized_full 318 visited 311 TopC 309
+split 48 cells 278 mean budget 8192 quantized_full 318 visited 317 TopC 315
+split 24 cells 513 mean budget 7600 quantized_full 318 visited 314 TopC 312
+split 24 cells 513 mean budget 8192 quantized_full 318 visited 316 TopC 314

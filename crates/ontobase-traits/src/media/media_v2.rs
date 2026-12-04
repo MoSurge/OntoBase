@@ -67,6 +67,14 @@ pub enum FieldFormat {
         bit_width: u8,
         metric: VectorMetric,
     },
+    /// A catalog-declared Matryoshka model. Original values retain all `dim`
+    /// coordinates. Only coarse routing and quantization use `prefix_dim`.
+    Matryoshka {
+        dim: u32,
+        prefix_dim: u32,
+        bit_width: u8,
+        metric: VectorMetric,
+    },
     MultiVector {
         token_dim: u32,
         metric: VectorMetric,
@@ -80,7 +88,7 @@ impl FieldFormat {
     pub const fn modality(self) -> Modality {
         match self {
             Self::Text => Modality::Text,
-            Self::Dense { .. } => Modality::Dense,
+            Self::Dense { .. } | Self::Matryoshka { .. } => Modality::Dense,
             Self::MultiVector { .. } => Modality::MultiVector,
             Self::Binary { .. } => Modality::Binary,
         }
@@ -111,7 +119,7 @@ impl TryFrom<FieldFormat> for super::FieldFormat {
                 dim,
                 bit_width,
                 metric: VectorMetric::SquaredL2,
-            } => Ok(Self::Dense {
+            } if (1..=4).contains(&bit_width) => Ok(Self::Dense {
                 dim,
                 bit_width,
                 metric: super::VectorMetric::SquaredL2,
@@ -189,8 +197,28 @@ pub struct MediaBatch {
     pub nodes: Vec<(NodeId, bool)>,
     pub fields: Vec<FieldChange>,
 }
+impl From<super::MediaBatch> for MediaBatch {
+    fn from(batch: super::MediaBatch) -> Self {
+        Self {
+            nodes: batch.nodes,
+            fields: batch.fields.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// Segment and journal keys are already scoped by tenant and branch identity.
+pub type ScopedFieldKey = (NodeId, PredId, u32, Modality, TimestampNs);
 
 impl FieldChange {
+    pub fn scoped_key(&self) -> ScopedFieldKey {
+        (
+            self.fact.subject,
+            self.fact.predicate,
+            self.model_id,
+            self.format.modality(),
+            self.fact.valid.start(),
+        )
+    }
     pub fn key(&self, branch: BranchName) -> FieldKey {
         FieldKey {
             branch,

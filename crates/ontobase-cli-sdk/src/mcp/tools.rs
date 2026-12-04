@@ -6,7 +6,7 @@ use crate::wire::{node, node_hex, pred};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use ontobase_metamodel::{AnchorKind, Datatype};
 use ontobase_query::retrieval::{RetrievalRequest, TOKENIZER};
-use ontobase_runtime::grounding::{GroundQuery, ground_entities};
+use ontobase_runtime::grounding::{GroundQuery, GroundSlot, ground_entities_with_slots};
 use serde_json::{Map, json};
 use std::collections::BTreeSet;
 
@@ -35,23 +35,22 @@ pub(super) async fn ground(
             }
         })
         .collect::<Result<_>>()?;
-    let dense = if let Some(d) = query.get("dense") {
-        let values = items(d, "values")?
-            .iter()
-            .map(|v| {
-                v.as_f64()
-                    .map(|n| n as f32)
-                    .ok_or_else(|| invalid("dense", "expected a number"))
-            })
-            .collect::<Result<Vec<_>>>()?;
-        Some((
-            pred(string(d, "predicate")?)?,
-            string(d, "model_id")?.to_owned(),
-            values,
-        ))
-    } else {
-        None
-    };
+    let dense = query
+        .get("dense")
+        .map(|d| -> Result<_> {
+            Ok((
+                pred(string(d, "predicate")?)?,
+                string(d, "model_id")?.to_owned(),
+                coordinates(items(d, "values")?)?,
+            ))
+        })
+        .transpose()?;
+    let slots = query["slots"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(parse_slot)
+        .collect::<Result<Vec<_>>>()?;
     let k = args["top_k"]
         .as_u64()
         .ok_or_else(|| invalid("top_k", "expected integer"))? as usize;
@@ -59,8 +58,56 @@ pub(super) async fn ground(
         text: query["text"].as_str().map(str::to_owned),
         dense,
     };
-    let hits=ground_entities(host,ctx,&query,&concepts,k).await?.into_iter().map(|h|json!({"entity":node_hex(h.entity),"score":h.score,"concepts":h.concepts.into_iter().map(|n|format!("{n:016x}")).collect::<Vec<_>>(),"evidence":h.evidence.iter().map(|f|evidence(f.id,f.kind,f.trust)).collect::<Vec<_>>()})).collect::<Vec<_>>();
+    let hits=ground_entities_with_slots(host,ctx,&query,&slots,&concepts,k).await?.into_iter().map(|h|json!({"entity":node_hex(h.entity),"score":h.score,"concepts":h.concepts.into_iter().map(|n|format!("{n:016x}")).collect::<Vec<_>>(),"evidence":h.evidence.iter().map(|f|evidence(f.id,f.kind,f.trust)).collect::<Vec<_>>()})).collect::<Vec<_>>();
     Ok(json!({"context_id":id,"commit":ctx.context().snapshot.commit.0.to_string(),"hits":hits}))
+}
+
+fn coordinates(values: &[Value]) -> Result<Vec<f32>> {
+    values
+        .iter()
+        .map(|value| {
+            let number = value
+                .as_f64()
+                .ok_or_else(|| invalid("vector", "expected a number"))?
+                as f32;
+            if number.is_finite() {
+                Ok(number)
+            } else {
+                Err(invalid("vector", "coordinate outside finite f32 range"))
+            }
+        })
+        .collect()
+}
+
+fn parse_slot(slot: &Value) -> Result<GroundSlot> {
+    use media_v2::FieldValue;
+    let value = match string(slot, "modality")? {
+        "dense" => FieldValue::Dense(coordinates(items(slot, "values")?)?.into()),
+        "multi_vector" => {
+            let tokens = items(slot, "tokens")?
+                .iter()
+                .map(|row| {
+                    let values = row
+                        .as_array()
+                        .ok_or_else(|| invalid("tokens", "expected a coordinate array"))?;
+                    coordinates(values).map(Into::into)
+                })
+                .collect::<Result<Vec<_>>>()?;
+            FieldValue::MultiVector(tokens.into())
+        }
+        "binary" => {
+            let bytes = STANDARD
+                .decode(string(slot, "bytes_base64")?)
+                .map_err(|_| invalid("binary", "invalid base64 words"))?;
+            FieldValue::Binary(bytes.into())
+        }
+        _ => return Err(invalid("modality", "unknown vector query modality")),
+    };
+    Ok(GroundSlot {
+        predicate: pred(string(slot, "predicate")?)?,
+        model: string(slot, "model_id")?.into(),
+        value,
+    })
 }
 
 pub(super) async fn expand(ctx: &mut ActionContext<'_>, id: &str, args: &Value) -> Result<Value> {

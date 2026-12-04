@@ -1,0 +1,16 @@
+cargo +1.90.0 test --locked -p ontobase-segment --lib tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint -- --exact
+   Compiling regex-automata v0.4.19
+   Compiling ontobase-id v0.1.0 (D:\MoSurge\OntoBase\target\s10-review\crates\ontobase-id)
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\target\s10-review\crates\ontobase-traits)
+   Compiling regex v1.13.2
+   Compiling tantivy v0.27.0
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\target\s10-review\crates\ontobase-segment)
+    Finished `test` profile [unoptimized] target(s) in 45.37s
+     Running unittests src\lib.rs (D:\MoSurge\OntoBase\target\phase1\sprint9\build\debug\deps\ontobase_segment-360ca6e89c0fe241.exe)
+
+running 1 test
+test tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+exit=0

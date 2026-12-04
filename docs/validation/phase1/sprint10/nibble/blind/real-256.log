@@ -1,0 +1,34 @@
+
+running 1 test
+test multimodal_filtered_retrieval ... request_budget=8192,65536,256 slot_digest=[90, 84, 57, 59, 59, 61, 5c, 4a, b0, e1, c8, 82, cc, 41, 14, f2, 90, 17, 34, fc, c8, 0c, 5d, 8c, 72, 1b, cf, cd, c4, ad, 08, 2c]
+model=256 docs=10000 build_s=0.240 coarse_bytes=1440000 raw_bytes=30720000 oseg_bytes=34900224 sections=[(272, 256), (273, 640000), (274, 1280000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]
+geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+model=256 rate_pm=5 round=0 source=release
+model=256 rate_pm=5 round=1 source=release
+model=256 rate_pm=5 round=2 source=release
+model=256 rate_pm=5 round=3 source=release
+model=256 rate_pm=5 round=4 source=release
+model=256 rate_pm=10 round=0 source=release
+model=256 rate_pm=10 round=1 source=release
+model=256 rate_pm=10 round=2 source=release
+model=256 rate_pm=10 round=3 source=release
+model=256 rate_pm=10 round=4 source=release
+model=256 rate_pm=50 round=0 source=release
+model=256 rate_pm=50 round=1 source=release
+model=256 rate_pm=50 round=2 source=release
+model=256 rate_pm=50 round=3 source=release
+model=256 rate_pm=50 round=4 source=release
+model=256 rate_pm=250 round=0 source=release
+model=256 rate_pm=250 round=1 source=release
+model=256 rate_pm=250 round=2 source=release
+model=256 rate_pm=250 round=3 source=release
+model=256 rate_pm=250 round=4 source=release
+model=256 rate_pm=1000 round=0 source=release
+model=256 rate_pm=1000 round=1 source=release
+model=256 rate_pm=1000 round=2 source=release
+model=256 rate_pm=1000 round=3 source=release
+model=256 rate_pm=1000 round=4 source=release
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.19s
+

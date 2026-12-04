@@ -1,0 +1,28 @@
+Windows x64 MSVC; local time: 2026-12-04T06:29:12+08:00
+Microsoft Windows NT 10.0.26300.0
+git rev-parse HEAD
+f10a574b5f96d4248ca1f55f372038b2c47b3181
+git diff --exit-code f10a574 -- Cargo.lock Cargo.toml deny.toml crates/*/Cargo.toml
+exit=0
+rustc +1.90.0 -vV
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-pc-windows-msvc
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+cargo-deny 0.22.2
+RustSec advisory-db HEAD 7a3b44c6877a878e00632e8177af5636e07403ee
+Python 3.13.2
+python docs/validation/phase1/sprint10/preflight/verify_inputs.py
+Cargo.lock SHA256 (LF): 4db5e7770dddacb3b4947a474c2bb0ae9a30641356747dae4aa742852c96075c
+deny.toml SHA256 (LF): f7a2663c8a63165671773c51577c7abafcb6843048d6f0f10de72ba9745775c1
+lock packages: 425
+registry packages: 414
+crates/ontobase-segment/tests/fixtures/sprint3-3546e78-graph.oseg bytes: 1509
+crates/ontobase-segment/tests/fixtures/sprint3-3546e78-graph.oseg SHA256 (binary): 9840c047f143409bc537a3e946480da8b0d9351e5ce6439b1b992bc66c17e67c
+crates/ontobase-segment/src/vector/fixtures/c993a8a-multifield.oseg bytes: 2912
+crates/ontobase-segment/src/vector/fixtures/c993a8a-multifield.oseg SHA256 (binary): d8d155fe32e1e6c4824db2677625b6f392f2b9e0e3659bab45f2a07590631458
+exit=0

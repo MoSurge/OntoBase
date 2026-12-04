@@ -53,3 +53,27 @@ For historical queries omit `--valid-at-ns`. Use `--commit` to pin a source
 epoch and `--params` for a JSON object of parameter bindings. Supported graph
 patterns, error spans and authorization rules are documented in
 [ADR-016](../../docs/adr/ADR-016-Protocol-and-Embedded-SDK.md).
+
+## Grounding with multiple vector models
+
+A point-in-time `onto_ground_entities` request can select up to eight catalog
+slots in `query.slots`. Each slot names the 4-byte predicate in hexadecimal,
+the model name from the pinned schema, and its modality. For example, this
+`query` object searches a two-token embedding and a 64-bit fingerprint in
+two slots registered under the same predicate and model name.
+
+```json
+{
+  "slots": [
+    {"predicate":"00000004","model_id":"paired","modality":"multi_vector","tokens":[[1,0],[0,1]]},
+    {"predicate":"00000004","model_id":"paired","modality":"binary","bytes_base64":"AAAAAAAAAAM="}
+  ]
+}
+```
+
+Use `"modality":"dense"` and `"values":[...]` for a dense or Matryoshka
+slot. The host selects the metric and prefix length from the catalog.
+Fingerprint bytes are base64-encoded big-endian u64 words. Bit zero is the
+least significant bit of the first word. Unused high bits of the final word
+must be zero. Each ranking votes once per entity. The returned context binds
+the authorized evidence used in ranking and carries its trust into actions.

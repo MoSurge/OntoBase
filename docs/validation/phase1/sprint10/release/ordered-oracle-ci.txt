@@ -1,0 +1,6 @@
+mode=multi docs=2000 queries=48 dimensions=32 threads=1 compared_scores=96000 max_abs_difference=3.55271367880050093e-15 elapsed_s=0.135
+per_mille=5 groups=48 calibration=32 blind=16 id_and_order_mismatches=0
+per_mille=10 groups=48 calibration=32 blind=16 id_and_order_mismatches=0
+per_mille=50 groups=48 calibration=32 blind=16 id_and_order_mismatches=0
+per_mille=250 groups=48 calibration=32 blind=16 id_and_order_mismatches=0
+per_mille=1000 groups=48 calibration=32 blind=16 id_and_order_mismatches=0

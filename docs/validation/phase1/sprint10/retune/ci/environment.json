@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-12-04T15:08:39.239824+00:00",
+  "profile": "sprint10-ci",
+  "root_seed": 42,
+  "cargo_profile": "release",
+  "git_head_at_measurement": "a5f1b0c4fbebd04977af4b630b7fdf84e203e0bc",
+  "uncommitted_source_at_measurement": true,
+  "source_sha256": "7de80f64c74337fe5c59d92e90ff87e3493a14807293ff57933b3af19c6a01f6",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "logical_cpus": 16,
+  "ram_bytes": 34071240704,
+  "accelerator": "CPU",
+  "cargo_build_jobs": "6",
+  "rustflags": "",
+  "rss_method": "Kernel PeakWorkingSetSize of test process, sampled every 20 ms and at exit",
+  "timing": "wall clock; Rust compilation excluded from test process timing",
+  "power_policy": "鐢垫簮鏂规 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (骞宠　)",
+  "temperature": "not sampled",
+  "search_threads": 1,
+  "muvera_override": null,
+  "muvera_budget_override": null,
+  "input_sha256": {
+    "synthetic-ci/masks.u32": "64dcc881049ba87920613a95b0b2f7704c1610fcd2e9dbf15098c4a9275547ce",
+    "synthetic-ci/multi-doc.f32": "369612956ebbd9d3d3e19df2d6f32637f997c3e1c808d5aa1bd610d9fecbea98",
+    "synthetic-ci/multi-doc.idx": "6a7cae2beee215c9f73e9e2b619fcf27c629d703d439998bf6bc8ff896edd3b5",
+    "synthetic-ci/multi-query.f32": "f731891e310e94c2f002acfb43007669bae8316080ccf7688d8118aec29adc6d",
+    "synthetic-ci/multi-query.idx": "88d519f8b0fe756eba69c3edfbe10dbe847dcfa136ce5f22b7281b72a4cdf32e",
+    "synthetic-ci/multi-truth.f64": "04bf9518c390d7603fbe147484455ed3a7349cc7c681bc87279cecfbde99ddb9"
+  },
+  "measured_slots": {
+    "synthetic-ci-multi": {
+      "muvera": [
+        16,
+        4,
+        32,
+        172,
+        170,
+        1536
+      ],
+      "budget": [
+        8192,
+        65536,
+        1536
+      ],
+      "persisted_slot_digest": "6d9ed70bf95deca787564c328d805e1261586cd9b4399a543bcc08ae650849fe"
+    }
+  }
+}

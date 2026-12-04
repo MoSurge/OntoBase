@@ -1,0 +1,117 @@
+{
+  "5": {
+    "visible": 100,
+    "recall": 1.0,
+    "minimum_recall": 1.0,
+    "zero_overlap_results": 0,
+    "short_results": 0,
+    "coarse_top10_recall": 0.646875,
+    "coarse_top128_coverage": 1.0,
+    "ann_p50_ms": 7.361,
+    "ann_p95_ms": 10.859,
+    "exact_p95_ms": 10.909,
+    "exact_p50_ms": 7.949,
+    "p95_speedup": 1.0046044755502348,
+    "mean_reranked": 100,
+    "mean_scored": 100,
+    "mean_links": 0,
+    "mean_token_dots": 39458.9375,
+    "mean_raw_bytes": 1629440,
+    "mean_exhaustive_token_dots": 39458.9375,
+    "routes": [
+      "Direct"
+    ]
+  },
+  "10": {
+    "visible": 200,
+    "recall": 1.0,
+    "minimum_recall": 1.0,
+    "zero_overlap_results": 0,
+    "short_results": 0,
+    "coarse_top10_recall": 0.796875,
+    "coarse_top128_coverage": 1.0,
+    "ann_p50_ms": 13.114,
+    "ann_p95_ms": 18.685,
+    "exact_p95_ms": 21.14,
+    "exact_p50_ms": 12.079,
+    "p95_speedup": 1.1313888145571314,
+    "mean_reranked": 128,
+    "mean_scored": 200,
+    "mean_links": 0,
+    "mean_token_dots": 50652.125,
+    "mean_raw_bytes": 2093056,
+    "mean_exhaustive_token_dots": 78886.15625,
+    "routes": [
+      "Direct"
+    ]
+  },
+  "50": {
+    "visible": 1000,
+    "recall": 1.0,
+    "minimum_recall": 1.0,
+    "zero_overlap_results": 0,
+    "short_results": 0,
+    "coarse_top10_recall": 0.709375,
+    "coarse_top128_coverage": 1.0,
+    "ann_p50_ms": 18.165,
+    "ann_p95_ms": 24.904,
+    "exact_p95_ms": 95.044,
+    "exact_p50_ms": 57.926,
+    "p95_speedup": 3.8164150337295215,
+    "mean_reranked": 128,
+    "mean_scored": 1000,
+    "mean_links": 0,
+    "mean_token_dots": 50371.625,
+    "mean_raw_bytes": 2085424,
+    "mean_exhaustive_token_dots": 392399.375,
+    "routes": [
+      "Direct"
+    ]
+  },
+  "250": {
+    "visible": 5000,
+    "recall": 1.0,
+    "minimum_recall": 1.0,
+    "zero_overlap_results": 0,
+    "short_results": 0,
+    "coarse_top10_recall": 0.390625,
+    "coarse_top128_coverage": 1.0,
+    "ann_p50_ms": 59.085,
+    "ann_p95_ms": 72.838,
+    "exact_p95_ms": 433.288,
+    "exact_p50_ms": 327.1,
+    "p95_speedup": 5.94865317554024,
+    "mean_reranked": 128,
+    "mean_scored": 5178,
+    "mean_links": 65536,
+    "mean_token_dots": 50039.0625,
+    "mean_raw_bytes": 2071424,
+    "mean_exhaustive_token_dots": 1959636.625,
+    "routes": [
+      "Acorn1"
+    ]
+  },
+  "1000": {
+    "visible": 20000,
+    "recall": 0.871875,
+    "minimum_recall": 0.6,
+    "zero_overlap_results": 0,
+    "short_results": 0,
+    "coarse_top10_recall": 0.50625,
+    "coarse_top128_coverage": 0.871875,
+    "ann_p50_ms": 64.546,
+    "ann_p95_ms": 121.326,
+    "exact_p95_ms": 1581.799,
+    "exact_p50_ms": 1257.915,
+    "p95_speedup": 13.037592931440912,
+    "mean_reranked": 128,
+    "mean_scored": 8162.625,
+    "mean_links": 15155.34375,
+    "mean_token_dots": 52557.65625,
+    "mean_raw_bytes": 2173680,
+    "mean_exhaustive_token_dots": 7839871.875,
+    "routes": [
+      "MaskedWalk"
+    ]
+  }
+}

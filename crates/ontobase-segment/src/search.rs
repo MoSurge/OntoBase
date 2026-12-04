@@ -3,21 +3,24 @@ use crate::{
     SegmentReader, backend, corrupt, graph::GraphBudget, invalid, search_fields::StoredFields,
     text, vector,
 };
+use media_v2::{FieldChange, FieldFormat, FieldValue, Modality, VectorMetric};
 use ontobase_traits::*;
 use std::collections::{BTreeMap, BTreeSet};
+use vector::v3;
 
 #[derive(Debug, Clone)]
 pub struct SearchHit {
     pub fact: FactRecord,
     pub model_id: u32,
-    /// Exact squared L2 distance for vectors, global BM25 score for text.
+    /// Exact score in the selected vector metric, or global BM25 for text.
     pub score: f64,
 }
 struct Part {
-    fields: StoredFields,
+    fields: SearchFields,
+    slots: Option<v3::SlotIndex>,
     vectors: Option<vector::VectorIndex>,
     text: Option<text::TextIndex>,
-    vector_mask: BTreeMap<(PredId, u32), RoaringBitmap>,
+    vector_mask: BTreeMap<SlotKey, RoaringBitmap>,
     text_mask: RoaringBitmap,
 }
 pub struct SnapshotSearch {
@@ -27,7 +30,71 @@ pub struct SnapshotSearch {
     visible: HitIntervals,
 }
 
-type FieldKey = (NodeId, PredId, u32, bool, TimestampNs);
+mod slots;
+
+type SlotKey = (PredId, u32, Modality);
+type FieldKey = (NodeId, PredId, u32, Modality, TimestampNs);
+
+fn field_key(f: &FieldChange) -> FieldKey {
+    (
+        f.fact.subject,
+        f.fact.predicate,
+        f.model_id,
+        f.format.modality(),
+        f.fact.valid.start(),
+    )
+}
+struct SearchFields {
+    vectors: BTreeMap<SlotKey, Vec<FieldChange>>,
+    texts: Vec<FieldChange>,
+}
+impl SearchFields {
+    fn open(
+        stored: StoredFields,
+        slots: Option<&v3::SlotIndex>,
+        reader: &SegmentReader<'_>,
+        remaining: usize,
+    ) -> Result<Self> {
+        let mut vectors = BTreeMap::new();
+        let texts: Vec<_> = stored.texts.into_iter().map(Into::into).collect();
+        let mut count = texts.len();
+        limit(count, remaining)?;
+        for ((predicate, model), group) in stored.vectors {
+            count = count.saturating_add(group.len());
+            limit(count, remaining)?;
+            vectors.insert(
+                (predicate, model, Modality::Dense),
+                group.into_iter().map(Into::into).collect(),
+            );
+        }
+        if let Some(index) = slots {
+            for slot in index.fields() {
+                count = count.saturating_add(slot.rows());
+                limit(count, remaining)?;
+                let mut rows = Vec::with_capacity(slot.rows());
+                for i in 0..slot.rows() as u32 {
+                    let witness = slot.witness(i).map_err(physical)?;
+                    let (ordinal, start) = slot.identity(i).map_err(physical)?;
+                    if reader.node(ordinal).map_err(physical)? != witness.fact.subject
+                        || start != witness.fact.valid.start()
+                    {
+                        return Err(corrupt("vector witness identity"));
+                    }
+                    rows.push(witness);
+                }
+                let key = (
+                    slot.spec.predicate,
+                    slot.spec.model_id,
+                    slot.spec.format.modality(),
+                );
+                if vectors.insert(key, rows).is_some() {
+                    return Err(corrupt("duplicate physical vector slot"));
+                }
+            }
+        }
+        Ok(Self { vectors, texts })
+    }
+}
 enum HitIntervals {
     Point(TimestampNs),
     // Only partially authorized fields require a separate interval list.
@@ -67,7 +134,7 @@ impl HitIntervals {
             }
             mask.insert(i as u32);
             if intervals != [field.fact.valid] {
-                partial.insert(field.key(), intervals);
+                partial.insert(field_key(field), intervals);
             }
         }
         Ok(mask)
@@ -81,7 +148,7 @@ impl HitIntervals {
         match self {
             Self::Point(t) => emit(ValidInterval::at(*t)),
             Self::History(partial) => {
-                if let Some(ranges) = partial.get(&field.key()) {
+                if let Some(ranges) = partial.get(&field_key(field)) {
                     for &valid in ranges {
                         emit(valid);
                     }
@@ -99,6 +166,12 @@ fn active(f: &FieldChange, ctx: &AuthContext) -> bool {
 }
 fn physical(e: crate::SegmentError) -> Error {
     backend("search immutable segment", e)
+}
+fn query_error(e: crate::SegmentError) -> Error {
+    Error::InvalidInput {
+        field: "vector query",
+        reason: e.to_string(),
+    }
 }
 fn text_error(e: text::TextError) -> Error {
     backend("search full text", e)
@@ -164,7 +237,7 @@ impl SnapshotSearch {
         }
         limit(manifest.segments.len(), budget.max_segments)?;
         let media = storage
-            .media_delta(view, manifest.segment_checkpoint)
+            .media_delta_v2(view, manifest.segment_checkpoint)
             .await?;
         limit(media.nodes.len(), budget.max_nodes)?;
         limit(media.fields.len(), budget.max_edges)?;
@@ -174,7 +247,7 @@ impl SnapshotSearch {
             if f.fact.handle.tenant != view.branch.tenant {
                 return Err(Error::PermissionDenied);
             }
-            hot.insert(f.key(), f);
+            hot.insert(field_key(&f), f);
         }
         let mut parts = Vec::new();
         let mut hot_denied = BTreeSet::new();
@@ -220,6 +293,13 @@ impl SnapshotSearch {
                 None
             };
             fields.check(&r, vectors.as_ref(), text.as_ref())?;
+            let slots = v3::SlotIndex::open(&r).map_err(physical)?;
+            let fields = SearchFields::open(
+                fields,
+                slots.as_ref(),
+                &r,
+                budget.max_edges.saturating_sub(work),
+            )?;
             let count = fields.texts.len() + fields.vectors.values().map(Vec::len).sum::<usize>();
             work = work.saturating_add(count);
             limit(work, budget.max_edges)?;
@@ -232,7 +312,7 @@ impl SnapshotSearch {
                 .chain(std::iter::once((true, &fields.texts)))
             {
                 for (i, f) in group.iter().enumerate() {
-                    if hot.contains_key(&f.key()) || !active(f, ctx) {
+                    if hot.contains_key(&field_key(f)) || !active(f, ctx) {
                         continue;
                     }
                     let ord = r
@@ -241,7 +321,11 @@ impl SnapshotSearch {
                         .ok_or_else(|| corrupt("unowned field"))?;
                     if visible(ord, f.fact.subject)? {
                         candidates.push(f);
-                        ids.push((text, f.fact.predicate, f.model_id, i as u32));
+                        ids.push((
+                            text,
+                            (f.fact.predicate, f.model_id, f.format.modality()),
+                            i as u32,
+                        ));
                     }
                 }
             }
@@ -250,22 +334,20 @@ impl SnapshotSearch {
                 .await?;
             let mut part = Part {
                 fields,
+                slots,
                 vectors,
                 text,
                 vector_mask: BTreeMap::new(),
                 text_mask: RoaringBitmap::new(),
             };
             for row in allowed.iter() {
-                let &(text, pred, model, id) = ids
+                let &(text, key, id) = ids
                     .get(row as usize)
                     .ok_or_else(|| corrupt("security bitmap exceeds input rows"))?;
                 if text {
                     part.text_mask.insert(id);
                 } else {
-                    part.vector_mask
-                        .entry((pred, model))
-                        .or_default()
-                        .insert(id);
+                    part.vector_mask.entry(key).or_default().insert(id);
                 }
             }
             parts.push(part);
@@ -323,9 +405,39 @@ impl SnapshotSearch {
         }
         let mut hits = Vec::new();
         for p in &self.parts {
-            let Some(mask) = p.vector_mask.get(&(predicate, model)) else {
+            let Some(mask) = p.vector_mask.get(&(predicate, model, Modality::Dense)) else {
                 continue;
             };
+            if mask.is_empty() {
+                continue;
+            }
+            if let Some(slot) = p
+                .slots
+                .as_ref()
+                .and_then(|s| s.field(predicate, model, Modality::Dense))
+            {
+                if !matches!(
+                    slot.spec.format,
+                    FieldFormat::Dense {
+                        metric: VectorMetric::SquaredL2,
+                        ..
+                    }
+                ) {
+                    return Err(invalid(
+                        "vector query",
+                        "metric-specific slot query required",
+                    ));
+                }
+                let q = FieldValue::Dense(query.into());
+                for (row, distance) in slot.search(&q, mask, k, budget).map_err(physical)?.hits {
+                    self.visible.emit(
+                        &mut hits,
+                        &p.fields.vectors[&(predicate, model, Modality::Dense)][row as usize],
+                        distance,
+                    );
+                }
+                continue;
+            }
             let field = p
                 .vectors
                 .as_ref()
@@ -334,7 +446,7 @@ impl SnapshotSearch {
             for (row, distance) in field.search(query, mask, k, budget).map_err(physical)?.hits {
                 self.visible.emit(
                     &mut hits,
-                    &p.fields.vectors[&(predicate, model)][row as usize],
+                    &p.fields.vectors[&(predicate, model, Modality::Dense)][row as usize],
                     distance,
                 );
             }
@@ -354,6 +466,18 @@ impl SnapshotSearch {
                 scored += 1;
                 if v.len() != query.len() {
                     return Err(invalid("query vector", "dimension mismatch"));
+                }
+                if !matches!(
+                    f.format,
+                    FieldFormat::Dense {
+                        metric: VectorMetric::SquaredL2,
+                        ..
+                    }
+                ) {
+                    return Err(invalid(
+                        "vector query",
+                        "metric-specific slot query required",
+                    ));
                 }
                 let d = vector::squared_l2(query, v).map_err(physical)?;
                 self.visible.emit(&mut hits, f, d);
@@ -488,12 +612,24 @@ impl SnapshotSearch {
     /// Apply a stricter proof scope before computing field ranks or corpus statistics.
     /// The callback only sees fields that passed the snapshot's temporal and row grants.
     pub fn restrict_fields(&mut self, mut keep: impl FnMut(&FactRecord) -> bool) {
-        self.hot.retain(|f| keep(&f.fact));
+        self.restrict_media(|_, _, _, fact| keep(fact));
+    }
+
+    /// Restrict eligible fields by their exact catalog slot and evidence.
+    pub fn restrict_media(
+        &mut self,
+        mut keep: impl FnMut(PredId, u32, Modality, &FactRecord) -> bool,
+    ) {
+        self.hot
+            .retain(|f| keep(f.fact.predicate, f.model_id, f.format.modality(), &f.fact));
         for p in &mut self.parts {
             let removed: Vec<_> = p
                 .text_mask
                 .iter()
-                .filter(|&i| !keep(&p.fields.texts[i as usize].fact))
+                .filter(|&i| {
+                    let f = &p.fields.texts[i as usize];
+                    !keep(f.fact.predicate, f.model_id, Modality::Text, &f.fact)
+                })
                 .collect();
             for i in removed {
                 p.text_mask.remove(i);
@@ -501,59 +637,15 @@ impl SnapshotSearch {
             for (key, mask) in &mut p.vector_mask {
                 let removed: Vec<_> = mask
                     .iter()
-                    .filter(|&i| !keep(&p.fields.vectors[key][i as usize].fact))
+                    .filter(|&i| {
+                        !keep(key.0, key.1, key.2, &p.fields.vectors[key][i as usize].fact)
+                    })
                     .collect();
                 for i in removed {
                     mask.remove(i);
                 }
             }
         }
-    }
-    /// Deterministic grounding over authorized originals. A graph built with a
-    /// hidden row can choose a different ANN frontier even with a result mask.
-    pub fn grounded_vectors(
-        &self,
-        predicate: PredId,
-        model: u32,
-        query: &[f32],
-        max_components: usize,
-    ) -> Result<Vec<SearchHit>> {
-        if query.is_empty() || !query.iter().all(|v| v.is_finite()) {
-            return Err(invalid("query vector", "expected finite coordinates"));
-        }
-        let mut hits = Vec::new();
-        let mut work = 0usize;
-        let mut score = |witness: &FieldChange, vector: &[f32]| -> Result<()> {
-            work = work.saturating_add(query.len());
-            limit(work, max_components)?;
-            let distance = vector::squared_l2(query, vector).map_err(physical)?;
-            self.visible.emit(&mut hits, witness, distance);
-            Ok(())
-        };
-        for part in &self.parts {
-            if let Some(mask) = part.vector_mask.get(&(predicate, model)) {
-                let field = part
-                    .vectors
-                    .as_ref()
-                    .and_then(|idx| idx.field(predicate, model))
-                    .ok_or_else(|| corrupt("missing vector field"))?;
-                for row in mask {
-                    score(
-                        &part.fields.vectors[&(predicate, model)][row as usize],
-                        &field.values(row).map_err(physical)?,
-                    )?;
-                }
-            }
-        }
-        for row in &self.hot {
-            if row.fact.predicate == predicate
-                && row.model_id == model
-                && let Some(FieldValue::Dense(values)) = &row.value
-            {
-                score(row, values)?;
-            }
-        }
-        Ok(ranked(hits, usize::MAX, true))
     }
     /// BM25 document frequencies depend on authorized nonmatching documents too.
     pub fn text_corpus_trust(&self, predicate: PredId, model: u32) -> TrustTier {

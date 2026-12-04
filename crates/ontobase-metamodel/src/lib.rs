@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 //! Immutable ontology definitions, reachability indexes and extraction contracts.
 
+mod vector_slots;
+pub use vector_slots::{SlotFormat, SlotMetric, VectorSlotAnchor};
+
 mod export;
 mod hierarchy;
 pub mod shacl;
@@ -193,6 +196,8 @@ pub struct OntologyDefinition {
     pub cbox: CBox,
     pub abox: ABox,
     pub anchors: Vec<MultimodalAnchor>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vector_slots: Vec<VectorSlotAnchor>,
     pub actions: Vec<ActionContract>,
 }
 
@@ -207,6 +212,7 @@ impl Default for OntologyDefinition {
             cbox: CBox::default(),
             abox: ABox::default(),
             anchors: Vec::new(),
+            vector_slots: Vec::new(),
             actions: Vec::new(),
         }
     }
@@ -412,6 +418,7 @@ impl OntologyDefinition {
                 return Err(ModelError::invalid("invalid multimodal anchor"));
             }
         }
+        vector_slots::validate(self)?;
         let shape_ids: BTreeSet<_> = self.cbox.shapes.iter().map(|s| s.id.as_str()).collect();
         let mut actions = BTreeSet::new();
         for a in &self.actions {

@@ -1,0 +1,11 @@
+
+running 1 test
+model=512 docs=10000 build_s=0.278 coarse_bytes=2720000 raw_bytes=30720000 oseg_bytes=36180224 sections=[(272, 256), (273, 640000), (274, 2560000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]
+model=512 rate_pm=5 round=0 source=calibration
+model=512 rate_pm=10 round=0 source=calibration
+model=512 rate_pm=50 round=0 source=calibration
+model=512 rate_pm=250 round=0 source=calibration
+model=512 rate_pm=1000 round=0 source=calibration
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s

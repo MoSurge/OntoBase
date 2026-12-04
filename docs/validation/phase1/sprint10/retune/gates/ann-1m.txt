@@ -1,0 +1,30 @@
+command=cargo +1.90.0 test --locked --release -p ontobase-segment --lib filtered_recall_1m_1024d -- --ignored --nocapture
+    Finished `release` profile [optimized] target(s) in 1.07s
+     Running unittests src\lib.rs (target\phase1\sprint9\build\release\deps\ontobase_segment-490c4003f0271292.exe)
+
+running 1 test
+data_seed=0xda54bca10867322a query_seed=0x37d18f7617b984cb geometry_seed=0x13579bdffdb97531 mask_seed=0x7f4a7c15ab91c507 rows=1000000 dim=1024 shards=4 bits=4 queries=16 k=10
+64 equiprobable topics; topic-specific rank=6 affine subspace; center,basis=U[-1,1); z=sum(6*U[-1,1))/sqrt(2); x=center+0.65/sqrt(6)*basis*z+0.08*U[-1,1) independent residual; no normalization
+mask=independent seeded shuffle per shard, exact nested cardinalities; default budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+scored=visible row evaluations + routing prototype evaluations; reranked=additional full-precision reads of previously scored candidates; visible=sum of filtered row counts over queries and shards
+exact_kernel_backend=AVX2
+one independent warmup query per shard and rate; alternate ANN/SIMD order; per-query latency=sum timed serial shard searches including global top-k merge; P95=nearest rank; decoded top-k compared to independent native-f32 exhaustive oracle
+shard=0 oseg_bytes=1187224320 build_ms=20910
+shard=0 total_elapsed_ms=23728
+shard=1 oseg_bytes=1187224320 build_ms=20534
+shard=1 total_elapsed_ms=47113
+test vector::tests::recall_tests::filtered_recall_1m_1024d has been running for over 60 seconds
+shard=2 oseg_bytes=1187224320 build_ms=20483
+shard=2 total_elapsed_ms=70526
+shard=3 oseg_bytes=1187224320 build_ms=20014
+shard=3 total_elapsed_ms=93427
+sigma=0.5% route=Direct recall@10=1.00000 (160/160) scored=80000 visible=80000 scored/visible=1.00000 routing_scores=0 links=0 reranked=0 ann_mean_ms/query=3.375 ann_p95_ms/query=4.333 simd_scan_mean_ms/query=3.357 simd_scan_p95_ms/query=3.916 speedup=0.99x
+sigma=1.0% route=Acorn1 recall@10=1.00000 (160/160) scored=26568 visible=160000 scored/visible=0.16605 routing_scores=19136 links=1621850 reranked=7337 ann_mean_ms/query=3.588 ann_p95_ms/query=4.815 simd_scan_mean_ms/query=5.935 simd_scan_p95_ms/query=7.356 speedup=1.65x
+sigma=5.0% route=Acorn1 recall@10=1.00000 (160/160) scored=29983 visible=800000 scored/visible=0.03748 routing_scores=19136 links=912329 reranked=7680 ann_mean_ms/query=2.666 ann_p95_ms/query=3.058 simd_scan_mean_ms/query=28.179 simd_scan_p95_ms/query=31.636 speedup=10.57x
+sigma=25.0% route=Acorn1 recall@10=1.00000 (160/160) scored=55696 visible=4000000 scored/visible=0.01392 routing_scores=19136 links=645328 reranked=7680 ann_mean_ms/query=3.097 ann_p95_ms/query=3.747 simd_scan_mean_ms/query=124.511 simd_scan_p95_ms/query=135.620 speedup=40.21x
+peak_working_set_bytes=3416530944
+test vector::tests::recall_tests::filtered_recall_1m_1024d ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 94.04s
+
+exit=0

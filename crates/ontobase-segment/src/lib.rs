@@ -8,6 +8,7 @@ mod reader;
 pub mod record;
 pub mod search;
 pub mod search_fields;
+pub mod search_fields_v2;
 mod set;
 pub mod text;
 pub mod vector;

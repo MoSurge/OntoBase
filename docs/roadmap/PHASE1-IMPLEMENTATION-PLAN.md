@@ -45,3 +45,16 @@ cargo +1.90.0 build --workspace
 ```
 
 各 Sprint 从当时已合并的 `origin/develop` 创建独立特性分支。新增产品依赖先隔离探测、报审再锁定，执行期保留既有测试与对应的 Release 专项。每个 Sprint 的第二评审点为本地签署提交。v0.2.0 RC 的最终评审与签发分别进行。[工程规约](../../AGENTS.md) · [远期选项的准入约束](LONG-TERM-OPTIONAL-ROADMAP.md)
+
+## Sprint 10 第 19–20 周
+
+第 19 周先验证字节格式、度量与槽身份，第 20 周再连通检索、重排及受权读视图。格式表和基准口径在首次评审确定，实施期按已固定的数据、过滤集合和候选预算报出实测结果。[ADR-018](../adr/ADR-018-Multimodal-MUVERA-and-MRL-Segments.md) · [首审材料与预检](../validation/phase1/sprint10/README.md)
+
+| 周次 | 实现与验收顺序 |
+| --- | --- |
+| 19 | 新读者读取两份冻结段，旧写入按原修订编码。先验收新修订的目录、显式标签、64B 对齐、原始数据寻址和损坏拒绝，再验证各位宽标量与 SIMD、二值空并与尾位、不同度量及 MRL 前缀分数。使用同谓词两个模型、精确槽撤回、重开与压实验证 L0 和不可变段的优先级。 |
+| 20 | 接入 MUVERA 查询与文档两种 FDE、可见候选的原 Token/Patch 精排、MRL 全维精排和授权 RRF。对同一查询的同一可见集合独立穷举；逐档发布召回、候选覆盖、延迟、工作量与内存。复跑 v0.1 百万稠密 ANN、跨模态并发、授权和六插件回归。 |
+
+第二次评审以合并 Sprint 9 的 `b4d1f4d` 为基线，按首审冻结的 SQuAD、离线语料、MaxSim 真值和 128 候选上限验收。历史字节夹具、旧读者开库门禁、1M 稠密 ANN 和 10 万次并发均有独立日志。正式读数与逐档达标情况见[第二次评审实测](../validation/phase1/sprint10/README.md#第二次评审实测)。
+
+首轮 `a5f1b0c` 有四档 MUVERA 召回低于 0.95。`59c75ab` 补齐召回，合成库 5% / 25% 的 P95 加速为 1.568× / 1.890×。随后仅优化量化点积内核，在同一口径的单次盲测中把这两档提升至 3.277× / 3.456×，全部门槛通过。Sprint 10 进入本地提交报审。[首轮判定](../validation/phase1/sprint10/release/retrieval/gates.json) · [第二轮实测](../validation/phase1/sprint10/retune/README.md) · [内核与最终盲测](../validation/phase1/sprint10/nibble/README.md)

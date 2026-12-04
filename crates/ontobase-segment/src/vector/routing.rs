@@ -124,6 +124,7 @@ pub(super) struct Routing {
     offsets: Bytes,
     postings: Bytes,
     rows: usize,
+    pub(super) micro: Option<super::micro::MicroRouter>,
 }
 
 impl Routing {
@@ -151,12 +152,37 @@ impl Routing {
             offsets: bytes.slice(end_centers..end_offsets),
             postings: bytes.slice(end_offsets..),
             rows: n,
+            micro: None,
         })
     }
     fn offset(&self, cell: usize) -> usize {
         u32::from_be_bytes(self.offsets.as_chunks::<4>().0[cell]) as usize
     }
+    pub(super) fn cells(&self) -> usize {
+        self.offsets.len() / 4 - 1
+    }
+    pub(super) fn members(&self, cell: usize) -> SegmentResult<&[[u8; 4]]> {
+        if cell >= self.cells() {
+            return Err(Invalid("invalid routing cell"));
+        }
+        self.postings
+            .as_chunks::<4>()
+            .0
+            .get(self.offset(cell)..self.offset(cell + 1))
+            .ok_or(Invalid("invalid routing cell bounds"))
+    }
+    pub(super) fn posting_range(&self, range: std::ops::Range<usize>) -> SegmentResult<&[[u8; 4]]> {
+        self.postings
+            .as_chunks::<4>()
+            .0
+            .get(range)
+            .ok_or(Invalid("micro posting bounds"))
+    }
     pub(super) fn validate(&self) -> SegmentResult<()> {
+        if let Some(micro) = &self.micro {
+            micro.validate()?;
+        }
+
         let offsets = self.offsets.as_chunks::<4>().0;
         if self.offset(0) != 0
             || self.offset(offsets.len() - 1) != self.rows
@@ -180,6 +206,12 @@ pub(super) struct Entries {
     pub(super) rows: Vec<u32>,
     pub(super) centers: usize,
     pub(super) links: usize,
+}
+
+fn prototype_cost(query: &Sketch, prototype: &Sketch, inner_product: bool) -> u32 {
+    #[cfg(test)]
+    super::audit::center();
+    super::navigation::sketch_cost(query, prototype, inner_product)
 }
 
 impl DenseField {
@@ -206,7 +238,7 @@ impl DenseField {
         let mut parents: Vec<_> = centers[..count]
             .iter()
             .enumerate()
-            .map(|(i, c)| (distance(&query, c), i))
+            .map(|(i, c)| (prototype_cost(&query, c, self.inner_product), i))
             .collect();
         parents.sort_unstable();
         result.centers = count;
@@ -217,7 +249,10 @@ impl DenseField {
                     break;
                 }
                 result.centers += 1;
-                cells.push((distance(&query, &centers[m + i]), i));
+                cells.push((
+                    prototype_cost(&query, &centers[m + i], self.inner_product),
+                    i,
+                ));
             }
         }
         cells.sort_unstable();
@@ -241,7 +276,7 @@ impl DenseField {
             let mut accepted = 0;
             for bytes in ids.iter().take(max_links - result.links) {
                 result.links += 1;
-                let row = u32::from_be_bytes(*bytes);
+                let row = super::navigation::target(*bytes);
                 if row as usize >= router.rows {
                     return Err(Invalid("out-of-bounds navigation entry"));
                 }

@@ -1,0 +1,46 @@
+cargo +1.90.0 test --locked --offline --release -p ontobase-storage-local --test multimodal hundred_thousand_concurrent_multimodal_mutations -- --exact --ignored --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 6m 45s
+     Running tests\multimodal.rs (target\phase1\sprint9\build\release\deps\multimodal-4aabfdf60efe0fd4.exe)
+
+running 1 test
+mutations=3200 receipts=64 sealed=CommitEpoch(67) elapsed=1.5773991s
+mutations=6400 receipts=128 sealed=CommitEpoch(132) elapsed=1.8546237s
+mutations=9600 receipts=192 sealed=CommitEpoch(197) elapsed=2.0980274s
+mutations=12800 receipts=256 sealed=CommitEpoch(262) elapsed=2.3646685s
+mutations=16000 receipts=320 sealed=CommitEpoch(327) elapsed=2.6271855s
+mutations=19200 receipts=384 sealed=CommitEpoch(392) elapsed=2.9183878s
+mutations=22400 receipts=448 sealed=CommitEpoch(457) elapsed=3.3160537s
+mutations=25600 receipts=512 sealed=CommitEpoch(522) elapsed=3.8225624s
+mutations=28800 receipts=576 sealed=CommitEpoch(587) elapsed=4.3552203s
+mutations=32000 receipts=640 sealed=CommitEpoch(652) elapsed=4.8953676s
+mutations=35200 receipts=704 sealed=CommitEpoch(717) elapsed=5.584404s
+mutations=38400 receipts=768 sealed=CommitEpoch(782) elapsed=6.5071433s
+mutations=41600 receipts=832 sealed=CommitEpoch(847) elapsed=7.6037528s
+mutations=44800 receipts=896 sealed=CommitEpoch(912) elapsed=8.6418716s
+mutations=48000 receipts=960 sealed=CommitEpoch(977) elapsed=9.6866176s
+mutations=51200 receipts=1024 sealed=CommitEpoch(1042) elapsed=10.546615s
+mutations=54400 receipts=1088 sealed=CommitEpoch(1107) elapsed=11.340691s
+mutations=57600 receipts=1152 sealed=CommitEpoch(1172) elapsed=12.10657s
+mutations=60800 receipts=1216 sealed=CommitEpoch(1237) elapsed=13.1411838s
+mutations=64000 receipts=1280 sealed=CommitEpoch(1302) elapsed=14.0770696s
+mutations=67200 receipts=1344 sealed=CommitEpoch(1367) elapsed=15.0317173s
+mutations=70400 receipts=1408 sealed=CommitEpoch(1432) elapsed=15.9603617s
+mutations=73600 receipts=1472 sealed=CommitEpoch(1497) elapsed=16.8480948s
+mutations=76800 receipts=1536 sealed=CommitEpoch(1562) elapsed=17.8844355s
+mutations=80000 receipts=1600 sealed=CommitEpoch(1627) elapsed=18.9233962s
+mutations=83200 receipts=1664 sealed=CommitEpoch(1692) elapsed=20.0235638s
+mutations=86400 receipts=1728 sealed=CommitEpoch(1757) elapsed=20.9977925s
+mutations=89600 receipts=1792 sealed=CommitEpoch(1822) elapsed=21.8254172s
+mutations=92800 receipts=1856 sealed=CommitEpoch(1887) elapsed=22.756288s
+mutations=96000 receipts=1920 sealed=CommitEpoch(1952) elapsed=23.5608197s
+mutations=99200 receipts=1984 sealed=CommitEpoch(2017) elapsed=24.6283048s
+mutations=100000 receipts=2000 sealed=CommitEpoch(2034) elapsed=25.0180818s
+mutations=100000 inserts=50000 deletes=50000 writers=4 readers=2 writer_snapshots=2000 publications=33 logical_nodes=256 exhaustive_node_states=512000 mismatches=0 ghosts=0 elapsed=33.8657533s
+test hundred_thousand_concurrent_multimodal_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 34.32s
+
+exit=0

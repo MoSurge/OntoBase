@@ -14,6 +14,7 @@ use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::sync::Arc;
 
+mod media_proofs;
 mod retrieval;
 
 pub struct QueryEngine {

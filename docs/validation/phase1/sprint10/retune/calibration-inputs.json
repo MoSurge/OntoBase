@@ -1,0 +1,61 @@
+{
+  "queries": 32,
+  "first_query": 0,
+  "last_query": 31,
+  "corpora": {
+    "real": {
+      "documents": 10000,
+      "calibration_files": {
+        "multi-query.idx": {
+          "bytes": 264,
+          "sha256": "7237dd33ec723a0b7c3a145667145a88558e46f477b63fdfcb865e6c7dcd6938"
+        },
+        "multi-query.f32": {
+          "bytes": 524288,
+          "sha256": "e871d4d11a6557bea50900f9e0e375d17a059666be1557d790b9d2e90225b361"
+        },
+        "multi-truth.f64": {
+          "bytes": 2560000,
+          "sha256": "5989467b6c923215e4c66ce0e6c203d41483f9fea04ef624049e420b8f1936f9"
+        },
+        "mrl-query.idx": {
+          "bytes": 264,
+          "sha256": "4e8adfac993e338c03c60ea14fe73d9663ea5d66eac4c2a46125f5c8276bb96b"
+        },
+        "mrl-query.f32": {
+          "bytes": 98304,
+          "sha256": "0720099958074d43a3461c9d63c46e0e5cbda2682d6aff533a9573abb5fe2883"
+        },
+        "mrl-truth.f64": {
+          "bytes": 2560000,
+          "sha256": "6d2ffcc4bb327556226a4f0987d7416bc88e3388440683cbac57807d58fdad1b"
+        },
+        "masks.u32": {
+          "bytes": 1280000,
+          "sha256": "79729fef36dc0a5212837b7bfb3a79a9590b3d8dbe1ad872d20c12663bb850b7"
+        }
+      }
+    },
+    "synthetic": {
+      "documents": 20000,
+      "calibration_files": {
+        "multi-query.idx": {
+          "bytes": 264,
+          "sha256": "5ceddfb0aaf947cd451e4df367ff3dacfefd22195b2682654841a47853e508ad"
+        },
+        "multi-query.f32": {
+          "bytes": 202752,
+          "sha256": "f6abb45830704b3e7a593d743b4f48adeac16db9fd6e9c15c1e68701a605a3ef"
+        },
+        "multi-truth.f64": {
+          "bytes": 5120000,
+          "sha256": "0181b1ce85e43b48ab3e3c17d8aab6aa16e2361ac5e5da5baa4e19f526a73c7f"
+        },
+        "masks.u32": {
+          "bytes": 2560000,
+          "sha256": "3f15ce2907721d9ae4ccbd78f05b03356935c6b8191b439936f5a97a15d4302c"
+        }
+      }
+    }
+  }
+}
