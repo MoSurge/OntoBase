@@ -24,6 +24,7 @@ mod routing;
 mod search;
 #[cfg(test)]
 mod tests;
+pub mod v3;
 pub use search::{SearchBudget, SearchResult, SearchRoute};
 
 use crate::{
@@ -188,18 +189,18 @@ pub struct DenseField {
     raw: Bytes,
     node_count: u32,
     unique_ordinals: bool,
+    row_width: usize,
+    inner_product: bool,
 }
 
 impl DenseField {
     pub fn rows(&self) -> usize {
-        self.rows.len() / ROW
+        self.rows.len() / self.row_width
     }
     fn record(&self, row: u32) -> SegmentResult<&[u8]> {
+        let start = (row as usize).checked_mul(self.row_width).ok_or(TooLarge)?;
         self.rows
-            .as_chunks::<ROW>()
-            .0
-            .get(row as usize)
-            .map(<[_; ROW]>::as_slice)
+            .get(start..start.checked_add(self.row_width).ok_or(TooLarge)?)
             .ok_or(Invalid("vector row index"))
     }
     pub fn identity(&self, row: u32) -> SegmentResult<(LocalOrdinal, TimestampNs)> {
@@ -355,6 +356,8 @@ impl VectorIndex {
                     raw,
                     node_count,
                     unique_ordinals: flags == 1,
+                    row_width: ROW,
+                    inner_product: false,
                 },
             );
         }

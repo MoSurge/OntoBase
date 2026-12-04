@@ -339,6 +339,7 @@ fn request_pins_graph_federation_l1_and_authorized_l2_through_all_consistency_mo
                 )
                 .await
                 .unwrap();
+            check_grounding_witnesses(&old).await;
             assert_eq!(
                 targets(&old, SOURCE, QueryRelation::Graph, FactKind::Stated).await,
                 [2]
@@ -485,6 +486,7 @@ fn request_pins_graph_federation_l1_and_authorized_l2_through_all_consistency_mo
                 )
                 .await
                 .unwrap();
+            check_hidden_media_root(&privileged, &draft).await;
             assert_eq!(
                 targets(
                     &privileged,
@@ -533,4 +535,94 @@ fn request_pins_graph_federation_l1_and_authorized_l2_through_all_consistency_mo
             assert!(plugins.fact_checks.load(Ordering::Relaxed) > 0);
             assert!(plugins.ordinal_checks.load(Ordering::Relaxed) > 0);
         });
+}
+
+/// Same-SPO substitution and a fresh work budget per candidate both let a
+/// forged media witness bypass the pinned inference boundary.
+async fn check_grounding_witnesses(session: &QuerySession) {
+    use std::collections::BTreeSet;
+    let facts = session
+        .conclusions(
+            &BTreeSet::from([PredId::new(DERIVED)]),
+            false,
+            Default::default(),
+        )
+        .await
+        .unwrap();
+    let fact = facts
+        .iter()
+        .find(|f| f.handle.kind == FactKind::Inferred)
+        .unwrap();
+    let goal = ReasoningTriple {
+        subject: fact.subject,
+        predicate: fact.predicate,
+        object: fact.object,
+    };
+    let real = (fact.handle.id, goal);
+    let fake = (FactId::new(TENANT.0, 91_001).unwrap(), goal);
+    let other = (FactId::new(TENANT.0, 91_002).unwrap(), goal);
+    let wrong_goal = (
+        real.0,
+        ReasoningTriple {
+            predicate: PredId::new(SOURCE),
+            ..goal
+        },
+    );
+    let roots = session
+        .media_proofs(&BTreeSet::from([real, fake, wrong_goal]), 65536)
+        .await
+        .unwrap();
+    assert_eq!(roots.len(), 1);
+    assert!(
+        roots[&real]
+            .iter()
+            .any(|h| h.id == FactId::new(TENANT.0, 2).unwrap())
+    );
+    for absent in [fake, other] {
+        assert!(
+            session
+                .media_proofs(&BTreeSet::from([absent]), 3)
+                .await
+                .unwrap()
+                .is_empty()
+        );
+    }
+    let error = session
+        .media_proofs(&BTreeSet::from([fake, other]), 3)
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(error, Error::Backend { source, .. } if source.downcast_ref::<ontobase_query::join::JoinBudgetExceeded>().is_some_and(|e| e.resource == "physical visits" && e.limit == 3))
+    );
+}
+
+async fn check_hidden_media_root(privileged: &QuerySession, public: &QuerySession) {
+    use std::collections::BTreeSet;
+    assert_eq!(privileged.context().snapshot, public.context().snapshot);
+    let facts = privileged
+        .conclusions(
+            &BTreeSet::from([PredId::new(DERIVED)]),
+            false,
+            Default::default(),
+        )
+        .await
+        .unwrap();
+    let hidden = facts
+        .iter()
+        .find(|f| f.handle.kind == FactKind::Inferred && f.object == EncodedValue::node(node(7)))
+        .unwrap();
+    let key = (
+        hidden.handle.id,
+        ReasoningTriple {
+            subject: hidden.subject,
+            predicate: hidden.predicate,
+            object: hidden.object,
+        },
+    );
+    let input = BTreeSet::from([key]);
+    assert_eq!(
+        privileged.media_proofs(&input, 65536).await.unwrap()[&key][0].id,
+        FactId::new(TENANT.0, 7).unwrap()
+    );
+    assert!(public.media_proofs(&input, 65536).await.unwrap().is_empty());
 }

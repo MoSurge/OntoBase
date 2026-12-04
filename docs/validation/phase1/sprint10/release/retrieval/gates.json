@@ -1,0 +1,11 @@
+{
+  "profile": "release",
+  "mode": "release",
+  "scope": "all",
+  "violations": [
+    "synthetic-multi at 100%: Recall@10 0.85391 < 0.95",
+    "real-multi at 5%: Recall@10 0.93281 < 0.95",
+    "real-multi at 25%: Recall@10 0.88125 < 0.95",
+    "real-multi at 100%: Recall@10 0.81328 < 0.95"
+  ]
+}

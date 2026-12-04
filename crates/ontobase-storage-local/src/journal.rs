@@ -56,7 +56,7 @@ pub(crate) fn encode_media(tenant: TenantId, media: &MediaBatch) -> Result<Vec<u
     check_value_size("media journal", out.len())?;
     Ok(out)
 }
-fn decode_media(bytes: &[u8], tenant: TenantId) -> Result<MediaBatch> {
+fn decode_legacy_media(bytes: &[u8], tenant: TenantId) -> Result<MediaBatch> {
     let mut input = Cursor(bytes);
     let mut result = MediaBatch::default();
     decode_nodes(&mut input, |node, state| result.nodes.push((node, state)))?;
@@ -93,7 +93,7 @@ fn decode_media(bytes: &[u8], tenant: TenantId) -> Result<MediaBatch> {
 }
 
 fn decode_nodes(input: &mut Cursor<'_>, mut visit: impl FnMut(NodeId, bool)) -> Result<()> {
-    if input.array::<1>()? != [1] {
+    if !matches!(input.array::<1>()?, [1] | [2]) {
         return Err(corrupt("media journal version"));
     }
     for _ in 0..input.read_len()? {
@@ -103,47 +103,17 @@ fn decode_nodes(input: &mut Cursor<'_>, mut visit: impl FnMut(NodeId, bool)) -> 
 }
 
 impl LocalStorage {
-    /// A predicate/model pair fixes the metric, dimension and code width. The
-    /// definition is committed with its first write and copied on branch fork.
-    pub(crate) fn stage_specs(
+    fn decode_journal_media(
         &self,
-        batch: &mut fjall::OwnedWriteBatch,
         scope: &[u8; 10],
-        specs: impl IntoIterator<Item = ontobase_segment::vector::VectorSpec>,
-    ) -> Result<()> {
-        let mut seen = std::collections::BTreeMap::new();
-        for spec in specs {
-            let id = (spec.predicate, spec.model_id);
-            if let Some(previous) = seen.insert(id, spec) {
-                if previous != spec {
-                    return Err(invalid(
-                        "vector model",
-                        "multiple definitions within transaction",
-                    ));
-                }
-                continue;
-            }
-            let key = [
-                scope.as_slice(),
-                b"F",
-                &spec.predicate.to_be_bytes(),
-                &spec.model_id.to_be_bytes(),
-            ]
-            .concat();
-            let value = [spec.dim.to_be_bytes().as_slice(), &[spec.bit_width, 1]].concat();
-            match self
-                .compaction_index
-                .get(&key)
-                .map_err(|e| backend("read vector model", e))?
-            {
-                Some(old) if old.as_ref() != value => {
-                    return Err(invalid("vector model", "stored definition differs"));
-                }
-                None => batch.insert(&self.compaction_index, key, value),
-                _ => {}
-            }
+        bytes: &[u8],
+        tenant: TenantId,
+    ) -> Result<media_v2::MediaBatch> {
+        if bytes.first() == Some(&2) {
+            self.decode_media_v2(scope, tenant, bytes)
+        } else {
+            decode_legacy_media(bytes, tenant).map(Into::into)
         }
-        Ok(())
     }
     pub(crate) fn read_deltas(
         &self,
@@ -215,9 +185,9 @@ impl LocalStorage {
                     .get(key)
                     .map_err(|e| backend("read media journal", e))?
                     .ok_or_else(|| corrupt("missing media journal entry"))?;
-                decode_media(&raw, branch.tenant)?
+                self.decode_journal_media(&pinned.scope, &raw, branch.tenant)?
             } else {
-                MediaBatch::default()
+                media_v2::MediaBatch::default()
             };
             result.push(CommitDelta {
                 changes,
@@ -232,18 +202,19 @@ impl LocalStorage {
         branch: &BranchName,
         after: CommitEpoch,
         through: CommitEpoch,
-    ) -> Result<MediaBatch> {
+    ) -> Result<media_v2::MediaBatch> {
+        let (pinned, _) = self.pin(branch, through)?;
         let mut nodes = std::collections::BTreeMap::new();
         let mut fields = std::collections::BTreeMap::new();
         self.visit_media(branch, after, through, |bytes| {
-            let delta = decode_media(bytes, branch.tenant)?;
+            let delta = self.decode_journal_media(&pinned.scope, bytes, branch.tenant)?;
             nodes.extend(delta.nodes);
             for field in delta.fields {
-                fields.insert(field.key(), field);
+                fields.insert(field.scoped_key(), field);
             }
             Ok(())
         })?;
-        Ok(MediaBatch {
+        Ok(media_v2::MediaBatch {
             nodes: nodes.into_iter().collect(),
             fields: fields.into_values().collect(),
         })
@@ -273,7 +244,8 @@ impl LocalStorage {
         self.visit_media(&state.branch, CommitEpoch(0), state.commit, |bytes| {
             control.check()?;
             let mut input = Cursor(bytes);
-            if input.array::<1>()? != [1] {
+            let version = input.array::<1>()?;
+            if !matches!(version, [1] | [2]) {
                 return Err(corrupt("media journal version"));
             }
             let node_bytes = input
@@ -281,6 +253,18 @@ impl LocalStorage {
                 .checked_mul(9)
                 .ok_or_else(|| corrupt("node count overflow"))?;
             input.take(node_bytes)?;
+            if version == [2] {
+                for _ in 0..input.read_len()? {
+                    let mut row = Cursor(input.frame()?);
+                    let fact = read_fact(&mut row, state.branch.tenant)?;
+                    visit(&fact.fact)?;
+                }
+                return if input.0.is_empty() {
+                    Ok(())
+                } else {
+                    Err(corrupt("trailing media journal"))
+                };
+            }
             while !input.0.is_empty() {
                 let field = read_witness(&mut input, state.branch.tenant)?;
                 visit(&field.fact)?;
@@ -331,5 +315,5 @@ impl LocalStorage {
 pub(crate) struct CommitDelta {
     pub changes: Vec<FactChange>,
     pub nodes: Vec<(NodeId, bool)>,
-    pub fields: Vec<FieldChange>,
+    pub fields: Vec<media_v2::FieldChange>,
 }

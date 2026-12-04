@@ -1,0 +1,153 @@
+{
+  "real-multi": {
+    "build_seconds": 15.966,
+    "coarse_bytes": 20640000,
+    "raw_bytes": 625266688,
+    "oseg_bytes": 648810816,
+    "process": {
+      "test": "multimodal_filtered_retrieval",
+      "exit_code": 0,
+      "peak_rss_bytes": 1819115520,
+      "elapsed_seconds": 129.6282483000541
+    },
+    "mapped_index_bytes_excluding_original_payload": 23544128,
+    "navigation_bytes": 687472,
+    "section_payload_bytes": {
+      "0x110": 256,
+      "0x111": 640000,
+      "0x112": 20480000,
+      "0x113": 687472,
+      "0x114": 625266688,
+      "0x115": 1170000,
+      "0x116": 163904
+    },
+    "query_tsv_sha256": "fda12c27bb031b17fb1041509907309050da5fc339c4c6c7982fe7084889a7d1",
+    "rates_per_mille": {
+      "5": {
+        "visible": 50,
+        "recall": 1.0,
+        "minimum_recall": 1.0,
+        "zero_overlap_results": 0,
+        "short_results": 0,
+        "coarse_top10_recall": 0.59375,
+        "coarse_top128_coverage": 1.0,
+        "ann_p50_ms": 7.837,
+        "ann_p95_ms": 17.172,
+        "exact_p95_ms": 15.169,
+        "exact_p50_ms": 6.263,
+        "p95_speedup": 0.8833566270673189,
+        "mean_reranked": 50,
+        "mean_scored": 50,
+        "mean_links": 0,
+        "mean_token_dots": 194906,
+        "mean_raw_bytes": 3118496,
+        "mean_exhaustive_token_dots": 194906,
+        "routes": [
+          "Direct"
+        ],
+        "reference_order_mismatches": 0,
+        "max_score_error_ratio": 4.62572546719738e-16
+      },
+      "10": {
+        "visible": 100,
+        "recall": 1.0,
+        "minimum_recall": 1.0,
+        "zero_overlap_results": 0,
+        "short_results": 0,
+        "coarse_top10_recall": 0.478125,
+        "coarse_top128_coverage": 1.0,
+        "ann_p50_ms": 13.5,
+        "ann_p95_ms": 26.457,
+        "exact_p95_ms": 27.033,
+        "exact_p50_ms": 14.323,
+        "p95_speedup": 1.02177117587028,
+        "mean_reranked": 100,
+        "mean_scored": 100,
+        "mean_links": 0,
+        "mean_token_dots": 388146,
+        "mean_raw_bytes": 6210336,
+        "mean_exhaustive_token_dots": 388146,
+        "routes": [
+          "Direct"
+        ],
+        "reference_order_mismatches": 0,
+        "max_score_error_ratio": 6.428633328749388e-16
+      },
+      "50": {
+        "visible": 500,
+        "recall": 0.921875,
+        "minimum_recall": 0.6,
+        "zero_overlap_results": 0,
+        "short_results": 0,
+        "coarse_top10_recall": 0.396875,
+        "coarse_top128_coverage": 0.921875,
+        "ann_p50_ms": 21.812,
+        "ann_p95_ms": 43.639,
+        "exact_p95_ms": 112.173,
+        "exact_p50_ms": 83.753,
+        "p95_speedup": 2.5704759504113293,
+        "mean_reranked": 128,
+        "mean_scored": 500,
+        "mean_links": 0,
+        "mean_token_dots": 474220,
+        "mean_raw_bytes": 7587520,
+        "mean_exhaustive_token_dots": 1950917,
+        "routes": [
+          "Direct"
+        ],
+        "reference_order_mismatches": 0,
+        "max_score_error_ratio": 5.66409235976983e-16
+      },
+      "250": {
+        "visible": 2500,
+        "recall": 0.884375,
+        "minimum_recall": 0.5,
+        "zero_overlap_results": 0,
+        "short_results": 0,
+        "coarse_top10_recall": 0.446875,
+        "coarse_top128_coverage": 0.884375,
+        "ann_p50_ms": 27.506,
+        "ann_p95_ms": 48.717,
+        "exact_p95_ms": 518.587,
+        "exact_p50_ms": 445.95,
+        "p95_speedup": 10.644887821499681,
+        "mean_reranked": 128,
+        "mean_scored": 2610,
+        "mean_links": 65536,
+        "mean_token_dots": 446051,
+        "mean_raw_bytes": 7136816,
+        "mean_exhaustive_token_dots": 9773236,
+        "routes": [
+          "Acorn1"
+        ],
+        "reference_order_mismatches": 0,
+        "max_score_error_ratio": 6.242305665081926e-16
+      },
+      "1000": {
+        "visible": 10000,
+        "recall": 0.7875,
+        "minimum_recall": 0.3,
+        "zero_overlap_results": 0,
+        "short_results": 0,
+        "coarse_top10_recall": 0.403125,
+        "coarse_top128_coverage": 0.7875,
+        "ann_p50_ms": 29.313,
+        "ann_p95_ms": 62.374,
+        "exact_p95_ms": 1969.245,
+        "exact_p50_ms": 1670.71,
+        "p95_speedup": 31.571568281655818,
+        "mean_reranked": 128,
+        "mean_scored": 7740,
+        "mean_links": 18953.875,
+        "mean_token_dots": 433598,
+        "mean_raw_bytes": 6937568,
+        "mean_exhaustive_token_dots": 39079168,
+        "routes": [
+          "MaskedWalk"
+        ],
+        "reference_order_mismatches": 0,
+        "max_score_error_ratio": 5.212304343535195e-16
+      }
+    }
+  }
+}

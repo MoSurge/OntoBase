@@ -1,0 +1,16 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.1.0 (<workspace>\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 2m 20s
+     Running tests\sprint10_retrieval.rs (target\phase1\sprint9\build\release\deps\sprint10_retrieval-e60f0a90d00e2dbc.exe)
+
+running 1 test
+model=multi docs=20000 build_s=52.893 coarse_bytes=41280000 raw_bytes=324364800 oseg_bytes=371287680 sections=[(272, 256), (273, 1280000), (274, 40960000), (275, 1374932), (276, 324364800), (277, 2340000), (278, 163904)]
+model=multi rate_pm=5 round=0 source=calibration
+model=multi rate_pm=10 round=0 source=calibration
+model=multi rate_pm=50 round=0 source=calibration
+test multimodal_filtered_retrieval has been running for over 60 seconds
+model=multi rate_pm=250 round=0 source=calibration
+model=multi rate_pm=1000 round=0 source=calibration
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 138.29s

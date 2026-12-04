@@ -621,8 +621,8 @@ pub async fn seal_graph(
             return Err(Error::PermissionDenied);
         }
         let reader = SegmentReader::open(&old).map_err(format_error)?;
-        for field in crate::search_fields::fields(&old)? {
-            fields.insert(field.key(), field);
+        for field in crate::search_fields_v2::fields(&old)? {
+            fields.insert(field.scoped_key(), field);
             limit(fields.len(), budget.max_edges)?;
         }
         for n in 0..old.node_count {
@@ -640,13 +640,16 @@ pub async fn seal_graph(
         commit: head,
         valid_at: None,
     };
-    match storage.media_delta(&view, state.segment_checkpoint).await {
+    match storage
+        .media_delta_v2(&view, state.segment_checkpoint)
+        .await
+    {
         Ok(media) => {
             for (node, alive) in media.nodes {
                 nodes.insert(node, alive);
             }
             for field in media.fields {
-                let key = field.key();
+                let key = field.scoped_key();
                 if field.value.is_some() {
                     nodes.entry(field.fact.subject).or_insert(true);
                     fields.insert(key, field);
@@ -676,7 +679,7 @@ pub async fn seal_graph(
                 start: Bound::Unbounded,
                 end: Bound::Unbounded,
             },
-            view,
+            view.clone(),
         )
         .await?;
     let mut edges = Vec::new();
@@ -720,7 +723,32 @@ pub async fn seal_graph(
     }
     for ((block, facts), fields) in nodes.chunks(nodes_per_segment).zip(incident).zip(media) {
         let segment = encode_segment(branch.tenant, block, &facts).map_err(format_error)?;
-        let segment = crate::search_fields::seal(segment, &fields)?;
+        let mut specs = BTreeMap::new();
+        for f in &fields {
+            if f.format == media_v2::FieldFormat::Text {
+                continue;
+            }
+            let key = (f.fact.predicate, f.model_id, f.format.modality());
+            if let std::collections::btree_map::Entry::Vacant(entry) = specs.entry(key) {
+                let definition = match storage
+                    .media_slot_definition(&view, key.0, key.1, key.2)
+                    .await
+                {
+                    Ok(bytes) => bytes,
+                    Err(Error::Unsupported {
+                        operation: "extended media slot definition",
+                    }) if FieldFormat::try_from(f.format).is_ok() => None,
+                    Err(err) => return Err(err),
+                };
+                let spec = match definition {
+                    Some(bytes) => crate::vector::v3::SlotSpec::from_definition(&bytes),
+                    None => crate::vector::v3::SlotSpec::new(key.0, key.1, f.format, None),
+                }
+                .map_err(format_error)?;
+                entry.insert(spec);
+            }
+        }
+        let segment = crate::search_fields_v2::seal(segment, &fields, &specs)?;
         storage.import_segment(&segment).await?;
         ids.push(segment.id);
     }

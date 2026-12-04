@@ -156,6 +156,19 @@ impl Routing {
     fn offset(&self, cell: usize) -> usize {
         u32::from_be_bytes(self.offsets.as_chunks::<4>().0[cell]) as usize
     }
+    pub(super) fn cells(&self) -> usize {
+        self.offsets.len() / 4 - 1
+    }
+    pub(super) fn members(&self, cell: usize) -> SegmentResult<&[[u8; 4]]> {
+        if cell >= self.cells() {
+            return Err(Invalid("invalid routing cell"));
+        }
+        self.postings
+            .as_chunks::<4>()
+            .0
+            .get(self.offset(cell)..self.offset(cell + 1))
+            .ok_or(Invalid("invalid routing cell bounds"))
+    }
     pub(super) fn validate(&self) -> SegmentResult<()> {
         let offsets = self.offsets.as_chunks::<4>().0;
         if self.offset(0) != 0
@@ -206,7 +219,12 @@ impl DenseField {
         let mut parents: Vec<_> = centers[..count]
             .iter()
             .enumerate()
-            .map(|(i, c)| (distance(&query, c), i))
+            .map(|(i, c)| {
+                (
+                    super::navigation::sketch_cost(&query, c, self.inner_product),
+                    i,
+                )
+            })
             .collect();
         parents.sort_unstable();
         result.centers = count;
@@ -217,7 +235,10 @@ impl DenseField {
                     break;
                 }
                 result.centers += 1;
-                cells.push((distance(&query, &centers[m + i]), i));
+                cells.push((
+                    super::navigation::sketch_cost(&query, &centers[m + i], self.inner_product),
+                    i,
+                ));
             }
         }
         cells.sort_unstable();

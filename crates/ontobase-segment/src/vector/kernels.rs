@@ -27,6 +27,19 @@ pub(super) fn l2(raw: &[u8], query: &[f32]) -> f64 {
     scalar_l2(raw, query)
 }
 
+pub(super) fn dot_floats(raw: &[u8], query: &[f32]) -> f64 {
+    debug_assert_eq!(raw.len(), query.len() * 4);
+    #[cfg(target_arch = "x86_64")]
+    if std::is_x86_feature_detected!("avx2") {
+        return avx::dot_floats(raw, query);
+    }
+    let mut lanes = [0.; 4];
+    for (w, q) in raw.as_chunks::<4>().0.iter().zip(query).enumerate() {
+        let (word, x) = q;
+        lanes[w % 4] += f64::from(f32::from_be_bytes(*word)) * f64::from(*x);
+    }
+    lanes.into_iter().sum()
+}
 fn scalar_l2(raw: &[u8], query: &[f32]) -> f64 {
     let (blocks, tail) = raw.as_chunks::<16>();
     let mut lanes = [0.0; 4];
@@ -85,11 +98,16 @@ mod avx {
         assert_eq!(raw.len() / 4, query.len());
         // SAFETY: caller performed runtime AVX2 detection; inner loops use
         // complete four-float chunks, with a bounded scalar tail.
-        unsafe { squared_distance(raw, query) }
+        unsafe { float_kernel::<false>(raw, query) }
+    }
+    pub(super) fn dot_floats(raw: &[u8], query: &[f32]) -> f64 {
+        assert_eq!(raw.len(), query.len() * 4);
+        // SAFETY: caller detected AVX2; both operands have matching checked lengths.
+        unsafe { float_kernel::<true>(raw, query) }
     }
 
     #[target_feature(enable = "avx2")]
-    unsafe fn squared_distance(raw: &[u8], query: &[f32]) -> f64 {
+    unsafe fn float_kernel<const DOT: bool>(raw: &[u8], query: &[f32]) -> f64 {
         let reverse = _mm_setr_epi8(3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12);
         let mut acc = _mm256_setzero_pd();
         let (words, tail) = raw.as_chunks::<16>();
@@ -102,12 +120,29 @@ mod avx {
                 )
             };
             let v = _mm_castsi128_ps(_mm_shuffle_epi8(v, reverse));
-            let diff = _mm256_sub_pd(_mm256_cvtps_pd(v), _mm256_cvtps_pd(q));
-            acc = _mm256_add_pd(acc, _mm256_mul_pd(diff, diff));
+            let (v, q) = (_mm256_cvtps_pd(v), _mm256_cvtps_pd(q));
+            let product = if DOT {
+                _mm256_mul_pd(v, q)
+            } else {
+                let diff = _mm256_sub_pd(v, q);
+                _mm256_mul_pd(diff, diff)
+            };
+            acc = _mm256_add_pd(acc, product);
         }
         let mut lanes = [0f64; 4];
         // SAFETY: lanes holds four writable f64s, storeu permits any alignment.
         unsafe { _mm256_storeu_pd(lanes.as_mut_ptr(), acc) };
-        lanes.into_iter().sum::<f64>() + super::scalar_l2(tail, &query[words.len() * 4..])
+        let q = &query[words.len() * 4..];
+        lanes.into_iter().sum::<f64>()
+            + if DOT {
+                tail.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .zip(q)
+                    .map(|(v, &q)| f64::from(f32::from_be_bytes(*v)) * f64::from(q))
+                    .sum()
+            } else {
+                super::scalar_l2(tail, q)
+            }
     }
 }

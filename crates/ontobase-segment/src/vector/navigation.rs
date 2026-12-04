@@ -28,6 +28,17 @@ pub(super) fn distance(a: &Sketch, b: &Sketch) -> u32 {
         })
         .sum()
 }
+pub(super) fn sketch_cost(a: &Sketch, b: &Sketch, inner_product: bool) -> u32 {
+    if !inner_product {
+        return distance(a, b);
+    }
+    let product: i32 = a
+        .iter()
+        .zip(b)
+        .map(|(&x, &y)| (i32::from(x) - 128) * (i32::from(y) - 128))
+        .sum();
+    (64 * 128 * 128 - product) as u32
+}
 fn mix(mut x: u64) -> u64 {
     x ^= x >> 30;
     x = x.wrapping_mul(0xbf58_476d_1ce4_e5b9);
@@ -124,6 +135,7 @@ fn prune(
     points: &[Sketch],
     candidates: &mut Vec<(u32, u32)>,
     spine: [u32; 3],
+    inner_product: bool,
 ) -> [u32; DEGREE] {
     candidates.sort_unstable();
     candidates.dedup();
@@ -145,10 +157,9 @@ fn prune(
         }
         // Squared-distance alpha pruning. Preserve distinct approach
         // directions while allowing several very close neighbors.
-        if out[backbone..used]
-            .iter()
-            .all(|&w| distance(&points[w as usize], &points[id as usize]) * 5 >= cost * 4)
-        {
+        if out[backbone..used].iter().all(|&w| {
+            sketch_cost(&points[w as usize], &points[id as usize], inner_product) * 5 >= cost * 4
+        }) {
             out[used] = id;
             used += 1;
         }
@@ -185,6 +196,13 @@ impl Builder {
         self.projected.push(p);
     }
     pub(super) fn finish(self, output: &mut Vec<u8>) -> SegmentResult<()> {
+        self.finish_metric(output, false)
+    }
+    pub(super) fn finish_metric(
+        self,
+        output: &mut Vec<u8>,
+        inner_product: bool,
+    ) -> SegmentResult<()> {
         let n = self.projected.len();
         if n == 0 {
             return Ok(());
@@ -211,9 +229,15 @@ impl Builder {
         for (row, p) in points.iter().enumerate() {
             candidates.clear();
             for &id in spatial.members(row).iter().chain(alternate.members(row)) {
-                candidates.push((distance(p, &points[id as usize]), id));
+                candidates.push((sketch_cost(p, &points[id as usize], inner_product), id));
             }
-            initial.push(prune(row as u32, &points, &mut candidates, spine[row]));
+            initial.push(prune(
+                row as u32,
+                &points,
+                &mut candidates,
+                spine[row],
+                inner_product,
+            ));
         }
         // One NN-descent refinement tests neighbors of neighbors from both
         // spatial partitions. Geometric distances rank candidates; physical
@@ -225,11 +249,17 @@ impl Builder {
                 for &id in std::iter::once(&near).chain(&initial[near as usize]) {
                     if visited[id as usize] != row as u32 {
                         visited[id as usize] = row as u32;
-                        candidates.push((distance(p, &points[id as usize]), id));
+                        candidates.push((sketch_cost(p, &points[id as usize], inner_product), id));
                     }
                 }
             }
-            for id in prune(row as u32, &points, &mut candidates, spine[row]) {
+            for id in prune(
+                row as u32,
+                &points,
+                &mut candidates,
+                spine[row],
+                inner_product,
+            ) {
                 output.extend(id.to_be_bytes());
             }
         }

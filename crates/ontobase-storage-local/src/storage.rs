@@ -62,7 +62,7 @@ impl StorageBackend for LocalStorage {
             expected_head: Some(expected),
         };
         Ok(self
-            .write_checked(writes, media, opts, None, Some(lease))
+            .write_checked(writes, media.into(), opts, None, Some(lease))
             .await?
             .commit)
     }
@@ -254,7 +254,7 @@ impl StorageBackend for LocalStorage {
         };
         self.write_checked(
             action.writes,
-            MediaBatch::default(),
+            media_v2::MediaBatch::default(),
             WriteOptions {
                 branch: action.key.branch,
                 expected_head: Some(action.expected_head),
@@ -287,7 +287,7 @@ impl StorageBackend for LocalStorage {
         };
         self.write_checked(
             action.writes,
-            MediaBatch::default(),
+            media_v2::MediaBatch::default(),
             WriteOptions {
                 branch: action.key.branch,
                 expected_head: Some(action.expected_head),
@@ -304,6 +304,15 @@ impl StorageBackend for LocalStorage {
         media: MediaBatch,
         opts: WriteOptions,
     ) -> Result<CommitEpoch> {
+        self.apply_multimodal_v2(writes, media.into(), opts).await
+    }
+
+    async fn apply_multimodal_v2(
+        &self,
+        writes: WriteBatch,
+        media: media_v2::MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
         Ok(self
             .write_checked(writes, media, opts, None, None)
             .await?
@@ -315,9 +324,35 @@ impl StorageBackend for LocalStorage {
         view: &SnapshotView,
         checkpoint: CommitEpoch,
     ) -> Result<MediaBatch> {
+        let media = self.media_delta_v2(view, checkpoint).await?;
+        let fields = media
+            .fields
+            .into_iter()
+            .filter(|f| crate::FieldFormat::try_from(f.format).is_ok())
+            .map(TryInto::try_into)
+            .collect::<Result<_>>()?;
+        Ok(MediaBatch {
+            nodes: media.nodes,
+            fields,
+        })
+    }
+    async fn media_delta_v2(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<media_v2::MediaBatch> {
         self.read_media_delta(&view.branch, checkpoint, view.commit)
     }
 
+    async fn media_slot_definition(
+        &self,
+        view: &SnapshotView,
+        predicate: PredId,
+        model_id: u32,
+        modality: media_v2::Modality,
+    ) -> Result<Option<Bytes>> {
+        self.definition_at(view, (predicate, model_id, modality))
+    }
     async fn node_liveness(
         &self,
         view: &SnapshotView,
@@ -425,7 +460,7 @@ impl LocalStorage {
     pub(crate) async fn write_checked(
         &self,
         writes: WriteBatch,
-        media: MediaBatch,
+        media: media_v2::MediaBatch,
         opts: WriteOptions,
         receipt: Option<action::PendingReceipt>,
         lease: Option<&WriteLease>,
@@ -467,7 +502,7 @@ impl LocalStorage {
             return Err(invalid("fact kind", "assertions require a stated fact"));
         }
         let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
-        let media_bytes = crate::journal::encode_media(opts.branch.tenant, &media)?;
+        let (media_bytes, specs) = self.prepare_media(&branch.scope, opts.branch.tenant, &media)?;
         if !media.nodes.is_empty() || !media.fields.is_empty() {
             encoded[0] = 2;
         }
@@ -567,27 +602,7 @@ impl LocalStorage {
                 batch.insert(&self.extraction_origins, key, guards);
             }
         }
-        self.stage_specs(
-            &mut batch,
-            &branch.scope,
-            media.fields.iter().filter_map(|f| {
-                let FieldFormat::Dense {
-                    dim,
-                    bit_width,
-                    metric,
-                } = f.format
-                else {
-                    return None;
-                };
-                Some(ontobase_segment::vector::VectorSpec {
-                    predicate: f.fact.predicate,
-                    model_id: f.model_id,
-                    dim,
-                    bit_width,
-                    metric,
-                })
-            }),
-        )?;
+        self.stage_media_specs(&mut batch, &branch.scope, commit, &specs)?;
         props::stage(&self.properties, &mut batch, &branch.scope, commit, &writes)?;
         for change in &writes.changes {
             let f = &change.fact;

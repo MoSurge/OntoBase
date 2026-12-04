@@ -1,0 +1,1 @@
+multi exact original scores docs=10000 queries=160 dim=128 sha256=45321c6fc43f651c5ef7da937afdd1808108fd3ed1564ec17ace1da9feb56917 seconds=70.91

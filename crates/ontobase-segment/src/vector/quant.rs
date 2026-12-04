@@ -59,25 +59,27 @@ impl Rotation {
 /// Max-correlation quantizer on the centered uniform RaBitQ codebook.
 /// Alternate optimal scaling for a fixed direction and nearest-grid assignment.
 /// The Gaussian starting steps minimize the scalar uniform-quantizer MSE.
-pub(super) fn encode(x: &[f64], bits: u8, out: &mut Vec<u8>, codes: &mut Vec<u8>) -> (f64, f64) {
+pub(super) fn encode(x: &[f64], bits: u8, out: &mut Vec<u8>, codes: &mut Vec<u16>) -> (f64, f64) {
     let norm = x.iter().map(|v| v * v).sum::<f64>();
     let limit = (1_i32 << bits) - 1;
-    let mut step =
-        [1.596, 0.996, 0.586, 0.335][usize::from(bits - 1)] * (norm / x.len() as f64).sqrt();
+    let mut step = [
+        1.596, 0.996, 0.586, 0.335, 0.188, 0.104, 0.057, 0.031, 0.0165,
+    ][usize::from(bits - 1)]
+        * (norm / x.len() as f64).sqrt();
     codes.resize(x.len(), 0);
     let mut xy = 0.0;
     if norm > 0.0 {
         for _ in 0..if bits == 1 { 1 } else { 3 } {
-            let mut yy = 0;
+            let mut yy = 0_i64;
             xy = 0.0;
             for (&v, code) in x.iter().zip(codes.iter_mut()) {
                 let u = ((v / step + f64::from(limit) / 2.0).round() as i32).clamp(0, limit);
-                *code = u as u8;
+                *code = u as u16;
                 let y = 2 * u - limit;
                 xy += v * f64::from(y);
-                yy += y * y;
+                yy += i64::from(y) * i64::from(y);
             }
-            step = 2.0 * xy / f64::from(yy);
+            step = 2.0 * xy / yy as f64;
         }
     } else {
         codes.fill(0);
@@ -87,7 +89,7 @@ pub(super) fn encode(x: &[f64], bits: u8, out: &mut Vec<u8>, codes: &mut Vec<u8>
             octet
                 .iter()
                 .enumerate()
-                .fold(0, |byte, (i, u)| byte | ((u >> bit) & 1) << i)
+                .fold(0_u8, |byte, (i, u)| byte | (((u >> bit) & 1) as u8) << i)
         }));
     }
     (norm, if xy == 0.0 { 0.0 } else { norm / xy })
@@ -128,12 +130,19 @@ impl Query {
     }
 
     pub fn estimate(&self, code: &[u8], bits: u8, norm: f64, factor: f64, simd: bool) -> f64 {
+        self.norm + norm - 2.0 * self.dot(code, bits, factor, simd)
+    }
+
+    pub fn dot(&self, code: &[u8], bits: u8, factor: f64, simd: bool) -> f64 {
+        if factor == 0.0 || self.norm == 0.0 {
+            return 0.0;
+        }
         let mut dot = 0;
         for (b, plane) in code.chunks_exact(self.tables.len() / 256).enumerate() {
             let ip = kernels::inner_product(plane, &self.tables, simd);
             dot += ip << b;
         }
         let centered = 2 * dot - ((1i64 << bits) - 1) * self.sum;
-        self.norm + norm - 2.0 * factor * self.scale * centered as f64
+        factor * self.scale * centered as f64
     }
 }

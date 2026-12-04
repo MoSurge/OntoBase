@@ -1,0 +1,31 @@
+nomic tokenizer.json d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
+nomic vocab.txt 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+nomic config.json 5b9a18bac1e0df08e736e84054b5aa59959a8e3f2972e4ea8abe7da2cbc3410f
+nomic special_tokens_map.json 5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a
+nomic tokenizer_config.json d7e0000bcc80134debd2222220427e6bf5fa20a669f40a0d0d1409cc18e0a9bc
+nomic-ai/nomic-embed-text-v1.5 cf11296044913bcb5232c8cf0a30f1b95132f37c fp32 onnxruntime 1.24.1 numpy 2.2.6 threads 6 inputs [('input_ids', ['batch_size', 'sequence_length']), ('token_type_ids', ['batch_size', 'sequence_length']), ('attention_mask', ['batch_size', 'sequence_length'])] outputs [('last_hidden_state', ['batch_size', 'sequence_length', 768])]
+mrl-query 16 / 160 0.8 s
+mrl-query idx 1288 a50bb33f109160854c0c228244ae1a99fafcefd99cc09f53c32bd8b5af85260b
+mrl-query f32 491520 94332d1b38b923404b90a1c0cf56cac609865f411871c65bd1bf7cf6b729a9d6
+mrl-doc 16 / 10000 1.9 s
+mrl-doc 528 / 10000 81.3 s
+mrl-doc 1040 / 10000 202.0 s
+mrl-doc 1552 / 10000 390.4 s
+mrl-doc 2064 / 10000 599.4 s
+mrl-doc 2576 / 10000 895.5 s
+mrl-doc 3088 / 10000 1133.1 s
+mrl-doc 3600 / 10000 1345.3 s
+mrl-doc 4112 / 10000 1553.7 s
+mrl-doc 4624 / 10000 1767.9 s
+mrl-doc 5136 / 10000 2025.3 s
+mrl-doc 5648 / 10000 2163.1 s
+mrl-doc 6160 / 10000 2338.0 s
+mrl-doc 6672 / 10000 2509.9 s
+mrl-doc 7184 / 10000 2667.8 s
+mrl-doc 7696 / 10000 2815.1 s
+mrl-doc 8208 / 10000 2957.5 s
+mrl-doc 8720 / 10000 3076.6 s
+mrl-doc 9232 / 10000 3196.1 s
+mrl-doc 9744 / 10000 3321.5 s
+mrl-doc idx 80008 bfa51082c985807664172f8108ff1df0c4ffe05e1fc5d93327a6f25244c7cef7
+mrl-doc f32 30720000 ee4f11b383192ac1e7efd7b4754393bb34d34621c7a2c54d8e82183bf8e6a1cc

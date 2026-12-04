@@ -9,7 +9,7 @@ use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::{
     borrow::Cow,
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -135,6 +135,22 @@ impl ActionContext<'_> {
         self.evidence
             .update(&(bytes.len() as u64).to_be_bytes())
             .update(bytes);
+    }
+
+    pub(crate) async fn media_proofs(
+        &mut self,
+        requested: &BTreeSet<(FactId, ReasoningTriple)>,
+        max_visits: usize,
+    ) -> Result<BTreeMap<(FactId, ReasoningTriple), Vec<FactHandle>>> {
+        let roots = self.session.media_proofs(requested, max_visits).await?;
+        for ((id, _), leaves) in &roots {
+            self.bind_evidence(&id.to_be_bytes());
+            for leaf in leaves {
+                self.bind_evidence(&leaf.id.to_be_bytes());
+                self.include_evidence(leaf.trust);
+            }
+        }
+        Ok(roots)
     }
 
     pub async fn retrieve(&mut self, request: &RetrievalRequest) -> Result<RetrievalGraph> {

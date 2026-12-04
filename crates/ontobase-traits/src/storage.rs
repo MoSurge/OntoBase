@@ -526,6 +526,27 @@ pub trait StorageBackend: Send + Sync {
             operation: "multimodal overlay",
         })
     }
+    /// Full modality and model identity for unsealed field versions.
+    async fn media_delta_v2(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<crate::media_v2::MediaBatch> {
+        self.media_delta(view, checkpoint).await.map(Into::into)
+    }
+    /// Internal only: access after the caller has authorized a field of this
+    /// slot at this snapshot. Bytes fix the projection coefficients used by L0.
+    async fn media_slot_definition(
+        &self,
+        _view: &SnapshotView,
+        _predicate: PredId,
+        _model_id: u32,
+        _modality: crate::media_v2::Modality,
+    ) -> Result<Option<crate::Bytes>> {
+        Err(Error::Unsupported {
+            operation: "extended media slot definition",
+        })
+    }
     /// Graph-only plugins derive liveness entirely from the immutable bitmap.
     async fn node_liveness(
         &self,

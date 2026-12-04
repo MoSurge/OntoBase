@@ -1,6 +1,6 @@
 # ADR-018 · OSEG v1 向量扩展修订 3 与多模型检索
 
-**状态：Sprint 10 第一次评审提案。** 核对基线为 `f10a574`。本次请评审段能力位、字节布局、精确计分与评测阈值。下文的修订 3 是待批准实现的契约。现有读取实测与未来实现门槛分别归档于[首审预检](../validation/phase1/sprint10/preflight/)和[评测契约](../validation/phase1/sprint10/preflight/benchmark-contract.md)。
+**状态：Sprint 10 首次评审已批准。** 预检基线为 `f10a574`，实现分支从合并后的 `b4d1f4d` 创建。修订 3 的段布局、计分口径及发布阈值按本文和评测契约执行。[首审预检](../validation/phase1/sprint10/preflight/) · [评测契约](../validation/phase1/sprint10/preflight/benchmark-contract.md)
 
 ## 1. 哪些文件可以一起读
 
@@ -53,6 +53,8 @@
 
 ## 4. 计分口径
 
+量化零范数的原向量或 FDE 时，记录零平方范数、零校正因子和确定的码字。查询范数或该行因子为零时，估算内积为零。两端全零的平方距离为零，一端全零时平方距离为另一端的平方范数。原始 token 的 MaxSim 精排仍按原 token 计算，零 FDE 仅决定粗排贡献。零分与其他并列分数按同一稳定身份顺序裁决。Cosine 在写入和查询时都检查全维与启用的 MRL 前缀，零范数返回结构化错误。覆盖 L0、已封段、标量与 SIMD 四条路径。
+
 - **Dense、MRL 与 Extended RaBitQ。** Dense 接受有限 f32，原始与索引维度均在 1–65,536。普通模型用全维；MRL 只对目录明确声明的模型使用前缀，对 `index_dim ≤ raw_dim` 的粗排结果读取完整 f32 精排。Cosine 分别按当前粗排前缀和完整维度求模，写入/查询拒绝对应零范数；IP 保留模长，SquaredL2 允许零向量。粗排对索引向量应用有种子的符号 Hadamard 旋转和补零，平面宽为 `max(8,next_power_of_two(index_dim))/8` 字节，每行 1–9 个平面。9-bit 标量码使用至少 u16，码字平方和和加权点积使用至少 i64。在最大维度和 9-bit 边界逐值对拍标量与运行时选取的 SIMD 分支。[Extended RaBitQ](https://arxiv.org/abs/2409.09913) · [Matryoshka Representation Learning](https://arxiv.org/abs/2205.13147)
 - **度量一致性。** 将现有估算器分解为校正后的内积估计 `ip`。SquaredL2 以 `||q||²+||x||²−2ip` 升序，IP 以 `ip` 降序，Cosine 以归一化点积降序。槽内建图、路由分桶的查询排序、ACORN-1 束和精排采用对应槽的排序方向。MUVERA FDE 用原生最大内积，经量化的 FDE 仍保存范数与因子；比较两个不同模长、L2/Cosine/IP 排序互相矛盾的 FDE 作为回归。沿用既有搜索预算、极窄掩码顺扫、ACORN-1 和掩码游走的选择率门槛。新粗排分数仅用于提名，返回原始度量的精排值。
 - **MUVERA。** Multi 槽保存原模型 token/patch 的有限 f32，集合非空，查询和文档均受 token 数与字节预算约束。token 度量允许 Cosine（逐 token 单位化、拒绝零范数）或 InnerProduct（保留原值）。每次重复共享相同的 SimHash 超平面和 `±1/√p` 线性投影；符号判定位为 `dot>0`，平面 j 对应桶号第 j 个低位。查询桶累加各 token，空桶为零；文档非空桶取均值。文档空桶选取 SimHash 位串与该桶 Hamming 距离最小的一个原 token/patch，复制该元素的投影，同距取最小原始序号。例如文档只有一个非空桶，其中两个元素沿某投影轴的值依次为 2 和 4，则该轴在非空桶为 3，在空桶为 2。按重复、桶号、投影坐标顺序拼接，FDE 维数为 `R × 2^h × p`，范围 1–65,536。保存的系数是读端规范，生成种子用于复现。FDE 不做整向量归一化。精排定义为 `MaxSim(Q,D)=Σq max_d dot(q,d)`；定向平均 Chamfer 为该值除以查询 token 数，保持同查询排序。只访问已获权候选的完整原始 token 或 patch。[MUVERA 原论文](https://arxiv.org/abs/2405.19504) · [作者实现中的空桶补全](https://github.com/google/graph-mining/blob/main/sketching/point_cloud/fixed_dimensional_encoding.cc#L252-L270)
@@ -60,6 +62,16 @@
 
 ## 5. 第 19–20 周验收
 
-第 19 周按格式矩阵先完成读写、损坏与历史夹具测试，再实现热层/WAL 镜像、1–9 位计分、指标和多模型键验证。第 20 周接入 MUVERA、MRL、Binary、混合候选与精排，检查内存峰值、逐槽压实、跨模态 MVCC 以及六插件注入。实现沿用当前审计过的 Rust 依赖与 SIMD 封装。本提案未经批准前仅运行兼容、依赖与参考口径预检。
+第 19 周按格式矩阵先完成读写、损坏与历史夹具测试，再实现热层/WAL 镜像、1–9 位计分、指标和多模型键验证。第 20 周接入 MUVERA、MRL、Binary、混合候选与精排，检查内存峰值、逐槽压实、跨模态 MVCC 以及六插件注入。实现沿用当前审计过的 Rust 依赖与 SIMD 封装。首次评审记录了依赖指纹、旧段对照与独立真值探针；第二次评审按相同口径复跑。
 
 第 20 周评审用事先固定的语料、过滤掩码、预算和独立全量真值报告 Recall@10/P95/内存，并复跑 v0.1 百万稠密向量及并发零幽灵门禁。MUVERA 主评测配置为 R=16、h=4、p=16、seed=42，ColBERT 模型输出已经逐 token 归一化，冻结为 f32 并以 InnerProduct 槽保留精确输入。MRL 报告 768 全维与 256/512 两种前缀。候选耗尽、退化扫描、低召回及基准超预算均保留在结果中。规模、阈值、重跑规则和对照组以[首审评测契约](../validation/phase1/sprint10/preflight/benchmark-contract.md)为准。
+
+### 公共获权读视图与预算
+
+客户端以谓词、目录模型名和模态绑定槽。宿主从固定 schema 解析物理模型、度量与前缀，逐槽裁剪当前事实、证明和获权类型证据，再按实体汇合热字段与段字段。小候选集、二值和历史读取可使用获权原始值确定性精排。大候选集在受权行上用与持久槽相同的投影和量化码提名，每槽最多 128 个实体读取原值精排。同一实体在每个排名里投一票。热字段编码和查询准备扣减同次调用的共享预算。行为上下文绑定参与排名的获权字段见证并保留来源污点。 推导媒体的归属由固定快照中的 `(FactId, S, P, O)` 和该时刻的获权证明共同确定。所有候选共享访问、内存与时间预算；返回证明时校验结论、叶子租户与时间片。
+
+全权语料带业务过滤掩码的物理 ANN 使用分层导航与有界二跳搜索。公开请求还须验证类型、权限和推导前提，逐项计分的范围由获权视图确定。两条路径的工作量与时间分开报告。[MCP 协议用例](../../crates/ontobase-cli-sdk/tests/mcp_contract/vector_slots.rs) · [冻结的验收契约](../validation/phase1/sprint10/preflight/benchmark-contract.md)
+
+### 冻结配置的第二次评审结果
+
+原始 f32 精排只读取前 128 个候选。正式测量中，SQuAD 在 5% / 25% / 100% 的 Recall@10 为 0.93281 / 0.88125 / 0.81328；合成库全可见时为 0.85391。校准对拍显示，即使对全库逐行计算未量化 FDE 的内积，前 128 项仍会漏掉原始 MaxSim 的 Top-10。高速导航与精确重排均受提名阶段的召回影响。已批准的布局、投影、样本划分、候选上限与 0.95 门槛继续适用。本轮评测作为该配置的实测能力边界留档。[完整判定与操作数](../validation/phase1/sprint10/release/retrieval/README.md) · [候选分解](../validation/phase1/sprint10/release/calibration/README.md)
