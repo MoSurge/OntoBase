@@ -1,0 +1,17 @@
+command=cargo +1.90.0 build --locked --workspace
+input=isolated manifest probe on 20880e5, 12 workspace members
+host=x86_64-pc-windows-msvc; Rust 1.90.0; DEV_DEBUG=0, CARGO_INCREMENTAL=0, CARGO_BUILD_JOBS=8; existing build cache
+   Compiling ontobase-id v0.1.0 (<probe>\crates\ontobase-id)
+   Compiling ontobase-python v0.1.0 (<probe>\crates\ontobase-python)
+   Compiling ontobase-traits v0.1.0 (<probe>\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (<probe>\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (<probe>\crates\ontobase-segment)
+   Compiling ontobase-memory v0.1.0 (<probe>\crates\ontobase-memory)
+   Compiling ontobase-reasoner v0.1.0 (<probe>\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.1.0 (<probe>\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (<probe>\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (<probe>\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.1.0 (<probe>\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.1.0 (<probe>\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 37.90s
+exit=0

@@ -1,0 +1,47 @@
+{
+  "scope": "fixture oracle only",
+  "CHK-03": {
+    "stated_commits": 101,
+    "complete_close_reopen_cycles": 50,
+    "pinned_snapshot_ordinals_including_empty": 102,
+    "valid_times_per_snapshot": 303,
+    "point_expectations": {
+      "A": 15402,
+      "B": 15100,
+      "empty": 404
+    },
+    "point_expectations_sha256": "06ddab0c0456b5757b33f1d99580ccc8eaeefae898c75415e37eb4bfb10e4468",
+    "history_interval_rows_across_all_snapshots": {
+      "A": 2601,
+      "B": 2550
+    },
+    "last_snapshot_intervals_A_B": [
+      51,
+      50
+    ]
+  },
+  "telemetry": {
+    "sample_count": 120000,
+    "sample_rate_hz": 100,
+    "unique_input_sha256_be_u64_seq_i64_ns_i16_tenths": "efac66e016e5e37015aa9d1747c047b0b2b4b71607062eaf98ab49bedefa4f41",
+    "truth_event_ticks": [
+      [
+        17499,
+        "enter"
+      ],
+      [
+        37499,
+        "recover"
+      ],
+      [
+        67499,
+        "enter"
+      ],
+      [
+        97499,
+        "recover"
+      ]
+    ],
+    "greatest_allowed_stated_mutations_for_strict_gate": 119
+  }
+}
