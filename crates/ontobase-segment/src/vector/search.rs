@@ -598,16 +598,44 @@ impl DenseField {
         eligible: &RoaringBitmap,
         count: usize,
     ) -> SegmentResult<Vec<(u32, f64)>> {
-        let mut best = BinaryHeap::new();
-        for row in eligible {
-            keep(
-                &mut best,
-                Candidate {
-                    row,
-                    cost: self.cost(query, row, self.record(row)?)?,
-                },
-                count,
+        const BATCH: usize = 32;
+        let mut best = BinaryHeap::with_capacity(count.min(eligible.len() as usize));
+        let mut rows = [0; BATCH];
+        let mut codes: [&[u8]; BATCH] = [&[]; BATCH];
+        let mut factors = [0.; BATCH];
+        let mut norms = [0.; BATCH];
+        let mut dots = [0.; BATCH];
+        let mut visible = eligible.iter();
+        loop {
+            let mut len = 0;
+            for row in visible.by_ref().take(BATCH) {
+                let record = self.record(row)?;
+                rows[len] = row;
+                codes[len] = self.code(row);
+                factors[len] = f64::from_be_bytes(fixed(record, 24)?);
+                if !self.inner_product {
+                    norms[len] = f64::from_be_bytes(fixed(record, 16)?);
+                }
+                len += 1;
+            }
+            if len == 0 {
+                break;
+            }
+            query.dots(
+                &codes[..len],
+                self.spec.bit_width,
+                &factors[..len],
+                &mut dots[..len],
+                true,
             );
+            for i in 0..len {
+                let cost = if self.inner_product {
+                    -dots[i]
+                } else {
+                    query.squared_distance_from_dot(norms[i], dots[i])
+                };
+                keep(&mut best, Candidate { row: rows[i], cost }, count);
+            }
         }
         Ok(best
             .into_sorted_vec()

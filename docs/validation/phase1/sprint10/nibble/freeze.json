@@ -1,0 +1,57 @@
+{
+  "before_blind_utc": "2026-12-04T15:35:45.261964+00:00",
+  "base_git_commit": "59c75ab6871732cf754cf9b9c7b15fe857434ade",
+  "queries_per_calibration_corpus": 32,
+  "held_out_queries_per_corpus": 128,
+  "release_rounds": 5,
+  "parameter_overrides": false,
+  "source_git_blobs": {
+    "crates/ontobase-segment/src/vector/kernels.rs": "ff604e84376702b1137b688d273d0dac686cfe05",
+    "crates/ontobase-segment/src/vector/quant.rs": "495a976db5a08485aa79aceb1782d578422e6488",
+    "crates/ontobase-segment/src/vector/search.rs": "c5219b6afc6a217164dabaa1efee3d051d1e17b1",
+    "crates/ontobase-segment/src/vector/v3/spec.rs": "27405be98fe2a17fe05e5ad9dff476e4e4460ea5",
+    "crates/ontobase-segment/src/vector/v3/read.rs": "a1b31af678e441c694d6da1048978472a52a187d",
+    "crates/ontobase-segment/src/vector/v3/write.rs": "ff360ef85fa90c7f1375b34c08c6eef3479bead6",
+    "crates/ontobase-segment/src/vector/v3/search.rs": "8361da31d16ec00d245f3333f8b0a845264c0a02",
+    "crates/ontobase-segment/src/vector/micro.rs": "2e5908ba7bfa6c7d55e3648fb90796da5f5bae41",
+    "crates/ontobase-segment/src/vector/routing.rs": "7e85fe64be2d99d5be7dc3b5dcb2ab4c4be28a52",
+    "crates/ontobase-segment/src/vector/navigation.rs": "fb70e5beb8eedc161d72e9ec59090be0e775a078",
+    "benches/sprint10/run.py": "d78c5176a4717c4089c313650844fa817e901924",
+    "crates/ontobase-segment/tests/sprint10_retrieval.rs": "42e1aedd6040e6cb1e5accc836ede0bc9e3a0aa5",
+    "Cargo.toml": "d1bb8ad88359e4631d323214725fcd4c103282b0",
+    "Cargo.lock": "4dcaf2796cd82db9aed9243c6a0807a0fa89bb1a",
+    "deny.toml": "8ed1a3035720c88b4f87b06ca5bc551289a2c6ba"
+  },
+  "calibration": {
+    "synthetic": {
+      "recall": {
+        "5": 1.0,
+        "10": 1.0,
+        "50": 1.0,
+        "250": 1.0,
+        "1000": 0.9875
+      },
+      "p95_speedup": {
+        "50": 3.095537757437071,
+        "250": 2.7114850184427266,
+        "1000": 6.018980751494957
+      },
+      "query_tsv_sha256": "9a97f790ade145073262a80084ffb7bcebb153e98360c2bb5b1a8311ce8c4726"
+    },
+    "real": {
+      "recall": {
+        "5": 1.0,
+        "10": 1.0,
+        "50": 0.9875,
+        "250": 0.975,
+        "1000": 0.978125
+      },
+      "p95_speedup": {
+        "50": 2.4327178410424257,
+        "250": 5.656254490071554,
+        "1000": 5.634574137110648
+      },
+      "query_tsv_sha256": "176b140a4b2091ab99132b4ca9b8c62abfccd5a7bff776103203798528f726fc"
+    }
+  }
+}

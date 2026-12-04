@@ -1,0 +1,12 @@
+{
+  "real": {
+    "bytes": 672129920,
+    "baseline_sha256": "c5611abf88e03c16dd7b7158ac842464edf9e77d2e16ad736a1022479ee83d61",
+    "new_sha256": "c5611abf88e03c16dd7b7158ac842464edf9e77d2e16ad736a1022479ee83d61"
+  },
+  "synthetic": {
+    "bytes": 417340672,
+    "baseline_sha256": "c0b361b8ec8f13f4728fe2b74a340c6b382dfb5e2271ef83bde3f9ad7c322a5e",
+    "new_sha256": "c0b361b8ec8f13f4728fe2b74a340c6b382dfb5e2271ef83bde3f9ad7c322a5e"
+  }
+}

@@ -1,0 +1,4 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-segment --test sprint10_retrieval
+    Finished `release` profile [optimized] target(s) in 1.24s
+
+exit=0

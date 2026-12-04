@@ -41,6 +41,68 @@ fn multi(vals: &[&[f32]]) -> FieldValue {
 fn slot(format: FieldFormat) -> SlotSpec {
     SlotSpec::new(PredId::new(7), 1, format, None).unwrap()
 }
+
+#[test]
+fn nibble_batch_candidates_preserve_sparse_mask_tail_scores_and_ties() {
+    let tenant = TenantId(1);
+    let nodes: Vec<_> = (0..97).map(|i| (node(i), true)).collect();
+    let graph = encode_segment(tenant, &nodes, &[]).unwrap();
+    let mask: RoaringBitmap = (0..97).step_by(2).collect();
+    let q = dense(&[0.25; 17]);
+    for metric in [VectorMetric::SquaredL2, VectorMetric::InnerProduct] {
+        let spec = slot(FieldFormat::Dense {
+            dim: 17,
+            bit_width: 4,
+            metric,
+        });
+        let changes: Vec<_> = (0..97)
+            .map(|i| {
+                let value = dense(&[f32::from((i % 8) as i16) - 4.; 17]);
+                field(&spec, i, value)
+            })
+            .collect();
+        let rows = changes
+            .iter()
+            .enumerate()
+            .map(|(i, change)| SlotRow {
+                ordinal: LocalOrdinal(i as u32),
+                change,
+            })
+            .collect();
+        let fields = [SlotField { spec: &spec, rows }];
+        let seg = attach_extensions(&graph, encode_slots(tenant, 97, &fields).unwrap()).unwrap();
+        let reader = SegmentReader::open(&seg).unwrap();
+        let index = SlotIndex::open(&reader).unwrap().unwrap();
+        let slot = index.fields().next().unwrap();
+        let coarse = PreparedCoarse::new(&spec, &q).unwrap();
+        let mut single: Vec<_> = mask
+            .iter()
+            .map(|row| (row, coarse.estimate(slot, row).unwrap()))
+            .collect();
+        single.sort_by(|a, b| {
+            let order = if metric == VectorMetric::SquaredL2 {
+                a.1.total_cmp(&b.1)
+            } else {
+                b.1.total_cmp(&a.1)
+            };
+            order.then(a.0.cmp(&b.0))
+        });
+        for count in [1, 17, 32, 49] {
+            super::super::audit::take();
+            let hits = slot
+                .candidates(&q, &mask, count, SearchBudget::default())
+                .unwrap();
+            let reads = super::super::audit::take();
+            assert_eq!((reads.codes, reads.raw), (49, 0));
+            assert_eq!((hits.scored, hits.reranked, hits.links), (49, 0, 0));
+            for ((row, score), (want_row, want_score)) in hits.hits.iter().zip(&single) {
+                assert_eq!((row, score.to_bits()), (want_row, want_score.to_bits()));
+            }
+            assert_eq!(hits.hits.len(), count);
+        }
+    }
+}
+
 #[test]
 fn nine_planes_handle_zero_and_maximum_dimension_without_overflow() {
     let n = 65536;

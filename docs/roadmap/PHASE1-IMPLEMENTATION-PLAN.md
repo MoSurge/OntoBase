@@ -57,4 +57,4 @@ cargo +1.90.0 build --workspace
 
 第二次评审以合并 Sprint 9 的 `b4d1f4d` 为基线，按首审冻结的 SQuAD、离线语料、MaxSim 真值和 128 候选上限验收。历史字节夹具、旧读者开库门禁、1M 稠密 ANN 和 10 万次并发均有独立日志。正式读数与逐档达标情况见[第二次评审实测](../validation/phase1/sprint10/README.md#第二次评审实测)。
 
-首轮 `a5f1b0c` 的五项门禁与 MRL 均通过，MUVERA 有四档召回低于 0.95。仅在冻结校准集选型后的单次盲测中，两套语料的五档召回全部达标。合成库 5% / 25% 的 P95 加速分别为 1.568× / 1.890×，仍低于 2×，Sprint 10 保留为待验收。[首轮判定](../validation/phase1/sprint10/release/retrieval/gates.json) · [复评实测与缺口](../validation/phase1/sprint10/retune/README.md)
+首轮 `a5f1b0c` 有四档 MUVERA 召回低于 0.95。`59c75ab` 补齐召回，合成库 5% / 25% 的 P95 加速为 1.568× / 1.890×。随后仅优化量化点积内核，在同一口径的单次盲测中把这两档提升至 3.277× / 3.456×，全部门槛通过。Sprint 10 进入本地提交报审。[首轮判定](../validation/phase1/sprint10/release/retrieval/gates.json) · [第二轮实测](../validation/phase1/sprint10/retune/README.md) · [内核与最终盲测](../validation/phase1/sprint10/nibble/README.md)

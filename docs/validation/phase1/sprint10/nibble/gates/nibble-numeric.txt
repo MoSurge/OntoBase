@@ -1,0 +1,16 @@
+command=cargo +1.90.0 test --locked --release -p ontobase-segment --lib nibble_ -- --nocapture
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 10.70s
+     Running unittests src\lib.rs (target\phase1\sprint9\build\release\deps\ontobase_segment-490c4003f0271292.exe)
+
+running 4 tests
+test vector::tests::nibble_tests::nibble_lut_8192d_fits_the_compact_query_budget ... dim=8192 query_lut_bytes=65536 all_extrema_with_carries_bytes=73728 previous=1048576
+ok
+test vector::tests::nibble_tests::nibble_maximum_dimension_preserves_wide_signed_subset_sums ... ok
+test vector::tests::nibble_tests::nibble_scalar_and_dispatched_batches_match_an_independent_integer_oracle ... x86_64_avx2=true widths=1..=9 batch_rows=1,7,15,16,17,31,32
+ok
+test vector::v3::tests::nibble_batch_candidates_preserve_sparse_mask_tail_scores_and_ties ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.13s
+
+exit=0

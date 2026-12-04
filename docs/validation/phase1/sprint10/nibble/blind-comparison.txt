@@ -1,0 +1,5 @@
+blind synthetic-multi: 3200 identical samples across 24 non-timing columns
+blind real-multi: 3200 identical samples across 24 non-timing columns
+blind real-768: 3200 identical samples across 24 non-timing columns
+blind real-256: 3200 identical samples across 24 non-timing columns
+blind real-512: 3200 identical samples across 24 non-timing columns

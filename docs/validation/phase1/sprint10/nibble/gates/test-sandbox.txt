@@ -1,0 +1,72 @@
+command=cargo test --workspace
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Finished `test` profile [unoptimized] target(s) in 39.04s
+     Running unittests src\lib.rs (target\phase1\sprint9\build\debug\build\ontobase-cli-sdk/61e74e11a56d0680\out\ontobase_cli_sdk-61e74e11a56d0680.exe)
+
+running 5 tests
+test embedded::tests::cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged ... ok
+test language::tests::rejects_unsupported_grammar_at_original_byte_offsets ... ok
+test language::tests::typed_parameters_keep_exact_decimals_and_reject_binding_and_cardinality_errors ... ok
+test mcp::tests::conditional_schema_and_strict_rpc_metadata ... ok
+test mcp::tests::expiration_retires_a_trusted_event ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+
+     Running unittests src\main.rs (target\phase1\sprint9\build\debug\build\ontobase-cli-sdk/1f8ba2c2e2181c19\out\ontobase-1f8ba2c2e2181c19.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\catalog_diff.rs (target\phase1\sprint9\build\debug\build\ontobase-cli-sdk/973e77a716c9bbd8\out\catalog_diff-973e77a716c9bbd8.exe)
+
+running 1 test
+test diff_pins_both_epochs_and_applies_row_and_catalog_grants_before_reporting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests\language.rs (target\phase1\sprint9\build\debug\build\ontobase-cli-sdk/d1b7156fd4d4e1ef\out\language-d1b7156fd4d4e1ef.exe)
+
+running 4 tests
+test empty_database_reports_unsupported_syntax_before_waiting_for_entailment ... ok
+test explain_hidden_and_uninterned_long_literals_have_identical_history_and_point_results ... ok
+test pgq_gql_and_native_join_agree_on_cross_segment_l0_bags_and_authorized_history ... ok
+test schema_installation_rejects_the_empty_program_and_preserves_published_history ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+
+     Running tests\mcp_contract.rs (target\phase1\sprint9\build\debug\build\ontobase-cli-sdk/e16d91e9c15ba168\out\mcp_contract-e16d91e9c15ba168.exe)
+
+running 3 tests
+test extracted_sources::passage_replacement_preserves_independent_sources_and_closed_snapshots_across_protocols ... FAILED
+test four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins ... FAILED
+test vector_slots::authorized_vector_slots_merge_l0_and_revision_three_without_hidden_evidence ... ok
+
+failures:
+
+---- extracted_sources::passage_replacement_preserves_independent_sources_and_closed_snapshots_across_protocols stdout ----
+
+thread 'extracted_sources::passage_replacement_preserves_independent_sources_and_closed_snapshots_across_protocols' (27208) panicked at crates\ontobase-cli-sdk\tests\mcp_contract.rs:374:53:
+called `Result::unwrap()` on an `Err` value: Os { code: 10013, kind: PermissionDenied, message: "以一种访问权限不允许的方式做了一个访问套接字的尝试。" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins stdout ----
+
+thread 'four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins' (22340) panicked at crates\ontobase-cli-sdk\tests\mcp_contract.rs:374:53:
+called `Result::unwrap()` on an `Err` value: Os { code: 10013, kind: PermissionDenied, message: "以一种访问权限不允许的方式做了一个访问套接字的尝试。" }
+
+
+failures:
+    extracted_sources::passage_replacement_preserves_independent_sources_and_closed_snapshots_across_protocols
+    four_tools_over_stdio_and_streamable_http_agree_with_hidden_twins_and_alternate_plugins
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.06s
+
+error: test failed, to rerun pass `-p ontobase-cli-sdk --test mcp_contract`
+exit=101

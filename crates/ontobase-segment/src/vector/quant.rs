@@ -96,7 +96,9 @@ pub(super) fn encode(x: &[f64], bits: u8, out: &mut Vec<u8>, codes: &mut Vec<u16
 }
 
 pub(super) struct Query {
-    tables: Vec<i32>,
+    tables: Vec<kernels::OctetLut>,
+    carries: Vec<kernels::Carry>,
+    bias: i64,
     sum: i64,
     scale: f64,
     norm: f64,
@@ -104,45 +106,107 @@ pub(super) struct Query {
 
 impl Query {
     pub fn new(rotated: &[f64]) -> Self {
+        // All mapped and hot slots share the 65,536-coordinate OSEG limit.
+        // Consequently a nibble index (dimension / 4) fits in u16.
+        assert!(rotated.len() <= 65_536);
         let peak = rotated.iter().fold(0_f64, |m, x| m.max(x.abs()));
         let scale = if peak == 0.0 { 1.0 } else { peak / 32767.0 };
-        let mut tables = Vec::with_capacity(rotated.len() * 32);
+        let mut tables = Vec::with_capacity(rotated.len() / 8);
+        let mut carries = Vec::new();
         let mut sum = 0;
-        for group in rotated.as_chunks::<8>().0 {
-            let mut lut = [0i32; 256];
-            for (bit, coord) in group.iter().enumerate() {
-                let q = (coord / scale).round() as i32;
-                sum += i64::from(q);
-                let width = 1 << bit;
-                let (low, high) = lut.split_at_mut(width);
-                for (v, &base) in high.iter_mut().zip(low.iter()) {
-                    *v = base + q;
+        let mut bias = 0;
+        for (octet, group) in rotated.as_chunks::<8>().0.iter().enumerate() {
+            let mut table = kernels::OctetLut::default();
+            for (half, nibble) in group.as_chunks::<4>().0.iter().enumerate() {
+                let weights = nibble.map(|value| (value / scale).round() as i32);
+                let minimum: i32 = weights.iter().map(|q| (*q).min(0)).sum();
+                sum += i64::from(weights.iter().sum::<i32>());
+                bias += i64::from(minimum);
+                // Every biased subset lies in 0..=4*32767. The sparse
+                // seventeenth bit preserves extreme queries without widening
+                // the two byte-shuffle banks on the ordinary scan path.
+                let mut values = [0; 16];
+                values[0] = -minimum;
+                for (bit, weight) in weights.into_iter().enumerate() {
+                    let width = 1 << bit;
+                    let (low, high) = values[..2 * width].split_at_mut(width);
+                    for (target, &base) in high.iter_mut().zip(low.iter()) {
+                        *target = base + weight;
+                    }
+                }
+                let mut carry = 0;
+                for (selector, &value) in values.iter().enumerate() {
+                    table.low[16 * half + selector] = value as u8;
+                    table.high[16 * half + selector] = (value >> 8) as u8;
+                    carry |= ((value >> 16) as u16) << selector;
+                }
+                if carry != 0 {
+                    carries.push(kernels::Carry {
+                        nibble: (octet * 2 + half) as u16,
+                        selectors: carry,
+                    });
                 }
             }
-            tables.extend(lut);
+            tables.push(table);
         }
         Self {
             tables,
+            carries,
+            bias,
             sum,
             scale,
             norm: rotated.iter().map(|v| v * v).sum(),
         }
     }
 
+    #[cfg(test)]
+    pub fn lut_bytes(&self) -> usize {
+        size_of_val(&self.tables[..]) + size_of_val(&self.carries[..])
+    }
+
+    pub fn squared_distance_from_dot(&self, norm: f64, dot: f64) -> f64 {
+        self.norm + norm - 2.0 * dot
+    }
+
     pub fn estimate(&self, code: &[u8], bits: u8, norm: f64, factor: f64, simd: bool) -> f64 {
-        self.norm + norm - 2.0 * self.dot(code, bits, factor, simd)
+        self.squared_distance_from_dot(norm, self.dot(code, bits, factor, simd))
+    }
+
+    fn corrected_dot(&self, biased: i64, bits: u8, factor: f64) -> f64 {
+        if factor == 0.0 || self.norm == 0.0 {
+            return 0.0;
+        }
+        let centered = 2 * biased + ((1i64 << bits) - 1) * (2 * self.bias - self.sum);
+        factor * self.scale * centered as f64
     }
 
     pub fn dot(&self, code: &[u8], bits: u8, factor: f64, simd: bool) -> f64 {
         if factor == 0.0 || self.norm == 0.0 {
             return 0.0;
         }
-        let mut dot = 0;
-        for (b, plane) in code.chunks_exact(self.tables.len() / 256).enumerate() {
-            let ip = kernels::inner_product(plane, &self.tables, simd);
-            dot += ip << b;
+        let mut raw = [0];
+        kernels::products(&[code], bits, &self.tables, &self.carries, &mut raw, simd);
+        self.corrected_dot(raw[0], bits, factor)
+    }
+
+    pub fn dots(&self, codes: &[&[u8]], bits: u8, factors: &[f64], out: &mut [f64], simd: bool) {
+        assert_eq!(codes.len(), out.len());
+        assert_eq!(codes.len(), factors.len());
+        if self.norm == 0.0 {
+            out.fill(0.0);
+            return;
         }
-        let centered = 2 * dot - ((1i64 << bits) - 1) * self.sum;
-        factor * self.scale * centered as f64
+        let mut buffer = [0; kernels::BATCH];
+        for ((rows, factors), out) in codes
+            .chunks(kernels::BATCH)
+            .zip(factors.chunks(kernels::BATCH))
+            .zip(out.chunks_mut(kernels::BATCH))
+        {
+            let raw = &mut buffer[..rows.len()];
+            kernels::products(rows, bits, &self.tables, &self.carries, raw, simd);
+            for ((out, &ip), &factor) in out.iter_mut().zip(raw.iter()).zip(factors) {
+                *out = self.corrected_dot(ip, bits, factor);
+            }
+        }
     }
 }
