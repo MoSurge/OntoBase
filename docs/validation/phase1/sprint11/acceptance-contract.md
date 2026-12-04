@@ -1,6 +1,8 @@
 # Sprint 11 首审 · 固定输入与验收口径
 
-**状态为待评审。** 首审运行了独立的 Python 标准库参考程序，得到下列样本数、有效时间边界及指纹。第 22 周须对实际引擎执行同一组用例，填写实测的分子、分母和差异数。[参考程序](preflight/fixture_oracle.py) · [参考输出](preflight/fixture-oracle.json) · [ADR-019](../../../adr/ADR-019-Bitemporal-Agent-Memory-and-Stream-Bridge.md)
+**首审已通过。** 独立 Python 标准库参考程序固定下列样本数、有效时间边界及指纹。实际引擎按同一组用例核对分子、分母和差异数。[参考程序](preflight/fixture_oracle.py) · [参考输出](preflight/fixture-oracle.json) · [ADR-019](../../../adr/ADR-019-Bitemporal-Agent-Memory-and-Stream-Bridge.md)
+
+补充回归覆盖已闭合槽在右端点和空档后的新 FactId、右端点前的迟到拒绝，以及从普通批写、行动、抽取入口提交受管变更时整批失败。100 Hz 流设置 `max_sample_gap=20ms`；额外构造 20 ms、21 ms 与 60 s 的连续序号事件时间间隔，核对未观测时间对 dwell 的贡献为零。
 
 ## CHK-03 · 同一事实的 50 个完整失效与再生效周期
 

@@ -4,6 +4,7 @@ use super::*;
 #[derive(Debug, Clone)]
 pub enum SystemConflict {
     Reasoned(ConflictRecord),
+    ManagedObservation(crate::memory::ObservationConflict),
     Extraction {
         diagnostic: NodeId,
         target: NodeId,
@@ -30,6 +31,12 @@ impl OntoBase {
             return Ok(out);
         };
         let m = OntologyDefinition::from_bytes(&bytes).map_err(|e| invalid("schema", e))?;
+        out.extend(
+            self.observation_conflicts_for(ctx, &m.observation_of)
+                .await?
+                .into_iter()
+                .map(SystemConflict::ManagedObservation),
+        );
         let Some(mapping) = m.extraction else {
             return Ok(out);
         };

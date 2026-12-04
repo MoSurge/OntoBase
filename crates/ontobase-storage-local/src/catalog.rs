@@ -204,6 +204,21 @@ impl CatalogControlPlane for LocalStorage {
         branch.ensure_live()?;
         let head = branch.published.load();
         check_head(delta.expected_head, head.state.commit)?;
+        let model = self.model(state.branch.tenant, state.schema)?;
+        let empty = Default::default();
+        let managed = model
+            .as_ref()
+            .map_or(&empty, |m| &m.definition().functional_at_time);
+        if state.schema != head.state.schema {
+            self.check_managed_migration(&branch, &head.state, managed)?;
+        }
+        if !managed.is_empty()
+            && (state.segments != head.state.segments || state.lake != head.state.lake)
+        {
+            return Err(Error::Unsupported {
+                operation: "external manifest replacement with managed timelines",
+            });
+        }
         if state.commit <= head.state.commit {
             return Err(invalid("commit", "must advance the branch head"));
         }
@@ -315,6 +330,8 @@ impl CatalogControlPlane for LocalStorage {
             &self.properties,
             &self.action_ids,
             &self.extraction_origins,
+            &self.memory_slots,
+            &self.memory_dependents,
             self.dictionary.space(),
             &self.journal,
             &self.media_journal,
@@ -323,6 +340,13 @@ impl CatalogControlPlane for LocalStorage {
         ] {
             copy_scope(partition, instant, &mut batch, &source.scope, &dest)?;
         }
+        copy_scope(
+            &self.memory_checkpoints,
+            instant,
+            &mut batch,
+            &[source.scope.as_slice(), MEMORY_DESCRIPTOR_PREFIX].concat(),
+            &[dest.as_slice(), MEMORY_DESCRIPTOR_PREFIX].concat(),
+        )?;
         self.publish_branch(batch, id, Branch::new(dest, state, overlay), &mut clock)?;
         Ok(BranchMeta {
             branch: name.clone(),
@@ -335,8 +359,8 @@ fn copy_scope(
     partition: &Keyspace,
     instant: &Snapshot,
     batch: &mut Batch,
-    from: &[u8; 10],
-    to: &[u8; 10],
+    from: &[u8],
+    to: &[u8],
 ) -> Result<()> {
     for row in instant.prefix(partition, from) {
         let (key, data) = row

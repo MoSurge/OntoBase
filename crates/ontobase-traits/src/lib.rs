@@ -10,6 +10,8 @@ mod extraction;
 pub use extraction::*;
 mod federation;
 mod media;
+mod memory;
+pub use memory::*;
 mod reasoning;
 mod security;
 mod semantics;
@@ -50,6 +52,8 @@ pub struct ConstraintViolation {
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum Error {
+    #[error("managed memory interval conflicts with the authoritative timeline")]
+    MemoryTimelineConflict,
     #[error("branch identity or lease fencing token is no longer current")]
     Fenced,
     #[error("write lease expired before commit")]

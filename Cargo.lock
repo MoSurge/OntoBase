@@ -2566,6 +2566,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ontobase-memory"
+version = "0.1.0"
+dependencies = [
+ "ontobase-id",
+ "ontobase-traits",
+]
+
+[[package]]
 name = "ontobase-metamodel"
 version = "0.1.0"
 dependencies = [
@@ -2645,6 +2653,7 @@ dependencies = [
  "futures-util",
  "ontobase-id",
  "ontobase-kbox",
+ "ontobase-memory",
  "ontobase-metamodel",
  "ontobase-query",
  "ontobase-reasoner",

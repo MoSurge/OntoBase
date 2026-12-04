@@ -1,0 +1,4 @@
+command=cargo clippy --workspace --all-targets -- -D warnings
+    Checking ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `dev` profile [unoptimized] target(s) in 3.16s
+exit=0 elapsed_s=3.518

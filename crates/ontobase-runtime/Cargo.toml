@@ -12,6 +12,7 @@ ontobase-id.workspace = true
 blake3.workspace = true
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
 ontobase-metamodel.workspace = true
+ontobase-memory = { version = "0.1.0", path = "../ontobase-memory" }
 ontobase-query = { version = "0.1.0", path = "../ontobase-query" }
 ontobase-segment.workspace = true
 ontobase-traits.workspace = true

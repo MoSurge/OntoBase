@@ -1,0 +1,6 @@
+command=cargo +1.90.0 build --workspace
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 42.63s
+exit=0 elapsed_s=42.765

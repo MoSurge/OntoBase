@@ -103,6 +103,9 @@ impl OntoBase {
 }
 
 impl ActionContext<'_> {
+    pub(crate) fn memory_host(&self) -> &OntoBase {
+        &self.host
+    }
     /// Keep the pinned session and its evidence across transport requests.
     pub fn into_owned(self) -> ActionContext<'static> {
         ActionContext {

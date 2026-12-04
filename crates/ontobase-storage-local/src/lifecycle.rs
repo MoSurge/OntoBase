@@ -44,7 +44,7 @@ impl Branch {
     fn generation(&self) -> Result<u64> {
         Ok(u64::from_be_bytes(crate::record::fixed(&self.scope[2..])?))
     }
-    fn compare(&self, expected: &BranchVersion) -> Result<()> {
+    pub(super) fn compare(&self, expected: &BranchVersion) -> Result<()> {
         let current = self.version()?;
         if current.generation != expected.generation || current.branch != expected.branch {
             return Err(Error::Fenced);
@@ -203,6 +203,7 @@ impl LocalStorage {
         branch.compare(expected)?;
         let base = branch.published.load_full();
         self.check_schema_change(&base.state, epoch)?;
+        self.check_managed_migration(&branch, &base.state, &definition.functional_at_time)?;
         let tenant = expected.branch.tenant;
         let mut batch = self.batch();
         prepared.stage(self, tenant, &mut batch)?;

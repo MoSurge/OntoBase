@@ -1,0 +1,2 @@
+command=cargo fmt --all -- --check
+exit=0 elapsed_s=1.581

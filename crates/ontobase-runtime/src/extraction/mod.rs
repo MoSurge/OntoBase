@@ -17,6 +17,7 @@ use ontobase_metamodel::{
 use ontobase_segment::{graph::GraphBudget, search::SnapshotSearch};
 use ontobase_traits::*;
 pub use security::source_security;
+pub(crate) use security::source_spans;
 use std::{
     collections::{BTreeMap, BTreeSet},
     future::poll_fn,
@@ -80,7 +81,7 @@ pub struct ExtractionOutcome {
     pub disposition: ExtractionDisposition,
 }
 
-async fn encoded(
+pub(crate) async fn encoded(
     storage: &dyn StorageBackend,
     branch: &BranchName,
     texts: &mut BTreeMap<u64, String>,

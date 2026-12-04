@@ -89,7 +89,11 @@ impl LocalStorage {
             .map(|v| v.map(Bytes::from_owner))
             .map_err(|e| backend("read ontology", e))
     }
-    fn model(&self, tenant: TenantId, epoch: SchemaEpoch) -> Result<Option<Arc<CompiledOntology>>> {
+    pub(crate) fn model(
+        &self,
+        tenant: TenantId,
+        epoch: SchemaEpoch,
+    ) -> Result<Option<Arc<CompiledOntology>>> {
         if epoch.0 == 0 {
             return Ok(None);
         }
