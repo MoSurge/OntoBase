@@ -240,12 +240,19 @@ impl SlotSpec {
                         }
                     })
                     .collect();
-                let mut sums = vec![0f64; bins * d];
+                // Materialize coordinates only for occupied buckets; sparse high-dimensional
+                // profiles must fit within the original bounded token count.
+                let mut sums = vec![0f64; bins.min(tokens.len()) * d];
+                let mut positions = vec![0usize; bins];
+                let mut empty_coords = vec![0.; d];
+                let mut cached = vec![usize::MAX; tokens.len()];
                 let mut sizes = vec![0usize; bins];
                 let mut codes = vec![0usize; tokens.len()];
                 for r in 0..f.repeats {
                     sums.fill(0.);
                     sizes.fill(0);
+                    cached.fill(usize::MAX);
+                    let mut used = 0usize;
                     for (i, t) in tokens.iter().enumerate() {
                         let mut key = 0;
                         for j in 0..f.hash_bits {
@@ -254,39 +261,70 @@ impl SlotSpec {
                                 key |= 1 << j;
                             }
                         }
+                        if sizes[key] == 0 {
+                            positions[key] = used;
+                            used += 1;
+                        }
                         sizes[key] += 1;
                         codes[i] = key;
-                        for (dst, &x) in sums[key * d..(key + 1) * d].iter_mut().zip(t.iter()) {
+                        let offset = positions[key] * d;
+                        for (dst, &x) in sums[offset..offset + d].iter_mut().zip(t.iter()) {
                             *dst += f64::from(x) * inv[i];
                         }
                     }
                     for (b, &size) in sizes.iter().enumerate() {
-                        let coords = &mut sums[b * d..(b + 1) * d];
-                        if !query {
-                            if size == 0 {
-                                let i = codes
-                                    .iter()
-                                    .enumerate()
-                                    .min_by_key(|(_, c)| (**c ^ b).count_ones())
-                                    .map(|(i, _)| i)
-                                    .ok_or(Invalid("empty document"))?;
-                                for (dst, &x) in coords.iter_mut().zip(tokens[i].iter()) {
-                                    *dst = f64::from(x) * inv[i];
-                                }
-                            } else {
+                        let coords = if size == 0 {
+                            if query {
+                                output.resize(output.len() + f.projection, 0.);
+                                continue;
+                            }
+                            let i = codes
+                                .iter()
+                                .enumerate()
+                                .min_by_key(|(_, code)| (**code ^ b).count_ones())
+                                .map(|(i, _)| i)
+                                .ok_or(Invalid("empty document"))?;
+                            if cached[i] != usize::MAX {
+                                output.extend_from_within(cached[i]..cached[i] + f.projection);
+                                continue;
+                            }
+                            cached[i] = output.len();
+                            for (dst, &x) in empty_coords.iter_mut().zip(tokens[i].iter()) {
+                                *dst = f64::from(x) * inv[i];
+                            }
+                            &empty_coords[..]
+                        } else {
+                            let offset = positions[b] * d;
+                            let coords = &mut sums[offset..offset + d];
+                            if !query {
                                 for x in &mut *coords {
                                     *x /= size as f64;
                                 }
                             }
-                        }
-                        for j in 0..f.projection {
-                            let off = (r * f.projection + j) * d;
-                            let s = coords
-                                .iter()
-                                .zip(&proj[off..off + d])
-                                .map(|(&x, &y)| x * f64::from(y))
-                                .sum::<f64>();
-                            output.push(s as f32);
+                            &coords[..]
+                        };
+                        let base = r * f.projection * d;
+                        let matrix = &proj[base..base + f.projection * d];
+                        if f.projection.is_multiple_of(4) {
+                            for axes in matrix.chunks_exact(4 * d) {
+                                let mut acc = [-0.0f64; 4];
+                                for (&x, weights) in coords.iter().zip(axes.as_chunks::<4>().0) {
+                                    for (dst, &w) in acc.iter_mut().zip(weights) {
+                                        *dst += x * f64::from(w);
+                                    }
+                                }
+                                output.extend(acc.map(|v| v as f32));
+                            }
+                        } else {
+                            for axis in matrix.chunks_exact(d) {
+                                output.push(
+                                    coords
+                                        .iter()
+                                        .zip(axis)
+                                        .map(|(&x, &w)| x * f64::from(w))
+                                        .sum::<f64>() as f32,
+                                );
+                            }
                         }
                     }
                 }

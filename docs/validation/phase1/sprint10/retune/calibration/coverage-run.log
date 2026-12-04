@@ -1,0 +1,982 @@
+real-R8-h3-p64
+documents 256 seconds 0.5
+documents 4352 seconds 7.1
+documents 8448 seconds 11.7
+corpus real R 8 h 3 p 64 definition_sha256 15e3447c5256503e8bd6c17de5a55fa257a0518bcc5105fbe6913147b1327974
+visible 50 required_C_for_304_309_314_318 29 31 36 42 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 53 56 61 69 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 129 151 211 331 hits_at_C128 303
+visible 2500 required_C_for_304_309_314_318 285 363 501 697 hits_at_C128 283
+visible 10000 required_C_for_304_309_314_318 475 683 1105 1819 hits_at_C128 266
+elapsed_seconds 13.5
+
+real-R8-h4-p32
+documents 256 seconds 0.3
+documents 4352 seconds 3.5
+documents 8448 seconds 6.7
+corpus real R 8 h 4 p 32 definition_sha256 fa4cf7ff4845983268020ab0566dd9f2151249df62e9e60e8c61804a8f7fb18f
+visible 50 required_C_for_304_309_314_318 32 36 41 47 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 54 64 70 85 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 142 177 220 346 hits_at_C128 300
+visible 2500 required_C_for_304_309_314_318 426 513 626 786 hits_at_C128 274
+visible 10000 required_C_for_304_309_314_318 670 847 1050 1800 hits_at_C128 261
+elapsed_seconds 8.0
+
+real-R8-h5-p8
+documents 256 seconds 0.1
+documents 4352 seconds 1.3
+documents 8448 seconds 2.6
+corpus real R 8 h 5 p 8 definition_sha256 f90b6f277acdf8c2cbeb7bda7120c9f63fc90a6a7b0461d4a94f5ed9340f0b13
+visible 50 required_C_for_304_309_314_318 41 43 46 47 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 73 75 83 92 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 297 316 355 421 hits_at_C128 253
+visible 2500 required_C_for_304_309_314_318 836 964 1167 1777 hits_at_C128 225
+visible 10000 required_C_for_304_309_314_318 1793 2806 3591 4458 hits_at_C128 217
+elapsed_seconds 3.2
+
+real-R8-h6-p8
+documents 256 seconds 0.1
+documents 4352 seconds 1.6
+documents 8448 seconds 3.2
+corpus real R 8 h 6 p 8 definition_sha256 6e0ad9a9ad0e7d63debd2535e263536df0ba063cac30ce0c11735e0fba1eb6da
+visible 50 required_C_for_304_309_314_318 39 43 45 46 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 71 76 83 92 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 326 351 399 425 hits_at_C128 257
+visible 2500 required_C_for_304_309_314_318 839 949 1295 1705 hits_at_C128 213
+visible 10000 required_C_for_304_309_314_318 1669 2322 2718 3434 hits_at_C128 208
+elapsed_seconds 3.9
+
+real-R12-h3-p48
+documents 256 seconds 0.4
+documents 4352 seconds 5.7
+documents 8448 seconds 10.9
+corpus real R 12 h 3 p 48 definition_sha256 cf5da73158bbdfa2bec2b5b1f5c263625ae5bf624bacb9b42deede4b79851402
+visible 50 required_C_for_304_309_314_318 29 32 34 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 50 57 63 72 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 127 181 243 267 hits_at_C128 304
+visible 2500 required_C_for_304_309_314_318 269 303 433 835 hits_at_C128 286
+visible 10000 required_C_for_304_309_314_318 563 756 1077 1615 hits_at_C128 269
+elapsed_seconds 12.9
+
+real-R12-h3-p64
+documents 256 seconds 0.5
+documents 4352 seconds 8.2
+documents 8448 seconds 15.6
+corpus real R 12 h 3 p 64 definition_sha256 5ae03582ec7c15aec9d20bc604a80816fba8fd4ae0d0b3b752eca70022326224
+visible 50 required_C_for_304_309_314_318 29 33 35 44 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 52 60 66 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 130 151 222 248 hits_at_C128 303
+visible 2500 required_C_for_304_309_314_318 177 260 403 572 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 477 692 927 2139 hits_at_C128 265
+elapsed_seconds 18.7
+
+real-R12-h4-p24
+documents 256 seconds 0.2
+documents 4352 seconds 2.9
+documents 8448 seconds 5.5
+corpus real R 12 h 4 p 24 definition_sha256 0e2bca51135c524115b38f820ddb652ac86d0c54db4bc39c093e5aacc78a60bf
+visible 50 required_C_for_304_309_314_318 30 33 41 46 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 54 58 66 73 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 173 199 260 359 hits_at_C128 295
+visible 2500 required_C_for_304_309_314_318 305 374 620 1346 hits_at_C128 272
+visible 10000 required_C_for_304_309_314_318 461 618 927 2101 hits_at_C128 269
+elapsed_seconds 6.7
+
+real-R12-h4-p32
+documents 256 seconds 0.3
+documents 4352 seconds 4.6
+documents 8448 seconds 8.9
+corpus real R 12 h 4 p 32 definition_sha256 4fc68a8a2d1fbea7a19df6202daff8b59d680d2aba44d8ba0f72ccf94d3d4b2f
+visible 50 required_C_for_304_309_314_318 29 34 38 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 52 54 63 74 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 127 149 241 319 hits_at_C128 304
+visible 2500 required_C_for_304_309_314_318 255 285 579 827 hits_at_C128 278
+visible 10000 required_C_for_304_309_314_318 494 805 933 1407 hits_at_C128 267
+elapsed_seconds 10.6
+
+real-R16-h2-p64
+documents 256 seconds 0.6
+documents 4352 seconds 9.9
+documents 8448 seconds 19.2
+corpus real R 16 h 2 p 64 definition_sha256 4563d5dcf5007419d7d73b94e4cd436d4466e9a8796a069847f8098e8ee62ec5
+visible 50 required_C_for_304_309_314_318 29 31 35 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 49 58 73 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 104 135 195 265 hits_at_C128 308
+visible 2500 required_C_for_304_309_314_318 213 323 383 675 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 512 656 1717 1990 hits_at_C128 270
+elapsed_seconds 22.4
+
+real-R16-h3-p32
+documents 256 seconds 0.4
+documents 4352 seconds 6.1
+documents 8448 seconds 11.3
+corpus real R 16 h 3 p 32 definition_sha256 58555cfc87b9965d57c022a69e959eaea387084afed4b4b23307e6b5c375bbc5
+visible 50 required_C_for_304_309_314_318 29 32 38 44 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 53 59 67 73 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 155 210 235 286 hits_at_C128 299
+visible 2500 required_C_for_304_309_314_318 200 259 389 529 hits_at_C128 285
+visible 10000 required_C_for_304_309_314_318 520 707 885 1370 hits_at_C128 267
+elapsed_seconds 13.3
+
+real-R16-h3-p48
+documents 256 seconds 0.4
+documents 4352 seconds 7.3
+documents 8448 seconds 14.2
+corpus real R 16 h 3 p 48 definition_sha256 d0e7332dd2637e10860fc0940fd201e386c867b21d8e8022829a32cd7441f104
+visible 50 required_C_for_304_309_314_318 28 31 37 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 45 47 56 62 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 115 169 214 245 hits_at_C128 306
+visible 2500 required_C_for_304_309_314_318 224 281 307 437 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 486 600 961 1375 hits_at_C128 267
+elapsed_seconds 17.0
+
+real-R16-h3-p64
+documents 256 seconds 0.5
+documents 4352 seconds 11.6
+documents 8448 seconds 21.4
+corpus real R 16 h 3 p 64 definition_sha256 8e9ecf2b4e7f402da0efb9155afdfdbf005f342c33256ad9cf54e12007c31b30
+visible 50 required_C_for_304_309_314_318 27 30 36 39 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 45 48 56 59 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 100 144 205 261 hits_at_C128 306
+visible 2500 required_C_for_304_309_314_318 179 251 349 506 hits_at_C128 292
+visible 10000 required_C_for_304_309_314_318 493 673 917 1403 hits_at_C128 274
+elapsed_seconds 25.4
+
+real-R16-h4-p16
+documents 256 seconds 0.2
+documents 4352 seconds 2.8
+documents 8448 seconds 5.3
+corpus real R 16 h 4 p 16 definition_sha256 93a0bb0769962c5898c6a911dd44b5a97a2d8ff0ed71485077dd0f6d29ed7a9a
+visible 50 required_C_for_304_309_314_318 34 36 41 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 60 66 71 76 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 159 175 194 253 hits_at_C128 293
+visible 2500 required_C_for_304_309_314_318 317 378 647 1136 hits_at_C128 280
+visible 10000 required_C_for_304_309_314_318 612 809 1072 1574 hits_at_C128 265
+elapsed_seconds 6.4
+
+real-R16-h4-p24
+documents 256 seconds 0.3
+documents 4352 seconds 4.9
+documents 8448 seconds 9.3
+corpus real R 16 h 4 p 24 definition_sha256 93cd284dad0f6605b6c81cd044d6e80fb34c5bbea8d344f9f38f0199054f82bf
+visible 50 required_C_for_304_309_314_318 31 36 41 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 53 57 68 78 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 109 150 177 211 hits_at_C128 307
+visible 2500 required_C_for_304_309_314_318 220 377 643 895 hits_at_C128 288
+visible 10000 required_C_for_304_309_314_318 539 674 851 1159 hits_at_C128 275
+elapsed_seconds 11.0
+
+real-R16-h4-p32
+documents 256 seconds 0.3
+documents 4352 seconds 5.1
+documents 8448 seconds 9.8
+corpus real R 16 h 4 p 32 definition_sha256 914cc36f030a12632178e0b7d532a815b47e1597c663c7878876514ade98d34e
+visible 50 required_C_for_304_309_314_318 28 31 36 45 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 49 53 58 66 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 121 140 159 226 hits_at_C128 305
+visible 2500 required_C_for_304_309_314_318 238 301 428 563 hits_at_C128 294
+visible 10000 required_C_for_304_309_314_318 520 624 898 1196 hits_at_C128 273
+elapsed_seconds 11.8
+
+real-R16-h4-p48
+documents 256 seconds 0.4
+documents 4352 seconds 8.3
+documents 8448 seconds 15.9
+corpus real R 16 h 4 p 48 definition_sha256 4745311c398b79ade9a002710b086c61c5430fed7a0cddc6ecfc226eb3ee8248
+visible 50 required_C_for_304_309_314_318 27 31 34 37 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 57 62 66 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 105 135 163 215 hits_at_C128 308
+visible 2500 required_C_for_304_309_314_318 217 312 421 719 hits_at_C128 291
+visible 10000 required_C_for_304_309_314_318 509 675 994 1472 hits_at_C128 277
+elapsed_seconds 19.2
+
+real-R16-h4-p64
+documents 256 seconds 0.7
+documents 4352 seconds 14.2
+documents 8448 seconds 24.1
+corpus real R 16 h 4 p 64 definition_sha256 0caa70a0734a58eb71e6fd164ff6d50110abfec852253c339056da199fc3b284
+visible 50 required_C_for_304_309_314_318 26 30 33 42 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 49 55 61 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 121 134 171 219 hits_at_C128 306
+visible 2500 required_C_for_304_309_314_318 180 257 340 658 hits_at_C128 295
+visible 10000 required_C_for_304_309_314_318 422 697 971 1459 hits_at_C128 276
+elapsed_seconds 27.7
+
+real-R16-h5-p8
+documents 256 seconds 0.1
+documents 4352 seconds 2.3
+documents 8448 seconds 4.4
+corpus real R 16 h 5 p 8 definition_sha256 f6a48b1a27d969f7486987492ff211c84c39a5802f53434506bb2e8dd9afc561
+visible 50 required_C_for_304_309_314_318 33 38 42 44 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 55 67 77 89 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 213 242 272 305 hits_at_C128 280
+visible 2500 required_C_for_304_309_314_318 406 498 615 1039 hits_at_C128 255
+visible 10000 required_C_for_304_309_314_318 891 1252 1942 2879 hits_at_C128 248
+elapsed_seconds 5.3
+
+real-R16-h5-p16
+documents 256 seconds 0.2
+documents 4352 seconds 3.1
+documents 8448 seconds 6.2
+corpus real R 16 h 5 p 16 definition_sha256 0883ca4eb7e56cfd60556c84e9845e5a791e30ca4be8c83e5076bc6cc0f986d7
+visible 50 required_C_for_304_309_314_318 33 35 37 42 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 54 58 60 70 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 164 214 251 315 hits_at_C128 295
+visible 2500 required_C_for_304_309_314_318 237 268 400 685 hits_at_C128 290
+visible 10000 required_C_for_304_309_314_318 756 1082 1810 3536 hits_at_C128 273
+elapsed_seconds 7.5
+
+real-R16-h5-p32
+documents 256 seconds 0.4
+documents 4352 seconds 6.8
+documents 8448 seconds 13.3
+corpus real R 16 h 5 p 32 definition_sha256 8bedbf192bb8f9fa5e0f9889eef7f9641cd4a36f120dc370dacf70e1f014fb4f
+visible 50 required_C_for_304_309_314_318 29 33 36 40 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 48 61 64 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 112 151 213 272 hits_at_C128 305
+visible 2500 required_C_for_304_309_314_318 218 307 396 566 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 420 579 1021 1455 hits_at_C128 281
+elapsed_seconds 16.2
+
+real-R16-h6-p8
+documents 256 seconds 0.2
+documents 4352 seconds 2.8
+documents 8448 seconds 5.3
+corpus real R 16 h 6 p 8 definition_sha256 6f1c115bbc895c0dc8ccb116a5637aa3e7c873efa5d9e156cbf6fdd19e35485a
+visible 50 required_C_for_304_309_314_318 37 39 42 45 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 69 73 81 91 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 195 221 310 355 hits_at_C128 292
+visible 2500 required_C_for_304_309_314_318 404 460 613 1054 hits_at_C128 269
+visible 10000 required_C_for_304_309_314_318 666 883 1401 2395 hits_at_C128 260
+elapsed_seconds 6.4
+
+real-R16-h6-p16
+documents 256 seconds 0.2
+documents 4352 seconds 4.0
+documents 8448 seconds 7.8
+corpus real R 16 h 6 p 16 definition_sha256 db765589ab9b172ae96ab6749250f7d565d82ce3ad96ed5924ed35a20cdb5f6b
+visible 50 required_C_for_304_309_314_318 30 35 39 45 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 53 62 70 82 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 152 184 233 300 hits_at_C128 296
+visible 2500 required_C_for_304_309_314_318 278 324 735 1002 hits_at_C128 288
+visible 10000 required_C_for_304_309_314_318 471 709 1023 1747 hits_at_C128 278
+elapsed_seconds 9.4
+
+real-R16-h7-p8
+documents 256 seconds 0.4
+documents 4352 seconds 4.3
+documents 8448 seconds 8.1
+corpus real R 16 h 7 p 8 definition_sha256 04f98226aadd0031f1e710b2d50822d7d640aded18c5c8261e6a3ffe734cbe88
+visible 50 required_C_for_304_309_314_318 38 39 43 46 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 60 65 72 78 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 173 239 301 358 hits_at_C128 284
+visible 2500 required_C_for_304_309_314_318 464 527 662 875 hits_at_C128 266
+visible 10000 required_C_for_304_309_314_318 772 1251 1869 2709 hits_at_C128 270
+elapsed_seconds 9.6
+
+real-R20-h4-p24
+documents 256 seconds 0.3
+documents 4352 seconds 4.4
+documents 8448 seconds 8.2
+corpus real R 20 h 4 p 24 definition_sha256 b8ccb5171b005250ae19b4598b9c8148d7c5886565358a34674f53c4e0783b32
+visible 50 required_C_for_304_309_314_318 29 31 36 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 51 57 70 72 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 143 161 207 287 hits_at_C128 300
+visible 2500 required_C_for_304_309_314_318 278 301 514 877 hits_at_C128 283
+visible 10000 required_C_for_304_309_314_318 554 863 1217 2107 hits_at_C128 271
+elapsed_seconds 9.8
+
+real-R20-h5-p16
+documents 256 seconds 0.4
+documents 4352 seconds 4.8
+documents 8448 seconds 9.1
+corpus real R 20 h 5 p 16 definition_sha256 ce5fdb3cb0288d0ce22d1e538ea55ac605130a157eebd5d54ab68f6d549c1953
+visible 50 required_C_for_304_309_314_318 29 31 33 42 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 52 59 67 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 149 195 253 307 hits_at_C128 302
+visible 2500 required_C_for_304_309_314_318 264 280 354 640 hits_at_C128 284
+visible 10000 required_C_for_304_309_314_318 490 715 1116 1681 hits_at_C128 277
+elapsed_seconds 10.8
+
+real-R24-h2-p48
+documents 256 seconds 0.5
+documents 4352 seconds 8.0
+documents 8448 seconds 15.9
+corpus real R 24 h 2 p 48 definition_sha256 66ae97c10f07bc1b11e50dbfa9f78b150985b35cdf10905e772597caa4768ef9
+visible 50 required_C_for_304_309_314_318 27 30 36 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 42 46 57 70 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 126 154 173 258 hits_at_C128 306
+visible 2500 required_C_for_304_309_314_318 198 282 371 556 hits_at_C128 286
+visible 10000 required_C_for_304_309_314_318 508 710 946 2111 hits_at_C128 267
+elapsed_seconds 18.9
+
+real-R24-h3-p16
+documents 256 seconds 0.3
+documents 4352 seconds 4.1
+documents 8448 seconds 7.8
+corpus real R 24 h 3 p 16 definition_sha256 a33c12b5bcc0057dc108f4a3bfae660f46ce075cc0144db04ecfcd4f8fbc9fc7
+visible 50 required_C_for_304_309_314_318 30 33 36 39 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 49 58 63 75 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 118 142 171 220 hits_at_C128 304
+visible 2500 required_C_for_304_309_314_318 241 301 408 593 hits_at_C128 288
+visible 10000 required_C_for_304_309_314_318 634 805 1193 2056 hits_at_C128 266
+elapsed_seconds 9.3
+
+real-R24-h3-p24
+documents 256 seconds 0.3
+documents 4352 seconds 5.8
+documents 8448 seconds 11.0
+corpus real R 24 h 3 p 24 definition_sha256 b011a8b4275dc22de66c3f7f4656dc1caf7b62dcab1ad0538f5278639b54cbc0
+visible 50 required_C_for_304_309_314_318 29 34 37 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 52 63 72 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 120 136 191 269 hits_at_C128 306
+visible 2500 required_C_for_304_309_314_318 213 298 417 676 hits_at_C128 294
+visible 10000 required_C_for_304_309_314_318 517 656 1014 1928 hits_at_C128 270
+elapsed_seconds 13.1
+
+real-R24-h3-p32
+documents 256 seconds 0.5
+documents 4352 seconds 7.9
+documents 8448 seconds 15.3
+corpus real R 24 h 3 p 32 definition_sha256 4d607d15507e5d0422f2eb803fe547799ad6146a3501548c3897257663694d8e
+visible 50 required_C_for_304_309_314_318 27 30 34 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 52 59 71 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 116 162 178 199 hits_at_C128 305
+visible 2500 required_C_for_304_309_314_318 216 295 378 617 hits_at_C128 293
+visible 10000 required_C_for_304_309_314_318 540 707 1028 1643 hits_at_C128 272
+elapsed_seconds 18.1
+
+real-R24-h4-p12
+documents 256 seconds 0.3
+documents 4352 seconds 4.4
+documents 8448 seconds 8.6
+corpus real R 24 h 4 p 12 definition_sha256 1c31789d57d463a8097a17e1606260b3d07d6e0afe1fc54a7eb538bb12aa4331
+visible 50 required_C_for_304_309_314_318 36 39 41 44 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 56 62 72 75 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 144 174 227 265 hits_at_C128 301
+visible 2500 required_C_for_304_309_314_318 334 419 561 922 hits_at_C128 275
+visible 10000 required_C_for_304_309_314_318 751 1010 1380 2250 hits_at_C128 263
+elapsed_seconds 10.3
+
+real-R24-h4-p16
+documents 256 seconds 0.3
+documents 4352 seconds 5.4
+documents 8448 seconds 11.2
+corpus real R 24 h 4 p 16 definition_sha256 aae8b7f1c16597db55d11a46ec07b95d819c78e2e55a7a49c75ffe6272e8b620
+visible 50 required_C_for_304_309_314_318 32 33 36 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 51 56 62 75 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 139 173 215 248 hits_at_C128 303
+visible 2500 required_C_for_304_309_314_318 258 299 602 681 hits_at_C128 285
+visible 10000 required_C_for_304_309_314_318 491 754 1601 2163 hits_at_C128 272
+elapsed_seconds 13.4
+
+real-R24-h4-p24
+documents 256 seconds 0.4
+documents 4352 seconds 6.8
+documents 8448 seconds 12.9
+corpus real R 24 h 4 p 24 definition_sha256 24f84a88300bfda2433f73eab5b5ce3542e248b5486608e1392b7aabafd90089
+visible 50 required_C_for_304_309_314_318 28 33 39 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 52 60 65 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 136 162 253 277 hits_at_C128 302
+visible 2500 required_C_for_304_309_314_318 185 270 427 704 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 567 723 899 1437 hits_at_C128 274
+elapsed_seconds 15.3
+
+real-R24-h5-p8
+documents 256 seconds 0.2
+documents 4352 seconds 3.4
+documents 8448 seconds 6.4
+corpus real R 24 h 5 p 8 definition_sha256 440a9c265839ece7bb07a583c4c7657e58b1339709d1fa13ea6faf02a9a0bfc6
+visible 50 required_C_for_304_309_314_318 36 39 44 46 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 56 60 65 79 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 180 218 266 318 hits_at_C128 293
+visible 2500 required_C_for_304_309_314_318 328 437 543 690 hits_at_C128 275
+visible 10000 required_C_for_304_309_314_318 573 839 1034 1305 hits_at_C128 259
+elapsed_seconds 7.6
+
+real-R24-h5-p12
+documents 256 seconds 0.3
+documents 4352 seconds 4.5
+documents 8448 seconds 8.6
+corpus real R 24 h 5 p 12 definition_sha256 a365eafcf5b93ea8158affb9fbb0355bab5292a7c6fd3f48af77738c26a3c435
+visible 50 required_C_for_304_309_314_318 30 34 36 38 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 56 62 67 85 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 142 174 287 331 hits_at_C128 301
+visible 2500 required_C_for_304_309_314_318 238 297 362 507 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 361 477 698 1285 hits_at_C128 273
+elapsed_seconds 10.2
+
+real-R24-h5-p16
+documents 256 seconds 0.4
+documents 4352 seconds 6.8
+documents 8448 seconds 13.1
+corpus real R 24 h 5 p 16 definition_sha256 ad5c7d86279b05c94d567f1ed3b011b1acd7131f6bf12578e12be36f32e23876
+visible 50 required_C_for_304_309_314_318 30 32 36 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 50 56 63 71 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 132 146 214 292 hits_at_C128 301
+visible 2500 required_C_for_304_309_314_318 256 302 496 740 hits_at_C128 288
+visible 10000 required_C_for_304_309_314_318 369 632 743 1013 hits_at_C128 286
+elapsed_seconds 15.6
+
+real-R32-h2-p32
+documents 256 seconds 0.5
+documents 4352 seconds 8.1
+documents 8448 seconds 16.1
+corpus real R 32 h 2 p 32 definition_sha256 f95696c8e624e7d16524e3d4d09e824b8a0212b24e728da0b64778d69aa99ba1
+visible 50 required_C_for_304_309_314_318 26 29 34 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 49 55 57 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 113 143 188 217 hits_at_C128 307
+visible 2500 required_C_for_304_309_314_318 230 284 384 466 hits_at_C128 292
+visible 10000 required_C_for_304_309_314_318 598 975 1300 1874 hits_at_C128 266
+elapsed_seconds 19.2
+
+real-R32-h3-p16
+documents 256 seconds 0.3
+documents 4352 seconds 5.5
+documents 8448 seconds 10.9
+corpus real R 32 h 3 p 16 definition_sha256 50875ae6b18bda735657e452e59ae1263ac1c49a8e4ad0aa9773d0e5f0d5f8b4
+visible 50 required_C_for_304_309_314_318 29 33 36 44 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 50 52 66 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 118 182 199 301 hits_at_C128 304
+visible 2500 required_C_for_304_309_314_318 251 292 452 728 hits_at_C128 286
+visible 10000 required_C_for_304_309_314_318 569 717 1089 1836 hits_at_C128 267
+elapsed_seconds 13.1
+
+real-R32-h3-p24
+documents 256 seconds 0.5
+documents 4352 seconds 7.8
+documents 8448 seconds 15.5
+corpus real R 32 h 3 p 24 definition_sha256 b0690e59835249f16772337961a2f8e3ec065b71c7d053fe3382a0718ce2c82e
+visible 50 required_C_for_304_309_314_318 28 29 32 43 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 50 57 70 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 123 151 185 267 hits_at_C128 304
+visible 2500 required_C_for_304_309_314_318 208 297 414 433 hits_at_C128 289
+visible 10000 required_C_for_304_309_314_318 502 699 1054 1322 hits_at_C128 276
+elapsed_seconds 18.4
+
+real-R32-h3-p32
+documents 256 seconds 0.6
+documents 4352 seconds 9.0
+documents 8448 seconds 17.2
+corpus real R 32 h 3 p 32 definition_sha256 f84d2a82a44289741b9a674daa1983bd1c9cebb0fa353e985cefea3e00b22502
+visible 50 required_C_for_304_309_314_318 24 31 34 42 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 41 45 50 56 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 116 138 160 291 hits_at_C128 305
+visible 2500 required_C_for_304_309_314_318 198 252 363 480 hits_at_C128 294
+visible 10000 required_C_for_304_309_314_318 469 565 809 1444 hits_at_C128 280
+elapsed_seconds 20.6
+
+real-R32-h4-p16
+documents 256 seconds 0.4
+documents 4352 seconds 6.6
+documents 8448 seconds 13.7
+corpus real R 32 h 4 p 16 definition_sha256 72265a566c21e051e3edc47e9da935f617b9d1ba1929ffab42f27413ddcc5067
+visible 50 required_C_for_304_309_314_318 28 32 35 40 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 46 51 62 73 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 166 181 228 324 hits_at_C128 297
+visible 2500 required_C_for_304_309_314_318 193 302 375 661 hits_at_C128 292
+visible 10000 required_C_for_304_309_314_318 372 545 721 1158 hits_at_C128 278
+elapsed_seconds 16.1
+
+real-R32-h4-p32
+documents 256 seconds 0.6
+documents 4352 seconds 9.9
+documents 8448 seconds 18.4
+corpus real R 32 h 4 p 32 definition_sha256 d729fc2521fd53b352f66036ba43160c4a211dcab008577e84e4148de2a51518
+visible 50 required_C_for_304_309_314_318 26 27 31 37 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 42 46 51 59 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 126 154 186 237 hits_at_C128 304
+visible 2500 required_C_for_304_309_314_318 162 208 296 421 hits_at_C128 296
+visible 10000 required_C_for_304_309_314_318 274 440 752 1090 hits_at_C128 281
+elapsed_seconds 21.7
+
+real-R32-h5-p8
+documents 256 seconds 0.3
+documents 4352 seconds 5.0
+documents 8448 seconds 9.5
+corpus real R 32 h 5 p 8 definition_sha256 26e3c991f2336a11223cafd2963962020c5e086fe7ffaacc9df0219f922e3199
+visible 50 required_C_for_304_309_314_318 28 32 34 38 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 53 61 73 83 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 139 173 224 308 hits_at_C128 297
+visible 2500 required_C_for_304_309_314_318 319 387 486 674 hits_at_C128 277
+visible 10000 required_C_for_304_309_314_318 404 474 849 1349 hits_at_C128 273
+elapsed_seconds 11.4
+
+real-R32-h5-p16
+documents 256 seconds 0.5
+documents 4352 seconds 7.1
+documents 8448 seconds 13.6
+corpus real R 32 h 5 p 16 definition_sha256 598ae4bba2f55282a3878162773cdfe21ec9e399d1c7da6da6c5b3168b372c0e
+visible 50 required_C_for_304_309_314_318 28 30 33 38 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 44 50 66 68 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 146 155 204 283 hits_at_C128 297
+visible 2500 required_C_for_304_309_314_318 217 256 341 629 hits_at_C128 292
+visible 10000 required_C_for_304_309_314_318 368 523 849 1094 hits_at_C128 285
+elapsed_seconds 16.2
+
+real-R32-h5-p32
+documents 256 seconds 0.9
+documents 4352 seconds 14.2
+documents 8448 seconds 27.5
+corpus real R 32 h 5 p 32 definition_sha256 c7b46bc49913f0a7f47ed20e81bce8f211cf479e4c1fe308f30de2aae5ca5dbb
+visible 50 required_C_for_304_309_314_318 26 28 34 38 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 41 47 57 64 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 96 122 188 255 hits_at_C128 310
+visible 2500 required_C_for_304_309_314_318 183 222 272 609 hits_at_C128 293
+visible 10000 required_C_for_304_309_314_318 263 321 567 840 hits_at_C128 290
+elapsed_seconds 32.9
+
+real-R32-h6-p8
+documents 256 seconds 0.3
+documents 4352 seconds 5.9
+documents 8448 seconds 12.1
+corpus real R 32 h 6 p 8 definition_sha256 e00fc023c381df1fadb6db13fbb596c5ea44c280e1ab73d4614693525b4fa616
+visible 50 required_C_for_304_309_314_318 33 35 39 41 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 54 58 68 74 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 122 151 187 329 hits_at_C128 306
+visible 2500 required_C_for_304_309_314_318 255 294 534 710 hits_at_C128 290
+visible 10000 required_C_for_304_309_314_318 295 507 749 1299 hits_at_C128 277
+elapsed_seconds 15.2
+
+real-R32-h6-p16
+documents 256 seconds 0.5
+documents 4352 seconds 8.1
+documents 8448 seconds 16.3
+corpus real R 32 h 6 p 16 definition_sha256 060ce3969bd4ec0e4f4ff76ea92f4a8802686acefee0cdb8a85db486a170ea65
+visible 50 required_C_for_304_309_314_318 28 32 36 39 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 50 58 73 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 104 123 207 269 hits_at_C128 310
+visible 2500 required_C_for_304_309_314_318 188 257 381 679 hits_at_C128 297
+visible 10000 required_C_for_304_309_314_318 217 326 444 1005 hits_at_C128 287
+elapsed_seconds 19.6
+
+real-R64-h4-p16
+documents 256 seconds 0.9
+documents 4352 seconds 14.6
+documents 8448 seconds 27.7
+corpus real R 64 h 4 p 16 definition_sha256 2f8013604af96ceba1d3dfc0b8578d60af74ac0c52db95b4633f4c2673b889ea
+visible 50 required_C_for_304_309_314_318 27 29 34 38 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 45 47 54 63 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 107 123 167 283 hits_at_C128 309
+visible 2500 required_C_for_304_309_314_318 188 235 357 650 hits_at_C128 298
+visible 10000 required_C_for_304_309_314_318 269 558 686 1053 hits_at_C128 282
+elapsed_seconds 32.7
+
+real-R64-h5-p16
+documents 256 seconds 1.0
+documents 4352 seconds 16.7
+documents 8448 seconds 33.6
+corpus real R 64 h 5 p 16 definition_sha256 087d15a30da470ad922386e663113ed5d4edd035a2a2741aa6c12cbece7fbd5f
+visible 50 required_C_for_304_309_314_318 27 30 38 40 hits_at_C128 320
+visible 100 required_C_for_304_309_314_318 47 56 60 78 hits_at_C128 320
+visible 500 required_C_for_304_309_314_318 102 115 158 239 hits_at_C128 311
+visible 2500 required_C_for_304_309_314_318 169 205 293 486 hits_at_C128 299
+visible 10000 required_C_for_304_309_314_318 235 350 487 920 hits_at_C128 288
+elapsed_seconds 40.1
+
+synthetic-R8-h5-p8
+documents 256 seconds 0.0
+documents 4352 seconds 0.5
+documents 8448 seconds 0.9
+documents 12544 seconds 1.4
+documents 16640 seconds 1.8
+corpus synthetic R 8 h 5 p 8 definition_sha256 f90b6f277acdf8c2cbeb7bda7120c9f63fc90a6a7b0461d4a94f5ed9340f0b13
+visible 100 required_C_for_304_309_314_318 61 67 69 96 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 84 96 106 135 hits_at_C128 317
+visible 1000 required_C_for_304_309_314_318 22 24 26 27 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 71 78 87 103 hits_at_C128 319
+visible 20000 required_C_for_304_309_314_318 217 238 274 385 hits_at_C128 270
+elapsed_seconds 2.3
+
+synthetic-R8-h6-p8
+documents 256 seconds 0.0
+documents 4352 seconds 0.6
+documents 8448 seconds 1.2
+documents 12544 seconds 1.8
+documents 16640 seconds 2.3
+corpus synthetic R 8 h 6 p 8 definition_sha256 6e0ad9a9ad0e7d63debd2535e263536df0ba063cac30ce0c11735e0fba1eb6da
+visible 100 required_C_for_304_309_314_318 73 77 86 95 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 85 113 128 148 hits_at_C128 314
+visible 1000 required_C_for_304_309_314_318 21 22 24 28 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 76 80 82 88 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 220 258 302 360 hits_at_C128 275
+elapsed_seconds 3.0
+
+synthetic-R12-h3-p64
+documents 256 seconds 0.1
+documents 4352 seconds 1.9
+documents 8448 seconds 3.6
+documents 12544 seconds 5.4
+documents 16640 seconds 7.1
+corpus synthetic R 12 h 3 p 64 definition_sha256 5ae03582ec7c15aec9d20bc604a80816fba8fd4ae0d0b3b752eca70022326224
+visible 100 required_C_for_304_309_314_318 40 45 55 76 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 20 24 31 75 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 19 20 23 27 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 65 68 73 81 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 212 264 298 333 hits_at_C128 264
+elapsed_seconds 8.9
+
+synthetic-R12-h4-p32
+documents 256 seconds 0.1
+documents 4352 seconds 1.6
+documents 8448 seconds 3.0
+documents 12544 seconds 4.5
+documents 16640 seconds 5.9
+corpus synthetic R 12 h 4 p 32 definition_sha256 4fc68a8a2d1fbea7a19df6202daff8b59d680d2aba44d8ba0f72ccf94d3d4b2f
+visible 100 required_C_for_304_309_314_318 45 55 63 76 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 31 40 45 99 hits_at_C128 318
+visible 1000 required_C_for_304_309_314_318 20 22 25 27 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 60 64 68 75 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 163 185 201 300 hits_at_C128 292
+elapsed_seconds 7.2
+
+synthetic-R16-h3-p32
+documents 256 seconds 0.2
+documents 4352 seconds 2.2
+documents 8448 seconds 4.1
+documents 12544 seconds 5.9
+documents 16640 seconds 7.7
+corpus synthetic R 16 h 3 p 32 definition_sha256 58555cfc87b9965d57c022a69e959eaea387084afed4b4b23307e6b5c375bbc5
+visible 100 required_C_for_304_309_314_318 43 49 63 81 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 26 28 39 50 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 20 22 25 28 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 65 68 74 80 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 250 278 298 318 hits_at_C128 257
+elapsed_seconds 9.5
+
+synthetic-R16-h4-p16
+documents 256 seconds 0.1
+documents 4352 seconds 1.3
+documents 8448 seconds 2.4
+documents 12544 seconds 3.4
+documents 16640 seconds 4.5
+corpus synthetic R 16 h 4 p 16 definition_sha256 93a0bb0769962c5898c6a911dd44b5a97a2d8ff0ed71485077dd0f6d29ed7a9a
+visible 100 required_C_for_304_309_314_318 56 62 67 76 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 35 40 66 77 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 19 21 24 26 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 64 66 70 77 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 208 235 291 315 hits_at_C128 282
+elapsed_seconds 5.5
+
+synthetic-R16-h4-p24
+documents 256 seconds 0.1
+documents 4352 seconds 2.0
+documents 8448 seconds 3.7
+documents 12544 seconds 5.1
+documents 16640 seconds 6.6
+corpus synthetic R 16 h 4 p 24 definition_sha256 93cd284dad0f6605b6c81cd044d6e80fb34c5bbea8d344f9f38f0199054f82bf
+visible 100 required_C_for_304_309_314_318 43 48 57 76 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 27 33 42 51 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 20 21 23 26 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 64 67 71 75 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 193 214 253 315 hits_at_C128 283
+elapsed_seconds 8.6
+
+synthetic-R16-h4-p32
+documents 256 seconds 0.1
+documents 4352 seconds 2.6
+documents 8448 seconds 5.1
+documents 12544 seconds 7.2
+documents 16640 seconds 9.5
+corpus synthetic R 16 h 4 p 32 definition_sha256 914cc36f030a12632178e0b7d532a815b47e1597c663c7878876514ade98d34e
+visible 100 required_C_for_304_309_314_318 43 55 67 72 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 25 32 41 66 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 18 21 23 26 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 58 62 69 76 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 164 207 253 325 hits_at_C128 281
+elapsed_seconds 11.6
+
+synthetic-R16-h5-p8
+documents 256 seconds 0.0
+documents 4352 seconds 0.9
+documents 8448 seconds 1.7
+documents 12544 seconds 2.5
+documents 16640 seconds 3.3
+corpus synthetic R 16 h 5 p 8 definition_sha256 f6a48b1a27d969f7486987492ff211c84c39a5802f53434506bb2e8dd9afc561
+visible 100 required_C_for_304_309_314_318 62 66 73 86 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 60 67 82 112 hits_at_C128 319
+visible 1000 required_C_for_304_309_314_318 19 20 23 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 68 72 79 85 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 204 212 253 327 hits_at_C128 284
+elapsed_seconds 4.1
+
+synthetic-R16-h5-p16
+documents 256 seconds 0.1
+documents 4352 seconds 1.3
+documents 8448 seconds 2.5
+documents 12544 seconds 3.7
+documents 16640 seconds 4.8
+corpus synthetic R 16 h 5 p 16 definition_sha256 0883ca4eb7e56cfd60556c84e9845e5a791e30ca4be8c83e5076bc6cc0f986d7
+visible 100 required_C_for_304_309_314_318 54 60 65 78 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 31 40 59 80 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 18 19 20 23 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 61 63 69 73 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 183 201 233 317 hits_at_C128 291
+elapsed_seconds 6.0
+
+synthetic-R16-h6-p8
+documents 256 seconds 0.1
+documents 4352 seconds 1.1
+documents 8448 seconds 2.3
+documents 12544 seconds 3.3
+documents 16640 seconds 4.5
+corpus synthetic R 16 h 6 p 8 definition_sha256 6f1c115bbc895c0dc8ccb116a5637aa3e7c873efa5d9e156cbf6fdd19e35485a
+visible 100 required_C_for_304_309_314_318 58 67 78 87 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 54 60 95 109 hits_at_C128 318
+visible 1000 required_C_for_304_309_314_318 19 20 22 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 64 67 73 82 hits_at_C128 319
+visible 20000 required_C_for_304_309_314_318 175 201 223 273 hits_at_C128 284
+elapsed_seconds 5.6
+
+synthetic-R16-h6-p16
+documents 256 seconds 0.1
+documents 4352 seconds 1.8
+documents 8448 seconds 3.5
+documents 12544 seconds 5.2
+documents 16640 seconds 6.9
+corpus synthetic R 16 h 6 p 16 definition_sha256 db765589ab9b172ae96ab6749250f7d565d82ce3ad96ed5924ed35a20cdb5f6b
+visible 100 required_C_for_304_309_314_318 55 59 64 72 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 37 51 69 89 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 17 18 22 25 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 54 63 72 77 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 132 154 185 282 hits_at_C128 302
+elapsed_seconds 8.5
+
+synthetic-R16-h7-p8
+documents 256 seconds 0.1
+documents 4352 seconds 2.0
+documents 8448 seconds 4.0
+documents 12544 seconds 6.4
+documents 16640 seconds 9.5
+corpus synthetic R 16 h 7 p 8 definition_sha256 04f98226aadd0031f1e710b2d50822d7d640aded18c5c8261e6a3ffe734cbe88
+visible 100 required_C_for_304_309_314_318 56 64 74 82 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 56 65 84 122 hits_at_C128 318
+visible 1000 required_C_for_304_309_314_318 19 22 23 26 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 67 73 78 86 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 158 179 210 260 hits_at_C128 296
+elapsed_seconds 11.7
+
+synthetic-R20-h5-p16
+documents 256 seconds 0.1
+documents 4352 seconds 1.7
+documents 8448 seconds 3.3
+documents 12544 seconds 4.8
+documents 16640 seconds 6.4
+corpus synthetic R 20 h 5 p 16 definition_sha256 ce5fdb3cb0288d0ce22d1e538ea55ac605130a157eebd5d54ab68f6d549c1953
+visible 100 required_C_for_304_309_314_318 42 48 55 72 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 31 51 74 85 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 18 19 22 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 58 62 70 76 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 159 196 227 251 hits_at_C128 294
+elapsed_seconds 7.9
+
+synthetic-R24-h3-p24
+documents 256 seconds 0.1
+documents 4352 seconds 1.6
+documents 8448 seconds 3.1
+documents 12544 seconds 4.5
+documents 16640 seconds 5.9
+corpus synthetic R 24 h 3 p 24 definition_sha256 b011a8b4275dc22de66c3f7f4656dc1caf7b62dcab1ad0538f5278639b54cbc0
+visible 100 required_C_for_304_309_314_318 44 46 50 77 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 30 38 47 76 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 19 21 23 26 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 62 69 71 77 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 228 255 295 324 hits_at_C128 278
+elapsed_seconds 7.3
+
+synthetic-R24-h4-p12
+documents 256 seconds 0.1
+documents 4352 seconds 3.2
+documents 8448 seconds 4.9
+documents 12544 seconds 6.4
+documents 16640 seconds 7.9
+corpus synthetic R 24 h 4 p 12 definition_sha256 1c31789d57d463a8097a17e1606260b3d07d6e0afe1fc54a7eb538bb12aa4331
+visible 100 required_C_for_304_309_314_318 45 54 61 67 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 40 48 75 98 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 19 21 23 27 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 59 65 71 75 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 204 230 270 300 hits_at_C128 287
+elapsed_seconds 9.4
+
+synthetic-R24-h4-p16
+documents 256 seconds 0.1
+documents 4352 seconds 2.0
+documents 8448 seconds 3.7
+documents 12544 seconds 5.3
+documents 16640 seconds 7.0
+corpus synthetic R 24 h 4 p 16 definition_sha256 aae8b7f1c16597db55d11a46ec07b95d819c78e2e55a7a49c75ffe6272e8b620
+visible 100 required_C_for_304_309_314_318 45 47 53 56 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 35 48 71 90 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 19 20 23 25 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 61 64 68 73 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 158 179 237 271 hits_at_C128 287
+elapsed_seconds 8.6
+
+synthetic-R24-h4-p24
+documents 256 seconds 0.2
+documents 4352 seconds 2.3
+documents 8448 seconds 4.3
+documents 12544 seconds 6.3
+documents 16640 seconds 8.3
+corpus synthetic R 24 h 4 p 24 definition_sha256 24f84a88300bfda2433f73eab5b5ce3542e248b5486608e1392b7aabafd90089
+visible 100 required_C_for_304_309_314_318 44 49 55 64 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 29 34 39 52 hits_at_C128 319
+visible 1000 required_C_for_304_309_314_318 18 20 22 25 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 60 63 67 72 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 142 169 235 288 hits_at_C128 301
+elapsed_seconds 10.2
+
+synthetic-R24-h5-p8
+documents 256 seconds 0.1
+documents 4352 seconds 1.3
+documents 8448 seconds 2.4
+documents 12544 seconds 3.6
+documents 16640 seconds 4.7
+corpus synthetic R 24 h 5 p 8 definition_sha256 440a9c265839ece7bb07a583c4c7657e58b1339709d1fa13ea6faf02a9a0bfc6
+visible 100 required_C_for_304_309_314_318 64 72 82 85 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 46 57 68 110 hits_at_C128 319
+visible 1000 required_C_for_304_309_314_318 18 19 21 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 59 63 64 72 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 196 215 236 247 hits_at_C128 282
+elapsed_seconds 5.9
+
+synthetic-R24-h5-p12
+documents 256 seconds 0.1
+documents 4352 seconds 1.6
+documents 8448 seconds 3.0
+documents 12544 seconds 4.4
+documents 16640 seconds 5.8
+corpus synthetic R 24 h 5 p 12 definition_sha256 a365eafcf5b93ea8158affb9fbb0355bab5292a7c6fd3f48af77738c26a3c435
+visible 100 required_C_for_304_309_314_318 53 57 62 72 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 33 44 70 108 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 18 20 21 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 63 66 70 77 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 164 189 207 257 hits_at_C128 293
+elapsed_seconds 7.0
+
+synthetic-R24-h5-p16
+documents 256 seconds 0.2
+documents 4352 seconds 2.6
+documents 8448 seconds 5.0
+documents 12544 seconds 7.6
+documents 16640 seconds 10.1
+corpus synthetic R 24 h 5 p 16 definition_sha256 ad5c7d86279b05c94d567f1ed3b011b1acd7131f6bf12578e12be36f32e23876
+visible 100 required_C_for_304_309_314_318 49 57 66 84 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 21 27 35 63 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 17 18 22 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 57 60 64 69 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 147 160 217 231 hits_at_C128 299
+elapsed_seconds 12.5
+
+synthetic-R32-h3-p16
+documents 256 seconds 0.2
+documents 4352 seconds 2.8
+documents 8448 seconds 5.4
+documents 12544 seconds 7.7
+documents 16640 seconds 9.8
+corpus synthetic R 32 h 3 p 16 definition_sha256 50875ae6b18bda735657e452e59ae1263ac1c49a8e4ad0aa9773d0e5f0d5f8b4
+visible 100 required_C_for_304_309_314_318 45 51 54 57 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 31 38 45 57 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 19 21 23 28 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 66 69 73 79 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 221 273 295 316 hits_at_C128 276
+elapsed_seconds 12.0
+
+synthetic-R32-h3-p32
+documents 256 seconds 0.3
+documents 4352 seconds 4.6
+documents 8448 seconds 8.6
+documents 12544 seconds 12.4
+documents 16640 seconds 16.5
+corpus synthetic R 32 h 3 p 32 definition_sha256 f84d2a82a44289741b9a674daa1983bd1c9cebb0fa353e985cefea3e00b22502
+visible 100 required_C_for_304_309_314_318 36 39 50 64 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 24 33 45 51 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 18 20 24 28 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 62 65 71 79 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 241 288 312 320 hits_at_C128 277
+elapsed_seconds 20.1
+
+synthetic-R32-h4-p16
+documents 256 seconds 0.2
+documents 4352 seconds 2.8
+documents 8448 seconds 5.3
+documents 12544 seconds 8.0
+documents 16640 seconds 10.6
+corpus synthetic R 32 h 4 p 16 definition_sha256 72265a566c21e051e3edc47e9da935f617b9d1ba1929ffab42f27413ddcc5067
+visible 100 required_C_for_304_309_314_318 42 45 58 66 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 21 31 57 74 hits_at_C128 319
+visible 1000 required_C_for_304_309_314_318 17 20 22 24 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 53 59 62 67 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 163 176 198 204 hits_at_C128 296
+elapsed_seconds 13.0
+
+synthetic-R32-h4-p32
+documents 256 seconds 0.3
+documents 4352 seconds 4.9
+documents 8448 seconds 9.3
+documents 12544 seconds 13.7
+documents 16640 seconds 18.6
+corpus synthetic R 32 h 4 p 32 definition_sha256 d729fc2521fd53b352f66036ba43160c4a211dcab008577e84e4148de2a51518
+visible 100 required_C_for_304_309_314_318 40 45 57 64 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 21 25 37 42 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 17 18 21 23 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 51 55 58 64 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 140 152 198 227 hits_at_C128 297
+elapsed_seconds 22.8
+
+synthetic-R32-h5-p8
+documents 256 seconds 0.1
+documents 4352 seconds 1.9
+documents 8448 seconds 3.5
+documents 12544 seconds 5.0
+documents 16640 seconds 6.7
+corpus synthetic R 32 h 5 p 8 definition_sha256 26e3c991f2336a11223cafd2963962020c5e086fe7ffaacc9df0219f922e3199
+visible 100 required_C_for_304_309_314_318 49 62 68 76 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 30 33 61 88 hits_at_C128 319
+visible 1000 required_C_for_304_309_314_318 17 18 20 22 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 54 57 60 68 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 162 178 188 249 hits_at_C128 295
+elapsed_seconds 8.4
+
+synthetic-R32-h5-p16
+documents 256 seconds 0.2
+documents 4352 seconds 4.3
+documents 8448 seconds 8.1
+documents 12544 seconds 12.0
+documents 16640 seconds 16.1
+corpus synthetic R 32 h 5 p 16 definition_sha256 598ae4bba2f55282a3878162773cdfe21ec9e399d1c7da6da6c5b3168b372c0e
+visible 100 required_C_for_304_309_314_318 39 44 56 62 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 21 26 36 50 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 16 18 21 22 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 50 54 57 69 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 129 140 176 201 hits_at_C128 303
+elapsed_seconds 19.4
+
+synthetic-R32-h6-p8
+documents 256 seconds 0.2
+documents 4352 seconds 2.5
+documents 8448 seconds 4.9
+documents 12544 seconds 7.2
+documents 16640 seconds 9.6
+corpus synthetic R 32 h 6 p 8 definition_sha256 e00fc023c381df1fadb6db13fbb596c5ea44c280e1ab73d4614693525b4fa616
+visible 100 required_C_for_304_309_314_318 48 54 61 80 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 32 43 72 104 hits_at_C128 319
+visible 1000 required_C_for_304_309_314_318 16 17 20 25 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 54 56 62 71 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 144 175 189 248 hits_at_C128 296
+elapsed_seconds 11.8
+
+synthetic-R32-h6-p16
+documents 256 seconds 0.3
+documents 4352 seconds 5.0
+documents 8448 seconds 9.6
+documents 12544 seconds 14.1
+documents 16640 seconds 18.6
+corpus synthetic R 32 h 6 p 16 definition_sha256 060ce3969bd4ec0e4f4ff76ea92f4a8802686acefee0cdb8a85db486a170ea65
+visible 100 required_C_for_304_309_314_318 41 44 54 60 hits_at_C128 320
+visible 200 required_C_for_304_309_314_318 31 47 64 79 hits_at_C128 320
+visible 1000 required_C_for_304_309_314_318 16 18 19 23 hits_at_C128 320
+visible 5000 required_C_for_304_309_314_318 43 47 55 60 hits_at_C128 320
+visible 20000 required_C_for_304_309_314_318 94 131 161 191 hits_at_C128 308
+elapsed_seconds 23.5
+

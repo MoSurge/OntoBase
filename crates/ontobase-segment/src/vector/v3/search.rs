@@ -136,6 +136,11 @@ impl Slot {
             result.hits = mask.iter().take(count).map(|row| (row, 0.0)).collect();
             return Ok(result);
         }
+        if self.spec.fde.as_ref().is_some_and(|f| f.revision >= 2) && n <= budget.max_scores {
+            // Complete, authorized code scan fits the request. It avoids graph
+            // nomination loss without touching raw tokens outside the shortlist.
+            result.route = SearchRoute::Direct;
+        }
         let rows = if let Some(f) = &self.dense {
             if result.route == SearchRoute::Direct {
                 if n > budget.max_scores {
@@ -217,10 +222,18 @@ impl Slot {
     ) -> SegmentResult<(SearchResult, Vec<(u32, f64)>)> {
         let prepared = self.prepare(query)?;
         let n = self.eligible_count(mask)?;
-        if k.min(n) > budget.max_rerank || k.min(n) > budget.max_scores {
+        let cap = self
+            .spec
+            .rerank_limit(n)
+            .min(budget.max_rerank)
+            .min(budget.max_scores);
+        if k.min(n) > budget.max_rerank
+            || k.min(n) > budget.max_scores
+            || (self.spec.fde.as_ref().is_some_and(|f| f.revision >= 2) && k.min(n) > cap)
+        {
             return Err(Invalid("insufficient search budget"));
         }
-        let direct = n <= 128.min(budget.max_rerank).min(budget.max_scores);
+        let direct = n <= cap;
         let mut result = if direct || k == 0 {
             SearchResult {
                 route: SearchRoute::Direct,
@@ -235,14 +248,7 @@ impl Slot {
                 reranked: 0,
             }
         } else {
-            self.candidates(
-                query,
-                mask,
-                128.min(budget.max_rerank)
-                    .min(budget.max_scores)
-                    .max(k.min(n)),
-                budget,
-            )?
+            self.candidates(query, mask, cap.max(k.min(n)), budget)?
         };
         let shortlist = result.hits.clone();
         if self.spec.bits == 0 && !direct {

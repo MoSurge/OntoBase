@@ -263,6 +263,402 @@ fn slot_bytes_are_canonical_and_full_precision_reranks_distinct_metrics() {
 }
 
 #[test]
+fn muvera_profile_preserves_original_definitions_and_enforces_request_limits() {
+    let format = FieldFormat::MultiVector {
+        token_dim: 2,
+        metric: VectorMetric::InnerProduct,
+    };
+    let original =
+        SlotSpec::with_muvera(PredId::new(7), 1, format, MuveraConfig::REVISION_ONE).unwrap();
+    assert_eq!(u32be(original.canonical(), 40).unwrap(), 1);
+    assert_eq!(
+        original.search_budget().max_rerank,
+        SearchBudget::default().max_rerank
+    );
+    let active = SlotSpec::new(original.predicate, original.model_id, format, None).unwrap();
+    assert_eq!(
+        active.muvera_config(),
+        Some(MuveraConfig {
+            repeats: 16,
+            hash_bits: 4,
+            projection: 32,
+            rerank: RerankPolicy {
+                minimum: 172,
+                per_mille: 170,
+                maximum: 1536
+            }
+        })
+    );
+    assert_eq!(active.search_budget().max_rerank, 1536);
+    assert_eq!(active.search_budget().max_scores, 8192);
+    assert_eq!(active.search_budget().max_links, 65536);
+    assert_eq!(
+        [0, 50, 100, 500, 2500, 10000].map(|n| active.rerank_limit(n)),
+        [0, 50, 100, 172, 425, 1536]
+    );
+    let config = MuveraConfig {
+        repeats: 2,
+        hash_bits: 1,
+        projection: 4,
+        rerank: RerankPolicy {
+            minimum: 2,
+            per_mille: 100,
+            maximum: 5,
+        },
+    };
+    let s = SlotSpec::with_muvera(original.predicate, original.model_id, format, config).unwrap();
+    let def = s.canonical_definition();
+    assert_eq!(u32be(&def, 40).unwrap(), 2);
+    assert_eq!(u32be(&def, 52).unwrap(), 2);
+    assert_eq!(u32be(&def, 56).unwrap(), 100);
+    assert_eq!(u32be(&def, 60).unwrap(), 5);
+    assert_ne!(s.digest(), original.digest());
+    assert_eq!(s.index_dim, 16);
+    assert_eq!(s.muvera_config(), Some(config));
+    assert_eq!(
+        SlotSpec::from_definition(&def)
+            .unwrap()
+            .canonical_definition(),
+        def
+    );
+    for (visible, limit) in [
+        (0, 0),
+        (1, 1),
+        (10, 2),
+        (21, 3),
+        (31, 4),
+        (51, 5),
+        (usize::MAX, 5),
+    ] {
+        assert_eq!(s.rerank_limit(visible), limit);
+    }
+    let mut old = def.clone();
+    old[40..44].copy_from_slice(&1u32.to_be_bytes());
+    old[52..92].fill(0);
+    let imported = SlotSpec::from_definition(&old).unwrap();
+    assert_eq!(imported.rerank_limit(200), 128);
+    let sample = multi(&[&[1., 2.], &[-3., 4.]]);
+    assert_eq!(
+        s.coarse(&sample, false).unwrap(),
+        imported.coarse(&sample, false).unwrap()
+    );
+    for (off, value) in [
+        (40, 3u32),
+        (52, 0),
+        (56, 1001),
+        (60, 1),
+        (60, 65537),
+        (64, 1),
+    ] {
+        let mut invalid = def.clone();
+        invalid[off..off + 4].copy_from_slice(&value.to_be_bytes());
+        assert!(SlotSpec::from_definition(&invalid).is_err());
+    }
+    let dense = FieldFormat::Dense {
+        dim: 2,
+        bit_width: 4,
+        metric: VectorMetric::InnerProduct,
+    };
+    assert!(SlotSpec::with_muvera(s.predicate, s.model_id, dense, config).is_err());
+    let invalid = MuveraConfig {
+        repeats: u32::MAX,
+        ..config
+    };
+    assert!(SlotSpec::with_muvera(s.predicate, s.model_id, format, invalid).is_err());
+    let changes = (0..10)
+        .map(|i| field(&s, i, multi(&[&[i as f32, 1.]])))
+        .collect::<Vec<_>>();
+    let rows = changes
+        .iter()
+        .enumerate()
+        .map(|(i, change)| SlotRow {
+            ordinal: LocalOrdinal(i as u32),
+            change,
+        })
+        .collect();
+    let tenant = TenantId(1);
+    let nodes = (0..10).map(|i| (node(i), true)).collect::<Vec<_>>();
+    let graph = encode_segment(tenant, &nodes, &[]).unwrap();
+    let segment = attach_extensions(
+        &graph,
+        encode_slots(tenant, 10, &[SlotField { spec: &s, rows }]).unwrap(),
+    )
+    .unwrap();
+    verify(&segment).unwrap();
+    let reader = SegmentReader::open(&segment).unwrap();
+    let index = SlotIndex::open(&reader).unwrap().unwrap();
+    let slot = index.fields().next().unwrap();
+    assert_eq!(slot.spec.muvera_config(), Some(config));
+    assert_eq!(slot.spec.search_budget().max_rerank, 5);
+    let mask = (0..10).collect();
+    let query = multi(&[&[1., 0.]]);
+    let mut budget = slot.spec.search_budget();
+    let (res, shortlist) = slot
+        .search_with_candidates(&query, &mask, 1, budget)
+        .unwrap();
+    assert_eq!(
+        (res.scored, res.links, res.reranked, shortlist.len()),
+        (10, 0, 2, 2)
+    );
+    assert!(slot.search(&query, &mask, 3, budget).is_err());
+    budget.max_rerank = 1;
+    assert_eq!(slot.search(&query, &mask, 1, budget).unwrap().reranked, 1);
+    assert!(slot.search(&query, &mask, 2, budget).is_err());
+
+    // Revision 1 historically honored an explicit k > 128 if the request
+    // granted the corresponding number of raw reads. Its usual k=10
+    // shortlist remains 128 even when the caller allows 256 reads.
+    let n = 140;
+    let vals = (0..n)
+        .map(|i| field(&imported, i, multi(&[&[i as f32, 1.]])))
+        .collect::<Vec<_>>();
+    let rows = vals
+        .iter()
+        .enumerate()
+        .map(|(i, change)| SlotRow {
+            ordinal: LocalOrdinal(i as u32),
+            change,
+        })
+        .collect();
+    let nodes = (0..n).map(|i| (node(i), true)).collect::<Vec<_>>();
+    let graph = encode_segment(tenant, &nodes, &[]).unwrap();
+    let seg = attach_extensions(
+        &graph,
+        encode_slots(
+            tenant,
+            n,
+            &[SlotField {
+                spec: &imported,
+                rows,
+            }],
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let r = SegmentReader::open(&seg).unwrap();
+    let index = SlotIndex::open(&r).unwrap().unwrap();
+    let legacy = index.fields().next().unwrap();
+    let mask = (0..n).collect();
+    assert_eq!(
+        legacy
+            .search(&query, &mask, 129, SearchBudget::default())
+            .unwrap()
+            .hits
+            .len(),
+        129
+    );
+    assert_eq!(
+        legacy
+            .search(&query, &mask, 10, SearchBudget::default())
+            .unwrap()
+            .reranked,
+        128
+    );
+}
+#[test]
+fn measured_reads_match_the_accounted_code_prototype_edge_and_raw_budgets() {
+    use super::super::audit;
+    let format = FieldFormat::MultiVector {
+        token_dim: 2,
+        metric: VectorMetric::InnerProduct,
+    };
+    let s = SlotSpec::with_muvera(
+        PredId::new(7),
+        1,
+        format,
+        MuveraConfig {
+            repeats: 1,
+            hash_bits: 4,
+            projection: 16,
+            rerank: RerankPolicy {
+                minimum: 10,
+                per_mille: 20,
+                maximum: 50,
+            },
+        },
+    )
+    .unwrap();
+    let n = 2048;
+    let changes = (0..n)
+        .map(|i| field(&s, i, multi(&[&[(i % 7) as f32, (i % 11) as f32]])))
+        .collect::<Vec<_>>();
+    let rows = changes
+        .iter()
+        .enumerate()
+        .map(|(i, change)| SlotRow {
+            ordinal: LocalOrdinal(i as u32),
+            change,
+        })
+        .collect();
+    let tenant = TenantId(1);
+    let nodes = (0..n).map(|i| (node(i), true)).collect::<Vec<_>>();
+    let graph = encode_segment(tenant, &nodes, &[]).unwrap();
+    let blocks = encode_slots(tenant, n, &[SlotField { spec: &s, rows }]).unwrap();
+    let segment = attach_extensions(&graph, blocks.clone()).unwrap();
+    verify(&segment).unwrap();
+    let old = n as usize * super::super::DEGREE * 4
+        + super::super::routing::Routing::encoded_size(n as usize).unwrap();
+    let trailer = aligned(old).unwrap();
+    let first = trailer + 64;
+    let mut modifications = vec![
+        (trailer + 7, 2),
+        (first + 3, 1),
+        (first + 7, 0),
+        (first + 16, 1),
+        (first + 64, 128),
+    ];
+    if old < trailer {
+        modifications.push((old, 1));
+    }
+    let original = &blocks[3].bytes;
+    let replace_navigation = |data: Bytes| {
+        let mut revised = blocks.clone();
+        let mut directory = revised[0].bytes.to_vec();
+        // First slot descriptor: start and length of its 0x113 navigation block.
+        let offset = 64 + 64 + 2 * 16 + 8;
+        directory[offset..offset + 8].copy_from_slice(&(data.len() as u64).to_be_bytes());
+        revised[0].bytes = directory.into();
+        revised[3].bytes = data;
+        attach_extensions(&graph, revised).unwrap()
+    };
+    for (at, value) in modifications {
+        let mut bad = original.to_vec();
+        bad[at] = value;
+        assert!(
+            verify(&replace_navigation(bad.into())).is_err(),
+            "corruption offset={at}"
+        );
+    }
+    let mut bad = original.to_vec();
+    bad[first + 8..first + 16].copy_from_slice(&f64::NAN.to_be_bytes());
+    assert!(verify(&replace_navigation(bad.into())).is_err());
+    let mut duplicate = original.to_vec();
+    let posting_base = old - n as usize * 4;
+    duplicate.copy_within(posting_base..posting_base + 4, posting_base + 4);
+    assert!(verify(&replace_navigation(duplicate.into())).is_err());
+    assert!(verify(&replace_navigation(original.slice(..original.len() - 1))).is_err());
+    // Existing parameter-revision-2 segments without an optional trailer
+    // retain their original graph and complete posting permutation.
+    verify(&replace_navigation(original.slice(..old))).unwrap();
+    let reader = SegmentReader::open(&segment).unwrap();
+    let index = SlotIndex::open(&reader).unwrap().unwrap();
+    let slot = index.fields().next().unwrap();
+    let mask = (0..n).collect();
+    let q = multi(&[&[1., 2.]]);
+    for ceiling in [n as usize, 512] {
+        let budget = SearchBudget {
+            max_scores: ceiling,
+            max_links: 1024,
+            max_rerank: 40,
+        };
+        audit::take();
+        let res = slot.search(&q, &mask, 10, budget).unwrap();
+        let read = audit::take();
+        assert_eq!(read.codes + read.centers, res.scored);
+        assert_eq!(read.centers, res.routing_scores);
+        assert_eq!(read.edges, res.links);
+        assert_eq!(read.raw, res.reranked);
+        assert_eq!(read.raw, 40);
+        assert!(read.codes + read.centers <= budget.max_scores && read.edges <= budget.max_links);
+        if ceiling < n as usize {
+            assert!(read.centers > 0 && read.edges > 0);
+        } else {
+            assert_eq!((read.codes, read.centers, read.edges), (n as usize, 0, 0));
+        }
+        println!(
+            "max_scores={ceiling} code_reads={} centroid_scores={} decoded_edges={} raw_reads={}",
+            read.codes, read.centers, read.edges, read.raw
+        );
+    }
+}
+#[test]
+fn wide_fde_preserves_every_original_coefficient_and_scalar_reduction() {
+    let raw = 3usize;
+    let data = [
+        [1.0f32, 0., -2.],
+        [-4., 3., 1.],
+        [0.5, -0.25, 0.125],
+        [1., 0., -2.],
+    ];
+    let value = FieldValue::MultiVector(data.iter().map(|v| Arc::<[f32]>::from(&v[..])).collect());
+    for projection in [32usize, 256] {
+        let f = MuveraConfig {
+            repeats: 1,
+            hash_bits: 8,
+            projection: projection as u32,
+            rerank: RerankPolicy::default(),
+        };
+        let s = SlotSpec::with_muvera(
+            PredId::new(1),
+            1,
+            FieldFormat::MultiVector {
+                token_dim: raw as u32,
+                metric: VectorMetric::InnerProduct,
+            },
+            f,
+        )
+        .unwrap();
+        let definition = s.canonical_definition();
+        let axes: Vec<_> = definition[92..]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|v| f32::from_be_bytes(*v))
+            .collect();
+        let (planes, weights) = axes.split_at(8 * raw);
+        let keys = data.map(|v| {
+            planes
+                .chunks_exact(raw)
+                .enumerate()
+                .fold(0usize, |bits, (j, axis)| {
+                    let dot = v
+                        .iter()
+                        .zip(axis)
+                        .map(|(&x, &y)| f64::from(x) * f64::from(y))
+                        .sum::<f64>();
+                    bits | ((dot > 0.) as usize) << j
+                })
+        });
+        for query in [false, true] {
+            let transformed = s.coarse(&value, query).unwrap();
+            assert_eq!(transformed.len(), 256 * projection);
+            for (b, result) in transformed.chunks_exact(projection).enumerate() {
+                let members: Vec<_> = (0..data.len()).filter(|&i| keys[i] == b).collect();
+                let coordinate = |i: usize| {
+                    if members.is_empty() && !query {
+                        let nearest = (0..data.len())
+                            .min_by_key(|&i| (keys[i] ^ b).count_ones())
+                            .unwrap();
+                        return f64::from(data[nearest][i]);
+                    }
+                    let sum = members.iter().map(|&n| f64::from(data[n][i])).sum::<f64>();
+                    if query || members.is_empty() {
+                        sum
+                    } else {
+                        sum / members.len() as f64
+                    }
+                };
+                let coords = [coordinate(0), coordinate(1), coordinate(2)];
+                for (axis, &v) in weights.chunks_exact(raw).zip(result) {
+                    let expected = coords
+                        .iter()
+                        .zip(axis)
+                        .map(|(&x, &y)| x * f64::from(y))
+                        .sum::<f64>() as f32;
+                    assert_eq!(v, expected);
+                }
+            }
+        }
+        assert!(
+            PreparedCoarse::new(&s, &value)
+                .unwrap()
+                .estimate_hot(&value)
+                .unwrap()
+                .is_finite()
+        );
+    }
+}
+#[test]
 fn asymmetric_projection_fills_empty_buckets_from_first_nearest_original_token() {
     let base = slot(FieldFormat::MultiVector {
         token_dim: 2,

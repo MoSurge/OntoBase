@@ -1,0 +1,33 @@
+
+running 1 test
+request_budget=8192,65536,256 slot_digest=[8c, c5, ec, cb, 53, dc, be, 7c, a1, 96, 4a, 4b, 12, 43, d4, 2f, a4, 4b, d6, f4, 7a, 80, 65, 24, 23, 84, ee, 2e, 49, c8, 3f, 8c]
+model=512 docs=10000 build_s=0.289 coarse_bytes=2720000 raw_bytes=30720000 oseg_bytes=36180224 sections=[(272, 256), (273, 640000), (274, 2560000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]
+geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+model=512 rate_pm=5 round=0 source=release
+model=512 rate_pm=5 round=1 source=release
+model=512 rate_pm=5 round=2 source=release
+model=512 rate_pm=5 round=3 source=release
+model=512 rate_pm=5 round=4 source=release
+model=512 rate_pm=10 round=0 source=release
+model=512 rate_pm=10 round=1 source=release
+model=512 rate_pm=10 round=2 source=release
+model=512 rate_pm=10 round=3 source=release
+model=512 rate_pm=10 round=4 source=release
+model=512 rate_pm=50 round=0 source=release
+model=512 rate_pm=50 round=1 source=release
+model=512 rate_pm=50 round=2 source=release
+model=512 rate_pm=50 round=3 source=release
+model=512 rate_pm=50 round=4 source=release
+model=512 rate_pm=250 round=0 source=release
+model=512 rate_pm=250 round=1 source=release
+model=512 rate_pm=250 round=2 source=release
+model=512 rate_pm=250 round=3 source=release
+model=512 rate_pm=250 round=4 source=release
+model=512 rate_pm=1000 round=0 source=release
+model=512 rate_pm=1000 round=1 source=release
+model=512 rate_pm=1000 round=2 source=release
+model=512 rate_pm=1000 round=3 source=release
+model=512 rate_pm=1000 round=4 source=release
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.57s

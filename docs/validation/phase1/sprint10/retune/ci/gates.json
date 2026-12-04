@@ -1,0 +1,6 @@
+{
+  "profile": "ci",
+  "mode": "release",
+  "scope": "all",
+  "violations": []
+}

@@ -28,6 +28,12 @@ pub(super) fn distance(a: &Sketch, b: &Sketch) -> u32 {
         })
         .sum()
 }
+pub(super) fn target(bytes: [u8; 4]) -> u32 {
+    #[cfg(test)]
+    super::audit::edge();
+    u32::from_be_bytes(bytes)
+}
+
 pub(super) fn sketch_cost(a: &Sketch, b: &Sketch, inner_product: bool) -> u32 {
     if !inner_product {
         return distance(a, b);

@@ -1,0 +1,7 @@
+
+running 1 test
+persisted_muvera=16,4,32,172,170,1536
+request_budget=8192,65536,1536 slot_digest=[6e, c2, 05, 9e, 8f, 42, 91, 55, 76, c0, 3f, 8a, 17, a4, c9, 44, d1, 50, 3a, 3a, 85, 71, 48, 68, 4e, 91, 23, 7a, 12, 02, ff, 5f]
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.14s

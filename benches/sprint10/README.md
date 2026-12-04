@@ -26,11 +26,41 @@ and L2 normalization. Length bucketing restores the frozen entity order before
 writing. Outputs contain little-endian float32 vectors, u64 token offsets and
 u32 mask orderings. Ground truth reads only those originals.
 
-For a calibration pass, append `--calibrate`. Use `--only synthetic-multi`,
+For a calibration pass, export an independent directory with exactly 32 query
+vectors or token sets, mask rows, and rows of exhaustive scores per corpus.
+The export reads only the selected prefixes of these files. Original document
+vectors are copied in full. The runner checks index and file sizes before
+reading the calibration data.
+
+```shell
+python benches/sprint10/calibration_inputs.py --source target/s10 --output target/s10-cal
+python benches/sprint10/run.py --base target/s10-cal --output results/s10-cal --only real-multi --calibrate
+```
+
+`--muvera R H P MIN_DOCS PER_MILLE MAX_DOCS` declares a calibration FDE geometry and
+raw-document rerank curve. `--muvera-budget FDE_SCORES LINK_READS RAW_DOCS`
+bounds the work of one request. Every query records the effective raw-document
+limit, actual scorer counts, original bytes read, and observed shortlist.
+The release run opens the product's default slot and obtains its request budget
+from the slot. Its environment manifest records the persisted parameters, slot
+digest and SHA-256 of every input file.
+
+The frozen multi-vector slot uses 16 repetitions, four SimHash bits, 32
+projected dimensions per bucket (8,192 total), 4-bit codes and seed 42. It
+reranks up to `min(visible, clamp(ceil(0.17 × visible), 172, 1536))` originals.
+The request-wide limits are 8,192 scores and 65,536 links. At wide visibility
+the route scores centroids of microbuckets of at most 48 documents. The rerank
+policy for MRL remains at 128 originals. [Calibration results](../../docs/validation/phase1/sprint10/retune/calibration/production-runs.md)
+
+Use `--only synthetic-multi`,
 `--only real-multi` or `--only real-256`/`real-512`/`real-768` for a single
 corpus and slot. The complete run additionally evaluates both MRL byte ratios
 and recall differences against the full-width control. Keep the encoding and
-oracle processes off the measurement machine during timed runs.
+oracle processes off the measurement machine during timed runs. Finish Cargo
+compilation, concurrent stress tests, and calibration diagnostics before
+starting the final panel. Use a fresh output directory for each accepted
+configuration. The full release panel performs 16 warmups per filter,
+then measures all 128 held-out queries for five alternating A/B rounds.
 
 The offline CI panel uses 2,000 documents, 32-dimensional tokens, and 16 test
 queries. It exercises the same encoder, OSEG reader and independent oracle.
@@ -52,19 +82,17 @@ The result directory contains the environment, test output, process peak RSS,
 per-query TSV (gzip), metrics and a machine-readable gate verdict. Declared
 threshold violations cause a nonzero exit on the blind acceptance panel.
 
-To isolate the candidate ceiling, set `ONTOBASE_S10_DATA` to the full
-`synthetic` or `real` input directory, `ONTOBASE_S10_MODEL=multi` and
-`ONTOBASE_S10_DIAGNOSE=1`, then run:
+Compare navigation with exhaustive scoring of each calibration corpus using:
 
 ```shell
-cargo test --release --locked -p ontobase-segment --test sprint10_retrieval -- --ignored --nocapture
+python benches/sprint10/run.py --base target/s10-cal --output results/s10-ceilings --diagnose
 ```
 
-The diagnostic evaluates the first 32 calibration queries. The resulting
-`candidate-ceilings.tsv` compares the actual graph shortlist, independently
+The per-corpus diagnostics compare the actual graph shortlist, independently
 scoring every visible 4-bit code, and exhaustive inner products of the original
-unquantized 4,096d query/document FDEs. All three select at most 128 documents
-and use the same filtered MaxSim Top-10 as truth.
+unquantized query/document FDEs. All three select the same bounded number of
+documents and use the same filtered MaxSim Top-10 as truth. Each TSV includes
+the IDs lost or gained through navigation and both physical work counters.
 
 ### Coordinate-ordered f64 reference
 

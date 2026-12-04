@@ -1,0 +1,82 @@
+{
+  "base_commit": "a5f1b0c4fbebd04977af4b630b7fdf84e203e0bc",
+  "frozen_utc": "2026-12-04T14:47:40+00:00",
+  "selection_queries_per_corpus": 32,
+  "blind_queries_per_corpus": 128,
+  "paired_rounds": 5,
+  "muvera": {
+    "R": 16,
+    "h": 4,
+    "p": 32,
+    "dimension": 8192,
+    "seed": 42,
+    "bits": 4,
+    "candidate_policy": {
+      "minimum": 172,
+      "per_mille": 170,
+      "maximum": 1536
+    },
+    "max_scores_including_centroids": 8192,
+    "max_links_including_postings": 65536,
+    "max_rows_per_microcell": 48
+  },
+  "calibration": {
+    "real": {
+      "file": "calibration/06-micro-r16-h4-p32-quiet-real/summary.json",
+      "sha256": "bdca7a3c07e0c54e8d21318bf3a050691ffaae3b4c3f1bc41d7bca1ff855591c",
+      "matches_out_of_320": {
+        "5": 320,
+        "10": 320,
+        "50": 316,
+        "250": 312,
+        "1000": 313
+      },
+      "p95_speedup": {
+        "50": 3.0651240290065944,
+        "250": 5.233959476572394,
+        "1000": 5.78176062247311
+      }
+    },
+    "synthetic": {
+      "file": "calibration/06-micro-r16-h4-p32-quiet-synthetic/summary.json",
+      "sha256": "ab84ccf51478b136c20cbe8dda2f94412ba851dbe3ac05412226373470fddd6e",
+      "matches_out_of_320": {
+        "5": 320,
+        "10": 320,
+        "50": 320,
+        "250": 320,
+        "1000": 316
+      },
+      "p95_speedup": {
+        "50": 2.4979180363795748,
+        "250": 2.5523582754952123,
+        "1000": 5.485332737330279
+      }
+    }
+  },
+  "source_git_blobs": {
+    "benches/sprint10/run.py": "d78c5176a4717c4089c313650844fa817e901924",
+    "crates/ontobase-segment/src/search/slots.rs": "a2a6556677094c30f351926a888b741301ad9539",
+    "crates/ontobase-segment/src/vector/audit.rs": "c55ec235b8e5b492970724daffa1dbebb8395efe",
+    "crates/ontobase-segment/src/vector/compatibility.rs": "8674e7ad441a6b74342d2c42cf0816dd313498ed",
+    "crates/ontobase-segment/src/vector/fixtures/c993a8a-multifield.oseg": "393a42684553168e1d630bcf3247fcf68338d561",
+    "crates/ontobase-segment/src/vector/kernels.rs": "f00f822130984f4a9c4146c62c8aae388262a127",
+    "crates/ontobase-segment/src/vector/micro.rs": "2e5908ba7bfa6c7d55e3648fb90796da5f5bae41",
+    "crates/ontobase-segment/src/vector/micro/tests.rs": "ed38f3a13933c2e9a03e300427c81a8aeb1f3016",
+    "crates/ontobase-segment/src/vector/mod.rs": "715c8b81c0d796347c50288bce8479a7461ccb91",
+    "crates/ontobase-segment/src/vector/navigation.rs": "fb70e5beb8eedc161d72e9ec59090be0e775a078",
+    "crates/ontobase-segment/src/vector/quant.rs": "4ce4e1d9f4ed59700d623c8c43a1f9ee42d55f88",
+    "crates/ontobase-segment/src/vector/recall_tests.rs": "12f5cea4ec6f3fbab7149661d108243835cbb863",
+    "crates/ontobase-segment/src/vector/routing.rs": "7e85fe64be2d99d5be7dc3b5dcb2ab4c4be28a52",
+    "crates/ontobase-segment/src/vector/search.rs": "cac488d1ed33e4a3eed796dcd81efbd026232206",
+    "crates/ontobase-segment/src/vector/tests.rs": "f00ef9428f14aec8415fa164f2b4912e9255ddf2",
+    "crates/ontobase-segment/src/vector/v3/mod.rs": "52f1d74d29d87cc9660390502c25fd682f66b7c1",
+    "crates/ontobase-segment/src/vector/v3/read.rs": "a1b31af678e441c694d6da1048978472a52a187d",
+    "crates/ontobase-segment/src/vector/v3/score.rs": "be31eebe1d418e7b89e0a01030b32898f93fca6b",
+    "crates/ontobase-segment/src/vector/v3/search.rs": "8361da31d16ec00d245f3333f8b0a845264c0a02",
+    "crates/ontobase-segment/src/vector/v3/spec.rs": "27405be98fe2a17fe05e5ad9dff476e4e4460ea5",
+    "crates/ontobase-segment/src/vector/v3/tests.rs": "72bf25f73ec2cf5ccee9a1403f620a4e2dc50ec8",
+    "crates/ontobase-segment/src/vector/v3/write.rs": "ff360ef85fa90c7f1375b34c08c6eef3479bead6",
+    "crates/ontobase-segment/tests/sprint10_retrieval.rs": "42e1aedd6040e6cb1e5accc836ede0bc9e3a0aa5"
+  }
+}

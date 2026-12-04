@@ -46,7 +46,12 @@ fn nominate<'a>(
     ascending: bool,
     remaining: &mut usize,
 ) -> Result<Vec<Eligible<'a>>> {
-    if rows.len() > vector::SearchBudget::default().max_scores {
+    let budget = spec.search_budget();
+    let hard_cap = budget.max_rerank.min(budget.max_scores);
+    if rows.len() <= spec.rerank_limit(rows.len()).min(hard_cap) {
+        return Ok(rows);
+    }
+    if rows.len() > budget.max_scores {
         return Err(invalid(
             "vector budget",
             "visible coarse scoring exceeds limit",
@@ -90,11 +95,16 @@ fn nominate<'a>(
             best.insert(id, (score, row));
         }
     }
+    let limit = spec.rerank_limit(best.len()).min(hard_cap);
     let mut selected: Vec<_> = best.into_values().collect();
     selected.sort_unstable_by(|(a, x), (b, y)| {
         compare(*a, *b, ascending).then_with(|| x.witness.fact.subject.cmp(&y.witness.fact.subject))
     });
-    Ok(selected.into_iter().take(128).map(|(_, row)| row).collect())
+    Ok(selected
+        .into_iter()
+        .take(limit)
+        .map(|(_, row)| row)
+        .collect())
 }
 
 impl SnapshotSearch {
@@ -193,10 +203,13 @@ impl SnapshotSearch {
             .count();
         // A plugin can provide originals without a canonical parameter family.
         // In that case use budgeted exact scoring on both hot and sealed rows.
-        let spec = if matches!(self.visible, HitIntervals::Point(_))
-            && !matches!(format, FieldFormat::Binary { .. })
-            && sealed_count.saturating_add(hot_count) > 128
-        {
+        let count = sealed_count.saturating_add(hot_count);
+        let needs_definition = match format {
+            FieldFormat::MultiVector { .. } => count > 1,
+            FieldFormat::Dense { .. } | FieldFormat::Matryoshka { .. } => count > 128,
+            _ => false,
+        };
+        let spec = if matches!(self.visible, HitIntervals::Point(_)) && needs_definition {
             match storage
                 .media_slot_definition(&self.snapshot, predicate, model, key.2)
                 .await
@@ -355,9 +368,8 @@ impl SnapshotSearch {
             });
         }
         let mut hits = Vec::new();
-        // RRF consumes at most 128 candidates from a new continuous-vector
-        // slot. The shortlist depends exclusively on visible row codes and the
-        // published model. Keep all historical fragments and legacy ranks.
+        // Bound the shortlist across L0 and all segments using the stored
+        // policy and authorized population. Keep historical fragments intact.
         if let Some(spec) = registered {
             rows = nominate(rows, spec, query, ascending, remaining)?;
         }

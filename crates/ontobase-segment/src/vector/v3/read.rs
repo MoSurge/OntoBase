@@ -114,7 +114,31 @@ impl SlotIndex {
                     }
                     None
                 } else {
-                    Some(routing::Routing::open(count, nav.slice(adj..))?)
+                    let end = adj
+                        .checked_add(routing::Routing::encoded_size(count)?)
+                        .ok_or(TooLarge)?;
+                    if end > nav.len() {
+                        return Err(Invalid("short navigation directory"));
+                    }
+                    let mut router = routing::Routing::open(count, nav.slice(adj..end))?;
+                    if nav.len() > end {
+                        if !spec.fde.as_ref().is_some_and(|f| f.revision == 2)
+                            || spec.bits != 4
+                            || spec.index_dim < 256
+                        {
+                            return Err(Invalid("unexpected navigation trailer"));
+                        }
+                        let start = aligned(end)?;
+                        if !nav.get(end..start).is_some_and(zero) {
+                            return Err(Invalid("navigation trailer alignment"));
+                        }
+                        router.micro = Some(super::super::micro::MicroRouter::open(
+                            nav.slice(start..),
+                            count,
+                            spec.index_dim as usize,
+                        )?);
+                    }
+                    Some(router)
                 };
                 Some(DenseField {
                     spec: legacy,
@@ -339,7 +363,10 @@ impl Slot {
         if q.format != self.spec.format {
             return Err(Invalid("prepared query format mismatch"));
         }
-        score::mapped_score(&self.spec, q.value, &self.raw[self.raw_range(row)?])
+        let raw = &self.raw[self.raw_range(row)?];
+        #[cfg(test)]
+        super::super::audit::raw();
+        score::mapped_score(&self.spec, q.value, raw)
     }
     pub fn exact(&self, row: u32, q: &FieldValue) -> SegmentResult<f64> {
         self.exact_prepared(row, &self.prepare(q)?)

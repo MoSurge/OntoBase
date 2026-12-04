@@ -5,7 +5,10 @@ use ontobase_segment::{
     SegmentReader, attach_extensions, encode_segment,
     vector::{
         SearchBudget,
-        v3::{PreparedCoarse, Slot, SlotField, SlotIndex, SlotRow, SlotSpec, encode_slots},
+        v3::{
+            MuveraConfig, PreparedCoarse, RerankPolicy, Slot, SlotField, SlotIndex, SlotRow,
+            SlotSpec, encode_slots,
+        },
     },
 };
 use ontobase_traits::{
@@ -24,7 +27,17 @@ const TENANT: TenantId = TenantId(10);
 const P: PredId = PredId::new(24);
 const RATES: [usize; 5] = [5, 10, 50, 250, 1000];
 const K: usize = 10;
-const C: usize = 128;
+
+fn numbers<const N: usize>(key: &str) -> Option<[u32; N]> {
+    std::env::var(key).ok().map(|value| {
+        value
+            .split(',')
+            .map(|n| n.parse().unwrap())
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap()
+    })
+}
 
 fn words<const N: usize, T>(p: &Path, decode: impl Fn([u8; N]) -> T) -> Vec<T> {
     let b = fs::read(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
@@ -35,9 +48,13 @@ fn words<const N: usize, T>(p: &Path, decode: impl Fn([u8; N]) -> T) -> Vec<T> {
 
 fn inputs(dir: &Path, stem: &str, multi: bool, dim: usize) -> (Vec<FieldValue>, Vec<usize>) {
     let offsets = words(&dir.join(format!("{stem}.idx")), u64::from_le_bytes);
-    let data = words(&dir.join(format!("{stem}.f32")), f32::from_le_bytes);
     assert_eq!(offsets.first(), Some(&0));
-    assert_eq!(*offsets.last().unwrap() as usize * dim, data.len());
+    let vector_file = dir.join(format!("{stem}.f32"));
+    assert_eq!(
+        fs::metadata(&vector_file).unwrap().len(),
+        offsets.last().unwrap() * dim as u64 * 4
+    );
+    let data = words(&vector_file, f32::from_le_bytes);
     let mut counts = Vec::new();
     let rows = offsets
         .windows(2)
@@ -110,25 +127,34 @@ fn diagnose(
     masks: &[u32],
     truth: &[f64],
     out: &Path,
+    budget: SearchBudget,
 ) {
     let n = original_fdes.len();
     let mut log = BufWriter::new(fs::File::create(out.join("candidate-ceilings.tsv")).unwrap());
+    let mut debug_scores = std::env::var_os("ONTOBASE_S10_DUMP_OSEG").map(|file| {
+        BufWriter::new(fs::File::create(Path::new(&file).with_extension("scores.f64")).unwrap())
+    });
     writeln!(
         log,
-        "query\trate_pm\tnavigation_matches\tquantized_matches\tunquantized_matches"
+        "query\trate_pm\tnavigation_matches\tquantized_matches\tunquantized_matches\tvisible\tcap\tscored\tlinks\tscore_limit\tlink_limit\troute\toracle_ids\tlost_to_navigation\tgained_by_navigation"
     )
     .unwrap();
-    let budget = SearchBudget {
-        max_scores: 8192,
-        max_links: 65_536,
-        max_rerank: C,
-    };
+    assert_eq!(
+        queries.len(),
+        32,
+        "diagnostics require the isolated calibration corpus"
+    );
     for q in 0..32 {
         let prepared = PreparedCoarse::new(&field.spec, &queries[q]).unwrap();
         let q_fde = field.spec.coarse(&queries[q], true).unwrap();
         let quantized: Vec<f64> = (0..n)
             .map(|i| prepared.estimate(field, i as u32).unwrap())
             .collect();
+        if let Some(scores) = &mut debug_scores {
+            for score in &quantized {
+                scores.write_all(&score.to_le_bytes()).unwrap();
+            }
+        }
         let unquantized: Vec<f64> = original_fdes
             .iter()
             .map(|d| {
@@ -153,15 +179,42 @@ fn diagnose(
                 r
             };
             let expected = top(&truth[q * n..(q + 1) * n], 10);
-            let nav = field
-                .candidates(&queries[q], &mask, C.min(mask.len() as usize), budget)
-                .unwrap();
+            let cap = field
+                .spec
+                .rerank_limit(mask.len() as usize)
+                .min(budget.max_rerank);
+            let nav = field.candidates(&queries[q], &mask, cap, budget).unwrap();
+            let full_codes = top(&quantized, cap);
+            let full_fdes = top(&unquantized, cap);
+            let contains = |ranked: &[(u32, f64)], id: u32| ranked.iter().any(|row| row.0 == id);
+            let difference = |from: &[(u32, f64)], to: &[(u32, f64)]| {
+                let items: Vec<_> = expected
+                    .iter()
+                    .copied()
+                    .filter(|&(id, _)| contains(from, id) && !contains(to, id))
+                    .collect();
+                row_list(&items)
+            };
+            assert!(
+                nav.scored <= budget.max_scores
+                    && nav.links <= budget.max_links
+                    && nav.hits.len() <= cap
+            );
             writeln!(
                 log,
-                "{q}\t{rate}\t{}\t{}\t{}",
+                "{q}\t{rate}\t{}\t{}\t{}\t{}\t{cap}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{}",
                 overlap(&nav.hits, &expected),
-                overlap(&top(&quantized, C), &expected),
-                overlap(&top(&unquantized, C), &expected)
+                overlap(&full_codes, &expected),
+                overlap(&full_fdes, &expected),
+                mask.len(),
+                nav.scored,
+                nav.links,
+                budget.max_scores,
+                budget.max_links,
+                nav.route,
+                row_list(&expected),
+                difference(&full_codes, &nav.hits),
+                difference(&nav.hits, &full_codes)
             )
             .unwrap();
         }
@@ -177,6 +230,17 @@ fn multimodal_filtered_retrieval() {
     let model = std::env::var("ONTOBASE_S10_MODEL").expect("multi, 256, 512, or 768");
     let multi = model == "multi";
     let ci = std::env::var_os("ONTOBASE_S10_CI").is_some();
+    let calibration = std::env::var_os("ONTOBASE_S10_CALIBRATE").is_some();
+    let diagnostics = std::env::var_os("ONTOBASE_S10_DIAGNOSE").is_some();
+    let overrides = [
+        "ONTOBASE_S10_MUVERA",
+        "ONTOBASE_S10_BUDGET",
+        "ONTOBASE_S10_DUMP_OSEG",
+    ];
+    assert!(
+        calibration || diagnostics || overrides.iter().all(|key| std::env::var_os(key).is_none()),
+        "release uses the product slot and search budget without overrides"
+    );
     let dims = if ci {
         32
     } else if multi {
@@ -185,11 +249,24 @@ fn multimodal_filtered_retrieval() {
         768
     };
     let prefix = if multi { "multi" } else { "mrl" };
+    if calibration || diagnostics {
+        let meta = fs::metadata(dir.join(format!("{prefix}-query.idx"))).unwrap();
+        assert_eq!(
+            meta.len(),
+            33 * 8,
+            "calibration requires a directory with exactly 32 query records"
+        );
+    }
     let (docs, lengths) = inputs(dir, &format!("{prefix}-doc"), multi, dims);
     let (queries, qlens) = inputs(dir, &format!("{prefix}-query"), multi, dims);
     let n = docs.len();
-    let masks = words(&dir.join("masks.u32"), u32::from_le_bytes);
-    let truth = words(&dir.join(format!("{prefix}-truth.f64")), f64::from_le_bytes);
+    let mask_path = dir.join("masks.u32");
+    let truth_path = dir.join(format!("{prefix}-truth.f64"));
+    let pairs = (queries.len() * n) as u64;
+    assert_eq!(fs::metadata(&mask_path).unwrap().len(), pairs * 4);
+    assert_eq!(fs::metadata(&truth_path).unwrap().len(), pairs * 8);
+    let masks = words(&mask_path, u32::from_le_bytes);
+    let truth = words(&truth_path, f64::from_le_bytes);
     assert_eq!(masks.len(), n * queries.len());
     assert_eq!(truth.len(), masks.len());
     let format = if multi {
@@ -219,8 +296,30 @@ fn multimodal_filtered_retrieval() {
         .enumerate()
         .map(|(i, v)| change(i, v, format))
         .collect();
-    let spec = SlotSpec::new(P, 1, format, None).unwrap();
-    let diagnose_candidates = multi && std::env::var_os("ONTOBASE_S10_DIAGNOSE").is_some();
+    let geometry = numbers::<6>("ONTOBASE_S10_MUVERA");
+    let spec = if let (true, Some([repeats, hash_bits, projection, minimum, per_mille, maximum])) =
+        (multi, geometry)
+    {
+        SlotSpec::with_muvera(
+            P,
+            1,
+            format,
+            MuveraConfig {
+                repeats,
+                hash_bits,
+                projection,
+                rerank: RerankPolicy {
+                    minimum,
+                    per_mille,
+                    maximum,
+                },
+            },
+        )
+        .unwrap()
+    } else {
+        SlotSpec::new(P, 1, format, None).unwrap()
+    };
+    let diagnose_candidates = multi && diagnostics;
     let fdes: Vec<_> = if diagnose_candidates {
         rows.iter()
             .map(|r| spec.coarse(r.value.as_ref().unwrap(), false).unwrap())
@@ -246,6 +345,9 @@ fn multimodal_filtered_retrieval() {
         .map(|b| (b.kind, b.bytes.len()))
         .collect::<Vec<_>>();
     let segment = attach_extensions(&graph, blocks).unwrap();
+    if let Some(output) = std::env::var_os("ONTOBASE_S10_DUMP_OSEG") {
+        fs::write(output, &segment.contents).unwrap();
+    }
     let reader = SegmentReader::open(&segment).unwrap();
     let index = SlotIndex::open(&reader).unwrap().unwrap();
     let field = index.field(P, 1, format.modality()).unwrap();
@@ -267,8 +369,35 @@ fn multimodal_filtered_retrieval() {
         })
         .collect();
     assert_eq!(granted.len(), n as u64);
+    let defaults = field.spec.search_budget();
+    let [scores, links, rerank] = numbers("ONTOBASE_S10_BUDGET").unwrap_or([
+        defaults.max_scores as u32,
+        defaults.max_links as u32,
+        defaults.max_rerank as u32,
+    ]);
+    assert!(scores <= 8192 && links <= 65_536);
+    let budget = SearchBudget {
+        max_scores: scores as usize,
+        max_links: links as usize,
+        max_rerank: rerank as usize,
+    };
+    if let Some(config) = field.spec.muvera_config() {
+        println!(
+            "persisted_muvera={},{},{},{},{},{}",
+            config.repeats,
+            config.hash_bits,
+            config.projection,
+            config.rerank.minimum,
+            config.rerank.per_mille,
+            config.rerank.maximum
+        );
+    }
+    println!(
+        "request_budget={scores},{links},{rerank} slot_digest={:02x?}",
+        field.spec.digest()
+    );
     if diagnose_candidates {
-        diagnose(field, &fdes, &queries, &masks, &truth, dir);
+        diagnose(field, &fdes, &queries, &masks, &truth, dir, budget);
         return;
     }
     println!(
@@ -278,12 +407,7 @@ fn multimodal_filtered_retrieval() {
         field.raw_bytes(),
         segment.contents.len()
     );
-    let budget = SearchBudget {
-        max_scores: 8192,
-        max_links: 65_536,
-        max_rerank: C,
-    };
-    let calibration = std::env::var_os("ONTOBASE_S10_CALIBRATE").is_some();
+    println!("geometry={geometry:?} budget={budget:?}");
     let (first, end, rounds) = if calibration {
         (0, 32, 1)
     } else if ci {
@@ -297,9 +421,14 @@ fn multimodal_filtered_retrieval() {
         "release"
     };
     let mut log = BufWriter::new(fs::File::create(dir.join(format!("{model}-{run}.tsv"))).unwrap());
-    writeln!(log,"model\trate_pm\tq\tround\tvisible\tmatches\tcoarse10\tcoarse128\tann_us\texact_us\tscored\tlinks\treranked\tann_token_dots\tann_raw_bytes\tbrute_token_dots\troute\thits\tordered_hits\toracle_top10\tcoarse_ids\texact_top10\texact_order_ok\tmax_score_error_ratio").unwrap();
+    writeln!(log,"model\trate_pm\tq\tround\tvisible\tmatches\tcoarse10\tcoarse_c\tann_us\texact_us\tscored\tlinks\treranked\tann_token_dots\tann_raw_bytes\tbrute_token_dots\troute\thits\tordered_hits\toracle_top10\tcoarse_ids\texact_top10\texact_order_ok\tmax_score_error_ratio\tcandidate_limit\tbrute_raw_bytes").unwrap();
     for rate in RATES {
         let size = n * rate / 1000;
+        let cap = field
+            .spec
+            .rerank_limit(size)
+            .min(budget.max_rerank)
+            .min(budget.max_scores);
         for round in 0..rounds {
             // Warmups are outside timing and outside the blind-query range.
             let warmups = if round == 0 { 16 } else { 0 };
@@ -357,7 +486,7 @@ fn multimodal_filtered_retrieval() {
                 let prepared = field.prepare(q).unwrap();
                 let shortlist_scores = shortlist
                     .iter()
-                    .take(if round == 0 { C } else { 0 })
+                    .take(if round == 0 { cap } else { 0 })
                     .map(|&(row, _)| (row, field.exact_prepared(row, &prepared).unwrap()));
                 let max_score_error_ratio = res
                     .hits
@@ -372,27 +501,25 @@ fn multimodal_filtered_retrieval() {
                     })
                     .fold(0.0, f64::max);
                 let direct_coarse;
-                let coarse = if size <= C {
-                    direct_coarse = field
-                        .candidates(q, &make_mask(), C.min(size), budget)
-                        .unwrap();
+                let coarse = if size <= cap {
+                    direct_coarse = field.candidates(q, &make_mask(), cap, budget).unwrap();
                     &direct_coarse.hits
                 } else {
                     &shortlist
                 };
                 let coarse10 = overlap(&coarse[..coarse.len().min(K)], &reference);
-                let c128 = overlap(&coarse[..], &reference);
+                let coarse_matches = overlap(coarse, &reference);
                 assert_eq!(res.reranked, shortlist.len());
                 let read_tokens: usize =
                     shortlist.iter().map(|&(id, _)| lengths[id as usize]).sum();
                 let all_tokens: usize = filter.iter().map(|&id| lengths[id as usize]).sum();
-                writeln!(log,"{model}\t{rate}\t{qi}\t{round}\t{size}\t{}\t{coarse10}\t{c128}\t{at}\t{et}\t{}\t{}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{}\t{}\t{}\t{}\t{max_score_error_ratio:e}",
+                writeln!(log,"{model}\t{rate}\t{qi}\t{round}\t{size}\t{}\t{coarse10}\t{coarse_matches}\t{at}\t{et}\t{}\t{}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{}\t{}\t{}\t{}\t{max_score_error_ratio:e}\t{cap}\t{}",
                          overlap(&res.hits,&reference),res.scored,res.links,res.reranked,
-                         read_tokens*qlens[qi],read_tokens*dims*4,all_tokens*qlens[qi],res.route,res.hits.len(),row_list(&res.hits),row_list(&reference),row_list(coarse), row_list(&exact), u8::from(exact_order_ok)).unwrap();
+                         read_tokens*qlens[qi],read_tokens*dims*4,all_tokens*qlens[qi],res.route,res.hits.len(),row_list(&res.hits),row_list(&reference),row_list(coarse), row_list(&exact), u8::from(exact_order_ok),all_tokens*dims*4).unwrap();
                 assert!(
                     res.scored <= budget.max_scores
                         && res.links <= budget.max_links
-                        && res.reranked <= C
+                        && res.reranked <= cap
                 );
             }
             log.flush().unwrap();

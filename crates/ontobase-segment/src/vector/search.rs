@@ -240,7 +240,7 @@ impl<'a> Walk<'a> {
                         break;
                     }
                     self.links += 1;
-                    if let Some(score) = self.offer_scored(u32::from_be_bytes(*id))? {
+                    if let Some(score) = self.offer_scored(super::navigation::target(*id))? {
                         if score < best {
                             next = best;
                             best = score;
@@ -273,7 +273,7 @@ impl<'a> Walk<'a> {
                     return Ok(());
                 }
                 self.links += 1;
-                self.offer(u32::from_be_bytes(*id))?;
+                self.offer(super::navigation::target(*id))?;
             }
         }
         Ok(())
@@ -489,9 +489,22 @@ impl DenseField {
         // Keep room for actual candidates and the graph walk under small
         // caller budgets. A prototype is charged as one scored vector.
         let min_starters = count.min(k.max(16)).min(budget.max_scores);
-        let routed = self.routed_starters(rotated, eligible, ef, min_starters, budget)?;
+        let micro = self
+            .routing
+            .as_ref()
+            .and_then(|r| r.micro.as_ref().map(|micro| (r, micro)))
+            .filter(|(_, m)| {
+                m.len() <= budget.max_scores / 4 && budget.max_scores - m.len() >= min_starters
+            });
+        let routed = if micro.is_some() {
+            super::routing::Entries::default()
+        } else {
+            self.routed_starters(rotated, eligible, ef, min_starters, budget)?
+        };
         result.routing_scores = routed.centers;
-        let minimum = if routed.rows.is_empty() {
+        let minimum = if micro.is_some() {
+            0
+        } else if routed.rows.is_empty() {
             min_starters
         } else {
             k.min(count)
@@ -505,7 +518,35 @@ impl DenseField {
             routed,
             minimum,
         )?;
-        if self.inner_product && self.spec.dim >= 256 {
+        if let Some((router, micro)) = micro {
+            let mut order = Vec::with_capacity(micro.len());
+            for i in 0..micro.len() {
+                order.push((micro.score(i, rotated)?, i));
+            }
+            result.routing_scores += order.len();
+            walk.scored += order.len();
+            order.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+            // Visit high-scoring groups first, keeping some work for graph
+            // neighbors near the strongest entries. The two stages share seen.
+            let reserve = (budget.max_scores / 32)
+                .min(128)
+                .min((budget.max_scores - walk.scored - min_starters) / 2);
+            let stop = budget.max_scores - reserve;
+            'groups: for (_, i) in order {
+                for id in router.posting_range(micro.range(i)?)? {
+                    if walk.scored >= stop || walk.links >= budget.max_links {
+                        break 'groups;
+                    }
+                    walk.links += 1;
+                    walk.offer(super::navigation::target(*id))?;
+                }
+            }
+            if walk.best.len() < k {
+                // A restrictive mask can exhaust the posting-link allowance.
+                // Seed from visible row IDs while honoring the same score limit.
+                walk.seed(Vec::new(), k)?;
+            }
+        } else if self.inner_product && self.spec.dim >= 256 {
             walk.probe_cells()?;
         }
         if route == SearchRoute::MaskedWalk && result.routing_scores != 0 {

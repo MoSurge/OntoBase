@@ -22,7 +22,7 @@ use ontobase_traits::{
 };
 pub use read::{PreparedQuery, Slot, SlotIndex};
 pub use score::{component_work, exact_score, exact_score_for};
-pub use spec::SlotSpec;
+pub use spec::{MuveraConfig, RerankPolicy, SlotSpec};
 use std::collections::BTreeMap;
 pub use write::{SlotField, SlotRow, encode_slots};
 

@@ -16,8 +16,11 @@
 //! The seed defines the signs of the orthogonal Walsh–Hadamard transform;
 //! vectors are zero-padded to the next power of two (at least eight).
 #[cfg(test)]
+mod audit;
+#[cfg(test)]
 mod compatibility;
 mod kernels;
+mod micro;
 mod navigation;
 mod quant;
 mod routing;
@@ -228,6 +231,8 @@ impl DenseField {
             .collect())
     }
     fn code(&self, row: u32) -> &[u8] {
+        #[cfg(test)]
+        audit::code();
         let width = self.spec.code_size();
         let pos = row as usize * width;
         &self.codes[pos..pos + width]
@@ -238,7 +243,7 @@ impl DenseField {
             .as_chunks::<4>()
             .0
             .iter()
-            .map(|&v| u32::from_be_bytes(v))
+            .map(|&v| navigation::target(v))
     }
     fn valid_neighbors(&self, row: u32) -> bool {
         let mut unique = [row; DEGREE];

@@ -147,9 +147,19 @@ async fn twin(hidden: bool) -> (Value, Value) {
             writes.changes.push(row);
         }
     }
-    // Force the bounded nomination path across 128 rows of the same public
-    // slot. Their evidence is eligible, and each entity still votes once.
-    for n in 1..=130 {
+    // Seal enough overlapping witnesses to require coarse nomination. The
+    // two live candidates below enter through L0 on the first query.
+    let mut prior = WriteBatch::default();
+    let mut prior_fields = Vec::new();
+    let format = v2::FieldFormat::MultiVector {
+        token_dim: 2,
+        metric: v2::VectorMetric::InnerProduct,
+    };
+    let spec =
+        ontobase_segment::vector::v3::SlotSpec::new(PredId::new(4), 8, format, None).unwrap();
+    let shadow_rows = 256;
+    assert!(spec.rerank_limit(shadow_rows) < shadow_rows);
+    for n in 1..=shadow_rows as u64 {
         let mut row = fact(
             1000 + n,
             1,
@@ -158,19 +168,35 @@ async fn twin(hidden: bool) -> (Value, Value) {
             TrustTier::UserDirect,
         );
         row.fact.valid = ValidInterval::new(TimestampNs(-(n as i64)), None).unwrap();
-        fields.push(v2::FieldChange {
+        prior_fields.push(v2::FieldChange {
             fact: row.fact.clone(),
             model_id: 8,
-            format: v2::FieldFormat::MultiVector {
-                token_dim: 2,
-                metric: v2::VectorMetric::InnerProduct,
-            },
+            format,
             value: Some(v2::FieldValue::MultiVector(
                 vec![vec![-2., -2.].into()].into(),
             )),
         });
-        writes.changes.push(row);
+        prior.changes.push(row);
     }
+    local
+        .apply_multimodal_v2(
+            prior,
+            v2::MediaBatch {
+                nodes: vec![],
+                fields: prior_fields,
+            },
+            WriteOptions {
+                branch: branch.clone(),
+                expected_head: Some(CommitEpoch(2)),
+            },
+        )
+        .await
+        .unwrap();
+    let checkpoint = local
+        .compact(&branch, Default::default())
+        .await
+        .unwrap()
+        .snapshot;
     let epoch = local
         .apply_multimodal_v2(
             writes,
@@ -180,7 +206,7 @@ async fn twin(hidden: bool) -> (Value, Value) {
             },
             WriteOptions {
                 branch: branch.clone(),
-                expected_head: Some(CommitEpoch(2)),
+                expected_head: Some(checkpoint.commit),
             },
         )
         .await

@@ -351,19 +351,18 @@ fn prior_release_accepts_old_database_and_refuses_upgraded_database() {
 #[test]
 fn imported_projection_survives_hot_writes_fork_and_reseal() {
     use ontobase_segment::{encode_segment, search_fields_v2, vector::v3::SlotSpec};
+    let multi = media::FieldFormat::MultiVector {
+        token_dim: 3,
+        metric: media::VectorMetric::InnerProduct,
+    };
+    let tokens = media::FieldValue::MultiVector(vec![Arc::from([0.5, 0., -2.])].into());
+    let updated_tokens = media::FieldValue::MultiVector(
+        vec![Arc::from([1., 0., 0.]), Arc::from([0., 1., 0.])].into(),
+    );
     let cases = [
         // First f32 SimHash coefficient after the definition prefix and FDE header.
-        (
-            media::FieldFormat::MultiVector {
-                token_dim: 3,
-                metric: media::VectorMetric::InnerProduct,
-            },
-            media::FieldValue::MultiVector(vec![Arc::from([0.5, 0., -2.])].into()),
-            media::FieldValue::MultiVector(
-                vec![Arc::from([1., 0., 0.]), Arc::from([0., 1., 0.])].into(),
-            ),
-            28 + 64,
-        ),
+        (multi, tokens.clone(), updated_tokens.clone(), Some(28 + 64)),
+        (multi, tokens, updated_tokens, None),
         // A legacy-shaped dense slot may have a non-default rotation seed.
         (
             media::FieldFormat::Dense {
@@ -373,7 +372,7 @@ fn imported_projection_survives_hot_writes_fork_and_reseal() {
             },
             media::FieldValue::Dense([0.5, 0., -2.].into()),
             media::FieldValue::Dense([1., 0., 0.].into()),
-            20,
+            Some(20),
         ),
     ];
     for (format, raw, updated, offset) in cases {
@@ -383,10 +382,21 @@ fn imported_projection_survives_hot_writes_fork_and_reseal() {
             let main = db.ensure_main(TENANT).unwrap();
             let field = row(5, 99, format, Some(raw));
             let base = SlotSpec::new(PRED, 5, format, None).unwrap();
-            let mut bytes = base.canonical_definition();
-            bytes[offset] ^= 0x80;
+            let bytes = match offset {
+                Some(offset) => {
+                    let mut custom = base.canonical_definition();
+                    custom[offset] ^= 0x80;
+                    custom
+                }
+                // Original revision-one definition exported by the a5f1b0c encoder.
+                None => include_bytes!("fixtures/a5f1b0c-muvera-v1.bin").to_vec(),
+            };
             let imported = SlotSpec::from_definition(&bytes).unwrap();
             assert_ne!(imported.digest(), base.digest());
+            if offset.is_none() {
+                assert_eq!(imported.rerank_limit(10_000), 128);
+                assert_eq!(imported.index_dim, 4096);
+            }
             let graph = encode_segment(TENANT, &[(field.fact.subject, true)], &[]).unwrap();
             let specs = [((PRED, 5, format.modality()), imported.clone())]
                 .into_iter()

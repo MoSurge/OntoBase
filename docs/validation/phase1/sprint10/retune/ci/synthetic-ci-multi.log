@@ -1,0 +1,14 @@
+
+running 1 test
+persisted_muvera=16,4,32,172,170,1536
+request_budget=8192,65536,1536 slot_digest=[6d, 9e, d7, 0b, f9, 5d, ec, a7, 87, 56, 4c, 32, 8d, 80, 5e, 12, 61, 58, 6c, d9, b4, 39, 9a, 54, 3b, cc, 08, ae, 65, 08, 49, fe]
+model=multi docs=2000 build_s=0.453 coarse_bytes=8224000 raw_bytes=8074752 oseg_bytes=17425536 sections=[(272, 256), (273, 128000), (274, 8192000), (275, 641216), (276, 8074752), (277, 234000), (278, 73792)]
+geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 1536 }
+model=multi rate_pm=5 round=0 source=release
+model=multi rate_pm=10 round=0 source=release
+model=multi rate_pm=50 round=0 source=release
+model=multi rate_pm=250 round=0 source=release
+model=multi rate_pm=1000 round=0 source=release
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s

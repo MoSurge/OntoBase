@@ -113,6 +113,20 @@ pub fn encode_slots(
         }
         if rotation.is_some() {
             builder.finish_metric(nav, spec.coarse_ip())?;
+            if spec.fde.as_ref().is_some_and(|f| f.revision == 2)
+                && n >= 512
+                && spec.index_dim >= 256
+                && spec.bits == 4
+            {
+                super::super::micro::append(
+                    nav,
+                    offsets[2],
+                    n as usize,
+                    spec.index_dim as usize,
+                    &rows[offsets[0]..],
+                    &codes[offsets[1]..],
+                )?;
+            }
         }
         params.extend(&spec.canonical()[28..]);
         meta.extend(&spec.canonical()[..20]);

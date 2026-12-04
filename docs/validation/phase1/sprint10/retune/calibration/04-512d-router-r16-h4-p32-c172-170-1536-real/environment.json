@@ -1,0 +1,38 @@
+{
+  "started_utc": "2026-12-04T14:33:05.516475+00:00",
+  "profile": "sprint10-calibration",
+  "root_seed": 42,
+  "cargo_profile": "release",
+  "git_head_at_measurement": "a5f1b0c4fbebd04977af4b630b7fdf84e203e0bc",
+  "uncommitted_source_at_measurement": true,
+  "source_sha256": "f99d77d22a0f31a7bf1b662ef2289338db15269fc4f46963ec249f2e2c7a54d8",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "logical_cpus": 16,
+  "ram_bytes": 34071240704,
+  "accelerator": "CPU",
+  "cargo_build_jobs": "6",
+  "rustflags": "",
+  "rss_method": "Kernel PeakWorkingSetSize of test process, sampled every 20 ms and at exit",
+  "timing": "wall clock; Rust compilation excluded from test process timing",
+  "power_policy": "鐢垫簮鏂规 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (骞宠　)",
+  "temperature": "not sampled",
+  "search_threads": 1,
+  "muvera_override": [
+    16,
+    4,
+    32,
+    172,
+    170,
+    1536
+  ],
+  "muvera_budget_override": [
+    8192,
+    65536,
+    1536
+  ]
+}
