@@ -11,7 +11,8 @@ The packaging version is `0.2.0`; the candidate is kept local for review.
 
 Place prebuilt artifacts in `dist/v0.2/` under their inventory names. The
 [Quickstart verifier](../quickstart/README.md) checks the exact bytes against
-the checked-in manifest. To inspect hashes independently, run
+the checked-in manifest. To inspect all four hashes independently, copy the checked-in
+`release/v0.2/SHA256SUMS` into the directory containing the four assets, then run
 `sha256sum -c SHA256SUMS` in the artifact directory, or use
 `Get-FileHash -Algorithm SHA256` in PowerShell and compare each value with
 [SHA256SUMS](v0.2/SHA256SUMS).

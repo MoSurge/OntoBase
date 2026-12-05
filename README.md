@@ -106,10 +106,10 @@ cargo test --workspace
 
 ### Reproducible Benchmarks
 
-The seven release panels cover cyclic updates, filtered ANN, equal-token QA, crash recovery and MVCC, multimodal vectors, memory and telemetry, and archive recovery. Run the scaled CI profile locally.
+The seven release panels cover cyclic updates, filtered ANN, equal-token QA, crash recovery and MVCC, multimodal vectors, memory and telemetry, and archive recovery. Prepare the frozen vector inputs and the external Vortex and Iceberg readers listed in the benchmark guide before running the scaled CI profile.
 
 ```shell
-python benches/run.py --suite all --profile ci --seed 42 --output results/ci
+python benches/run.py --suite all --profile ci --seed 42 --vector-inputs target/phase1/sprint10 --output results/ci
 ```
 
 [v0.2 commands, datasets and measured results](docs/validation/phase1/v0.2-rc/benchmarks.md) · [v0.1 report](docs/validation/sprint8/week16/README.md)

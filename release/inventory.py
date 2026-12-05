@@ -64,6 +64,8 @@ def main():
                         verify_native(native, platform, module)
                     prefix = f"ontobase-{version}.dist-info/"
                     headers = archive.read(prefix + "METADATA").decode().split("\n\n", 1)[0].splitlines()
+                    if "Name: ontobase" not in headers or f"Version: {version}" not in headers:
+                        raise ValueError(f"Wheel metadata does not match the candidate version: {name}")
                     for label, data in notices(args.notices).items():
                         if f"License-File: {label}" not in headers or archive.read(prefix + "licenses/" + label) != data:
                             raise ValueError(f"Missing or incorrect {label} in {name}")

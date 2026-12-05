@@ -106,10 +106,10 @@ cargo test --workspace
 
 ### 可复现评测套件
 
-七组 Release 评测覆盖带环删改、过滤 ANN、等 Token QA、恢复与跨模态 MVCC、多模态向量、记忆遥测和温冷归档。缩比档入口如下。
+七组 Release 评测覆盖带环删改、过滤 ANN、等 Token QA、恢复与跨模态 MVCC、多模态向量、记忆遥测和温冷归档。先按评测索引准备冻结向量输入与独立 Vortex、Iceberg 读者，再运行缩比档。
 
 ```shell
-python benches/run.py --suite all --profile ci --seed 42 --output results/ci
+python benches/run.py --suite all --profile ci --seed 42 --vector-inputs target/phase1/sprint10 --output results/ci
 ```
 
 [v0.2 评测命令、数据与实测分母](docs/validation/phase1/v0.2-rc/benchmarks.md) · [v0.1 报告](docs/validation/sprint8/week16/README.md)

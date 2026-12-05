@@ -1,0 +1,48 @@
+{
+  "repo": "MoSurge/OntoBase",
+  "sha": "fbc18916a97410e63ed8acccc022670dea66965c",
+  "event": "push",
+  "url": "https://github.com/MoSurge/OntoBase/actions/runs/47527675915",
+  "run": {
+    "id": 47527675915,
+    "name": "CI",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 72,
+    "jobs_url": "https://api.github.com/repos/MoSurge/OntoBase/actions/runs/47527675915/jobs",
+    "logs_url": "https://api.github.com/repos/MoSurge/OntoBase/actions/runs/47527675915/logs",
+    "workflow_id": 434556675
+  },
+  "jobs": [
+    {
+      "name": "workspace (windows-latest)",
+      "id": 145697737579,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "dependencies",
+      "id": 145697737733,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "minimum-rust",
+      "id": 145697737784,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "workspace (ubuntu-latest)",
+      "id": 145697737792,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "dco",
+      "id": 145697738999,
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ]
+}
