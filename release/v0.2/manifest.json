@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
-  "status": "release-candidate",
-  "engine_revision": "3bd22530d176e9f23faf9ff8b21b5032b28b3866",
+  "status": "released",
+  "engine_revision": "888fc77778f2924d6c6a12d4c79cdacbca0d11b2",
   "artifacts": [
     {
       "platform": "windows-x86_64",

@@ -1,8 +1,7 @@
-# v0.2 release candidate
+# OntoBase v0.2.0 release assets
 
-The [inventory](v0.2/manifest.json) names the four review artifacts and the
+The [inventory](v0.2/manifest.json) names the four release artifacts and the
 engine revision. A wheel and CLI on the same platform open the same database.
-The packaging version is `0.2.0`; the candidate is kept local for review.
 
 | Platform | CLI | Python wheel tag |
 | --- | --- | --- |

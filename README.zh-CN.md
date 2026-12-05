@@ -84,15 +84,15 @@
 
 ### 5 分钟端到端体验（预编译二进制 + Python Wheel）
 
-v0.2.0 候选版面向 Windows x64、Linux x86_64（glibc 2.28+）及常规 CPython 3.11–3.15。将对应平台的候选 CLI 与 wheel 放在同一目录，再从匹配版本的源码运行：
+OntoBase v0.2.0 支持 Windows x64、Linux x86_64（glibc 2.28+）及常规 CPython 3.11–3.15。在匹配版本的源码目录运行以下命令，验证脚本会下载当前平台的 CLI 与 wheel。
 
 ```shell
-python quickstart/verify.py --artifacts dist/v0.2
+python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download
 ```
 
 脚本先核对 SHA-256，再用新建环境安装引擎，运行建模、推理、MCP、行动审批及幂等重放，最后检查冷湖交付与移除源实例后的段包恢复。
 
-[中文 Quickstart](quickstart/README.zh-CN.md) · [候选制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.2.zh-CN.md)
+[中文 Quickstart](quickstart/README.zh-CN.md) · [发布制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.2.zh-CN.md)
 
 ### 从源码构建与测试
 

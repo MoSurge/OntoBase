@@ -1,6 +1,8 @@
-# OntoBase v0.2.0 candidate review
+# OntoBase v0.2.0 release verification
 
 The four candidate artifacts were built from `3bd22530d176e9f23faf9ff8b21b5032b28b3866` (Git tree `d338081c56adf163181422047f021ec4c45cc3fe`). Its parent is the reviewed Sprint 12 head `fbc18916a97410e63ed8acccc022670dea66965c`. At evidence collection, the remote `develop` head was `abd3da2c31f9e074b02440e621856ee33c423d7e`. The signed local version change updates 12 workspace package versions and their internal bounds. All 421 registry entries and the dependency policy match Sprint 12. Sprint 12 [Push CI #72](https://github.com/MoSurge/OntoBase/actions/runs/47527675915) passed both workspace jobs, MSRV and strict dependency checks. [Recorded jobs](sprint12-push-ci.json)
+
+After Sprint 12 merged into `develop` at `dfcc41c19009ce566dfb48ef53345655e2e187fa`, the version commit was replayed as `888fc77778f2924d6c6a12d4c79cdacbca0d11b2`. Its complete Git tree matches the audited build tree above. All four local release files matched the original [SHA-256 checksums](../../../../release/v0.2/SHA256SUMS). The [asset manifest](../../../../release/v0.2/manifest.json) identifies the replayed commit.
 
 ## Build and installations
 

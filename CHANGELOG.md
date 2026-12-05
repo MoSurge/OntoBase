@@ -1,6 +1,6 @@
 # OntoBase release notes
 
-## v0.2.0 (release candidate)
+## v0.2.0 (2026-12-05)
 
 | Area | Changes since v0.1.0 |
 | --- | --- |
@@ -10,9 +10,9 @@
 | Archive and recovery | Vortex warm blocks promote core and sufficiently frequent properties. One catalog publication binds three Iceberg v3 snapshots, Variant overflow and Puffin indexes. A self-contained branch bundle restores retained history and the unsealed overlay into an empty target. |
 | Query and SDK | PGQ/GQL accept anchored, single-predicate directed repetitions with constant bounds up to eight hops. Authorization and the common valid-time interval apply at every hop. The CLI, MCP and Python expose scoped archive operations. |
 
-The warm writer implements the documented VTXF v1 subset without cascaded compression. The equal-token QA panel reports retrieval and evidence metrics. Generation EM/F1 requires a separately supplied local GGUF model. The candidate targets Windows x64 and Linux x86_64 with glibc 2.28 or later, using a native CLI and full-engine CPython ABI3 wheel.
+The warm writer implements the documented VTXF v1 subset without cascaded compression. The equal-token QA panel reports retrieval and evidence metrics. Generation EM/F1 requires a separately supplied local GGUF model. OntoBase v0.2.0 supports Windows x64 and Linux x86_64 with glibc 2.28 or later, using a native CLI and full-engine CPython ABI3 wheel.
 
-[Candidate inventory](release/v0.2/manifest.json) · [Checksums](release/v0.2/SHA256SUMS) · [SBOM and license reconciliation](release/v0.2/license-check.json) · [Benchmark evidence](docs/validation/phase1/v0.2-rc/benchmarks.md) · [Upgrade and recovery](docs/migration-v0.2.md)
+[Asset manifest](release/v0.2/manifest.json) · [Checksums](release/v0.2/SHA256SUMS) · [SBOM and license reconciliation](release/v0.2/license-check.json) · [Benchmark evidence](docs/validation/phase1/v0.2-rc/benchmarks.md) · [Upgrade and recovery](docs/migration-v0.2.md)
 
 ## v0.1.0 (2026-12-02)
 

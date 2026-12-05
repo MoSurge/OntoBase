@@ -16,6 +16,8 @@ The seven workloads ran together on product commit `c6c8da9`, seed 42, with no u
 
 ## RC review of measurement inputs
 
+The v0.2.0 release records engine revision `888fc77778f2924d6c6a12d4c79cdacbca0d11b2` on the merged Sprint 12 baseline. It has the same full Git tree (`d338081c56adf163181422047f021ec4c45cc3fe`) as the original version commit `3bd2253` used for the comparisons below.
+
 The RC review rehashed the historical data and compared the measured product with version commit `3bd2253` on the Sprint 12 branch. The performance measurements above retain their original dates and binaries.
 
 - The digest over 310 tracked inputs, using the normalized names and contents in `benches/measure.py::source_digest`, reproduced `c9dd03a8518dfe2869342fda8fb10c70adcb093738b2b891bb5ab0d79badc4a2` at `c6c8da9`. At `3bd2253` it was `f2b951af95a4168dcff42601f764ef2117f6bde1d58f90af54411365dbd4bc7a`. The nine changed product files are the root lockfile and eight package/dependency metadata files for the version bump. All 421 registry package records (including checksums and dependencies) matched exactly. All files under `benches/` and all product source and tests retained their Git object IDs. [Digest algorithm](../../../../benches/measure.py)
