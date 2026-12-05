@@ -1,5 +1,7 @@
 # Sprint 12 第一次评审 · 依赖裁决与验收入口
 
+第 23–24 周的产品实现与原始日志见[第二次实现评审](implementation/README.md)。以下保留首审与分项夹具的历史结果。
+
 **后续裁决与复验。** 首审已拒绝全量组合，批准三表与段包范围，并要求两条路线先做独立夹具。合并基线 `abd3da2` 上的双平台构建、表级/温层官方读者结果，以及唯一待审批的重复版本条目，见[分项夹具复审记录](fixture-review/README.md)。以下表格保留首审时点的原锁与判定。
 
 评审基线为 Sprint 11 的 `fe1e0f496b57f104d22a3e0941501552ede03901`。本地 `review/sprint12-preflight` 工作树只包含首审材料与探针。**当前没有通过全部门禁的产品依赖组合。** 业务实现、产品锁与防火墙变更等待单独决策。[ADR-020](../../../adr/ADR-020-Vortex-Iceberg-Lake-and-Bundle-Export.md) · [第 23–24 周专项验收](acceptance-contract.md)

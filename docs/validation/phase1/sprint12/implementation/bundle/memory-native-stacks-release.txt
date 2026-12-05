@@ -1,0 +1,9 @@
+
+running 1 test
+three_tiers stack=Local visible_before=3 visible_after_retract=0 historical_visible=3
+three_tiers stack=Memory visible_before=3 visible_after_retract=0 historical_visible=3
+test sprint11::three_memory_tiers_across_injected_stacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.43s
+
+exit_code=0

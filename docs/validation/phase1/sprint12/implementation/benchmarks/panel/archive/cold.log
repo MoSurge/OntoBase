@@ -1,0 +1,3 @@
+["C:\\Python313\\python.exe", "D:\\MoSurge\\OntoBase\\docs\\validation\\phase1\\sprint12\\implementation\\cold\\run.py", "--profile", "release", "--output", "D:\\MoSurge\\OntoBase\\target\\s12-fixtures\\v02-review-release\\archive\\cold"]
+
+exit=0

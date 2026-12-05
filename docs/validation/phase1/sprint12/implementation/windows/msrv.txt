@@ -1,0 +1,5 @@
+$ cargo +1.90.0 build --locked --workspace
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized] target(s) in 2m 47s
+
+exit=0 seconds=169.315

@@ -1,0 +1,17 @@
+$ C:\Python313\python.exe docs/validation/phase1/sprint12/implementation/cold/PuffinBindings.py --cli target/release/ontobase.exe --fixture target/s12-fixtures/product-core-visibility
+op=export-lake exit=0 expected_success=True
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=snapshot mismatched_reference_rejected=1 restored_receipt_equal=1
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=table mismatched_reference_rejected=1 restored_receipt_equal=1
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=domain mismatched_reference_rejected=1 restored_receipt_equal=1
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=footer mismatched_reference_rejected=1 restored_receipt_equal=1
+cases=4 rejected=4 original_restorations=4 differences=0
+elapsed_seconds=1.223998
+exit=0

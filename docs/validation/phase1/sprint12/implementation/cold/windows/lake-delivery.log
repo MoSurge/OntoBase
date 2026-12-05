@@ -1,0 +1,13 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-cli-sdk --test catalog_diff lake_only_delivery_without_backup_rights -- --nocapture
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 8m 19s
+     Running tests\catalog_diff.rs (target\release\deps\catalog_diff-3a64c679e302fea3.exe)
+
+running 1 test
+lake_file_delivery=1 backup_permission_denied=3 stale_generation_rejections=3 scoped_handle_checks=3 source_removed=true files=54 bytes=187153
+test lake_delivery::lake_only_delivery_without_backup_rights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.41s
+
+elapsed_seconds=501.791054
+exit=0

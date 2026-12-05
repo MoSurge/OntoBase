@@ -1,0 +1,30 @@
+source_commit=c6c8da93893f559d07349e5690b7db6b49c566d2 test_blob=e2f8c0bc300c7c6a837cb975b8a38c8eb94e6a0c
+cargo test --release --locked -p ontobase-cli-sdk --test mcp_contract archive:: -- --nocapture
+    Blocking waiting for file lock on build directory
+    Blocking waiting for file lock on artifact directory
+    Finished `release` profile [optimized] target(s) in 13m 15s
+     Running tests\mcp_contract.rs (target\release\build\ontobase-cli-sdk/215d9cd3fcd28ddc\out\mcp_contract-215d9cd3fcd28ddc.exe)
+
+running 4 tests
+test archive::archive_revoked_requester_cannot_use_an_approved_ticket_on_the_replacement_stack ... ok
+archive management 2 transports; public/foreign/low-right approval=0 publications; concurrent trusted replay=1 original receipt
+test archive::scope_bound_archives_over_both_transports_and_plugin_stacks ... ok
+test archive::archive_public_transports_require_host_approval_and_replay_original_receipt ... ok
+restore approval source objects=7 pristine destination until host recovery; original receipt after source-head change
+test archive::archive_restore_stages_without_publishing_and_needs_trusted_restorer ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 3.01s
+
+transport_exit=0
+cargo test --release --locked -p ontobase-cli-sdk --lib mcp::archive_actions::tests
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 37.68s
+     Running unittests src\lib.rs (target\release\build\ontobase-cli-sdk/cdc6a005986a27b8\out\ontobase_cli_sdk-cdc6a005986a27b8.exe)
+
+running 2 tests
+test mcp::archive_actions::tests::ticket_and_handle_expire_together_at_half_open_ttl ... ok
+test mcp::archive_actions::tests::reread_receipt_is_fenced_after_branch_replacement_at_the_same_epoch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+ticket_unit_exit=0

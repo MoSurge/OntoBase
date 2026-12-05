@@ -1,0 +1,27 @@
+$ cargo test --release --locked -p ontobase-cli-sdk --test language -- --nocapture
+    Blocking waiting for file lock on build directory
+    Blocking waiting for file lock on artifact directory
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-memory v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 20m 51s
+     Running tests\language.rs (target\release\build\ontobase-cli-sdk/d29da7a6d4f724a9\out\language-d29da7a6d4f724a9.exe)
+
+running 5 tests
+test empty_database_reports_unsupported_syntax_before_waiting_for_entailment ... ok
+test schema_installation_rejects_the_empty_program_and_preserves_published_history ... ok
+test bounded_reachability_uses_authorized_witnesses_at_every_hop ... ok
+test pgq_gql_and_native_join_agree_on_cross_segment_l0_bags_and_authorized_history ... ok
+test explain_hidden_and_uninterned_long_literals_have_identical_history_and_point_results ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+
+exit=0 seconds=1255.869

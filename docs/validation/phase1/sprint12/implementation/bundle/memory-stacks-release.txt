@@ -1,0 +1,14 @@
+    Blocking waiting for file lock on build directory
+    Blocking waiting for file lock on artifact directory
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 23m 05s
+     Running tests\mcp_contract.rs (target\release\build\ontobase-cli-sdk/215d9cd3fcd28ddc\out\mcp_contract-215d9cd3fcd28ddc.exe)
+
+running 1 test
+memory_plugin_stacks=2 protocols_per_stack=2 wire_checks=20 invalid_paths_rejected=4 head_changes=0
+test bound_memory::exposed_memory_operations_on_both_transports_and_plugin_stacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.25s
+
+exit_code=0

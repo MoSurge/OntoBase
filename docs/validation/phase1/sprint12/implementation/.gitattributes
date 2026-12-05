@@ -1,0 +1,4 @@
+# Keep the measured bytes and their SHA-256 values identical on both platforms.
+*.log -text -whitespace
+*.txt -text -whitespace
+benchmarks/panel/** -text -whitespace

@@ -1,0 +1,12 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-cli-sdk --test catalog_diff declared_types_only_promote -- --nocapture
+    Finished `release` profile [optimized] target(s) in 0.82s
+     Running tests\catalog_diff.rs (target\release\deps\catalog_diff-3a64c679e302fea3.exe)
+
+running 1 test
+shred_domains=2 rows_per_domain=100 visible_stated=110 coverage=4,5 sparse_core=1 all_null_core=0 hidden_facts_exported=0
+test lake_delivery::declared_types_only_promote_at_threshold_or_with_an_authorized_core_declaration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.39s
+
+elapsed_seconds=2.341999
+exit=0

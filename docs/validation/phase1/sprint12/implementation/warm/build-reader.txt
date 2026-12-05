@@ -1,0 +1,4 @@
+warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\D:\MoSurge\OntoBase\target\phase1\sprint12\windows\combined-v1\target\debug\incremental\official_vortex_reader-0bshplrxff94o\s-hosmxaxm4z-1jmvoig-working`
+
+warning: `official-vortex-reader` (bin "official-vortex-reader") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.08s
