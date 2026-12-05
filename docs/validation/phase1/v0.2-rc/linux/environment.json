@@ -1,0 +1,56 @@
+{
+  "engine_revision": "3bd22530d176e9f23faf9ff8b21b5032b28b3866",
+  "machine": "x86_64 native Linux guest on Windows Hypervisor Platform (QEMU q35, no guest network)",
+  "kernel": "Debian 6.1.0-50-amd64 (6.1.176-1)",
+  "userspace": "Debian buster, glibc 2.28",
+  "release_toolchain": "rustc/cargo 1.90.0, distro gcc 8.3.0 and GNU binutils 2.31.1",
+  "workspace_build": "cargo build --locked --offline --workspace (all workspace members with their default features, no Python interpreter installed in the workspace gate image)",
+  "deny": "cargo deny --offline --locked check --deny warnings (cargo-deny 0.22.2, database 7720381ba9643c278c87f0a39c94c5e129d1522d)",
+  "maturin": {
+    "version": "1.16.0",
+    "filename": "maturin-1.16.0-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/0a/dc/e77f490557cb5e045a75c3d18a7965425ac576235c970dfff4d903eb2c74/maturin-1.16.0-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl",
+    "sha256": "837db2f4d93d4899c3ac393fb3cc9eebf35b6002336e5d574f4a4fb6c49fe283"
+  },
+  "native_build_commands": [
+    "cargo build --release --offline --locked -p ontobase-cli-sdk",
+    "strip --strip-unneeded ontobase-x86_64-unknown-linux-gnu",
+    "maturin build --locked --offline --manifest-path crates/ontobase-python/Cargo.toml --release --strip --compatibility manylinux_2_28 --auditwheel check --interpreter /opt/python/bin/python3"
+  ],
+  "guest_input_sha256": {
+    "vmlinuz": "d8808aa4ca188560da1e6d749dcb930c87a5fd8b11ebff1f3fa6d728af35203d",
+    "buster.txz": "9178354e72082c427eb42b5e475852ba70a161d5b613353d30c48946aebe8bee",
+    "rustc.txz": "48c2a42de9e92fcae8c24568f5fe40d5734696a6f80e83cc6d46eef1a78f13c9",
+    "cargo.txz": "9853db03d68578a30972e2755c89c66aec035fec641cf8f3a7117c81eec2578d",
+    "std.txz": "663f4ab7945b392d5e5294dec1b050a66820a20e86f084ec37eeb0f2f7ff5569"
+  },
+  "interpreter_distribution": "python-build-standalone 20261201, native x86_64-unknown-linux-gnu, conventional GIL builds, interpreter SHA-256 from pbs-installer 2026.12.1",
+  "interpreters": {
+    "11": {
+      "filename": "cpython-3.11.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "7fd4150a294393de06f419a5b4f4b76ade73ca6f8e976efc3363e7fe5a2044b2",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.11.18%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    "12": {
+      "filename": "cpython-3.12.16+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    "13": {
+      "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "6b9a3ca15bd1a14613d89ad374d7bd2e020e7a5ac7df2ad0159fd10d8605a182",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    "14": {
+      "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    "15": {
+      "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "45b4e4173efa8ffffa57af181517e4d62fed031c26e6dcff7962b356a0e34e21",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.15.2%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    }
+  },
+  "consumer_isolation": "A distinct source-free guest with the final artifacts and test fixtures; each ABI cell installs into a different out-of-tree virtual environment. Each Quickstart is a separate cold guest boot with a new initramfs, venv, HOME, pip cache and database; acquisition is from the local RC mirror."
+}
