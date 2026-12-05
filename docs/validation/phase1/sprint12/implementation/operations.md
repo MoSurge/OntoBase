@@ -21,4 +21,6 @@ MCP 在受托宿主启用 `serve --archives` 后，通过 stdio 与 Streamable H
 
 恢复使用 `begin_import`、`stage_chunk`、`import_bundle`。持久发布请求先取得宿主的管理动作句柄，通过 `onto_invoke_action` 按该句柄与幂等键申请审批，再由持有可信批准能力的宿主复核身份、权限、分支代际及源版本。所有句柄只在签发服务及其绑定的授权范围内有效。公开调用传入服务器路径、写租约或额外字段会收到结构化诊断。遥测写入另由宿主显式启用 `--memory --memory-writes`。
 
+用 `ontobase --db source ground --commit "$E" --valid-at-ns 0 query.json` 可从 CLI 执行获权的文本或多模型检索。`query.json` 接受与 `onto_ground_entities` 的 `query` 相同的对象，例如 `{"text":"archive"}`。Python 的 `Decision.ground(query)` 和 MCP 决策会话同时保留命中证据供后续展开与行动。
+
 PGQ 与 GQL 的重复路径接受一个有向谓词，起点或终点必须绑定到调用者可见的实体。用十六进制实体 ID 传入 `$anchor`，例如 `MATCH (a)-[:knows*0..3]->(b) WHERE a=$anchor RETURN b ORDER BY b`。上下界均为常量且满足 `0 ≤ m ≤ n ≤ 8`。只有各跳在同一时间片内同时有效、且其证据均获权时才返回端点。零跳同样检查锚点可见性。

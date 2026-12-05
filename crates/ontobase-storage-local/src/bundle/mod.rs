@@ -1,5 +1,6 @@
 //! Portable branch histories. Descriptors authenticate immutable files and scoped
 //! versioned row streams. Transport and validation never grant a write lease.
+mod certificates;
 mod image;
 mod restore;
 mod stream;

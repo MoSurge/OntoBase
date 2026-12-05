@@ -401,6 +401,146 @@ fn external_stream_checkpoint_requires_a_portable_raw_archive() {
         );
     });
 }
+#[test]
+fn internally_rehashed_bundles_must_replay_their_exact_proof_sources_before_publish() {
+    block_on(async {
+        let rules = [0x29u8; 32];
+        // Two legitimate journals with the same epoch numbering. The second
+        // omits the premise entirely from both its source journal and indexes.
+        async fn append(
+            db: &LocalStorage,
+            name: &BranchName,
+            include_premise: bool,
+        ) -> BranchVersion {
+            let mut changes = vec![row(1)];
+            if include_premise {
+                changes.push(row(2));
+            }
+            for change in &mut changes {
+                change.fact.props_ref = None;
+            }
+            db.apply_batch(
+                WriteBatch {
+                    changes,
+                    properties: vec![],
+                },
+                WriteOptions {
+                    branch: name.clone(),
+                    expected_head: None,
+                },
+            )
+            .await
+            .unwrap();
+            db.branch_version(name).await.unwrap()
+        }
+        let reference = tempfile::tempdir().unwrap();
+        let (original, n) = open(reference.path());
+        let v = append(&original, &n, true).await;
+        let mut sum = rules;
+        let mut prior = None;
+        while let Some(src) = original.read_stated_commit(&n, prior, v.head).unwrap() {
+            let mut h = blake3::Hasher::new();
+            src.visit_recovery_v1(&sum, |b| {
+                h.update(b);
+            });
+            sum = *h.finalize().as_bytes();
+            prior = Some(src.epoch);
+        }
+        for variant in [
+            "valid",
+            "missing premise",
+            "allocator",
+            "base",
+            "inferred delta",
+            "unsupported",
+            "missing lineage",
+        ] {
+            let private = tempfile::tempdir().unwrap();
+            let target = tempfile::tempdir().unwrap();
+            let (src, n) = open(private.path());
+            let (dst, to) = open(target.path());
+            let source = append(
+                &src,
+                &n,
+                !matches!(variant, "missing premise" | "missing lineage"),
+            )
+            .await;
+            let expected = dst.branch_version(&to).await.unwrap();
+            if variant == "missing lineage" {
+                let derived = row(1).fact;
+                let missing = row(2).fact;
+                let branch = src.active_branch(&n).unwrap();
+                let mut b = src.batch();
+                b.insert(
+                    &src.extraction_origins,
+                    [
+                        branch.scope.as_slice(),
+                        &derived.handle.id.to_be_bytes(),
+                        &source.head.0.to_be_bytes(),
+                        &missing.subject.to_be_bytes(),
+                        &missing.handle.id.to_be_bytes(),
+                    ]
+                    .concat(),
+                    [],
+                );
+                crate::persist(b).unwrap();
+            } else {
+                let mut cert = vec![if variant == "unsupported" { 9 } else { 1 }];
+                cert.extend(
+                    (if variant == "base" {
+                        v.head.0 + 1
+                    } else {
+                        v.head.0
+                    })
+                    .to_be_bytes(),
+                );
+                cert.extend(u64::from(variant == "allocator").to_be_bytes());
+                cert.extend(sum);
+                let proof = EntailedCheckpoint {
+                    epoch: v.head,
+                    schema: v.schema,
+                    rules,
+                    recovery: cert.into(),
+                };
+                src.publish_entailed(&n, None, proof, vec![]).await.unwrap();
+                if variant == "inferred delta" {
+                    let branch = src.active_branch(&n).unwrap();
+                    let key = [branch.scope.as_slice(), b"C", &v.head.0.to_be_bytes()].concat();
+                    let mut bytes = src.inference.get(&key).unwrap().unwrap().to_vec();
+                    bytes[41] ^= 0x80;
+                    let mut b = src.batch();
+                    b.insert(&src.inference, key, bytes);
+                    crate::persist(b).unwrap();
+                }
+            }
+            let m = src.export_bundle(&source, LIMIT).await.unwrap();
+            validate_manifest(&m, LIMIT).unwrap();
+            copy(&src, &dst, &expected, &m).await;
+            let result = dst.import_bundle(&expected, &m, LIMIT).await;
+            if variant == "valid" {
+                assert_eq!(result.unwrap().commit, source.head);
+                continue;
+            }
+            if variant == "unsupported" {
+                assert!(matches!(result, Err(Error::Unsupported { .. })));
+            } else {
+                assert!(result.is_err(), "{variant}");
+            }
+            drop(dst);
+            let (reopened, n) = open(target.path());
+            assert_eq!(reopened.branch_version(&n).await.unwrap(), expected);
+            assert!(
+                reopened
+                    .read_entailed_checkpoint(&n, None)
+                    .unwrap()
+                    .is_none()
+            );
+        }
+        eprintln!(
+            "valid_recovery=1 semantic_negative_roots=6 refused_before_publication=6 unchanged_heads_and_watermarks_after_restart=6"
+        );
+    });
+}
 
 #[test]
 fn reject_incomplete_corrupt_and_conflicting_retries_without_mutating_head() {
@@ -476,6 +616,21 @@ fn reject_incomplete_corrupt_and_conflicting_retries_without_mutating_head() {
             dst.import_bundle(&stale, &m, LIMIT).await,
             Err(Error::Fenced)
         ));
+        let recreated = BranchName {
+            tenant: to.tenant,
+            name: "temporary-target".into(),
+        };
+        dst.create_branch(&to, &recreated).await.unwrap();
+        let old = dst.branch_version(&recreated).await.unwrap();
+        dst.delete_branch(&old).await.unwrap();
+        dst.create_branch(&to, &recreated).await.unwrap();
+        let new = dst.branch_version(&recreated).await.unwrap();
+        assert_ne!(old.generation, new.generation);
+        assert!(matches!(
+            dst.import_bundle(&old, &m, LIMIT).await,
+            Err(Error::Fenced)
+        ));
+        assert_eq!(dst.branch_version(&recreated).await.unwrap(), new);
         let barrier = std::sync::Barrier::new(2);
         let winners = std::thread::scope(|threads| {
             (0..2)
@@ -497,7 +652,7 @@ fn reject_incomplete_corrupt_and_conflicting_retries_without_mutating_head() {
         });
         assert_eq!(winners, 1);
         eprintln!(
-            "malformed_and_scope_cases=9 concurrent_publishers=2 publications=1 initial_head_reopen=0"
+            "malformed_and_scope_cases=10 deleted_recreated_old_generation_refused=1 concurrent_publishers=2 publications=1 initial_head_reopen=0"
         );
     });
 }

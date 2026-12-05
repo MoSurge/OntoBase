@@ -31,40 +31,11 @@ pub(super) fn first(cp: &EntailedCheckpoint) -> Result<CommitEpoch> {
     Ok(epoch)
 }
 
-fn framed(h: &mut blake3::Hasher, bytes: &[u8]) {
-    h.update(&(bytes.len() as u64).to_be_bytes());
-    h.update(bytes);
-}
-
 fn extend_digest(previous: [u8; 32], source: &StatedCommit) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
-    h.update(&previous);
-    h.update(&source.epoch.0.to_be_bytes());
-    h.update(&source.schema.0.to_be_bytes());
-    for change in &source.changes {
-        let f = &change.fact;
-        h.update(&[change.kind as u8, f.handle.kind as u8, f.handle.trust as u8]);
-        h.update(&f.handle.tenant.0.to_be_bytes());
-        h.update(&f.handle.id.to_be_bytes());
-        h.update(&f.subject.to_be_bytes());
-        h.update(&f.predicate.to_be_bytes());
-        framed(&mut h, f.object.as_bytes());
-        h.update(&f.valid.start().0.to_be_bytes());
-        h.update(&[u8::from(f.valid.end().is_some())]);
-        if let Some(t) = f.valid.end() {
-            h.update(&t.0.to_be_bytes());
-        }
-        framed(&mut h, f.handle.namespace.as_bytes());
-        h.update(&(f.handle.policy_tags.len() as u64).to_be_bytes());
-        for tag in &*f.handle.policy_tags {
-            framed(&mut h, tag.as_bytes());
-        }
-        h.update(&f.confidence.to_bits().to_be_bytes());
-        h.update(&[u8::from(f.props_ref.is_some())]);
-        if let Some(p) = f.props_ref {
-            h.update(&p.0.to_be_bytes());
-        }
-    }
+    source.visit_recovery_v1(&previous, |part| {
+        h.update(part);
+    });
     *h.finalize().as_bytes()
 }
 
@@ -498,12 +469,16 @@ impl Materialization {
             self.ids.insert(key, id);
             self.keys.insert(id, key);
             let mut h = blake3::Hasher::new();
-            h.update(b"OntoBase inferred identity v1");
-            h.update(&self.digest);
-            h.update(&key.subject.to_be_bytes());
-            h.update(&key.predicate.to_be_bytes());
-            framed(&mut h, key.object.as_bytes());
-            h.update(&id.to_be_bytes());
+            visit_inferred_allocation_v1(
+                &self.digest,
+                key.subject,
+                key.predicate,
+                key.object,
+                id,
+                |part| {
+                    h.update(part);
+                },
+            );
             self.digest = *h.finalize().as_bytes();
             return Ok(id);
         }

@@ -202,6 +202,9 @@ impl SourceSecurity {
 }
 #[async_trait]
 impl SecurityEvaluator for SourceSecurity {
+    async fn disclose_lake_core_schema(&self, ctx: &AuthContext) -> Result<bool> {
+        self.inner.disclose_lake_core_schema(ctx).await
+    }
     async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
         self.inner.memory_access_domain(ctx).await
     }

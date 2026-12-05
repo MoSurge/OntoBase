@@ -323,6 +323,7 @@ impl<'a> Image<'a> {
                 "restore requires the original stream branch and generation",
             ));
         }
+        super::certificates::verify(&img.rows, &manifest_epochs, &m.source.branch, m.rules)?;
         for (&(tag, key), &value) in &img.rows {
             if tag == MEMORY_CHECKPOINTS && key.len() == 32 {
                 let p = crate::record::fixed(key)?;
