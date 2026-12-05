@@ -623,14 +623,21 @@ fn reject_incomplete_corrupt_and_conflicting_retries_without_mutating_head() {
         dst.create_branch(&to, &recreated).await.unwrap();
         let old = dst.branch_version(&recreated).await.unwrap();
         dst.delete_branch(&old).await.unwrap();
-        dst.create_branch(&to, &recreated).await.unwrap();
-        let new = dst.branch_version(&recreated).await.unwrap();
+        // A local catalogue retains retired names for pinned historical reads.
+        assert!(dst.create_branch(&to, &recreated).await.is_err());
+        assert!(dst.import_bundle(&old, &m, LIMIT).await.is_err());
+        // Simulate a replacement catalogue which admits that same logical
+        // name as a fresh generation. The previous restore token stays fenced.
+        let other_catalogue = tempfile::tempdir().unwrap();
+        let (replacement, main) = open(other_catalogue.path());
+        replacement.create_branch(&main, &recreated).await.unwrap();
+        let new = replacement.branch_version(&recreated).await.unwrap();
         assert_ne!(old.generation, new.generation);
         assert!(matches!(
-            dst.import_bundle(&old, &m, LIMIT).await,
+            replacement.import_bundle(&old, &m, LIMIT).await,
             Err(Error::Fenced)
         ));
-        assert_eq!(dst.branch_version(&recreated).await.unwrap(), new);
+        assert_eq!(replacement.branch_version(&recreated).await.unwrap(), new);
         let barrier = std::sync::Barrier::new(2);
         let winners = std::thread::scope(|threads| {
             (0..2)

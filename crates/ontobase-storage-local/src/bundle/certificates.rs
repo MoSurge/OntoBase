@@ -145,7 +145,7 @@ impl Premises {
         }
     }
 }
-fn verify_sources(rows: &Rows<'_>, facts: &Premises) -> Result<()> {
+fn verify_sources(rows: &Rows<'_>, facts: &Premises, epochs: &BTreeSet<CommitEpoch>) -> Result<()> {
     let mut expected = BTreeSet::new();
     let mut reverse = BTreeSet::new();
     for (&(tag, k), &v) in rows {
@@ -160,7 +160,8 @@ fn verify_sources(rows: &Rows<'_>, facts: &Premises) -> Result<()> {
                     .map_err(|_| corrupt("invalid passage"))?;
                 let body = read_id(&k[24..32])?;
                 let (guards, tail) = v.as_chunks::<8>();
-                if !tail.is_empty()
+                if !epochs.contains(&epoch)
+                    || !tail.is_empty()
                     || guards.len() > 1024
                     || (k.len() == 64 && digest(v) != k[32..])
                     || facts.first.get(&derived).is_none_or(|e| *e > epoch)
@@ -312,5 +313,5 @@ pub(super) fn verify(
             return Err(corrupt("missing intermediate reasoning checkpoint"));
         }
     }
-    verify_sources(rows, &facts)
+    verify_sources(rows, &facts, epochs)
 }

@@ -234,9 +234,24 @@ async fn archive_public_transports_require_host_approval_and_replay_original_rec
     let delayed_ticket = delayed
         .archive_approval_authority()
         .attest(proposal["ticket"]["id"].as_str().unwrap().into(), officer);
-    let mut next = model();
-    next.epoch = 2;
-    db.define_schema(&next, SchemaEpoch(1)).await.unwrap();
+    let next_head = db
+        .write(
+            WriteBatch {
+                changes: vec![fact(
+                    1,
+                    1,
+                    2,
+                    EncodedValue::node(node(2)),
+                    TrustTier::UserDirect,
+                )],
+                ..Default::default()
+            },
+            Default::default(),
+            Some(epoch),
+        )
+        .await
+        .unwrap();
+    assert!(next_head > epoch);
     assert!(matches!(
         delayed
             .resume_archive_approved(&delayed_ticket, &ctrl)
