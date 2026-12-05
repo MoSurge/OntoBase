@@ -1,0 +1,18 @@
+{
+  "windows-x86_64": {
+    "wheel_sha256": "f65ea5d970f9263c73a2481b36e2f6c841b16a3eee3443b75c3deab66d89a263",
+    "record_entries": 10,
+    "bundled_license_files": 3,
+    "cargo_sbom_spec": "1.5",
+    "wheel_sbom_components": 429,
+    "sbom_sha256": "b5e18ef90236c9fe3fc653362911eba32c8f5842897001b7fead0930c943ee82"
+  },
+  "linux-x86_64": {
+    "wheel_sha256": "626e3f59a0a7ef7a111afc77882abf56a787a04b3f956bfe9d4d5c6a9e0062e2",
+    "record_entries": 10,
+    "bundled_license_files": 3,
+    "cargo_sbom_spec": "1.5",
+    "wheel_sbom_components": 429,
+    "sbom_sha256": "212353e4033be324705cb87e1aec7a2c8667770345e5ef8562c8e738822d0ae0"
+  }
+}

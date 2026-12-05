@@ -1,0 +1,26 @@
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=626e3f59a0a7ef7a111afc77882abf56a787a04b3f956bfe9d4d5c6a9e0062e2
+ontobase-x86_64-unknown-linux-gnu sha256=6cb61246e8ebabb89bfd746392526d0be68a9d248c2af091bfec0a280879442f
+$ /opt/cp12/bin/python3 -I -m venv /tmp/onto-abi3-g32cr1o1/env
+
+exit=0 seconds=2.066
+$ /tmp/onto-abi3-g32cr1o1/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /mirror/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /mirror/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=0.506
+$ /tmp/onto-abi3-g32cr1o1/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == '0.2.0'; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))"
+3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ] linux-x86_64 /tmp/onto-abi3-g32cr1o1/env/lib/python3.12/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.154
+$ /tmp/onto-abi3-g32cr1o1/env/bin/python -E -s /tmp/onto-abi3-g32cr1o1/wheel_contract.py
+3.12.16 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=0.299
+$ /tmp/onto-abi3-g32cr1o1/env/bin/python -E -s /tmp/onto-abi3-g32cr1o1/published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=0.139
+$ /tmp/onto-abi3-g32cr1o1/env/bin/python -E -s /tmp/onto-abi3-g32cr1o1/archive_contract.py --cli /mirror/ontobase-x86_64-unknown-linux-gnu
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=0.291
+$ /tmp/onto-abi3-g32cr1o1/env/bin/python -I /tmp/onto-abi3-g32cr1o1/quickstart/phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "18f16800c5add5cf750ba4185fca661e74fdb620344a7633cea3d4ae7497e779", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=0.194
+cell_exit=0

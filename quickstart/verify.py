@@ -118,12 +118,18 @@ def run(args):
         report["cli_version"] = command([str(cli), "--version"], capture=True).stdout.strip()
         if report["cli_version"].split()[-1] != manifest["version"]:
             raise RuntimeError("CLI does not match the RC version")
+        report["wheel_version"] = command(
+            [str(py), "-I", "-c", "from importlib.metadata import version; print(version('ontobase'))"],
+            capture=True,
+        ).stdout.strip()
+        if report["wheel_version"] != manifest["version"]:
+            raise RuntimeError("installed wheel does not match the RC version")
         tick = stage("install_wheel_and_cli", tick)
         demo = Path(__file__).with_name("scenario.py")
         wasm = args.module.resolve()
         observed = command([str(py), "-I", str(demo), str(work / "database"), str(cli), str(wasm)], capture=True)
         report["checks"] = json.loads(observed.stdout)
-        stage("graph_mcp_action_restart", tick)
+        stage("graph_mcp_action_memory_lake_restore", tick)
         elapsed = time.monotonic() - started
         if elapsed > LIMIT:
             raise RuntimeError(f"Quickstart exceeded {LIMIT}s")
@@ -134,8 +140,8 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifacts", default=str(ROOT / "dist/v0.1"), help="RC directory or HTTPS asset base URL")
-    parser.add_argument("--manifest", type=Path, default=ROOT / "release/v0.1/manifest.json")
+    parser.add_argument("--artifacts", default=str(ROOT / "dist/v0.2"), help="RC directory or HTTPS asset base URL")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "release/v0.2/manifest.json")
     parser.add_argument("--module", type=Path, default=ROOT / "crates/ontobase-cli-sdk/tests/fixtures/receipt.wasm",
                         help="repository's audited, local deterministic action module")
     parser.add_argument("--output", type=Path, help="also save the JSON observation here")

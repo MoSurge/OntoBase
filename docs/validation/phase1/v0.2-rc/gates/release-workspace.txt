@@ -1,0 +1,5 @@
+$ cargo +1.90.0 build --locked --release --workspace
+   Compiling ontobase-python v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 2.18s
+
+exit=0 seconds=2.564

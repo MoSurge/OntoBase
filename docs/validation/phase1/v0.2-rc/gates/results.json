@@ -1,0 +1,42 @@
+{
+  "checks": {
+    "clippy.txt": {
+      "exit": 0,
+      "wall_seconds": 31.718
+    },
+    "default-features.txt": {
+      "exit": 0,
+      "wall_seconds": 228.503,
+      "passed": 310,
+      "failed": 0,
+      "ignored": 17
+    },
+    "deny.txt": {
+      "exit": 0,
+      "wall_seconds": 31.957
+    },
+    "fmt.txt": {
+      "exit": 0,
+      "wall_seconds": 7.655
+    },
+    "msrv.txt": {
+      "exit": 0,
+      "wall_seconds": 41.347
+    },
+    "release-workspace.txt": {
+      "exit": 0,
+      "wall_seconds": 2.564
+    },
+    "test-no-python.txt": {
+      "exit": 0,
+      "wall_seconds": 705.123,
+      "passed": 310,
+      "failed": 0,
+      "ignored": 17
+    }
+  },
+  "rustc_stable": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "rustc_msrv": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "cargo_deny": "cargo-deny 0.22.2",
+  "rustsec_commit": "7720381ba9643c278c87f0a39c94c5e129d1522d"
+}
