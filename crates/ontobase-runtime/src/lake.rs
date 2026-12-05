@@ -21,7 +21,7 @@ fn rules(tree: &ProofNode, out: &mut Vec<Arc<str>>) {
 }
 
 impl OntoBase {
-    async fn lake_identity(&self, ctx: &AuthContext) -> Result<(BranchVersion, [u8; 32])> {
+    async fn lake_identity(&self, ctx: &AuthContext) -> Result<(BranchVersion, [u8; 32], bool)> {
         if ctx.snapshot.valid_at.is_some() {
             return Err(Error::InvalidInput {
                 field: "lake snapshot",
@@ -39,6 +39,8 @@ impl OntoBase {
                     operation: "frozen authorization domain",
                 })?;
         let mut hash = blake3::Hasher::new_derive_key("OntoBase lake authorization domain v1");
+        let schema_grant = self.security().disclose_lake_core_schema(ctx).await?;
+        hash.update(&[u8::from(schema_grant)]);
         for part in [ctx.principal.as_bytes(), ctx.namespace.as_bytes(), &policy]
             .into_iter()
             .chain(ctx.policy_tags.iter().map(|t| t.as_bytes()))
@@ -56,10 +58,10 @@ impl OntoBase {
         }
         ver.head = snapshot.commit;
         ver.schema = snapshot.schema;
-        Ok((ver, *hash.finalize().as_bytes()))
+        Ok((ver, *hash.finalize().as_bytes(), schema_grant))
     }
     pub async fn inspect_lake(&self, ctx: &AuthContext) -> Result<LakePublication> {
-        let (source, domain) = self.lake_identity(ctx).await?;
+        let (source, domain) = self.authorize_lake_now(ctx).await?;
         self.catalog().inspect_lake(&source, domain).await
     }
     pub async fn export_lake(
@@ -77,9 +79,8 @@ impl OntoBase {
         control: &ActionControl,
     ) -> Result<LakePublication> {
         control.check()?;
-        let (source, domain) = self.lake_identity(ctx).await?;
-        self.export_projection(ctx, source, domain, budget, control)
-            .await
+        let identity = self.lake_identity(ctx).await?;
+        self.export_projection(ctx, identity, budget, control).await
     }
     /// Bind a trusted approval to the branch incarnation and the complete source snapshot.
     pub async fn export_lake_bound(
@@ -90,21 +91,20 @@ impl OntoBase {
         control: &ActionControl,
     ) -> Result<LakePublication> {
         control.check()?;
-        let (source, domain) = self.lake_identity(ctx).await?;
-        if &source != expected {
+        let identity = self.lake_identity(ctx).await?;
+        if &identity.0 != expected {
             return Err(Error::Fenced);
         }
-        self.export_projection(ctx, source, domain, budget, control)
-            .await
+        self.export_projection(ctx, identity, budget, control).await
     }
     async fn export_projection(
         &self,
         ctx: &AuthContext,
-        source: BranchVersion,
-        domain: [u8; 32],
+        identity: (BranchVersion, [u8; 32], bool),
         budget: ReasoningBudget,
         control: &ActionControl,
     ) -> Result<LakePublication> {
+        let (source, domain, schema_grant) = identity;
         if source != self.catalog().branch_version(&source.branch).await? {
             return Err(Error::Fenced);
         }
@@ -273,10 +273,35 @@ impl OntoBase {
             }
         }
         let visible: BTreeSet<_> = facts.iter().map(|f| f.fact.predicate).collect();
+        let raw = self
+            .catalog()
+            .read_ontology_bounded(&source, budget.max_bytes)
+            .await?;
+        let mut core = BTreeSet::new();
+        if let Some(raw) = raw {
+            charge(raw.len())?;
+            let model = ontobase_metamodel::OntologyDefinition::from_bytes(&raw).map_err(|_| {
+                Error::InvalidInput {
+                    field: "lake model",
+                    reason: "invalid pinned ontology".into(),
+                }
+            })?;
+            if model.epoch != source.schema.0 {
+                return Err(Error::Fenced);
+            }
+            core.extend(
+                model
+                    .tbox
+                    .core_predicates
+                    .into_iter()
+                    .map(PredId::new)
+                    .filter(|p| schema_grant || visible.contains(p)),
+            );
+        }
         let columns = model
             .predicates
             .iter()
-            .filter(|p| visible.contains(&p.id))
+            .filter(|p| visible.contains(&p.id) || core.contains(&p.id))
             .map(|p| (p.id, p.value_type))
             .collect();
         let mut strings = BTreeMap::new();
@@ -292,7 +317,7 @@ impl OntoBase {
                 slot.insert(s);
             }
         }
-        if self.lake_identity(ctx).await? != (source.clone(), domain) {
+        if self.lake_identity(ctx).await? != (source.clone(), domain, schema_grant) {
             return Err(Error::Fenced);
         }
         self.catalog()
@@ -304,6 +329,7 @@ impl OntoBase {
                 facts,
                 strings,
                 columns,
+                core,
                 max_bytes: budget.max_bytes,
             })
             .await
@@ -325,7 +351,7 @@ impl LakeFiles {
 }
 impl OntoBase {
     async fn authorize_lake_now(&self, ctx: &AuthContext) -> Result<(BranchVersion, [u8; 32])> {
-        let (source, domain) = self.lake_identity(ctx).await?;
+        let (source, domain, _) = self.lake_identity(ctx).await?;
         let current = self.catalog().branch_version(&source.branch).await?;
         if current.generation != source.generation {
             return Err(Error::Fenced);

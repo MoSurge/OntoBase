@@ -152,6 +152,7 @@ impl<const ACL: bool> SecurityEvaluator for Access<ACL> {
         if matches!(op, CatalogPermission::PublishLake)
             && b == &ctx.snapshot.branch
             && ctx.policy_tags.contains("archive-reader")
+            && (ctx.principal.as_ref() != "expires-after-four" || ctx.snapshot.commit.0 <= 4)
         {
             Ok(())
         } else {

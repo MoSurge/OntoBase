@@ -249,6 +249,10 @@ pub trait SecurityEvaluator: Send + Sync {
     ) -> Result<()> {
         Err(crate::Error::PermissionDenied)
     }
+    /// A frozen catalog grant for publishing declarations even when no row is visible.
+    async fn disclose_lake_core_schema(&self, _ctx: &AuthContext) -> Result<bool> {
+        Ok(false)
+    }
     /// Grant access to the complete object-local projection of this class.
     async fn authorize_grammar(&self, _ctx: &AuthContext, _class: crate::ConceptId) -> Result<()> {
         Err(crate::Error::PermissionDenied)

@@ -109,7 +109,7 @@ async fn panel() {
     let db_path = std::env::var_os("ONTOBASE_TEST_LAKE_OUTPUT")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| temp.path().join("source"));
-    let (a, fixture) = write_three(&db_path, true).await;
+    let (a, mut fixture) = write_three(&db_path, true).await;
     let (b, _) = write_three(&temp.path().join("control"), false).await;
     for (x, y) in a.iter().zip(&b) {
         let xroot = db_path
@@ -166,6 +166,59 @@ async fn panel() {
         fixture.db.inspect_lake(&denied).await,
         Err(Error::PermissionDenied)
     ));
+    let limits = BundleLimits {
+        max_objects: 1024,
+        max_bytes: 32 << 20,
+        max_chunk_bytes: 1024,
+    };
+    let stale = BranchVersion {
+        generation: fixture.version.generation + 1,
+        ..fixture.version.clone()
+    };
+    assert!(matches!(
+        fixture.db.catalog().inspect_lake(&stale, [0; 32]).await,
+        Err(Error::Fenced)
+    ));
+    assert!(matches!(
+        fixture
+            .db
+            .catalog()
+            .open_lake_files(&stale, [0; 32], LakeLayout::Portable, limits)
+            .await,
+        Err(Error::Fenced)
+    ));
+    let mut limited = fixture.ctx.clone();
+    limited.principal = "expires-after-four".into();
+    assert_eq!(limited.snapshot.commit.0, 4);
+    fixture
+        .db
+        .export_lake(&limited, Default::default())
+        .await
+        .unwrap();
+    let pin = fixture
+        .db
+        .open_lake_files(&limited, LakeLayout::Portable, limits)
+        .await
+        .unwrap();
+    let file = pin
+        .files()
+        .iter()
+        .find(|f| f.name == "alignment.json")
+        .unwrap();
+    let next = fact(21, 8, 7, EncodedValue::node(n(9)), TrustTier::UserDirect);
+    advance(&mut fixture, vec![next]).await;
+    assert!(matches!(
+        fixture.db.inspect_lake(&limited).await,
+        Err(Error::PermissionDenied)
+    ));
+    assert!(matches!(
+        fixture
+            .db
+            .read_lake_chunk(&limited, &pin, file.digest, 0, 1)
+            .await,
+        Err(Error::PermissionDenied)
+    ));
+    println!("stale_generation_reads_denied=2 revoked_historic_inspect_or_chunk_denied=2");
     let mut alt = Fixture::open(Stack::Memory, &temp.path().join("mem")).await;
     alt.ctx.snapshot.valid_at = None;
     alt.ctx.policy_tags.insert("archive-reader".into());

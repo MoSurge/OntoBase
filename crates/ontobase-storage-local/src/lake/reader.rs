@@ -36,6 +36,9 @@ impl LocalStorage {
     ) -> Result<Arc<dyn LakeReader>> {
         let state = self.pinned_version(source)?;
         let branch = self.active_branch(&source.branch)?;
+        if branch.version()?.generation != source.generation {
+            return Err(Error::Fenced);
+        }
         let raw = self
             .lake_publications
             .get(key(&branch.scope, source.head, &domain))

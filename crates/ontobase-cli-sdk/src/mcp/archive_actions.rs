@@ -311,6 +311,13 @@ impl AdminActions {
         r.command.gate(host)?;
         bounded.check()?;
         if let Some(value) = &exec.receipt {
+            if matches!(r.command, Command::Export) {
+                let current = bound_receipt(host.inspect_lake(&r.ctx).await?, &r.version)?;
+                bounded.check()?;
+                if &current != value {
+                    return Err(Error::Fenced);
+                }
+            }
             return Ok(value.clone());
         }
         let mut op = r.command.operation();
@@ -333,21 +340,57 @@ impl AdminActions {
         }
         bounded.check()?;
         exec.started = true;
-        let value = if matches!(op, Operation::ExportLake {}) {
-            archives
-                .run_bound_lake(host, &r.ctx, &r.version, &bounded)
-                .await?
-        } else {
-            archives.run(host, &r.ctx, op, &bounded).await?
+        let value = match op {
+            Operation::ExportLake {} => {
+                archives
+                    .run_bound_lake(host, &r.ctx, &r.version, &bounded)
+                    .await?
+            }
+            Operation::InspectLake {} => {
+                bound_receipt(host.inspect_lake(&r.ctx).await?, &r.version)?
+            }
+            op => archives.run(host, &r.ctx, op, &bounded).await?,
         };
         exec.receipt = Some(value.clone());
         Ok(value)
     }
 }
+/// Verify after the asynchronous read, so a replacement branch with the same E cannot
+/// supply a different generation's receipt between the initial fence and the lookup.
+fn bound_receipt(published: LakePublication, expected: &BranchVersion) -> Result<Value> {
+    if &published.source != expected {
+        return Err(Error::Fenced);
+    }
+    Ok(crate::archive::lake_receipt(published))
+}
 #[cfg(test)]
 mod tests {
     use super::*;
     use ontobase_traits::{BranchName, CommitEpoch, SchemaEpoch, SnapshotView, TenantId};
+    #[test]
+    fn reread_receipt_is_fenced_after_branch_replacement_at_the_same_epoch() {
+        let v = BranchVersion {
+            branch: BranchName {
+                tenant: TenantId(7),
+                name: "main".into(),
+            },
+            generation: 1,
+            head: CommitEpoch(5),
+            schema: SchemaEpoch(2),
+        };
+        let mut replacement = v.clone();
+        replacement.generation = 2;
+        let response = LakePublication {
+            source: replacement,
+            snapshots: LakeSnapshots {
+                objects: 1,
+                stated_facts: 2,
+                inferred_facts: 3,
+            },
+            root: [1; 32],
+        };
+        assert!(matches!(bound_receipt(response, &v), Err(Error::Fenced)));
+    }
     #[test]
     fn ticket_and_handle_expire_together_at_half_open_ttl() {
         let caller = Caller::external(TenantId(8), "manager", "archive", Default::default());

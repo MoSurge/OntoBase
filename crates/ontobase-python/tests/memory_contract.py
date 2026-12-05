@@ -54,7 +54,7 @@ def test_lifecycle(call, first):
     return tiers(call, e3)
 
 
-def tiers(call, epoch):
+def tiers(call, epoch, panels=None):
     def output(receipt):
         return base64.urlsafe_b64decode(receipt["output"] + "===")
     episode = call(epoch, {"op": "episode_append", "session": "portability", "event": "first",
@@ -84,7 +84,46 @@ def tiers(call, epoch):
     after = int(receipt["commit"])
     assert call(after, recall) == []
     assert call(e, recall) == prior
+    if panels is not None:
+        panels.extend([(e, recall, prior), (after, recall, [])])
     return after
+
+
+def restore_memory(base):
+    panels = []
+    archive = base / "self-contained-memory"
+    target = base / "restored-memory"
+    with tempfile.TemporaryDirectory(dir=base) as private:
+        directory = Path(private)
+        source = directory / "source"
+        epoch = seed(source)
+        with OntoBase.open(source) as db:
+            def call(e, op):
+                return db.snapshot(commit=e, valid_at=0).memory(op)
+            epoch = tiers(call, epoch, panels)
+            db.snapshot(commit=epoch, valid_at=0).bind_stream(directory / "original-raw", CONFIG)
+            epoch = telemetry(call, epoch)
+            exported = db.snapshot(commit=epoch).export_bundle(archive)
+        with OntoBase.open(source, principal="reader") as low:
+            low_views = [low.snapshot(commit=e, valid_at=0).memory(op) for e, op, _ in panels]
+
+    with OntoBase.open(target) as db:
+        assert db.snapshot().import_bundle(archive, key="memory-restore")["root"] == exported["root"]
+    with OntoBase.open(target) as db:
+        for e, op, output in panels:
+            assert db.snapshot(commit=e, valid_at=0).memory(op) == output
+        snap = db.snapshot(commit=epoch, valid_at=0)
+        snap.bind_stream(base / "restored-raw", CONFIG)
+        assert snap.memory({"op": "telemetry_receipt", "partition": "sensor-01"})["processed"] == "5"
+        event = {"op": "telemetry_submit", "partition": "sensor-01", "seq": "5", "at_ns": "15",
+                 "value": "9"}
+        assert snap.memory(event)["outcome"]["kind"] == "duplicate"
+        assert snap.memory(dict(event, seq="6", at_ns="16"))["processed"] == "6"
+        assert db.snapshot().commit == epoch
+    with OntoBase.open(target, principal="reader") as low:
+        assert [low.snapshot(commit=e, valid_at=0).memory(op) for e, op, _ in panels] == low_views
+    print("portable_tiers=3 memory_history_projections=4 source_removed=1 raw_spool_removed=1 "
+          "fresh_spool_duplicate=1 fresh_spool_continuation=1", flush=True)
 
 
 def telemetry(call, e):
@@ -221,6 +260,7 @@ def main():
             assert after >= before + 3
             print(json.dumps({"transport": mode, "activated_closed_reactivated": 3,
                               "samples": 6, "last_sequence": 5, "head": after}), flush=True)
+        restore_memory(path)
     print("transports=4 timeline_mutations=12 raw_samples=24 denied_mcp_writes=2 "
           "memory_tiers_checked=12 before_after_historical_recalls=12 exit_code=0")
 

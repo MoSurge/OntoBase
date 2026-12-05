@@ -16,6 +16,7 @@ fn projection(source: BranchVersion) -> LakeProjection {
         facts: vec![],
         strings: BTreeMap::new(),
         columns: BTreeMap::new(),
+        core: Default::default(),
         max_bytes: 8 << 20,
     }
 }

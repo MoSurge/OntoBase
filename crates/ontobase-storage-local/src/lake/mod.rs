@@ -472,7 +472,10 @@ impl LocalStorage {
         domain: [u8; 32],
     ) -> Result<LakePublication> {
         let state = self.pinned_version(source)?;
-        let branch = self.branch(&source.branch)?;
+        let branch = self.active_branch(&source.branch)?;
+        if branch.version()?.generation != source.generation {
+            return Err(Error::Fenced);
+        }
         let record = self
             .lake_publications
             .get(key(&branch.scope, source.head, &domain))

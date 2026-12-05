@@ -179,6 +179,25 @@ pub(super) fn tables(p: &LakeProjection, mut registry: FieldRegistry) -> WireRes
     let mut events = Events::new();
     let mut kinds = BTreeMap::new();
     let mut types = BTreeMap::new();
+    let mut core = BTreeSet::new();
+    for &pred in &p.core {
+        let ty = *p
+            .columns
+            .get(&pred)
+            .ok_or("missing declared core predicate type")?;
+        let kind = match ty {
+            ValueType::Node => Kind::Fixed(8),
+            ValueType::Bool => Kind::Bool,
+            ValueType::Int64 | ValueType::TimestampNs => Kind::Long,
+            ValueType::Float64 => Kind::Double,
+            ValueType::Decimal128 { scale } => Kind::Decimal(scale.get()),
+            ValueType::Utf8 => Kind::Text,
+            _ => return Err("unsupported core predicate type".into()),
+        };
+        core.insert(pred.get());
+        types.insert(pred.get(), ty);
+        kinds.insert(pred.get(), kind);
+    }
     let mut facts = p.facts.iter().collect::<Vec<_>>();
     facts.sort_by_key(|r| (r.fact.handle.id, r.fact.valid.start(), r.fact.valid.end()));
     for row in facts {
@@ -257,12 +276,6 @@ pub(super) fn tables(p: &LakeProjection, mut registry: FieldRegistry) -> WireRes
         ]);
     }
     let rows = objects(events, p.max_bytes)?;
-    let core: BTreeSet<_> = p
-        .columns
-        .keys()
-        .map(|p| p.get())
-        .filter(|p| kinds.contains_key(p))
-        .collect();
     let blocks = plan_blocks(rows, &core, 1024)?;
     registry.register(kinds.keys().copied())?;
     let mut cols = BTreeMap::new();

@@ -4,6 +4,100 @@ use ontobase_cli_sdk::archive::{Archives, Operation, lake_files};
 use std::time::Duration;
 
 #[test]
+fn declared_types_only_promote_at_threshold_or_with_an_authorized_core_declaration() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(shred());
+}
+
+async fn shred() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Embedded::open(dir.path(), TenantId(1), "main")
+        .await
+        .unwrap();
+    let mut model = OntologyDefinition::new(1, 1);
+    for pred in 1..=7 {
+        model.tbox.predicates.insert(
+            pred,
+            Property {
+                name: format!("p{pred}"),
+                datatype: Datatype::Node,
+                domain: None,
+                range: None,
+            },
+        );
+    }
+    model.tbox.core_predicates = [5, 6, 7, 8].into();
+    assert!(model.compile(Default::default()).is_err());
+    model.tbox.core_predicates.remove(&8);
+    db.define_schema(&model, SchemaEpoch(0)).await.unwrap();
+    let mut changes = Vec::new();
+    for subject in 1..=100 {
+        for (pred, n) in [(2u32, 100), (3, 4), (4, 5), (5, 1), (7, 1)] {
+            if subject <= n {
+                let mut row = fact(u64::from(pred) * 100 + subject, pred == 7, 10);
+                row.fact.subject = NodeId::Entity(EntityId::new(1, subject).unwrap());
+                row.fact.predicate = PredId::new(pred);
+                changes.push(row);
+            }
+        }
+    }
+    db.write(
+        WriteBatch {
+            changes,
+            properties: vec![],
+        },
+        Default::default(),
+        None,
+    )
+    .await
+    .unwrap();
+    let host = db.host();
+    for schema_access in [false, true] {
+        let mut ctx = db.context("export-reader", "ns", None, None).await.unwrap();
+        ctx.policy_tags.insert("lake-export".into());
+        if schema_access {
+            ctx.policy_tags.insert("schema-reader".into());
+        }
+        host.export_lake(&ctx, Default::default()).await.unwrap();
+        let limit = BundleLimits {
+            max_objects: 512,
+            max_bytes: 16 << 20,
+            max_chunk_bytes: 1 << 20,
+        };
+        let pin = host
+            .open_lake_files(&ctx, LakeLayout::Portable, limit)
+            .await
+            .unwrap();
+        let f = pin
+            .files()
+            .iter()
+            .find(|f| f.name == "archive.json")
+            .unwrap();
+        let bytes = host
+            .read_lake_chunk(&ctx, &pin, f.digest, 0, u32::try_from(f.length).unwrap())
+            .await
+            .unwrap();
+        let index: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let t = &index["tables"][0][0];
+        assert_eq!(t["rows"], 100);
+        let fields = t["schema"]["fields"].as_array().unwrap();
+        let has = |p: u32| fields.iter().any(|f| f["name"] == format!("p_{p:08x}"));
+        assert!(has(2) && !has(3) && has(4) && has(5));
+        assert_eq!(has(6), schema_access);
+        assert_eq!(has(7), schema_access);
+        assert!(index["registry"]["3"].is_number());
+        assert_eq!(index["registry"]["7"].is_number(), schema_access);
+        assert_eq!(index["tables"][1][0]["rows"], 110);
+    }
+    println!(
+        "shred_domains=2 rows_per_domain=100 visible_stated=110 coverage=4,5 sparse_core=1 all_null_core=0 hidden_facts_exported=0"
+    );
+}
+
+#[test]
 fn lake_only_delivery_without_backup_rights() {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()

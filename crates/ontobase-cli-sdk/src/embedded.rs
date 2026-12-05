@@ -45,6 +45,10 @@ impl NamespacePolicy {
 }
 #[async_trait]
 impl SecurityEvaluator for NamespacePolicy {
+    async fn disclose_lake_core_schema(&self, ctx: &AuthContext) -> Result<bool> {
+        Ok(ctx.snapshot.branch == self.branch
+            && (ctx.principal.as_ref() == "operator" || ctx.policy_tags.contains("schema-reader")))
+    }
     async fn authorize_bundle(&self, ctx: &AuthContext, _: BundlePermission) -> Result<()> {
         if ctx.snapshot.branch == self.branch && ctx.principal.as_ref() == "operator" {
             Ok(())

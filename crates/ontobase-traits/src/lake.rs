@@ -35,6 +35,7 @@ pub struct LakeProjection {
     /// Only dictionaries and types referenced by visible data may appear in the projection.
     pub strings: BTreeMap<u64, String>,
     pub columns: BTreeMap<PredId, ValueType>,
+    pub core: std::collections::BTreeSet<PredId>,
     pub max_bytes: usize,
 }
 /// A portable directory uses archive-relative mounts. A trusted local exporter can

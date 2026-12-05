@@ -336,7 +336,7 @@ impl Archives {
         }
     }
 }
-fn lake_receipt(publication: LakePublication) -> Value {
+pub(crate) fn lake_receipt(publication: LakePublication) -> Value {
     let s = publication.snapshots;
     json!({"root":blake3::Hash::from_bytes(publication.root).to_hex().as_str(),
            "commit":publication.source.head.0.to_string(),"objects_shredded":s.objects.to_string(),
