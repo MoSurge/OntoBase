@@ -3,7 +3,82 @@
 use super::GRAPH;
 use ontobase_segment::search::SnapshotSearch;
 use ontobase_traits::*;
-use std::sync::Arc;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
+
+/// Legacy extraction bodies are media-only. An episode has two projections
+/// of the *same version*; disappearance or shortening of either cuts its proof.
+pub(crate) async fn source_spans(
+    storage: &dyn StorageBackend,
+    security: &dyn SecurityEvaluator,
+    ctx: &AuthContext,
+    media: &SnapshotSearch,
+    requested: &BTreeSet<ExtractionSource>,
+) -> Result<BTreeMap<ExtractionSource, Vec<ValidInterval>>> {
+    let ids: Vec<_> = requested.iter().map(|s| s.body).collect();
+    let descriptors = storage.memory_descriptors(&ctx.snapshot, &ids).await?;
+    // Attaching media to a derived Stated ID cannot turn it into a primary
+    // Passage witness. Recheck at the read snapshot as origins may change.
+    let ancestors = storage.extraction_supports(&ctx.snapshot, &ids).await?;
+    if descriptors.len() != ids.len() || ancestors.len() != ids.len() {
+        return Err(Error::PermissionDenied);
+    }
+    let primary: BTreeSet<_> = requested
+        .iter()
+        .zip(ancestors)
+        .filter_map(|(s, ps)| ps.is_empty().then_some(*s))
+        .collect();
+    let mut episodes = BTreeSet::new();
+    for (s, meta) in requested.iter().zip(descriptors) {
+        if let Some(bytes) = meta
+            && matches!(
+                ontobase_memory::tiers::MemoryTier::decode_descriptor(&bytes)?,
+                ontobase_memory::tiers::MemoryTier::Episodic { .. }
+            )
+        {
+            episodes.insert(*s);
+        }
+    }
+    let mut graph = BTreeMap::<ExtractionSource, Vec<ValidInterval>>::new();
+    if !episodes.is_empty() {
+        let ids = episodes.iter().map(|s| s.body).collect::<Vec<_>>();
+        let rows = storage.decision_facts(&ctx.snapshot, &ids).await?;
+        if rows.len() > GRAPH.max_edges {
+            return Err(super::invalid(
+                "episode authorization",
+                "witness budget exceeded",
+            ));
+        }
+        let handles = rows.iter().map(|r| r.handle.clone()).collect::<Vec<_>>();
+        let grants = authorized_intervals(security, ctx, &handles).await?;
+        for (row, grants) in rows.into_iter().zip(grants) {
+            let key = ExtractionSource {
+                passage: row.subject,
+                body: row.handle.id,
+            };
+            if row.handle.kind == FactKind::Stated && episodes.contains(&key) {
+                graph
+                    .entry(key)
+                    .or_default()
+                    .extend(ValidInterval::intersect_unions(&grants, &[row.valid]));
+            }
+        }
+    }
+    let mut spans = BTreeMap::new();
+    for (s, ws) in media.source_witnesses(&primary) {
+        let mut available = ValidInterval::union(ws.into_iter().map(|r| r.valid).collect());
+        if episodes.contains(&s) {
+            let rows = ValidInterval::union(graph.remove(&s).unwrap_or_default());
+            available = ValidInterval::intersect_unions(&available, &rows);
+        }
+        if !available.is_empty() {
+            spans.insert(s, available);
+        }
+    }
+    Ok(spans)
+}
 
 pub fn source_security(
     storage: Arc<dyn StorageBackend>,
@@ -60,7 +135,7 @@ impl SourceSecurity {
             ));
         }
         let requested = roots.iter().flatten().map(|proof| proof.source).collect();
-        let cache = media.source_witnesses(&requested);
+        let cache = source_spans(&*self.storage, &*self.inner, ctx, &media, &requested).await?;
         let mut evidence_ids = std::collections::BTreeSet::new();
         let mut work = 0usize;
         for proof in roots.iter().flatten() {
@@ -110,7 +185,7 @@ impl SourceSecurity {
                 let Some(visible) = cache.get(&proof.source) else {
                     continue;
                 };
-                let mut allowed = ValidInterval::union(visible.iter().map(|w| w.valid).collect());
+                let mut allowed = visible.clone();
                 for guard in proof.evidence {
                     let Some(ranges) = evidence.get(&guard) else {
                         allowed.clear();
@@ -127,6 +202,12 @@ impl SourceSecurity {
 }
 #[async_trait]
 impl SecurityEvaluator for SourceSecurity {
+    async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
+        self.inner.memory_access_domain(ctx).await
+    }
+    async fn authorize_memory_slot(&self, ctx: &AuthContext, slot: MemorySlot) -> Result<()> {
+        self.inner.authorize_memory_slot(ctx, slot).await
+    }
     async fn filter_facts(
         &self,
         ctx: &AuthContext,

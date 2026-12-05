@@ -1,0 +1,21 @@
+cargo test --release -p ontobase-storage-local --lib memory_tests -- --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 1m 11s
+     Running unittests src\lib.rs (target\release\build\ontobase-storage-local/126cbf40145ee608\out\ontobase_storage_local-126cbf40145ee608.exe)
+
+running 5 tests
+test memory_tests::managed_gate_rejects_every_direct_publisher_and_allows_owl_functional ... ok
+test memory_tests::fork_inherits_slot_independent_proofs_and_tiers_but_starts_its_own_cursor ... ok
+cut=before exit=71 recovered_complete=false replay_source_epochs=1
+test memory_tests::managed_catalog_requires_explicit_migration_for_prior_rows_and_external_manifests ... ok
+test memory_tests::closed_slots_reopen_at_or_after_boundary_with_new_ids_only ... ok
+cut=after exit=72 recovered_complete=true replay_source_epochs=1
+test memory_tests::hard_exit_recovers_slot_receipt_and_cursor_at_the_same_stated_epoch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 3.03s
+
+exit_code=0

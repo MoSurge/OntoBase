@@ -282,6 +282,71 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Aligned immutable tier descriptors visible at E. Older backends cannot
+    /// create memory records. Implementations admitting them must override.
+    async fn memory_descriptors(
+        &self,
+        _view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Option<Bytes>>> {
+        Ok(vec![None; ids.len()])
+    }
+    /// Trusted host only. Returns the last interval, including a closed one.
+    async fn memory_slot(
+        &self,
+        _view: &SnapshotView,
+        _slot: crate::MemorySlot,
+    ) -> Result<Option<FactRecord>> {
+        Err(Error::Unsupported {
+            operation: "managed memory slot",
+        })
+    }
+    /// Internal lineage candidates only; each target and every live proof
+    /// premise still require authorization at the requested snapshot.
+    async fn memory_dependents(
+        &self,
+        _view: &SnapshotView,
+        _source: crate::FactId,
+        _limit: usize,
+    ) -> Result<Vec<crate::FactId>> {
+        Err(Error::Unsupported {
+            operation: "memory reverse lineage",
+        })
+    }
+    async fn lookup_memory_receipt(
+        &self,
+        _key: &crate::ActionReceiptKey,
+        _request_hash: [u8; 32],
+    ) -> Result<Option<crate::ActionReceipt>> {
+        Err(Error::Unsupported {
+            operation: "read memory receipt",
+        })
+    }
+    async fn commit_memory(&self, _req: crate::MemoryCommit) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic memory commit",
+        })
+    }
+    async fn memory_checkpoint(
+        &self,
+        _branch: &crate::BranchVersion,
+        _key: &[u8],
+    ) -> Result<Option<crate::MemoryCheckpoint>> {
+        Err(Error::Unsupported {
+            operation: "read memory checkpoint",
+        })
+    }
+    /// Control-only durable CAS. Does not advance the Stated head or trigger L2.
+    async fn checkpoint_memory(
+        &self,
+        _branch: &crate::BranchVersion,
+        _lease: &crate::WriteLease,
+        _update: crate::MemoryCheckpointUpdate,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "write memory checkpoint",
+        })
+    }
     /// Resolve immutable source links at this commit. Backends without extraction
     /// writes have no such links. Empty inner sets denote ordinary Stated roots.
     async fn extraction_supports(

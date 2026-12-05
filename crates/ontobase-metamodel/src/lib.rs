@@ -186,6 +186,16 @@ pub struct ActionField {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct OntologyDefinition {
+    /// Explicitly managed authoritative timelines in this schema epoch.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub functional_at_time: BTreeSet<u32>,
+    /// Separately asserted candidate roles and the authoritative roles they
+    /// describe. This annotation never entails a managed assertion.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub observation_of: BTreeMap<u32, u32>,
+    /// Removes time decay and cold-eviction eligibility for these predicates.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub immortal: BTreeSet<u32>,
     /// Trusted predicate bindings published with the schema, never supplied by extraction clients.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extraction: Option<ExtractionMapping>,
@@ -205,6 +215,9 @@ impl Default for OntologyDefinition {
     fn default() -> Self {
         Self {
             extraction: None,
+            functional_at_time: BTreeSet::new(),
+            observation_of: BTreeMap::new(),
+            immortal: BTreeSet::new(),
             format_version: 1,
             epoch: 0,
             tbox: TBox::default(),
@@ -309,6 +322,14 @@ impl OntologyDefinition {
         self.version()?;
         let t = &self.tbox;
         let r = &self.rbox;
+        if self
+            .functional_at_time
+            .iter()
+            .chain(&self.immortal)
+            .any(|p| !t.predicates.contains_key(p))
+        {
+            return Err(ModelError::invalid("undeclared memory predicate"));
+        }
         if let Some(m) = self.extraction {
             let roles = [m.source, m.witness, m.pending, m.conflict];
             let reserved: BTreeSet<_> = roles.into_iter().collect();
@@ -352,6 +373,24 @@ impl OntologyDefinition {
             &r.equivalent_properties,
             budget,
         )?;
+        for (source, target) in &self.observation_of {
+            let Some(property) = t.predicates.get(source) else {
+                return Err(ModelError::invalid("undeclared observation predicate"));
+            };
+            if !self.functional_at_time.contains(target)
+                || self.functional_at_time.contains(source)
+                || t.predicates.get(target).map(|p| p.datatype) != Some(property.datatype)
+                || self.functional_at_time.iter().any(|p| {
+                    properties.is_subtype(*source, *p) || properties.is_subtype(*p, *source)
+                })
+                || r.same_as == Some(*source)
+                || *source == self.abox.type_predicate
+            {
+                return Err(ModelError::invalid(
+                    "observation role must be independent and match its managed role datatype",
+                ));
+            }
+        }
         for (&raw, name) in &t.classes {
             ConceptId::from_be_bytes(raw.to_be_bytes())
                 .map_err(|e| ModelError::invalid(e.to_string()))?;

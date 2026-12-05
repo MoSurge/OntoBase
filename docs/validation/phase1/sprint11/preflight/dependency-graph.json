@@ -1,0 +1,82 @@
+{
+  "base_commit": "20880e5d4589a85be108213626be6e381d913d6d",
+  "host": "x86_64-pc-windows-msvc",
+  "sha256_lf": {
+    "base_lock": "4db5e7770dddacb3b4947a474c2bb0ae9a30641356747dae4aa742852c96075c",
+    "deny_config": "f7a2663c8a63165671773c51577c7abafcb6843048d6f0f10de72ba9745775c1",
+    "probe_lock": "ab83a5331de865e806d22745474c328c044d06f7d1397929812710bfcdee6140"
+  },
+  "registry_packages_locked_before_and_after": 414,
+  "host_metadata_registry_nodes_with_identical_features": 373,
+  "workspace_members_before": 11,
+  "workspace_members_with_probe": 12,
+  "lock_added": [
+    "ontobase-memory"
+  ],
+  "lock_changed": [
+    "ontobase-runtime"
+  ],
+  "lock_removed": [],
+  "added_registry_packages": 0,
+  "new_deny_exceptions": 0,
+  "normal_and_build_local_edges": {
+    "ontobase-cli-sdk": [
+      "ontobase-id",
+      "ontobase-kbox",
+      "ontobase-metamodel",
+      "ontobase-query",
+      "ontobase-reasoner",
+      "ontobase-runtime",
+      "ontobase-segment",
+      "ontobase-storage-local",
+      "ontobase-traits"
+    ],
+    "ontobase-id": [],
+    "ontobase-kbox": [
+      "ontobase-id",
+      "ontobase-metamodel",
+      "ontobase-segment",
+      "ontobase-traits"
+    ],
+    "ontobase-memory": [
+      "ontobase-id",
+      "ontobase-traits"
+    ],
+    "ontobase-metamodel": [
+      "ontobase-id",
+      "ontobase-traits"
+    ],
+    "ontobase-python": [],
+    "ontobase-query": [
+      "ontobase-id",
+      "ontobase-segment",
+      "ontobase-traits"
+    ],
+    "ontobase-reasoner": [
+      "ontobase-id",
+      "ontobase-metamodel",
+      "ontobase-traits"
+    ],
+    "ontobase-runtime": [
+      "ontobase-id",
+      "ontobase-memory",
+      "ontobase-metamodel",
+      "ontobase-query",
+      "ontobase-segment",
+      "ontobase-traits"
+    ],
+    "ontobase-segment": [
+      "ontobase-id",
+      "ontobase-traits"
+    ],
+    "ontobase-storage-local": [
+      "ontobase-id",
+      "ontobase-metamodel",
+      "ontobase-segment",
+      "ontobase-traits"
+    ],
+    "ontobase-traits": [
+      "ontobase-id"
+    ]
+  }
+}

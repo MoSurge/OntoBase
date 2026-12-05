@@ -5,6 +5,8 @@ mod action_context;
 pub mod catalog_ops;
 pub mod extraction;
 pub mod grounding;
+pub mod memory;
+pub mod memory_stream;
 pub use action_context::ActionContext;
 
 use std::sync::Arc;

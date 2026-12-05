@@ -43,6 +43,180 @@ fn accept_candidate(
 
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn memory_descriptors(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Option<Bytes>>> {
+        if ids.len() > 65_536 {
+            return Err(invalid("memory descriptors", "read budget exceeded"));
+        }
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let mut total = 0usize;
+        ids.iter()
+            .map(|id| {
+                let key = crate::memory::descriptor_key(&branch.scope, *id);
+                let Some(raw) = self
+                    .memory_slots
+                    .get(key)
+                    .map_err(|e| crate::backend("read memory tier binding", e))?
+                else {
+                    return Ok(None);
+                };
+                let (epoch, _) = raw
+                    .split_first_chunk::<8>()
+                    .ok_or_else(|| crate::corrupt("tier creation epoch"))?;
+                if u64::from_be_bytes(*epoch) > view.commit.0 {
+                    return Ok(None);
+                }
+                total += raw.len() - 8;
+                if total > 8 << 20 {
+                    return Err(Error::ReasoningBudget {
+                        epoch: view.commit,
+                        stratum: None,
+                        rule: None,
+                        resource: "memory tier descriptor bytes",
+                        used: total,
+                        limit: 8 << 20,
+                    });
+                }
+                Ok(Some(Bytes::from_owner(raw).slice(8..)))
+            })
+            .collect()
+    }
+    async fn memory_slot(
+        &self,
+        view: &SnapshotView,
+        slot: MemorySlot,
+    ) -> Result<Option<FactRecord>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let snap = crate::manifest::at(&self.history, &branch.scope, &view.branch, view.commit)?;
+        if !self
+            .model(view.branch.tenant, snap.schema)?
+            .is_some_and(|m| {
+                m.definition()
+                    .functional_at_time
+                    .contains(&slot.predicate.get())
+            })
+        {
+            return Err(Error::Unsupported {
+                operation: "undeclared managed memory slot",
+            });
+        }
+        self.fetch_slot(&branch, view, slot)
+    }
+
+    async fn lookup_memory_receipt(
+        &self,
+        key: &ActionReceiptKey,
+        request_hash: [u8; 32],
+    ) -> Result<Option<ActionReceipt>> {
+        let branch = self.active_branch(&key.branch)?;
+        let key = action::receipt_key(&branch.scope, key)?;
+        action::lookup(&self.memory_receipts, &key, &request_hash)
+    }
+
+    async fn memory_dependents(
+        &self,
+        view: &SnapshotView,
+        source: FactId,
+        limit: usize,
+    ) -> Result<Vec<FactId>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let prefix = [branch.scope.as_slice(), &source.to_be_bytes()].concat();
+        let mut ids = std::collections::BTreeSet::new();
+        for (i, entry) in self.memory_dependents.prefix(&prefix).enumerate() {
+            let key = entry
+                .key()
+                .map_err(|e| crate::backend("read memory reverse lineage", e))?;
+            let tail: &[u8; 16] = key[prefix.len()..]
+                .try_into()
+                .map_err(|_| crate::corrupt("memory reverse lineage key"))?;
+            if u64::from_be_bytes(crate::record::fixed(&tail[..8])?) > view.commit.0 {
+                break;
+            }
+            if i >= limit {
+                return Err(Error::ReasoningBudget {
+                    epoch: view.commit,
+                    stratum: None,
+                    rule: None,
+                    resource: "memory reverse lineage",
+                    used: i + 1,
+                    limit,
+                });
+            }
+            ids.insert(
+                FactId::from_be_bytes(crate::record::fixed(&tail[8..])?)
+                    .map_err(|e| crate::corrupt(e.to_string()))?,
+            );
+        }
+        Ok(ids.into_iter().collect())
+    }
+
+    async fn commit_memory(&self, req: MemoryCommit) -> Result<ActionReceipt> {
+        let a = req.action;
+        if req.lease.branch != a.key.branch {
+            return Err(Error::Fenced);
+        }
+        let branch = self.active_branch(&a.key.branch)?;
+        let pending = action::PendingReceipt {
+            key: action::receipt_key(&branch.scope, &a.key)?,
+            request_hash: a.request_hash,
+            output: a.output,
+            control: a.control,
+            origins: Default::default(),
+            texts: req.texts,
+            memory: Some(crate::memory::MemoryEffects {
+                advance_epoch: req.advance_epoch,
+                schema: req.schema,
+                slot: req.slot,
+                origins: req.origins,
+                checkpoint: req.checkpoint,
+            }),
+        };
+        self.write_checked(
+            a.writes,
+            req.media.into(),
+            WriteOptions {
+                branch: a.key.branch,
+                expected_head: Some(a.expected_head),
+            },
+            Some(pending),
+            Some(&req.lease),
+        )
+        .await
+    }
+
+    async fn memory_checkpoint(
+        &self,
+        version: &BranchVersion,
+        key: &[u8],
+    ) -> Result<Option<MemoryCheckpoint>> {
+        let _guard = self.writer()?;
+        let branch = self.active_branch(&version.branch)?;
+        branch.compare(version)?;
+        self.read_checkpoint(&branch.scope, key)
+    }
+
+    async fn checkpoint_memory(
+        &self,
+        version: &BranchVersion,
+        lease: &WriteLease,
+        update: MemoryCheckpointUpdate,
+    ) -> Result<()> {
+        if update.key.starts_with(MEMORY_DESCRIPTOR_PREFIX) {
+            return Err(Error::PermissionDenied);
+        }
+        let clock = self.writer()?;
+        let branch = self.active_branch(&version.branch)?;
+        self.check_fence(&branch, &clock, Some(lease))?;
+        branch.compare(version)?;
+        let mut batch = self.batch();
+        self.stage_checkpoint(&mut batch, &branch.scope, &update)?;
+        self.check_fence(&branch, &clock, Some(lease))?;
+        persist(batch)
+    }
+
     async fn acquire_write_lease(
         &self,
         expected: &BranchVersion,
@@ -191,8 +365,8 @@ impl StorageBackend for LocalStorage {
                     .map_err(|e| crate::backend("read extraction lineage", e))?;
                 let tail = raw
                     .get(prefix.len()..)
-                    .filter(|tail| tail.len() == 24)
-                    .and_then(|s| s.as_chunks::<8>().0.try_into().ok())
+                    .filter(|tail| matches!(tail.len(), 24 | 56))
+                    .and_then(|s| s[..24].as_chunks::<8>().0.try_into().ok())
                     .ok_or_else(|| crate::corrupt("malformed extraction lineage"))?;
                 let [epoch, passage, body]: &[[u8; 8]; 3] = tail;
                 if u64::from_be_bytes(*epoch) > view.commit.0 {
@@ -245,6 +419,7 @@ impl StorageBackend for LocalStorage {
         }
         let branch = self.branch(&action.key.branch)?;
         let pending = action::PendingReceipt {
+            memory: None,
             key: action::receipt_key(&branch.scope, &action.key)?,
             request_hash: action.request_hash,
             output: action.output,
@@ -278,6 +453,7 @@ impl StorageBackend for LocalStorage {
     async fn commit_action(&self, action: ActionCommit) -> Result<ActionReceipt> {
         let branch = self.branch(&action.key.branch)?;
         let pending = action::PendingReceipt {
+            memory: None,
             origins: Default::default(),
             texts: Default::default(),
             key: action::receipt_key(&branch.scope, &action.key)?,
@@ -483,9 +659,18 @@ impl LocalStorage {
         if let Some(action) = &receipt {
             let clock = self.writer()?;
             self.check_fence(&branch, &clock, lease)?;
-            if let Some(saved) =
-                action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
+            if action
+                .memory
+                .as_ref()
+                .is_some_and(|m| m.schema != branch.published.load().state.schema)
             {
+                return Err(Error::Fenced);
+            }
+            if let Some(saved) = action::lookup(
+                self.receipt_space(action),
+                &action.key,
+                &action.request_hash,
+            )? {
                 return Ok(saved);
             }
             action.control.check()?;
@@ -501,6 +686,16 @@ impl LocalStorage {
         {
             return Err(invalid("fact kind", "assertions require a stated fact"));
         }
+        let guard_memory = |state: &SemanticSnapshot| {
+            self.check_memory_writes(
+                &branch,
+                state,
+                &writes,
+                &media,
+                receipt.as_ref().and_then(|r| r.memory.as_ref()),
+            )
+        };
+        guard_memory(&base.state)?;
         let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
         let (media_bytes, specs) = self.prepare_media(&branch.scope, opts.branch.tenant, &media)?;
         if !media.nodes.is_empty() || !media.fields.is_empty() {
@@ -517,9 +712,19 @@ impl LocalStorage {
             )?;
             let clock = self.writer()?;
             self.check_fence(&branch, &clock, lease)?;
+            if receipt
+                .as_ref()
+                .and_then(|r| r.memory.as_ref())
+                .is_some_and(|m| m.schema != branch.published.load().state.schema)
+            {
+                return Err(Error::Fenced);
+            }
             if let Some(action) = &receipt
-                && let Some(saved) =
-                    action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
+                && let Some(saved) = action::lookup(
+                    self.receipt_space(action),
+                    &action.key,
+                    &action.request_hash,
+                )?
             {
                 return Ok(saved);
             }
@@ -535,13 +740,33 @@ impl LocalStorage {
                 break (clock, base);
             }
             base = branch.published.load_full();
+            guard_memory(&base.state)?;
         };
         if let Some(action) = &receipt
             && writes.changes.is_empty()
             && writes.properties.is_empty()
+            && media.fields.is_empty()
+            && media.nodes.is_empty()
+            && !action
+                .memory
+                .as_ref()
+                .is_some_and(|m| m.advance_epoch || !m.origins.is_empty())
         {
+            if !action.texts.is_empty() {
+                return Err(invalid("memory dictionary", "no source changes"));
+            }
             let mut batch = self.batch();
-            action.stage(&self.action_receipts, &mut batch, base.state.commit)?;
+            if let Some(effects) = &action.memory {
+                self.stage_memory(
+                    &mut batch,
+                    &branch,
+                    &base.state,
+                    base.state.commit,
+                    &writes,
+                    effects,
+                )?;
+            }
+            action.stage(self.receipt_space(action), &mut batch, base.state.commit)?;
             action.control.check()?;
             self.check_fence(&branch, &clock, lease)?;
             persist(batch)?;
@@ -559,6 +784,9 @@ impl LocalStorage {
         let mut batch = self.batch();
         if let Some(action) = &receipt {
             self.check_action_ids(&base.state, &branch.scope, &writes, &action.control)?;
+            if let Some(effects) = &action.memory {
+                self.stage_memory(&mut batch, &branch, &base.state, commit, &writes, effects)?;
+            }
         }
         for row in writes
             .changes
@@ -642,7 +870,7 @@ impl LocalStorage {
             );
         }
         if let Some(action) = &receipt {
-            action.stage(&self.action_receipts, &mut batch, commit)?;
+            action.stage(self.receipt_space(action), &mut batch, commit)?;
             action.control.check()?;
         }
         #[cfg(test)]

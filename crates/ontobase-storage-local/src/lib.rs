@@ -12,6 +12,9 @@ mod lifecycle;
 mod manifest;
 mod media;
 mod media_wal;
+mod memory;
+#[cfg(test)]
+mod memory_tests;
 mod ontology;
 mod overlay;
 mod props;
@@ -114,6 +117,10 @@ pub struct LocalStorage {
     action_receipts: Keyspace,
     action_ids: Keyspace,
     extraction_origins: Keyspace,
+    memory_slots: Keyspace,
+    memory_receipts: Keyspace,
+    memory_checkpoints: Keyspace,
+    memory_dependents: Keyspace,
     inference: Keyspace,
     options: LocalStorageOptions,
     schemas: Keyspace,
@@ -239,6 +246,10 @@ impl LocalStorage {
             action_receipts: partition("action-receipts")?,
             action_ids: partition("action-fact-identities")?,
             extraction_origins: partition("extraction-origins")?,
+            memory_slots: partition("memory-slot-v1")?,
+            memory_receipts: partition("memory-receipts-v1")?,
+            memory_checkpoints: partition("memory-checkpoints-v1")?,
+            memory_dependents: partition("memory-dependents-v1")?,
             compiled: Default::default(),
             fences: partition("write-fences-v1")?,
             db,

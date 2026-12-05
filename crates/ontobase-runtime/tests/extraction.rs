@@ -2,6 +2,8 @@
 //! official grammar and the independently enforced write boundary.
 #[path = "chk08/corpus.rs"]
 mod corpus;
+#[path = "memory_tiers/cases.rs"]
+mod sprint11;
 use futures_util::TryStreamExt;
 use ontobase_id::EntityId;
 use ontobase_reasoner::ReasoningSession;
@@ -32,9 +34,27 @@ fn p(n: u32) -> PredId {
 fn ctl() -> ActionControl {
     ActionControl::new(Duration::from_secs(30))
 }
-struct Guard;
+struct Guard {
+    grant_rotation: Option<Arc<std::sync::atomic::AtomicU64>>,
+}
 #[async_trait]
 impl SecurityEvaluator for Guard {
+    async fn memory_access_domain(&self, c: &AuthContext) -> Result<Option<Bytes>> {
+        Ok(self.grant_rotation.as_ref().map(|r| {
+            if c.snapshot.commit.0 < r.load(std::sync::atomic::Ordering::Acquire) {
+                Bytes::from_static(b"original")
+            } else {
+                Bytes::from_static(b"revised")
+            }
+        }))
+    }
+    async fn authorize_memory_slot(&self, c: &AuthContext, slot: MemorySlot) -> Result<()> {
+        if c.principal.as_ref() == "editor" && slot.predicate == p(41) {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn filter_facts(&self, c: &AuthContext, rows: &[FactHandle]) -> Result<RoaringBitmap> {
         Ok(rows
             .iter()
@@ -135,11 +155,17 @@ fn field(mut fact: FactRecord, text: &str) -> FieldChange {
     }
 }
 async fn open(path: &Path) -> (Arc<LocalStorage>, OntoBase, AuthContext) {
+    open_with_model(path, corpus::definition(), None).await
+}
+async fn open_with_model(
+    path: &Path,
+    schema: ontobase_metamodel::OntologyDefinition,
+    grant_rotation: Option<Arc<std::sync::atomic::AtomicU64>>,
+) -> (Arc<LocalStorage>, OntoBase, AuthContext) {
     let store =
         Arc::new(LocalStorage::open(path, [p(2), p(3), p(4), p(20), p(21), p(22), p(23)]).unwrap());
     let branch = store.ensure_main(TENANT).unwrap();
     if store.read_manifest(&branch, None).await.unwrap().schema.0 == 0 {
-        let schema = corpus::definition();
         store.register_ontology(TENANT, &schema).unwrap();
         let mut next = store.read_manifest(&branch, None).await.unwrap();
         let expected_head = next.commit;
@@ -169,7 +195,7 @@ async fn open(path: &Path) -> (Arc<LocalStorage>, OntoBase, AuthContext) {
     let db = OntoBaseBuilder {
         storage: store.clone(),
         catalog: store.clone(),
-        security: Arc::new(Guard),
+        security: Arc::new(Guard { grant_rotation }),
         reasoner,
         action_runtime: Arc::new(Unused),
         federation: Arc::new(Unused),

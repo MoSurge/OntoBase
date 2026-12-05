@@ -217,6 +217,21 @@ pub enum ActionOutcome {
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    /// A trusted fingerprint of the caller's effective grants at this exact
+    /// (commit, business time). Rotate it when external grants change. Returning
+    /// None disables reading and recording access heat under this evaluator.
+    async fn memory_access_domain(&self, _ctx: &AuthContext) -> Result<Option<crate::Bytes>> {
+        Ok(None)
+    }
+    /// Authorize replacement of all business-time values of this slot, including
+    /// hidden values. A partial fact-level write grant cannot authorize this operation.
+    async fn authorize_memory_slot(
+        &self,
+        _ctx: &AuthContext,
+        _slot: crate::MemorySlot,
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
     /// Authorize tenant catalog administration or full schema-rule disclosure.
     /// Row-level grants alone do not entitle a caller to catalog metadata.
     async fn authorize_catalog(

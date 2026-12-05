@@ -25,6 +25,12 @@ use std::sync::{
 mod adapters;
 #[path = "week14/memory.rs"]
 mod memory;
+#[path = "week14/observation_sprint11.rs"]
+mod observation_sprint11;
+#[path = "week14/sprint11.rs"]
+mod sprint11;
+#[path = "week14/stream_sprint11.rs"]
+mod stream_sprint11;
 
 const TENANT: TenantId = TenantId(7);
 const TYPE: u32 = 1;
@@ -127,6 +133,38 @@ struct Access<const ACL: bool> {
 }
 #[async_trait]
 impl<const ACL: bool> SecurityEvaluator for Access<ACL> {
+    async fn authorize_grammar(&self, ctx: &AuthContext, class: ConceptId) -> Result<()> {
+        if ctx.principal.as_ref() == "operator" && class.route_prefix() == TENANT.0 {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_memory_slot(&self, ctx: &AuthContext, slot: MemorySlot) -> Result<()> {
+        if ctx.principal.as_ref() == "operator"
+            && ctx.namespace.as_ref() == "records"
+            && slot.subject == n(1)
+            && slot.predicate == PredId::new(STATUS)
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_receipt_read(
+        &self,
+        ctx: &AuthContext,
+        key: &ActionReceiptKey,
+    ) -> Result<()> {
+        if ctx.principal == key.principal
+            && ctx.namespace == key.namespace
+            && ctx.snapshot.branch == key.branch
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn filter_facts(&self, ctx: &AuthContext, facts: &[FactHandle]) -> Result<RoaringBitmap> {
         self.reads.fetch_add(1, Ordering::Relaxed);
         Ok(facts
@@ -136,6 +174,8 @@ impl<const ACL: bool> SecurityEvaluator for Access<ACL> {
                 f.tenant == ctx.snapshot.branch.tenant
                     && f.namespace == ctx.namespace
                     && f.policy_tags.is_subset(&ctx.policy_tags)
+                    && (!f.policy_tags.contains("observation-until-5")
+                        || ctx.snapshot.valid_at.is_none_or(|t| t.0 < 5))
                     && (!ACL || ctx.principal.as_ref() == "operator")
             })
             .map(|(i, _)| i as u32)
@@ -149,7 +189,23 @@ impl<const ACL: bool> SecurityEvaluator for Access<ACL> {
         ctx: &AuthContext,
         facts: &[FactHandle],
     ) -> Result<HistoryGrants> {
-        HistoryGrants::time_invariant(&self.filter_facts(ctx, facts).await?, facts.len())
+        let grants =
+            HistoryGrants::time_invariant(&self.filter_facts(ctx, facts).await?, facts.len())?
+                .into_rows(facts.len())?;
+        let until = ValidInterval::new(TimestampNs(i64::MIN), Some(TimestampNs(5)))?;
+        Ok(HistoryGrants::new(
+            grants
+                .into_iter()
+                .zip(facts)
+                .map(|(grants, row)| {
+                    if row.policy_tags.contains("observation-until-5") {
+                        ValidInterval::intersect_unions(&grants, &[until])
+                    } else {
+                        grants
+                    }
+                })
+                .collect(),
+        ))
     }
     fn evaluate_action_escalation(&self, _: &ActionSpec, _: TrustTier) -> ActionGateDecision {
         ActionGateDecision::Allow
@@ -167,7 +223,7 @@ impl<const ACL: bool> SecurityEvaluator for Access<ACL> {
             .map(|f| f.handle.clone())
             .collect();
         if ctx.principal.as_ref() == "operator"
-            && spec.name.as_ref() == "review"
+            && (spec.name.as_ref() == "review" || spec.name.starts_with("_sys_memory_"))
             && self.filter_facts(ctx, &rows).await?.len() == rows.len() as u64
         {
             Ok(())

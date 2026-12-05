@@ -17,7 +17,12 @@ struct State {
     journal: BTreeMap<CommitEpoch, StatedCommit>,
     inferred: BTreeMap<CommitEpoch, (EntailedCheckpoint, Vec<FactChange>)>,
     receipts: HashMap<ActionReceiptKey, ([u8; 32], ActionReceipt)>,
-    dictionary: Vec<String>,
+    dictionary: BTreeMap<u64, String>,
+    memory_receipts: HashMap<ActionReceiptKey, ([u8; 32], ActionReceipt)>,
+    checkpoints: BTreeMap<Vec<u8>, MemoryCheckpoint>,
+    origins: BTreeMap<(FactId, CommitEpoch), Vec<ExtractionSupport>>,
+    descriptors: BTreeMap<FactId, (CommitEpoch, Bytes)>,
+    lease: Option<(WriteLease, std::time::Instant)>,
 }
 pub(super) struct Memory {
     branch: BranchName,
@@ -27,6 +32,30 @@ pub(super) struct Memory {
 }
 
 impl Memory {
+    fn check_lease(state: &State, lease: &WriteLease) -> Result<()> {
+        match &state.lease {
+            Some((issued, expiry)) if issued.same_grant(lease) => {
+                if *expiry > std::time::Instant::now() {
+                    Ok(())
+                } else {
+                    Err(Error::LeaseExpired)
+                }
+            }
+            _ => Err(Error::Fenced),
+        }
+    }
+    fn check_managed(&self, writes: &WriteBatch, slot: Option<MemorySlot>) -> Result<()> {
+        if writes.changes.iter().any(|e| {
+            self.model
+                .definition()
+                .functional_at_time
+                .contains(&e.fact.predicate.get())
+                && !slot.is_some_and(|s| s.contains(&e.fact))
+        }) {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(())
+    }
     pub fn new(branch: BranchName, model: &OntologyDefinition) -> Self {
         let epoch = CommitEpoch(1);
         let journal = [(
@@ -173,6 +202,15 @@ fn checked_receipt(
 }
 #[async_trait]
 impl CatalogControlPlane for Memory {
+    async fn branch_version(&self, branch: &BranchName) -> Result<BranchVersion> {
+        let manifest = self.read_manifest(branch, None).await?;
+        Ok(BranchVersion {
+            branch: branch.clone(),
+            generation: 1,
+            head: manifest.commit,
+            schema: manifest.schema,
+        })
+    }
     async fn read_manifest(
         &self,
         branch: &BranchName,
@@ -220,6 +258,269 @@ impl CatalogControlPlane for Memory {
 }
 #[async_trait]
 impl StorageBackend for Memory {
+    async fn acquire_write_lease(
+        &self,
+        branch: &BranchVersion,
+        ttl: std::time::Duration,
+    ) -> Result<WriteLease> {
+        self.scoped(&branch.branch)?;
+        if branch.generation != 1 {
+            return Err(Error::Fenced);
+        }
+        let mut state = self.state.lock().unwrap();
+        let token = state.lease.as_ref().map_or(1, |(old, _)| old.token + 1);
+        let lease = WriteLease::issued(self.branch.clone(), 1, token);
+        state.lease = Some((lease.clone(), std::time::Instant::now() + ttl));
+        Ok(lease)
+    }
+    async fn memory_slot(
+        &self,
+        view: &SnapshotView,
+        slot: MemorySlot,
+    ) -> Result<Option<FactRecord>> {
+        let history = SnapshotView {
+            valid_at: None,
+            ..view.clone()
+        };
+        Ok(self
+            .rows(&history)?
+            .into_iter()
+            .map(|r| r.fact)
+            .filter(|f| f.handle.kind == FactKind::Stated && slot.contains(f))
+            .max_by_key(|f| f.valid.start()))
+    }
+    async fn lookup_memory_receipt(
+        &self,
+        key: &ActionReceiptKey,
+        hash: [u8; 32],
+    ) -> Result<Option<ActionReceipt>> {
+        self.scoped(&key.branch)?;
+        match self.state.lock().unwrap().memory_receipts.get(key) {
+            Some((h, r)) if *h == hash => Ok(Some(r.clone())),
+            Some(_) => Err(Error::IdempotencyConflict),
+            None => Ok(None),
+        }
+    }
+    async fn extraction_supports(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Vec<ExtractionSupport>>> {
+        self.scoped(&view.branch)?;
+        let state = self.state.lock().unwrap();
+        Ok(ids
+            .iter()
+            .map(|id| {
+                state
+                    .origins
+                    .range((*id, CommitEpoch(0))..=(*id, view.commit))
+                    .flat_map(|(_, proofs)| proofs.iter().cloned())
+                    .collect()
+            })
+            .collect())
+    }
+    async fn decision_facts(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<FactRecord>> {
+        Ok(self
+            .rows(view)?
+            .into_iter()
+            .map(|r| r.fact)
+            .filter(|r| r.handle.kind == FactKind::Stated && ids.contains(&r.handle.id))
+            .collect())
+    }
+    async fn memory_dependents(
+        &self,
+        view: &SnapshotView,
+        source: FactId,
+        limit: usize,
+    ) -> Result<Vec<FactId>> {
+        self.scoped(&view.branch)?;
+        let state = self.state.lock().unwrap();
+        let ids: std::collections::BTreeSet<_> = state
+            .origins
+            .iter()
+            .filter_map(|(&(id, e), p)| {
+                (e <= view.commit
+                    && p.iter()
+                        .any(|p| p.source.body == source || p.evidence.contains(&source)))
+                .then_some(id)
+            })
+            .collect();
+        if ids.len() > limit {
+            return Err(Error::InvalidInput {
+                field: "memory dependents",
+                reason: "budget exhausted".into(),
+            });
+        }
+        Ok(ids.into_iter().collect())
+    }
+    async fn memory_descriptors(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Option<Bytes>>> {
+        self.scoped(&view.branch)?;
+        let state = self.state.lock().unwrap();
+        Ok(ids
+            .iter()
+            .map(|id| {
+                state
+                    .descriptors
+                    .get(id)
+                    .filter(|(e, _)| *e <= view.commit)
+                    .map(|(_, v)| v.clone())
+            })
+            .collect())
+    }
+    async fn memory_checkpoint(
+        &self,
+        branch: &BranchVersion,
+        key: &[u8],
+    ) -> Result<Option<MemoryCheckpoint>> {
+        self.scoped(&branch.branch)?;
+        if branch.generation != 1 {
+            return Err(Error::Fenced);
+        }
+        Ok(self.state.lock().unwrap().checkpoints.get(key).cloned())
+    }
+    async fn checkpoint_memory(
+        &self,
+        branch: &BranchVersion,
+        lease: &WriteLease,
+        update: MemoryCheckpointUpdate,
+    ) -> Result<()> {
+        self.scoped(&branch.branch)?;
+        let mut state = self.state.lock().unwrap();
+        Self::check_lease(&state, lease)?;
+        if branch.generation != 1 || branch.schema != SchemaEpoch(1) {
+            return Err(Error::Fenced);
+        }
+        update.validate(state.checkpoints.get(update.key.as_ref()))?;
+        state.checkpoints.insert(
+            update.key.to_vec(),
+            MemoryCheckpoint {
+                revision: update.revision,
+                value: update.value,
+            },
+        );
+        Ok(())
+    }
+    async fn commit_memory(&self, req: MemoryCommit) -> Result<ActionReceipt> {
+        let a = req.action;
+        if let Some(r) = self.lookup_memory_receipt(&a.key, a.request_hash).await? {
+            return Ok(r);
+        }
+        self.check_managed(&a.writes, req.slot)?;
+        if req.schema != SchemaEpoch(1) {
+            return Err(Error::Fenced);
+        }
+        if let Some(slot) = req.slot {
+            if !self
+                .model
+                .definition()
+                .functional_at_time
+                .contains(&slot.predicate.get())
+            {
+                return Err(Error::PermissionDenied);
+            }
+            let view = SnapshotView {
+                branch: self.branch.clone(),
+                commit: a.expected_head,
+                valid_at: None,
+            };
+            slot.validate_changes(
+                self.memory_slot(&view, slot).await?.as_ref(),
+                &a.writes.changes,
+            )?;
+        }
+        self.validate(a.expected_head, &a.writes).await?;
+        let mut state = self.state.lock().unwrap();
+        Self::check_lease(&state, &req.lease)?;
+        a.control.check()?;
+        if let Some((hash, r)) = state.memory_receipts.get(&a.key) {
+            return if *hash == a.request_hash {
+                Ok(r.clone())
+            } else {
+                Err(Error::IdempotencyConflict)
+            };
+        }
+        if let Some(update) = &req.checkpoint {
+            update.validate(state.checkpoints.get(update.key.as_ref()))?;
+        }
+        let descriptor = if let Some((key, update)) = req
+            .checkpoint
+            .as_ref()
+            .and_then(|u| u.key.strip_prefix(MEMORY_DESCRIPTOR_PREFIX).map(|k| (k, u)))
+        {
+            let id = key
+                .try_into()
+                .ok()
+                .and_then(|b| FactId::from_be_bytes(b).ok())
+                .ok_or(Error::PermissionDenied)?;
+            if !state.descriptors.contains_key(&id)
+                && !a
+                    .writes
+                    .changes
+                    .iter()
+                    .any(|c| c.kind == ChangeKind::Insert && c.fact.handle.id == id)
+            {
+                return Err(Error::PermissionDenied);
+            }
+            Some((id, update.value.clone()))
+        } else {
+            None
+        };
+        if req
+            .texts
+            .iter()
+            .any(|(id, text)| state.dictionary.get(id).is_some_and(|old| old != text))
+        {
+            return Err(Error::IdempotencyConflict);
+        }
+        let had_changes = !a.writes.changes.is_empty();
+        let advance = req.advance_epoch
+            || !req.origins.is_empty()
+            || !req.media.fields.is_empty()
+            || !req.media.nodes.is_empty();
+        let mut commit = Self::append(&mut state, a.writes, Some(a.expected_head))?;
+        if !had_changes && advance {
+            commit.0 += 1;
+            state.journal.insert(
+                commit,
+                StatedCommit {
+                    epoch: commit,
+                    schema: req.schema,
+                    changes: vec![],
+                },
+            );
+        }
+        if !req.media.fields.is_empty() || !req.media.nodes.is_empty() {
+            state.media.insert(commit, req.media);
+        }
+        state.dictionary.extend(req.texts);
+        if let Some((id, bytes)) = descriptor {
+            state.descriptors.entry(id).or_insert((commit, bytes));
+        }
+        for (id, proofs) in req.origins {
+            state.origins.insert((id, commit), proofs);
+        }
+        if let Some(update) = req.checkpoint {
+            state.checkpoints.insert(
+                update.key.to_vec(),
+                MemoryCheckpoint {
+                    revision: update.revision,
+                    value: update.value,
+                },
+            );
+        }
+        let receipt = ActionReceipt {
+            commit,
+            output: a.output,
+        };
+        state
+            .memory_receipts
+            .insert(a.key, (a.request_hash, receipt.clone()));
+        Ok(receipt)
+    }
     async fn check_stated_snapshot(&self, view: &SnapshotView) -> Result<()> {
         self.scoped(&view.branch)
     }
@@ -302,6 +603,7 @@ impl StorageBackend for Memory {
         opts: WriteOptions,
     ) -> Result<CommitEpoch> {
         self.scoped(&opts.branch)?;
+        self.check_managed(&writes, None)?;
         let head = *self
             .state
             .lock()
@@ -333,6 +635,7 @@ impl StorageBackend for Memory {
         checked_receipt(&self.state.lock().unwrap(), key, hash)
     }
     async fn commit_action(&self, action: ActionCommit) -> Result<ActionReceipt> {
+        self.check_managed(&action.writes, None)?;
         if let Some(receipt) = self
             .lookup_action_receipt(&action.key, action.request_hash)
             .await?
@@ -425,12 +728,12 @@ impl StorageBackend for Memory {
     async fn intern_text(&self, b: &BranchName, s: &str) -> Result<u64> {
         self.scoped(b)?;
         let mut state = self.state.lock().unwrap();
-        if let Some(i) = state.dictionary.iter().position(|v| v == s) {
-            return Ok(i as u64);
+        if let Some((id, _)) = state.dictionary.iter().find(|(_, v)| *v == s) {
+            return Ok(*id);
         }
-        let i = state.dictionary.len();
-        state.dictionary.push(s.into());
-        Ok(i as u64)
+        let id = (0..).find(|i| !state.dictionary.contains_key(i)).unwrap();
+        state.dictionary.insert(id, s.into());
+        Ok(id)
     }
     async fn resolve_text(&self, b: &BranchName, id: u64) -> Result<String> {
         self.scoped(b)?;
@@ -438,7 +741,7 @@ impl StorageBackend for Memory {
             .lock()
             .unwrap()
             .dictionary
-            .get(id as usize)
+            .get(&id)
             .cloned()
             .ok_or_else(|| Error::NotFound {
                 kind: "dictionary",
@@ -453,8 +756,8 @@ impl StorageBackend for Memory {
             .unwrap()
             .dictionary
             .iter()
-            .position(|v| v == s)
-            .map(|i| i as u64))
+            .find(|(_, v)| *v == s)
+            .map(|(id, _)| *id))
     }
     async fn open_segment(&self, _: SegmentId) -> Result<Arc<UnifiedSegment>> {
         Err(Error::Unsupported {

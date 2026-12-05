@@ -58,3 +58,11 @@ cargo +1.90.0 build --workspace
 第二次评审以合并 Sprint 9 的 `b4d1f4d` 为基线，按首审冻结的 SQuAD、离线语料、MaxSim 真值和 128 候选上限验收。历史字节夹具、旧读者开库门禁、1M 稠密 ANN 和 10 万次并发均有独立日志。正式读数与逐档达标情况见[第二次评审实测](../validation/phase1/sprint10/README.md#第二次评审实测)。
 
 首轮 `a5f1b0c` 有四档 MUVERA 召回低于 0.95。`59c75ab` 补齐召回，合成库 5% / 25% 的 P95 加速为 1.568× / 1.890×。随后仅优化量化点积内核，在同一口径的单次盲测中把这两档提升至 3.277× / 3.456×，全部门槛通过。Sprint 10 进入本地提交报审。[首轮判定](../validation/phase1/sprint10/release/retrieval/gates.json) · [第二轮实测](../validation/phase1/sprint10/retune/README.md) · [内核与最终盲测](../validation/phase1/sprint10/nibble/README.md)
+
+## Sprint 11 第一次评审
+
+Sprint 10 的四笔提交已获终审批准。第 21 周拟由 runtime 装配 `ontobase-memory`，先完成三层记忆、巩固支撑及时间功能属性的原子区间替换。第 22 周接入事件时间迟滞桥、可重放明细旁路和故障恢复。等 Sprint 10 合入后，从最新 `origin/develop` 建正式分支并核对基线差异。本轮仅提交设计、依赖探针和独立验收真值。[ADR-019 提案](../adr/ADR-019-Bitemporal-Agent-Memory-and-Stream-Bridge.md) · [首审实测索引](../validation/phase1/sprint11/README.md)
+
+## Sprint 11 第二次评审
+
+实施基线为 Sprint 10 合并提交 `e03d278`。受管槽、三层记忆、来源与授权域隔离、迟滞桥已接入六插件运行时。CHK-03 在本地和独立内存栈各核对 30,906 个点查与递归证明；100 Hz 遥测在四组回放中均以 4 行 ABox 变更发布 120,000 个样本对应的两段状态。等待本地第二次评审。[ADR-019](../adr/ADR-019-Bitemporal-Agent-Memory-and-Stream-Bridge.md) · [验收及门禁索引](../validation/phase1/sprint11/README.md)

@@ -45,6 +45,19 @@ impl NamespacePolicy {
 }
 #[async_trait]
 impl SecurityEvaluator for NamespacePolicy {
+    async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
+        Ok((ctx.snapshot.branch == self.branch).then(|| Bytes::from_static(b"namespace-tags/v1")))
+    }
+    async fn authorize_memory_slot(&self, ctx: &AuthContext, _: MemorySlot) -> Result<()> {
+        if ctx.snapshot.branch == self.branch
+            && ctx.principal.as_ref() == "operator"
+            && ctx.policy_tags.contains("memory-slot-authority")
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn authorize_catalog(
         &self,
         ctx: &AuthContext,
