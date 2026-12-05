@@ -84,15 +84,15 @@
 
 ### 5 分钟端到端体验（预编译二进制 + Python Wheel）
 
-前置要求：Windows x64 或 Linux x86_64（`glibc 2.28+`）环境与常规 CPython `3.11–3.15`。克隆仓库后可直接拉取官方发布制品运行验证脚本：
+v0.2.0 候选版面向 Windows x64、Linux x86_64（glibc 2.28+）及常规 CPython 3.11–3.15。将对应平台的候选 CLI 与 wheel 放在同一目录，再从匹配版本的源码运行：
 
 ```shell
-git clone https://github.com/MoSurge/OntoBase.git
-cd OntoBase
-python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download
+python quickstart/verify.py --artifacts dist/v0.2
 ```
 
-脚本自动校验 SHA-256 并在隔离环境中安装 CLI 与嵌入式 Python 包，完整走通本体建模、SHACL 拒绝、带环授权证明、PGQ/GQL 对拍、真实 MCP 四工具调用、What-If 沙盘、污点审批拦截、确定性 Wasm 行动幂等重放与重启核对。离线镜像与详细步骤请参阅 [quickstart/README.md](./quickstart/README.md)。
+脚本先核对 SHA-256，再用新建环境安装引擎，运行建模、推理、MCP、行动审批及幂等重放，最后检查冷湖交付与移除源实例后的段包恢复。
+
+[中文 Quickstart](quickstart/README.zh-CN.md) · [候选制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.2.zh-CN.md)
 
 ### 从源码构建与测试
 
@@ -106,13 +106,13 @@ cargo test --workspace
 
 ### 可复现评测套件
 
-运行四维验证套件（带环删改增量推理、过滤 ANN、等 Token 预算检索、WAL 崩溃恢复与跨模态 MVCC）：
+七组 Release 评测覆盖带环删改、过滤 ANN、等 Token QA、恢复与跨模态 MVCC、多模态向量、记忆遥测和温冷归档。缩比档入口如下。
 
 ```shell
 python benches/run.py --suite all --profile ci --seed 42 --output results/ci
 ```
 
-完整的 Release 档硬件口径、方法说明与逐例实测结果请参阅 [公开评测报告](./docs/validation/sprint8/week16/README.md)。
+[v0.2 评测命令、数据与实测分母](docs/validation/phase1/v0.2-rc/benchmarks.md) · [v0.1 报告](docs/validation/sprint8/week16/README.md)
 
 ---
 
@@ -146,7 +146,7 @@ OntoBase 采用宽松友好的 [Apache License 2.0](./LICENSE) 协议，欢迎�
 
 - **版本发布与变更记录**：[GitHub Releases](https://github.com/MoSurge/OntoBase/releases) · [CHANGELOG.md](./CHANGELOG.md)
 - **架构设计与决策记录**：[架构总览](./docs/architecture/00-Architecture-Overview.md) · [ADR 目录](./docs/adr/)
-- **评测与快速上手**：[公开评测报告](./docs/validation/sprint8/week16/README.md) · [Quickstart 指南](./quickstart/README.md) · [评测运行器说明](./benches/README.md)
+- **评测与快速上手**：[v0.2 评测索引](./docs/validation/phase1/v0.2-rc/benchmarks.md) · [Quickstart 指南](./quickstart/README.zh-CN.md) · [评测运行器说明](./benches/README.md)
 - **贡献与安全**：[CONTRIBUTING.md](./CONTRIBUTING.md) · [SECURITY.md](./SECURITY.md) · [AGENTS.md](./AGENTS.md)
 
 如果 OntoBase 的理念与工程实践对你有启发，欢迎点亮右上角的 **Star** 支持我们！

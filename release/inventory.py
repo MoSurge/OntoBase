@@ -3,11 +3,12 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import struct
 import subprocess
 import tomllib
 from zipfile import ZipFile
 
-from wheel_notices import notices
+from wheel_notices import current_notice_dir, notices
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,12 +19,27 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def verify_native(stream, platform, name):
+    header = stream.read(64)
+    if len(header) == 64:
+        if platform == "windows-x86_64" and header[:2] == b"MZ":
+            pe_offset, = struct.unpack_from("<I", header, 0x3c)
+            stream.seek(pe_offset)
+            if stream.read(6) == b"PE\0\0\x64\x86":
+                return
+        if platform == "linux-x86_64" and header[:6] == b"\x7fELF\x02\x01":
+            machine, = struct.unpack_from("<H", header, 18)
+            if machine == 62:
+                return
+    raise ValueError(f"Expected {platform} native image: {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, required=True)
     parser.add_argument("--engine-revision", required=True, help="Git revision of the compiled engine")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--notices", type=Path, default=ROOT / "release/v0.1")
+    parser.add_argument("--notices", type=Path, default=current_notice_dir())
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
     revision = subprocess.check_output(
@@ -40,8 +56,12 @@ def main():
                 with ZipFile(path) as archive:
                     tag = f"Tag: cp310-abi3-{wheel_tag}"
                     metadata = archive.read(f"ontobase-{version}.dist-info/WHEEL").decode().splitlines()
-                    if tag not in metadata or not any(p.endswith((".pyd", ".so")) for p in archive.namelist()):
+                    suffix = "_native.pyd" if platform == "windows-x86_64" else "_native.abi3.so"
+                    module = "ontobase/" + suffix
+                    if tag not in metadata or module not in archive.namelist():
                         raise ValueError(f"Expected a full native wheel with {tag}: {name}")
+                    with archive.open(module) as native:
+                        verify_native(native, platform, module)
                     prefix = f"ontobase-{version}.dist-info/"
                     headers = archive.read(prefix + "METADATA").decode().split("\n\n", 1)[0].splitlines()
                     for label, data in notices(args.notices).items():
@@ -49,8 +69,7 @@ def main():
                             raise ValueError(f"Missing or incorrect {label} in {name}")
             else:
                 with path.open("rb") as binary:
-                    if not binary.read(4).startswith(b"MZ" if platform.startswith("win") else b"\x7fELF"):
-                        raise ValueError(f"Invalid executable format: {name}")
+                    verify_native(binary, platform, name)
             artifacts.append(dict(platform=platform, kind=kind, name=name, bytes=path.stat().st_size, sha256=sha256(path)))
     manifest = dict(version=version, status="release-candidate", engine_revision=revision, artifacts=artifacts)
     args.output.mkdir(parents=True, exist_ok=True)
