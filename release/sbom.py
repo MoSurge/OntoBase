@@ -68,6 +68,11 @@ def main():
         if pkg["source"]:
             if listed[name, version] != pkg["license"]:
                 raise ValueError(f"Declared license mismatch for {identifier}")
+            source = Path(pkg["manifest_path"]).parent
+            archive = source.parents[2] / "cache" / source.parent.name / f"{name}-{version}.crate"
+            with archive.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != registry[name, version]:
+                    raise ValueError(f"Cached source archive differs from Cargo.lock: {identifier}")
             component.update(purl=identifier, hashes=[{"alg": "SHA-256", "content": registry[name, version]}])
         components.append(component)
     deps = sorted(({"ref": ids[node["id"]], "dependsOn": sorted({ids[d["pkg"]] for d in node["deps"]})}

@@ -6,6 +6,7 @@ from importlib.metadata import distribution
 import json
 from pathlib import Path
 import queue
+import runpy
 import subprocess
 import sys
 import threading
@@ -228,7 +229,8 @@ if __name__ == "__main__":
     source_epoch, original_rows = prepare(database, wasm)
     observed = exercise_mcp(binary, database, source_epoch)
     actual = acknowledge(database, source_epoch, original_rows)
-    print(json.dumps({"installed_notices_sha256": licenses, "schema_shacl_rejection": True, "cycle_authorized_proof": True,
+    phase1 = runpy.run_path(str(Path(__file__).with_name("phase1.py")))["restore_demo"]()
+    print(json.dumps({"phase1": phase1, "installed_notices_sha256": licenses, "schema_shacl_rejection": True, "cycle_authorized_proof": True,
                       "private_proof_hidden": True, "pgq_equals_gql": True, **observed,
                       "source_commit": source_epoch, "effect_commit": actual,
                       "idempotent_restart_receipt": True, "historical_rows_unchanged": True}))

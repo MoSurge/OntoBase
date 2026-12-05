@@ -1,0 +1,16 @@
+x86_64-pc-windows-msvc Rust 1.90.0; source=3bd2253
+$ maturin 1.16.0 build --release --locked --offline --manifest-path crates/ontobase-python/Cargo.toml
+🍹 Building a mixed python/rust project
+🐍 Not using a specific python interpreter (automatically generating windows import library)
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling ontobase-python v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 1m 11s
+📦 Built wheel for abi3 Python ≥ 3.10 to D:/MoSurge/OntoBase/target/v02-rc/raw-windows\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+exit=0 seconds=75.2192974

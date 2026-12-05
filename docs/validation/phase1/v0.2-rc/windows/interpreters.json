@@ -1,0 +1,30 @@
+[
+  {
+    "python": "3.11.9",
+    "distribution": "PSF NuGet python (x64)",
+    "catalog": "https://api.nuget.org/v3/registration5-gz-semver2/python/3.11.9.json",
+    "verified_package_sha512_base64": "41On79FZ75irnOEBGFSjDV13j1nZb8m7EbB87SmQs1XwMEhrBwf3mMc8RCAXOrERh2qW6tWYFxi2BMTN1xxVjQ=="
+  },
+  {
+    "python": "3.12.10",
+    "distribution": "PSF NuGet python (x64)",
+    "catalog": "https://api.nuget.org/v3/registration5-gz-semver2/python/3.12.10.json",
+    "verified_package_sha512_base64": "u9pNz2iKlCEbYtUJaKkbOPMF0LjR7NkCafdKhvigpPzrt8oWKgdTpHaR6z3wyWQAm9PYGUxv0Zr66NX9AeHMDw=="
+  },
+  {
+    "python": "3.14.10",
+    "distribution": "PSF NuGet python (x64)",
+    "catalog": "https://api.nuget.org/v3/registration5-gz-semver2/python/3.14.10.json",
+    "verified_package_sha512_base64": "fZln2RPYmfZLoVEYVNaczQCatkuZyLHSuhhMhjzmgtHSFP+mlChqyVpVmjr5Wi2o6ZQ3WwK+B0vefqz9kCpTcQ=="
+  },
+  {
+    "python": "3.15.2",
+    "distribution": "PSF NuGet python (x64)",
+    "catalog": "https://api.nuget.org/v3/registration5-gz-semver2/python/3.15.2.json",
+    "verified_package_sha512_base64": "OUln3E8oAddbBDQmhmBuhrcvrDr88ICOAiaBcd4csm2LGWjoO19dkbZuwD2CalxkP/NS3JfKllMtQSZDM5bOXg=="
+  },
+  {
+    "python": "3.13.2",
+    "distribution": "preinstalled CPython x64"
+  }
+]
