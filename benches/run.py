@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 from measure import ROOT, environment, executable, measured_test, save, source_digest
+import phase1
 
 
 def quantile(sorted_values, p):
@@ -144,7 +145,10 @@ def recovery(profile, output, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=("all", "reasoner", "ann", "recovery", "qa"), default="all")
+    parser.add_argument("--suite", choices=("all", "v0.1", "reasoner", "ann", "recovery", "qa",
+                                          "multimodal", "memory", "archive"), default="all")
+    parser.add_argument("--vector-inputs", type=Path, default=ROOT / "target/s10",
+                        help="Frozen Sprint 10 dataset and independent MaxSim truth (see benches/sprint10/README.md)")
     parser.add_argument("--profile", choices=("ci", "release"), default="ci",
                         help="Scale workload size; both profiles use optimized Rust binaries")
     parser.add_argument("--seed", type=int, default=42)
@@ -161,9 +165,12 @@ def main():
     save(out / "environment.json", host)
     env = {**os.environ, "ONTOBASE_BENCH_SEED": str(args.seed)}
     suites = {"reasoner": reasoner, "ann": ann, "recovery": recovery, "qa": None}
+    if args.suite != "v0.1":
+        suites.update(multimodal=lambda p, o, e: phase1.multimodal(p, o, e, args.vector_inputs.resolve()),
+                      memory=phase1.memory, archive=phase1.archive)
     try:
         for name, run in suites.items():
-            if args.suite not in (name, "all"):
+            if args.suite not in (name, "all", "v0.1"):
                 continue
             print(f"[{args.profile}] {name}", flush=True)
             dest = out / name
@@ -177,7 +184,8 @@ def main():
                 summary = json.loads((dest / "summary.json").read_text(encoding="utf-8"))
             else:
                 summary = run(args.profile, dest, env)
-                save(dest / "summary.json", summary)
+                if name != "multimodal":
+                    save(dest / "summary.json", summary)
             report["suites"][name] = summary
             save(out / "summary.json", report)
         if source_digest() != host["source_sha256"]:

@@ -1,0 +1,19 @@
+$ cargo +1.90.0 run --offline --release --target-dir D:\MoSurge\OntoBase\target --manifest-path D:\MoSurge\OntoBase\target\s12-cold-final\tmpi_7_gkc9\consumer\Cargo.toml -- D:\MoSurge\OntoBase\target\s12-cold-final\tmpi_7_gkc9\promotion
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-id v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-memory v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling lake-external-consumer v0.1.0 (D:\MoSurge\OntoBase\target\s12-cold-final\tmpi_7_gkc9\consumer)
+    Finished `release` profile [optimized] target(s) in 2m 22s
+     Running `target\release\make-promotion.exe D:\MoSurge\OntoBase\target\s12-cold-final\tmpi_7_gkc9\promotion`
+published_domains=2 source_rows=111 visible_rows_per_domain=110 objects_per_domain=100
+elapsed_seconds=145.347334
+exit=0

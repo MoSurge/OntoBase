@@ -8,7 +8,7 @@ use crate::{
 };
 
 /// Content address of an immutable segment. A segment ID never names a mutable shard.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SegmentId(pub [u8; 32]);
 
 /// A zero-based position in the immutable segment containing an index.
@@ -282,6 +282,29 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Retain the immutable, already acknowledged producer sample separately
+    /// from ABox state. Only a host-bound input adapter uses this interface.
+    async fn retain_stream_input(
+        &self,
+        _source: &crate::BranchVersion,
+        _partition: [u8; 32],
+        _sequence: u64,
+        _record: Bytes,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "self-contained stream input",
+        })
+    }
+    async fn retained_stream_input(
+        &self,
+        _source: &crate::BranchVersion,
+        _partition: [u8; 32],
+        _sequence: u64,
+    ) -> Result<Option<Bytes>> {
+        Err(Error::Unsupported {
+            operation: "self-contained stream input",
+        })
+    }
     /// Aligned immutable tier descriptors visible at E. Older backends cannot
     /// create memory records. Implementations admitting them must override.
     async fn memory_descriptors(
@@ -451,6 +474,44 @@ pub trait StorageBackend: Send + Sync {
     ) -> Result<crate::SemanticSnapshot> {
         Err(Error::Unsupported {
             operation: "import bundle",
+        })
+    }
+    /// Restore under a host-issued fencing capability and a caller-scoped replay key.
+    async fn lookup_bundle_import(
+        &self,
+        _target: &crate::BranchVersion,
+        _root: [u8; 32],
+        _key: &str,
+    ) -> Result<Option<crate::SemanticSnapshot>> {
+        Err(Error::Unsupported {
+            operation: "bundle import receipt",
+        })
+    }
+    async fn import_bundle_fenced(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _limits: crate::BundleLimits,
+        _lease: &crate::WriteLease,
+        _idempotency_key: &str,
+    ) -> Result<crate::SemanticSnapshot> {
+        Err(Error::Unsupported {
+            operation: "fenced bundle import",
+        })
+    }
+    /// Read an exact-parameter replay, or return IdempotencyConflict if the key
+    /// is bound to another digest. A cancelled restore can replay a prior commit.
+    async fn import_bundle_controlled(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _limits: crate::BundleLimits,
+        _lease: &crate::WriteLease,
+        _idempotency_key: &str,
+        _control: &crate::ActionControl,
+    ) -> Result<crate::SemanticSnapshot> {
+        Err(Error::Unsupported {
+            operation: "cancellable fenced bundle import",
         })
     }
     /// Read an exact-parameter replay, or return IdempotencyConflict if the key

@@ -1,0 +1,9 @@
+Rust 1.90.0 x86_64-pc-windows-msvc, output=target/s12-fixtures/warehouse/demo/objects
+snapshot=101 rows=[[11,"lake",0,1],[12,-42,1,1]]
+snapshot=202 rows=[[11,"lake",0,1],[12,-42,1,1],[21,null,2,2],[22,true,3,2]]
+rust_readback=ok avro_codec=null inherited_lineage=true statistics_blobs=1
+write_exit=0
+snapshot=101 rows=[[11,"lake",0,1],[12,-42,1,1]]
+snapshot=202 rows=[[11,"lake",0,1],[12,-42,1,1],[21,null,2,2],[22,true,3,2]]
+rust_readback=ok avro_codec=null inherited_lineage=true statistics_blobs=1
+reopen_exit=0

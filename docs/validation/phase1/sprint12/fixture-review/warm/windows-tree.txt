@@ -1,0 +1,66 @@
+s12-vortex-probe v0.0.0 (D:\MoSurge\OntoBase\target\s12-fixtures\warm-workspace\probe)
+├── arrow-array v58.4.2
+│   ├── ahash v0.8.15
+│   │   ├── cfg-if v1.0.5
+│   │   ├── getrandom v0.4.3
+│   │   │   └── cfg-if v1.0.5
+│   │   ├── once_cell v1.21.4
+│   │   └── zerocopy v0.8.66
+│   │       └── zerocopy-derive v0.8.66 (proc-macro)
+│   │           ├── proc-macro2 v1.0.107
+│   │           │   └── unicode-ident v1.0.27
+│   │           ├── quote v1.0.47
+│   │           │   └── proc-macro2 v1.0.107 (*)
+│   │           └── syn v2.0.119
+│   │               ├── proc-macro2 v1.0.107 (*)
+│   │               ├── quote v1.0.47 (*)
+│   │               └── unicode-ident v1.0.27
+│   │   [build-dependencies]
+│   │   └── version_check v0.9.5
+│   ├── arrow-buffer v58.4.2
+│   │   ├── bytes v1.12.2
+│   │   ├── half v2.7.1
+│   │   │   ├── cfg-if v1.0.5
+│   │   │   ├── num-traits v0.2.19
+│   │   │   │   └── libm v0.2.16
+│   │   │   │   [build-dependencies]
+│   │   │   │   └── autocfg v1.5.1
+│   │   │   └── zerocopy v0.8.66 (*)
+│   │   ├── num-bigint v0.4.8
+│   │   │   ├── num-integer v0.1.47
+│   │   │   │   └── num-traits v0.2.19 (*)
+│   │   │   └── num-traits v0.2.19 (*)
+│   │   └── num-traits v0.2.19 (*)
+│   ├── arrow-data v58.4.2
+│   │   ├── arrow-buffer v58.4.2 (*)
+│   │   ├── arrow-schema v58.4.2
+│   │   ├── half v2.7.1 (*)
+│   │   ├── num-integer v0.1.47 (*)
+│   │   └── num-traits v0.2.19 (*)
+│   ├── arrow-schema v58.4.2
+│   ├── chrono v0.4.45
+│   │   ├── num-traits v0.2.19 (*)
+│   │   └── windows-link v0.2.1
+│   ├── half v2.7.1 (*)
+│   ├── hashbrown v0.17.2
+│   ├── num-complex v0.4.6
+│   │   └── num-traits v0.2.19 (*)
+│   ├── num-integer v0.1.47 (*)
+│   └── num-traits v0.2.19 (*)
+├── arrow-buffer v58.4.2 (*)
+├── blake3 v1.8.8
+│   ├── arrayvec v0.7.9
+│   ├── cfg-if v1.0.5
+│   ├── constant_time_eq v0.6.2
+│   │   [build-dependencies]
+│   │   └── rustversion v1.0.23 (proc-macro)
+│   └── cpufeatures v0.3.1
+│   [build-dependencies]
+│   └── cc v1.12.0
+│       ├── find-msvc-tools v0.1.16
+│       └── shlex v2.0.1
+└── flatbuffers v25.12.19
+    └── bitflags v2.13.2
+    [build-dependencies]
+    └── rustc_version v0.4.1
+        └── semver v1.0.28

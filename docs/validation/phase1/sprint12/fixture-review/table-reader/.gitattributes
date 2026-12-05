@@ -1,0 +1,2 @@
+# Preserve the native subprocess transcripts and their evidence digests across checkouts.
+*.log -text whitespace=cr-at-eol

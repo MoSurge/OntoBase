@@ -1,0 +1,14 @@
+{
+  "sprint11::chk03_release": {
+    "test": "sprint11::chk03_release",
+    "exit_code": 0,
+    "peak_rss_bytes": 12603392,
+    "elapsed_seconds": 6.416397200024221
+  },
+  "stream_sprint11::telemetry_100hz_release": {
+    "test": "stream_sprint11::telemetry_100hz_release",
+    "exit_code": 0,
+    "peak_rss_bytes": 21643264,
+    "elapsed_seconds": 3.0247739999904297
+  }
+}

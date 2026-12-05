@@ -1,0 +1,21 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-runtime --test week14 sprint12_lake -- --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `release` profile [optimized] target(s) in 5m 43s
+     Running tests\week14.rs (target\release\deps\week14-6087b7d75a738946.exe)
+
+running 1 test
+source_epoch=2 table_snapshots=7,8,9 root=a1614031cc210723e36b6bc136ba11a445ff4d10da0a033604135648be2c51bf
+source_epoch=3 table_snapshots=10,11,12 root=0244af879a95bfb7bdb048e462b98afe67082dde66044dd771e9cda5b894eb4e
+source_epoch=4 table_snapshots=13,14,15 root=1d5b0532c9289ea74687906620e1456a3fea379c9a47f5cb55a8278f9197c98f
+stale_generation_reads_denied=2 revoked_historic_inspect_or_chunk_denied=2
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 4.38s
+
+elapsed_seconds=349.119099
+exit=0

@@ -33,7 +33,6 @@ blake3.workspace = true
 base64 = "=0.22.1"
 getrandom = "=0.4.3"
 
-[dev-dependencies]
 tempfile.workspace = true
 [[bin]]
 name = "ontobase"

@@ -2,12 +2,15 @@
 #![deny(unsafe_code)]
 
 mod action;
+mod bundle;
+pub use bundle::RawInputDirectory;
 mod catalog;
 mod catalog_diff;
 pub mod compaction;
 mod dictionary;
 mod index;
 mod journal;
+pub(crate) mod lake;
 mod lifecycle;
 mod manifest;
 mod media;
@@ -29,6 +32,7 @@ mod storage;
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod test_common;
+pub mod warm;
 
 use std::{
     collections::{BTreeSet, HashMap},
@@ -104,6 +108,11 @@ impl Default for LocalStorageOptions {
 /// access only immutable fact versions at or below its transaction epoch.
 pub struct LocalStorage {
     db: Database,
+    lake_dir: std::path::PathBuf,
+    lake_publications: Keyspace,
+    bundle_io: Keyspace,
+    bundle_streams: Keyspace,
+    bundle_dir: std::path::PathBuf,
     compaction_index: Keyspace,
     settings: Keyspace,
     indexes: Indexes,
@@ -229,8 +238,13 @@ impl LocalStorage {
             branches.insert(branch, Arc::new(restored));
         }
         Ok(Self {
+            bundle_io: partition("bundle-transfers-v1")?,
+            bundle_streams: partition("bundle-input-partitions-v1")?,
+            bundle_dir: path.join("bundle-objects"),
             options,
             settings: meta,
+            lake_dir: path.join("lake"),
+            lake_publications: partition("lake-publications-v1")?,
             compaction_index: partition("compaction-index-v1")?,
             journal: partition("change-journal-v1")?,
             media_journal: partition("media-journal-v1")?,

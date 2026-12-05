@@ -36,10 +36,21 @@ pub struct BundleLimits {
     pub max_chunk_bytes: u32,
 }
 
+/// Raw archives include restricted histories. A row or catalog read grant is insufficient.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BundlePermission {
+    Export,
+    Restore,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum BundleObjectKind {
-    Segment { id: SegmentId, node_count: u32 },
+    Segment {
+        id: SegmentId,
+        node_count: u32,
+    },
     Dictionary,
     Properties,
     Bitemporal,
@@ -47,6 +58,8 @@ pub enum BundleObjectKind {
     ReasoningRecovery,
     Ontology,
     Manifest,
+    /// An immutable file named by a checked lake publication directory.
+    LakeFile,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,6 +131,7 @@ impl BundleManifest {
                 BundleObjectKind::DeltaJournal => 5,
                 BundleObjectKind::ReasoningRecovery => 6,
                 BundleObjectKind::Ontology => 7,
+                BundleObjectKind::LakeFile => 8,
             };
             append(&[tag])?;
             if tag != 0 {
@@ -188,7 +202,7 @@ impl BundleManifest {
                 BundleObjectKind::DeltaJournal => kinds[4] = true,
                 BundleObjectKind::ReasoningRecovery => kinds[5] = true,
                 BundleObjectKind::Ontology => kinds[6] = true,
-                BundleObjectKind::Segment { .. } => {}
+                BundleObjectKind::Segment { .. } | BundleObjectKind::LakeFile => {}
             }
             total = total.checked_add(object.length).ok_or_else(bad)?;
             directory_bytes = directory_bytes

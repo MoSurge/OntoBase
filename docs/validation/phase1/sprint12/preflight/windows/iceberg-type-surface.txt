@@ -1,0 +1,8 @@
+crate=iceberg@0.8.0
+path=src/spec/datatypes.rs
+sha256=202877DA1A133BE60632A13BDD8A3584288961948C24C6AA2AAB364784F8FC63
+public type declaration offsets (one-based)
+84
+210
+Variant spelling occurrences (case-insensitive)=0
+crate Puffin module=True

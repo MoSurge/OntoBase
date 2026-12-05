@@ -82,6 +82,9 @@ pub struct Property {
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct TBox {
+    /// Explicit strong columns for warm/cold projections, independent of datatype declarations.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub core_predicates: BTreeSet<u32>,
     /// Keys are complete big-endian ConceptId words, including the node tag.
     pub classes: BTreeMap<u64, String>,
     pub predicates: BTreeMap<u32, Property>,
@@ -322,6 +325,12 @@ impl OntologyDefinition {
         self.version()?;
         let t = &self.tbox;
         let r = &self.rbox;
+        if t.core_predicates
+            .iter()
+            .any(|p| !t.predicates.contains_key(p))
+        {
+            return Err(ModelError::invalid("undeclared lake core predicate"));
+        }
         if self
             .functional_at_time
             .iter()

@@ -1,0 +1,44 @@
+{
+  "base": "abd3da2",
+  "registry_before": 414,
+  "registry_after": 421,
+  "added": [
+    [
+      "integer-encoding",
+      "3.0.4"
+    ],
+    [
+      "ordered-float",
+      "3.9.2"
+    ],
+    [
+      "parquet",
+      "58.4.2"
+    ],
+    [
+      "parquet-variant",
+      "58.4.2"
+    ],
+    [
+      "paste",
+      "1.0.15"
+    ],
+    [
+      "seq-macro",
+      "0.3.6"
+    ],
+    [
+      "thrift",
+      "0.23.0"
+    ]
+  ],
+  "removed": [],
+  "new_skips": [
+    {
+      "crate": "ordered-float@3.9.2",
+      "reason": "parquet 58.4.2 requires thrift 0.23.0 with ordered-float ^3.0; remove when the approved Parquet/Thrift path no longer needs 3.x or converges with the workspace on one version"
+    }
+  ],
+  "licenses_unchanged": true,
+  "advisories_unchanged": true
+}

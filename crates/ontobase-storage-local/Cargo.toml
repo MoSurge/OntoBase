@@ -10,7 +10,16 @@ description = "Local bitemporal storage backend for OntoBase"
 [dependencies]
 arc-swap.workspace = true
 async-trait.workspace = true
-blake3.workspace = true
+arrow-array = "=58.4.2"
+arrow-buffer = "=58.4.2"
+arrow-data = "=58.4.2"
+arrow-schema = "=58.4.2"
+arrow-select = { version = "=58.4.2", default-features = false }
+blake3 = { workspace = true, features = ["pure"] }
+flatbuffers = { version = "=25.12.19", default-features = false }
+parquet = { version = "=58.4.2", default-features = false, features = ["arrow"] }
+parquet-variant = { version = "=58.4.2", default-features = false }
+serde_json.workspace = true
 crossbeam-skiplist.workspace = true
 fjall.workspace = true
 memmap2.workspace = true
@@ -22,4 +31,5 @@ ontobase-id.workspace = true
 ontobase-traits.workspace = true
 
 [dev-dependencies]
+arrow-ipc = { version = "=58.4.2", default-features = false }
 futures-executor.workspace = true

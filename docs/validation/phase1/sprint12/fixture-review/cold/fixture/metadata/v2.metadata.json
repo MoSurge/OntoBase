@@ -1,0 +1,122 @@
+{
+  "current-schema-id": 0,
+  "current-snapshot-id": 202,
+  "default-sort-order-id": 0,
+  "default-spec-id": 0,
+  "format-version": 3,
+  "last-column-id": 10,
+  "last-partition-id": 999,
+  "last-sequence-number": 2,
+  "last-updated-ms": 1730000010000,
+  "location": "file:///ontobase-fixture/objects",
+  "metadata-log": [
+    {
+      "metadata-file": "file:///ontobase-fixture/objects/metadata/v1.metadata.json",
+      "timestamp-ms": 1730000000000
+    }
+  ],
+  "next-row-id": 4,
+  "partition-specs": [
+    {
+      "fields": [],
+      "spec-id": 0
+    }
+  ],
+  "properties": {},
+  "refs": {
+    "main": {
+      "snapshot-id": 202,
+      "type": "branch"
+    }
+  },
+  "schemas": [
+    {
+      "fields": [
+        {
+          "id": 1,
+          "name": "entity_id",
+          "required": true,
+          "type": "long"
+        },
+        {
+          "id": 10,
+          "name": "_variant_overflow",
+          "required": true,
+          "type": "variant"
+        }
+      ],
+      "schema-id": 0,
+      "type": "struct"
+    }
+  ],
+  "snapshot-log": [
+    {
+      "snapshot-id": 101,
+      "timestamp-ms": 1730000000000
+    },
+    {
+      "snapshot-id": 202,
+      "timestamp-ms": 1730000010000
+    }
+  ],
+  "snapshots": [
+    {
+      "added-rows": 2,
+      "first-row-id": 0,
+      "manifest-list": "file:///ontobase-fixture/objects/metadata/snap-101.avro",
+      "schema-id": 0,
+      "sequence-number": 1,
+      "snapshot-id": 101,
+      "summary": {
+        "added-data-files": "1",
+        "added-records": "2",
+        "operation": "append",
+        "total-data-files": "1",
+        "total-records": "2"
+      },
+      "timestamp-ms": 1730000000000
+    },
+    {
+      "added-rows": 2,
+      "first-row-id": 2,
+      "manifest-list": "file:///ontobase-fixture/objects/metadata/snap-202.avro",
+      "parent-snapshot-id": 101,
+      "schema-id": 0,
+      "sequence-number": 2,
+      "snapshot-id": 202,
+      "summary": {
+        "added-data-files": "1",
+        "added-records": "2",
+        "operation": "append",
+        "total-data-files": "2",
+        "total-records": "4"
+      },
+      "timestamp-ms": 1730000010000
+    }
+  ],
+  "sort-orders": [
+    {
+      "fields": [],
+      "order-id": 0
+    }
+  ],
+  "statistics": [
+    {
+      "blob-metadata": [
+        {
+          "fields": [
+            10
+          ],
+          "sequence-number": 2,
+          "snapshot-id": 202,
+          "type": "org.ontobase.fixture.marker.v1"
+        }
+      ],
+      "file-footer-size-in-bytes": 144,
+      "file-size-in-bytes": 168,
+      "snapshot-id": 202,
+      "statistics-path": "file:///ontobase-fixture/objects/metadata/202.puffin"
+    }
+  ],
+  "table-uuid": "48bd034a-83e9-4425-9cae-06c1dcaa2d05"
+}

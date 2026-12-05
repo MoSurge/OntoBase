@@ -1,0 +1,17 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `release` profile [optimized] target(s) in 2m 10s
+     Running tests\week14.rs (target\release\build\ontobase-runtime/4ec53e230f6df6b9\out\week14-4ec53e230f6df6b9.exe)
+
+running 1 test
+restored_lake_root=c34dbc2cd8928232c0694fb52fade87e4416efcd234b0c10368a5d121d963327
+lake_portable_objects=78 source_removed=true snapshots_reopened=3 withheld_objects=1 publications_on_incomplete=0 differences=0
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 6.59s
+
+exit_code=0

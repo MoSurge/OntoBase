@@ -1,4 +1,5 @@
 //! Shared, authenticated MCP tool dispatcher for network and embedded clients.
+mod archive_actions;
 mod rpc;
 mod sandbox;
 mod schema;
@@ -153,6 +154,10 @@ pub struct DecisionService {
     host: Arc<OntoBase>,
     decisions: Mutex<Registry>,
     ttl: Duration,
+    archive_branch: Option<BranchName>,
+    archives: crate::archive::Archives,
+    admin_actions: archive_actions::AdminActions,
+    memory: Option<(BranchName, Arc<crate::memory_api::MemoryOperations>)>,
 }
 impl DecisionService {
     async fn extract(
@@ -226,7 +231,37 @@ impl DecisionService {
             host,
             decisions: Mutex::default(),
             ttl: TTL,
+            archive_branch: None,
+            archives: Default::default(),
+            admin_actions: Default::default(),
+            memory: None,
         }
+    }
+    /// Bind archive operations to a branch selected by the server operator.
+    pub fn with_archive_branch(mut self, branch: BranchName) -> Self {
+        self.archive_branch = Some(branch);
+        self
+    }
+    /// Capability for the trusted host approval adapter. Never serialized on either transport.
+    pub fn archive_approval_authority(&self) -> ApprovalAuthority {
+        self.admin_actions.authority()
+    }
+    pub async fn resume_archive_approved(
+        &self,
+        decision: &TrustedApproval,
+        control: &ActionControl,
+    ) -> Result<Value> {
+        self.admin_actions
+            .resume(&self.host, &self.archives, decision, control)
+            .await
+    }
+    pub fn with_memory(
+        mut self,
+        branch: BranchName,
+        memory: Arc<crate::memory_api::MemoryOperations>,
+    ) -> Self {
+        self.memory = Some((branch, memory));
+        self
     }
     fn budget() -> ReasoningBudget {
         ReasoningBudget {
@@ -366,6 +401,14 @@ impl DecisionService {
     ) -> Result<Value> {
         let tool = schema::tool(name)?;
         schema::check(&arguments, &tool["inputSchema"])?;
+        if name == "onto_invoke_action" && arguments.get("artifact_handle").is_some() {
+            let out = self
+                .admin_actions
+                .invoke(&self.host, caller, &arguments, cancel)
+                .await?;
+            schema::check(&out, &tool["outputSchema"])?;
+            return Ok(out);
+        }
         let (id, created) = if let Some(scope) = arguments.get("scope") {
             let commit = scope
                 .get("commit")

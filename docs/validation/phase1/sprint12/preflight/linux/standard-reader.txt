@@ -1,0 +1,22 @@
+WHPX: setting APIC emulation mode in the hypervisor
+Windows Hypervisor Platform accelerator is operational
+whpx: injection failed, MSI (0, 0) delivery: 0, dest_mode: 0, trigger mode: 0, vector: 0, lost (c0350005)
+[    0.000187] RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!
+S12_CROSS_READER_BEGIN
+x86_64
+glibc 2.28
+v1.4.4 (Andium) 6ddac802ff
+7c49b25af9a687f97477c66e7af9182f16a7f25b5bce5ef005bc3e7a929fd4a9  /official.parquet
+73c3660a20d73c20c4f4215d1a55f6b91048e68a8546d4f95e3e5ece4ad20149  /windows.parquet
+apache_fixture_verified
+1
+projection,kind,decoded
+JSON,VARCHAR,lake
+JSON,BIGINT,-42
+JSON,NULL,NULL
+windows_fixture_verified
+1
+TYPED_CROSS_READER_EXIT=0
+S12_CROSS_READER_END
+[    2.338061] sysrq: Power Off
+[    2.339387] reboot: Power down

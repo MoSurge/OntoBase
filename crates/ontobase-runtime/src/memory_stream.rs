@@ -1,6 +1,7 @@
 //! Host-owned stream jobs. A job receives a dedicated, access-partitioned raw input.
 use crate::{OntoBase, memory::SlotCommand};
-use ontobase_memory::stream::{BridgeConfig, RawArchive, Sample, Transition, Window};
+use ontobase_memory::stream::Window;
+pub use ontobase_memory::stream::{BridgeConfig, RawArchive, Sample, Transition};
 use ontobase_traits::*;
 use std::sync::Arc;
 

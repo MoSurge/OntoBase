@@ -1,11 +1,13 @@
 #![forbid(unsafe_code)]
 //! In-process composition and protocol surfaces for the OntoBase server and SDKs.
 
+pub mod archive;
 pub mod binding;
 mod embedded;
 pub mod extraction;
 pub mod language;
 pub mod mcp;
+pub mod memory_api;
 pub mod wire;
 mod writes;
 

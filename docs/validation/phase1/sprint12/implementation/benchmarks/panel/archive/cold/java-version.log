@@ -1,0 +1,6 @@
+$ D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\jdk-21.0.9+10\bin\java -version
+openjdk version "21.0.9" 2025-10-21 LTS
+OpenJDK Runtime Environment Microsoft-12574459 (build 21.0.9+10-LTS)
+OpenJDK 64-Bit Server VM Microsoft-12574459 (build 21.0.9+10-LTS, mixed mode, sharing)
+elapsed_seconds=0.156237
+exit=0

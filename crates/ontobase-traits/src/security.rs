@@ -217,6 +217,13 @@ pub enum ActionOutcome {
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    async fn authorize_bundle(
+        &self,
+        _ctx: &AuthContext,
+        _permission: crate::BundlePermission,
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
     /// A trusted fingerprint of the caller's effective grants at this exact
     /// (commit, business time). Rotate it when external grants change. Returning
     /// None disables reading and recording access heat under this evaluator.
@@ -241,6 +248,10 @@ pub trait SecurityEvaluator: Send + Sync {
         _permission: crate::CatalogPermission,
     ) -> Result<()> {
         Err(crate::Error::PermissionDenied)
+    }
+    /// A frozen catalog grant for publishing declarations even when no row is visible.
+    async fn disclose_lake_core_schema(&self, _ctx: &AuthContext) -> Result<bool> {
+        Ok(false)
     }
     /// Grant access to the complete object-local projection of this class.
     async fn authorize_grammar(&self, _ctx: &AuthContext, _class: crate::ConceptId) -> Result<()> {

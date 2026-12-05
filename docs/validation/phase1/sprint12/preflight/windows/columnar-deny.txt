@@ -1,0 +1,319 @@
+$ cargo deny check --deny warnings
+error[duplicate]: found 2 duplicate entries for crate 'ordered-float'
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:247:1
+    │  
+247 │ ╭ ordered-float 3.9.2 registry+https://github.com/rust-lang/crates.io-index
+248 │ │ ordered-float 5.5.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ ordered-float v3.9.2
+      └── thrift v0.23.0
+          └── parquet v58.4.2
+              └── s12-lake-probe v0.0.0
+    ├ ordered-float v5.5.1
+      ├── egglog v3.0.0
+      │   └── ontobase-query v0.1.0
+      │       ├── ontobase-cli-sdk v0.1.0
+      │       │   └── ontobase-python v0.1.0
+      │       └── ontobase-runtime v0.1.0
+      │           ├── ontobase-cli-sdk v0.1.0 (*)
+      │           ├── (dev) ontobase-query v0.1.0 (*)
+      │           └── (dev) ontobase-reasoner v0.1.0
+      │               ├── ontobase-cli-sdk v0.1.0 (*)
+      │               ├── (dev) ontobase-query v0.1.0 (*)
+      │               └── (dev) ontobase-runtime v0.1.0 (*)
+      ├── egglog-ast v3.0.0
+      │   └── egglog v3.0.0 (*)
+      ├── egglog-bridge v3.0.0
+      │   └── egglog v3.0.0 (*)
+      ├── egraph-serialize v0.3.0
+      │   └── egglog v3.0.0 (*)
+      └── tantivy-query-grammar v0.27.0
+          └── tantivy v0.27.0
+              └── ontobase-segment v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── ontobase-kbox v0.1.0
+                  │   ├── ontobase-cli-sdk v0.1.0 (*)
+                  │   └── (dev) ontobase-runtime v0.1.0 (*)
+                  ├── ontobase-query v0.1.0 (*)
+                  ├── ontobase-runtime v0.1.0 (*)
+                  └── ontobase-storage-local v0.1.0
+                      ├── ontobase-cli-sdk v0.1.0 (*)
+                      ├── (dev) ontobase-kbox v0.1.0 (*)
+                      ├── (dev) ontobase-query v0.1.0 (*)
+                      ├── (dev) ontobase-reasoner v0.1.0 (*)
+                      └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Memory corruption when a non-exported module from a component is instantiated
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0633
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0633
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-m52w-cccm-qw7c
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15570
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Cranelift spillslot offsets wrap for very large function frames
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0634
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0634
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-grwg-pjfq-cww7
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15567
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Cranelift: various jump offsets could overflow at extreme ends of ranges.
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0637
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0637
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-wpp4-fx5c-2pjv
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15566
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Fuel amplification: Cranelift LICM can cause execution time superlinear in fuel use
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0638
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0638
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-pv4f-cfmc-gph7
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15571
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Wasm bulk memory operations (`memory.copy`, `memory.fill`) lack Spectre guards
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0639
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0639
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-2w65-gj86-pqc2
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15577
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Invalid roots returned from struct/array downcasts on `OwnedRooted`/`ManuallyRooted`
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0640
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0640
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-5465-gf7f-ghgp
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15568
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Stale stack limit on cross-thread re-entry allows guest to overflow stack
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0642
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0642
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-6f38-8qp3-g7gf
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15581
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Component self-instantiation with resources may lead to runtime panics
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0646
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0646
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-6gh3-x826-qmwh
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15565
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+error[vulnerability]: Lists of zero-sized types consume no hostcall fuel; guest can stall host
+    ┌─ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1/Cargo.lock:381:1
+    │
+381 │ wasmtime 36.0.23 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0648
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0648
+    ├ This is an entry in the RustSec database for the Wasmtime security advisory
+      located at
+      https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-fc7q-w4mv-833p
+      For more information see the GitHub-hosted security advisory.
+    ├ Announcement: https://github.com/bytecodealliance/wasmtime/pull/15576
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ ontobase-kbox = 0.1.0
+    ├   - wasmtime = '=36.0.23'
+    ├ wasmtime v36.0.23
+      └── ontobase-kbox v0.1.0
+          ├── ontobase-cli-sdk v0.1.0
+          │   └── ontobase-python v0.1.0
+          └── (dev) ontobase-runtime v0.1.0
+              ├── ontobase-cli-sdk v0.1.0 (*)
+              ├── (dev) ontobase-query v0.1.0
+              │   ├── ontobase-cli-sdk v0.1.0 (*)
+              │   └── ontobase-runtime v0.1.0 (*)
+              └── (dev) ontobase-reasoner v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── (dev) ontobase-query v0.1.0 (*)
+                  └── (dev) ontobase-runtime v0.1.0 (*)
+
+advisories FAILED, bans FAILED, licenses ok, sources ok
+
+exit=3 seconds=7.940

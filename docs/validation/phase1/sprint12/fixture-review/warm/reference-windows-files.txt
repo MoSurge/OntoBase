@@ -1,0 +1,8 @@
+$ cargo +1.90.0 run --locked --offline -- D:\MoSurge\OntoBase\target\s12-fixtures\warm-output
+   Compiling official-vortex-reader v0.0.0 (D:\MoSurge\OntoBase\docs\validation\phase1\sprint12\fixture-review\warm\reference-reader)
+    Finished `dev` profile [unoptimized] target(s) in 3.21s
+     Running `D:\MoSurge\OntoBase\target\phase1\sprint12\windows\combined-v1\target\debug\official-vortex-reader.exe D:\MoSurge\OntoBase\target\s12-fixtures\warm-output`
+official vortex=0.69.0 telemetry 5 rows 4 columns 20 typed values exact
+official vortex=0.69.0 objects 4 rows 17 columns 68 typed values exact
+
+exit=0 seconds=5.115

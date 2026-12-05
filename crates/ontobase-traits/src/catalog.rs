@@ -110,6 +110,7 @@ pub enum CatalogPermission {
     ReadRules,
     DeleteBranch,
     PublishSchema,
+    PublishLake,
 }
 
 /// Schema-defined inference/constraint clauses in canonical, stable order.
@@ -147,6 +148,36 @@ pub struct DiffSnapshot {
 
 #[async_trait]
 pub trait CatalogControlPlane: Send + Sync {
+    /// Open only the files in one published authorization domain under explicit resource bounds.
+    async fn open_lake_files(
+        &self,
+        _source: &BranchVersion,
+        _domain: [u8; 32],
+        _layout: crate::LakeLayout,
+        _limits: crate::BundleLimits,
+    ) -> Result<Arc<dyn crate::LakeReader>> {
+        Err(crate::Error::Unsupported {
+            operation: "scoped lake files",
+        })
+    }
+    /// Trusted writer receiving a complete authorized source projection. Publish all references by CAS.
+    async fn publish_lake(
+        &self,
+        _projection: crate::LakeProjection,
+    ) -> Result<crate::LakePublication> {
+        Err(crate::Error::Unsupported {
+            operation: "atomic lake publication",
+        })
+    }
+    async fn inspect_lake(
+        &self,
+        _source: &BranchVersion,
+        _domain: [u8; 32],
+    ) -> Result<crate::LakePublication> {
+        Err(crate::Error::Unsupported {
+            operation: "scoped lake publication",
+        })
+    }
     /// Trusted catalog boundary. Hosts authorize each operation before exposing its metadata.
     async fn branch_version(&self, _branch: &BranchName) -> Result<BranchVersion> {
         Err(crate::Error::Unsupported {

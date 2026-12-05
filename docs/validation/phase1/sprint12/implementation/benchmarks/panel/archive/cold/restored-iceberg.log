@@ -1,0 +1,50 @@
+$ D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\jdk-21.0.9+10\bin\java -Dfile.encoding=UTF-8 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -cp D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\classes;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\iceberg-runtime.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\hadoop-api.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\hadoop-runtime.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\slf4j-api.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\slf4j-simple.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\commons-logging.jar ReadLake D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\restored\lake\c80f50a906712d910536920593ec7390d04fd102bf3cbaa0a1b5207581384611\standard D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\restored\lake\a10ce5044d0ff39e60d5faae970027b6f41f353cab39be3870d1b512ab8c18a3\standard D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\restored\lake\fa9f6c49e0a1c8da0a48f8b9fa6ccc0fc924d45dd99b620bcf3242d324619aa1\standard D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\restored\lake\c80f50a906712d910536920593ec7390d04fd102bf3cbaa0a1b5207581384611\standard
+official_iceberg_writer_v3_control_snapshots=2 signed_variant_rows_read=3 differences=0
+[main] WARN org.apache.hadoop.util.Shell - Did not find winutils.exe: {}
+java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+	at org.apache.hadoop.util.Shell.fileNotFoundException(Shell.java:601)
+	at org.apache.hadoop.util.Shell.getHadoopHomeDir(Shell.java:622)
+	at org.apache.hadoop.util.Shell.getQualifiedBin(Shell.java:645)
+	at org.apache.hadoop.util.Shell.<clinit>(Shell.java:742)
+	at org.apache.hadoop.util.StringUtils.<clinit>(StringUtils.java:80)
+	at org.apache.hadoop.fs.FileSystem$Cache$Key.<init>(FileSystem.java:3883)
+	at org.apache.hadoop.fs.FileSystem$Cache$Key.<init>(FileSystem.java:3878)
+	at org.apache.hadoop.fs.FileSystem$Cache.get(FileSystem.java:3666)
+	at org.apache.hadoop.fs.FileSystem.get(FileSystem.java:557)
+	at org.apache.hadoop.fs.Path.getFileSystem(Path.java:366)
+	at org.apache.iceberg.hadoop.Util.getFs(Util.java:55)
+	at org.apache.iceberg.hadoop.HadoopInputFile.fromLocation(HadoopInputFile.java:58)
+	at org.apache.iceberg.hadoop.HadoopFileIO.newInputFile(HadoopFileIO.java:83)
+	at ReadLake$ReaderIO.newInputFile(ReadLake.java:29)
+	at org.apache.iceberg.TableMetadataParser.read(TableMetadataParser.java:296)
+	at org.apache.iceberg.StaticTableOperations.current(StaticTableOperations.java:62)
+	at ReadLake.main(ReadLake.java:163)
+Caused by: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset.
+	at org.apache.hadoop.util.Shell.checkHadoopHomeInner(Shell.java:521)
+	at org.apache.hadoop.util.Shell.checkHadoopHome(Shell.java:492)
+	at org.apache.hadoop.util.Shell.<clinit>(Shell.java:569)
+	... 13 more
+[main] WARN org.apache.hadoop.util.NativeCodeLoader - Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+table=objects_shredded snapshot=7 deny_puffin=false rows=1 first_row_id=0 differences=0
+table=objects_shredded snapshot=7 deny_puffin=true rows=1 first_row_id=0 differences=0
+table=objects_shredded snapshot=10 deny_puffin=false rows=3 first_row_id=1 differences=0
+table=objects_shredded snapshot=10 deny_puffin=true rows=3 first_row_id=1 differences=0
+table=objects_shredded snapshot=13 deny_puffin=false rows=2 first_row_id=4 differences=0
+table=objects_shredded snapshot=13 deny_puffin=true rows=2 first_row_id=4 differences=0
+table=facts_stated snapshot=8 deny_puffin=false rows=1 first_row_id=0 differences=0
+table=facts_stated snapshot=8 deny_puffin=true rows=1 first_row_id=0 differences=0
+table=facts_stated snapshot=11 deny_puffin=false rows=3 first_row_id=1 differences=0
+table=facts_stated snapshot=11 deny_puffin=true rows=3 first_row_id=1 differences=0
+table=facts_stated snapshot=14 deny_puffin=false rows=2 first_row_id=4 differences=0
+table=facts_stated snapshot=14 deny_puffin=true rows=2 first_row_id=4 differences=0
+table=facts_inferred snapshot=9 deny_puffin=false rows=2 first_row_id=0 differences=0
+table=facts_inferred snapshot=9 deny_puffin=true rows=2 first_row_id=0 differences=0
+table=facts_inferred snapshot=12 deny_puffin=false rows=4 first_row_id=2 differences=0
+table=facts_inferred snapshot=12 deny_puffin=true rows=4 first_row_id=2 differences=0
+table=facts_inferred snapshot=15 deny_puffin=false rows=2 first_row_id=6 differences=0
+table=facts_inferred snapshot=15 deny_puffin=true rows=2 first_row_id=6 differences=0
+aligned_snapshots=3 aligned_rows=14 differences=0
+parquet_files=9 physical_rows=20 variant_id_and_children_differences=0
+iceberg=1.12.0 tables=3 generations=3 scans=18 rows=40 plans=18 proofs=16 bloom_descriptors=107 decoys_seen=0 differences=0
+elapsed_seconds=2.852589
+exit=0

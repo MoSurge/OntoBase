@@ -202,6 +202,9 @@ impl SourceSecurity {
 }
 #[async_trait]
 impl SecurityEvaluator for SourceSecurity {
+    async fn disclose_lake_core_schema(&self, ctx: &AuthContext) -> Result<bool> {
+        self.inner.disclose_lake_core_schema(ctx).await
+    }
     async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
         self.inner.memory_access_domain(ctx).await
     }
@@ -246,6 +249,13 @@ impl SecurityEvaluator for SourceSecurity {
     }
     async fn allowed_ordinals(&self, ctx: &AuthContext, s: SegmentId) -> Result<RoaringBitmap> {
         self.inner.allowed_ordinals(ctx, s).await
+    }
+    async fn authorize_bundle(
+        &self,
+        ctx: &AuthContext,
+        permission: BundlePermission,
+    ) -> Result<()> {
+        self.inner.authorize_bundle(ctx, permission).await
     }
     async fn authorize_catalog(
         &self,

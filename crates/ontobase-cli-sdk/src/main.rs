@@ -31,6 +31,16 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
+    /// Ground a JSON text or model-slot query at a pinned, authorized snapshot.
+    Ground {
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        valid_at_ns: i64,
+        #[arg(long, default_value_t = 10)]
+        top_k: u8,
+        input: PathBuf,
+    },
     /// Submit one extraction envelope from a UTF-8 JSON file at an explicit source commit.
     Extract {
         #[arg(long)]
@@ -54,6 +64,58 @@ enum Command {
     Serve {
         #[arg(long)]
         listen: Option<SocketAddr>,
+        /// Enable scoped archive operations for this branch and authenticated caller.
+        #[arg(long)]
+        archives: bool,
+        /// Expose authorized memory reads on the server-bound branch.
+        #[arg(long)]
+        memory: bool,
+        /// Bind this operator's public memory writes at the current branch generation and schema.
+        #[arg(long, requires = "memory")]
+        memory_writes: bool,
+        /// Trusted stream mapping and dwell thresholds (JSON).
+        #[arg(long, requires = "memory_writes")]
+        stream_config: Option<PathBuf>,
+    },
+    /// Materialize the three authorized Iceberg tables at a source commit.
+    ExportLake {
+        #[arg(long)]
+        commit: u64,
+    },
+    /// Read the pinned lake publication for the current caller.
+    InspectLake {
+        #[arg(long)]
+        commit: u64,
+    },
+    /// Copy the three published Iceberg tables and sidecars to a new local directory.
+    LakeFiles {
+        #[arg(long)]
+        commit: u64,
+        directory: PathBuf,
+    },
+    /// Export an authorized full branch into a new directory.
+    ExportBundle {
+        #[arg(long)]
+        commit: u64,
+        directory: PathBuf,
+    },
+    /// Restore a verified archive into the selected empty target branch.
+    ImportBundle {
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        key: String,
+        directory: PathBuf,
+    },
+    /// Submit a typed memory or telemetry operation from a local JSON document.
+    Memory {
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        valid_at_ns: i64,
+        #[arg(long)]
+        stream_config: Option<PathBuf>,
+        input: PathBuf,
     },
     /// Execute a graph query against the pinned temporal view.
     Query {
@@ -67,6 +129,20 @@ enum Command {
         params: String,
         statement: String,
     },
+}
+fn archive_control() -> ontobase_traits::ActionControl {
+    ontobase_traits::ActionControl::new(std::time::Duration::from_secs(300))
+}
+fn read_json<T: serde::de::DeserializeOwned>(path: &std::path::Path) -> Result<T, String> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|f| f.take((1 << 20) + 1).read_to_end(&mut bytes))
+        .map_err(|e| e.to_string())?;
+    if bytes.len() > 1 << 20 {
+        return Err("input exceeds 1 MiB".into());
+    }
+    serde_json::from_slice(&bytes).map_err(|e| e.to_string())
 }
 fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
@@ -89,6 +165,40 @@ async fn run(cli: Cli) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?;
     match cli.command {
+        Command::Ground {
+            commit,
+            valid_at_ns,
+            top_k,
+            input,
+        } => {
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    Some(TimestampNs(valid_at_ns)),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let caller = Caller::external(tenant, ctx.principal, ctx.namespace, ctx.policy_tags);
+            let args = serde_json::json!({"scope":{"branch":cli.branch,"commit":commit.to_string(),
+                "valid_at_ns":valid_at_ns.to_string()}, "query":read_json::<serde_json::Value>(&input)?,
+                "top_k":top_k});
+            let mut result = DecisionService::new(database.host())
+                .call(
+                    &caller,
+                    "onto_ground_entities",
+                    args,
+                    &ontobase_cli_sdk::mcp::CallCancel::default(),
+                )
+                .await
+                .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            if let Some(response) = result.as_object_mut() {
+                response.remove("context_id");
+            }
+            println!("{result}");
+            Ok(())
+        }
         Command::Extract {
             commit,
             valid_at_ns,
@@ -142,9 +252,169 @@ async fn run(cli: Cli) -> Result<(), String> {
             println!("{value}");
             Ok(())
         }
-        Command::Serve { listen } => {
-            let service = Arc::new(DecisionService::new(database.host()));
-            let caller = Caller::external(tenant, cli.principal, cli.namespace, Default::default());
+        Command::LakeFiles { commit, directory } => {
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    None,
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let result = ontobase_cli_sdk::archive::lake_files::export(
+                &database.host(),
+                &ctx,
+                &directory,
+                &archive_control(),
+            )
+            .await
+            .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            println!("{result}");
+            Ok(())
+        }
+        Command::ExportLake { commit } | Command::InspectLake { commit } => {
+            use ontobase_cli_sdk::archive::{Archives, Operation};
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    None,
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let op = if matches!(cli.command, Command::ExportLake { .. }) {
+                Operation::ExportLake {}
+            } else {
+                Operation::InspectLake {}
+            };
+            let result = Archives::default()
+                .run(&database.host(), &ctx, op, &archive_control())
+                .await
+                .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            println!("{result}");
+            Ok(())
+        }
+        Command::ExportBundle {
+            commit,
+            ref directory,
+        }
+        | Command::ImportBundle {
+            commit,
+            ref directory,
+            ..
+        } => {
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    None,
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let host = database.host();
+            let control = archive_control();
+            let result = if let Command::ImportBundle { ref key, .. } = cli.command {
+                ontobase_cli_sdk::archive::directory::restore(&host, &ctx, directory, key, &control)
+                    .await
+            } else {
+                ontobase_cli_sdk::archive::directory::export(&host, &ctx, directory, &control).await
+            }
+            .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            println!("{result}");
+            Ok(())
+        }
+        Command::Memory {
+            commit,
+            valid_at_ns,
+            stream_config,
+            input,
+        } => {
+            let operations = ontobase_cli_sdk::memory_api::MemoryOperations::default();
+            let mut ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    Some(TimestampNs(valid_at_ns)),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            if cli.principal == "operator" {
+                ctx.policy_tags.insert("memory-slot-authority".into());
+            }
+            if let Some(path) = stream_config {
+                operations
+                    .bind_local(
+                        &database.host(),
+                        &ctx,
+                        &cli.db.join("raw"),
+                        read_json(&path)?,
+                        &archive_control(),
+                    )
+                    .await
+                    .map_err(|e| e.to_string())?;
+            }
+            let value = operations
+                .run(
+                    &database.host(),
+                    &ctx,
+                    read_json(&input)?,
+                    &archive_control(),
+                )
+                .await
+                .map_err(|e| ontobase_cli_sdk::binding::diagnostic(&e).to_string())?;
+            println!("{value}");
+            Ok(())
+        }
+        Command::Serve {
+            listen,
+            archives,
+            memory,
+            memory_writes,
+            stream_config,
+        } => {
+            let mut service = DecisionService::new(database.host());
+            if archives {
+                service = service.with_archive_branch(database.branch().clone());
+            }
+            let mut tags = ontobase_traits::PolicyTagSet::default();
+            if memory {
+                let operations =
+                    Arc::new(ontobase_cli_sdk::memory_api::MemoryOperations::default());
+                if memory_writes {
+                    if cli.principal != "operator" {
+                        return Err("memory writer requires the operator grant".into());
+                    }
+                    tags.insert("memory-slot-authority".into());
+                    let mut ctx = database
+                        .context(&cli.principal, &cli.namespace, None, Some(TimestampNs(0)))
+                        .await
+                        .map_err(|e| e.to_string())?;
+                    ctx.policy_tags = tags.clone();
+                    if let Some(path) = stream_config {
+                        operations
+                            .bind_local(
+                                &database.host(),
+                                &ctx,
+                                &cli.db.join("raw"),
+                                read_json(&path)?,
+                                &archive_control(),
+                            )
+                            .await
+                            .map_err(|e| e.to_string())?;
+                    }
+                    operations
+                        .allow_public_writes(&database.host(), &ctx, &archive_control())
+                        .await
+                        .map_err(|e| e.to_string())?;
+                }
+                service = service.with_memory(database.branch().clone(), operations);
+            }
+            let service = Arc::new(service);
+            let caller = Caller::external(tenant, cli.principal, cli.namespace, tags);
             if let Some(address) = listen {
                 if !address.ip().is_loopback() {
                     return Err("HTTP requires a loopback listener".into());

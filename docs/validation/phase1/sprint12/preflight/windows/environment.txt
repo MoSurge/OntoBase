@@ -1,0 +1,44 @@
+UTC=2026-12-05T00:10:31.2208631Z
+windows=10.0.26300.0 arch=X64
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-pc-windows-msvc
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+cargo-deny 0.22.2
+checkout=fe1e0f496b57f104d22a3e0941501552ede03901
+policy_sha256=3A7D08BA2EC5F195B7ECDBD0CCD63548D9E1D9B994341EC18C1D80B411192085
+baseline_lock_sha256=E4F007F5EA6C5594AF3B82C86C4F1A80890EAF55571037A66D2CA41CA156DC0E
+advisory_db=7720381ba9643c278c87f0a39c94c5e129d1522d
+variant_file_sha256=73C3660A20D73C20C4F4215D1A55F6B91048E68A8546D4F95E3E5ECE4AD20149
+Microsoft (R) COFF/PE Dumper Version 14.52.37029.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file target\phase1\sprint12\windows\columnar-v1\target\debug\s12-lake-probe.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    bcryptprimitives.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    KERNEL32.dll
+    ntdll.dll
+    VCRUNTIME140.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+
+  Summary
+
+        1000 .data
+       2B000 .pdata
+       99000 .rdata
+        3000 .reloc
+      545000 .text

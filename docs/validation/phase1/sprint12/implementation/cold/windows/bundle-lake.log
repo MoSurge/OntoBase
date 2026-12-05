@@ -1,0 +1,14 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-runtime --test week14 bundle_lake_reopens_all_publications_after_source_removal -- --nocapture
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 1m 42s
+     Running tests\week14.rs (target\release\deps\week14-6087b7d75a738946.exe)
+
+running 1 test
+restored_lake_root=6f65ccc56d4ba8ee7955ceacbde937439b1057ec93e95743fb5066fc10acdf43
+lake_portable_objects=78 source_removed=true snapshots_reopened=3 withheld_objects=1 publications_on_incomplete=0 differences=0
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.79s
+
+elapsed_seconds=112.353998
+exit=0

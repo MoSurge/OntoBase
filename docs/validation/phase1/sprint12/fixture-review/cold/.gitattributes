@@ -1,0 +1,5 @@
+# These files are hashed as actual wire bytes, including the metadata JSON.
+fixture/** -text
+fixture/data/*.parquet binary
+fixture/metadata/*.avro binary
+fixture/metadata/*.puffin binary
