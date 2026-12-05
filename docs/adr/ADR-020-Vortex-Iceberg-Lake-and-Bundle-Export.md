@@ -1,6 +1,10 @@
 # ADR-020 · Vortex 温列块、Iceberg v3 冷湖与可验证段包
 
-**状态为首审范围已批准，分项夹具复审中。** 首审锁固定在 Sprint 11 的 `fe1e0f4`，复验基线为合并 PR #26 的 `abd3da2`，含 Wasmtime 36.0.24。三表发布、裂变、段包和接口边界已获批准，产品选型与 RC 签发分别审批。[专项契约](../validation/phase1/sprint12/acceptance-contract.md) · [首审原始记录](../validation/phase1/sprint12/README.md) · [分项夹具复验](../validation/phase1/sprint12/fixture-review/README.md)
+**状态为已接受。** 合并基线为 `abd3da2`（Wasmtime 36.0.24），两条分项夹具已在 `c44faf3` 复审通过。下列决定适用于产品锁与写入路径；最终 RC 另行签发。[专项契约](../validation/phase1/sprint12/acceptance-contract.md) · [独立读者与双平台夹具记录](../validation/phase1/sprint12/fixture-review/README.md)
+
+冷湖使用精确版本 Parquet 58.4.2（禁用默认 feature，只启用 arrow）和 parquet-variant 58.4.2（禁用默认 feature）。注册表包从 414 增至 421。`ordered-float@3.9.2` 是此次唯一新增重复版本例外，由 parquet → thrift 0.23.0 引入。上游移除或统一 3.x 后，删除该记录，须在双平台严格审计返回 0 且独立 Iceberg 双快照、行血缘与 Puffin 互读对照通过后退出。沿用原许可证及安全公告策略。
+
+温层采用纯安全 Rust 实现的 VTXF v1 标准子集。编码及布局只使用官方注册标识。新增类型列须由独立官方 Vortex 0.69.0 逐值读回，产品支持范围与 W4 实测分别记录。发布级验收仅统计产品导出文件。
 
 ### 首审批复与实施顺序
 
@@ -8,10 +12,10 @@
 
 复审放行后，先交付冷湖三表、温列块及单次目录 CAS，再交付全新实例段包恢复与 B1–B4，随后接入 CLI/MCP/Python 和有可见锚点的单谓词有界路径，最后运行统一基准并提交第二次实现评审。PGQ/GQL 范围已批准为显式常量 `0 ≤ m ≤ n ≤ 8`，输出获权可达端点及共同有效时间片。RC 另验发布候选后签发。
 
-## 依赖实测与待裁决事项
+## 首审时的依赖实测与候选路线（历史记录）
 
 1. 注册表快照中的 Vortex 0.96.0 和 Iceberg 0.11.0 均声明 Rust 1.95。实测集成候选为 `vortex=0.69.0`（files、tokio）、`iceberg=0.8.0`（storage-fs）、`parquet=58.4.2`（arrow）、`parquet-variant=58.4.2` 与 Arrow 58.4.2。保留基线工作区的真实锁依赖和原 `deny.toml`。Iceberg 内部仍要求 Arrow/Parquet 57。两个主版本的 Arrow 数组不能直接作为同一个 Rust 类型传递。[注册表选样](../validation/phase1/sprint12/preflight/windows/registry-survey.txt) · [精确 feature](../validation/phase1/sprint12/preflight/combined.toml)
-2. **该组合已触发停审。** 严格审计报告 37 组重复包。Vortex 链引入的 enum-iterator 2.3.0 和 enum-iterator-derive 1.5.0 使用策略未放行的 0BSD，另有 webpki-roots 1.0.12 的 CDLA-Permissive-2.0。新引入的 quick-xml 0.38.4 命中 RUSTSEC-2026-0194、0195。仅引入 Parquet/Variant 的独立子集仍因 thrift 0.23.0 要求的 ordered-float 3.9.2 与基线 5.5.1 重复而失败。全量集成和子集均不得进入产品锁。[集成审计原文](../validation/phase1/sprint12/preflight/windows/combined-deny.txt) · [列文件子集审计](../validation/phase1/sprint12/preflight/windows/columnar-deny.txt)
+2. **该组合已触发停审。** 严格审计报告 37 组重复包。Vortex 链引入的 enum-iterator 2.3.0 和 enum-iterator-derive 1.5.0 使用策略未放行的 0BSD，另有 webpki-roots 1.0.12 的 CDLA-Permissive-2.0。新引入的 quick-xml 0.38.4 命中 RUSTSEC-2026-0194、0195。仅引入 Parquet/Variant 的独立子集仍因 thrift 0.23.0 要求的 ordered-float 3.9.2 与基线 5.5.1 重复而失败。该首审时点曾阻止全量集成及子集进入产品锁。[集成审计原文](../validation/phase1/sprint12/preflight/windows/combined-deny.txt) · [列文件子集审计](../validation/phase1/sprint12/preflight/windows/columnar-deny.txt)
 3. **基线另有独立阻断。** Sprint 11 的 GitHub Push CI 在完全未加入湖依赖的 `fe1e0f4` 上报告已锁定的 Wasmtime 36.0.23 命中九项 2026-12-04 公告。36.x 各项修复区间的共同下界为 36.0.24。已获单独授权在 Sprint 11 更新精确锁、复验沙箱/两平台/MSRV/严格审计并重新走 Push CI。这里的探针锁和审计结果都固定在修复前的 SHA。修复 Wasmtime 后仍须解决湖候选自身的审计和格式问题。[Sprint 11 审计作业](https://github.com/MoSurge/OntoBase/actions/runs/47451387580/job/145453763829) · [RustSec 公告](https://github.com/RustSec/advisory-db/blob/main/crates/wasmtime/RUSTSEC-2026-0633.md)
 
 | 首审选项 | 验证与止损条件 |

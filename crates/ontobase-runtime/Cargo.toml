@@ -8,6 +8,7 @@ repository.workspace = true
 description = "Application composition and guarded action dispatch for OntoBase"
 
 [dependencies]
+futures-util.workspace = true
 ontobase-id.workspace = true
 blake3.workspace = true
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
@@ -21,7 +22,6 @@ ontobase-traits.workspace = true
 fjall.workspace = true
 serde_json.workspace = true
 futures-executor.workspace = true
-futures-util.workspace = true
 ontobase-kbox = { version = "0.1.0", path = "../ontobase-kbox" }
 ontobase-reasoner = { version = "0.1.0", path = "../ontobase-reasoner" }
 ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }

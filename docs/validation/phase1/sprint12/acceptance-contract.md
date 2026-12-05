@@ -1,6 +1,6 @@
 # Sprint 12 首审 · 温列块、冷湖与段包验收契约
 
-**验收范围已获首审批准。** 本文给出第 23–24 周的固定输入、独立真值、失败判据与交付证据。两项隔离夹具在 Wasmtime 36.0.24 合并基线上单独复审，产品接入另行放行。第 24 周在新空目录运行候选实现，逐组记录分子、分母、失败样本与退出码。[ADR-020](../../../adr/ADR-020-Vortex-Iceberg-Lake-and-Bundle-Export.md) · [分项复验](fixture-review/README.md) · [Phase 1 路线图](../../../roadmap/PHASE1-IMPLEMENTATION-PLAN.md)
+**验收范围已获首审批准。** 本文给出第 23–24 周的固定输入、独立真值、失败判据与交付证据。两项隔离夹具已在 Wasmtime 36.0.24 合并基线上通过复审，按 ADR-020 放行产品接入。第 24 周在新空目录运行候选实现，逐组记录分子、分母、失败样本与退出码。[ADR-020](../../../adr/ADR-020-Vortex-Iceberg-Lake-and-Bundle-Export.md) · [分项复验](fixture-review/README.md) · [Phase 1 路线图](../../../roadmap/PHASE1-IMPLEMENTATION-PLAN.md)
 
 ## 1. 前置探针
 
