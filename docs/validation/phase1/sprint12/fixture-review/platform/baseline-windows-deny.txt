@@ -1,0 +1,4 @@
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+
+exit=0 seconds=2.482

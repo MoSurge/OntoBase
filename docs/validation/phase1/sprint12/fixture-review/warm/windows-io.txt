@@ -1,0 +1,7 @@
+$ cargo +1.90.0 run --offline --locked -p s12-vortex-probe -- ../warm-output
+    Finished `dev` profile [unoptimized] target(s) in 2.17s
+     Running `target\debug\s12-vortex-probe.exe ../warm-output`
+telemetry: rows=5 fields=4 bytes=992 blake3=7bf70337a13f59f4ef2023de69b461fe5149e291eed3b67355812a9cc2003f6e all_values_exact=true shared_after_owner_drop=true corruptions_rejected=4 misaligned_owner_rejected=true
+objects: rows=4 fields=17 bytes=2408 blake3=c745020fca8d81d314bbf6ca2e349d0f4b6dd386fc7d2c984cfa77b08329cbb9 all_values_exact=true shared_after_owner_drop=true corruptions_rejected=4 misaligned_owner_rejected=true
+
+exit=0 seconds=2.530

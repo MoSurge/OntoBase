@@ -1,0 +1,27 @@
+{
+  "merge": "abd3da2c31f9e074b02440e621856ee33c423d7e",
+  "git_policy_sha256_lf": "f7a2663c8a63165671773c51577c7abafcb6843048d6f0f10de72ba9745775c1",
+  "materialized_policy_sha256_crlf": "3a7d08ba2ec5f195b7ecdbd0ccd63548d9e1d9b994341ec18c1d80b411192085",
+  "isolated_lock_sha256": "45dd5949aa084485b76f9231fbb8fc9224553eb5c3803c3fc6496dce43e36a82",
+  "baseline_registry_packages": 414,
+  "candidate_registry_packages": 414,
+  "added_registry_packages": [],
+  "removed_registry_packages": [],
+  "reference_reader_registry_packages": 250,
+  "inputs": [
+    {
+      "file": "fixtures/objects.vortex",
+      "windows_bytes": 2408,
+      "linux_bytes": 2408,
+      "wire_identical": true,
+      "sha256": "d574250be17ef657297ff19a00ad31d8e333550f573542c12d9d3dbc9153cc01"
+    },
+    {
+      "file": "fixtures/telemetry.vortex",
+      "windows_bytes": 992,
+      "linux_bytes": 992,
+      "wire_identical": true,
+      "sha256": "f4ebfba78026ed695c72bf3a342a64c431c4747dd17fb34a3d238950c859064d"
+    }
+  ]
+}

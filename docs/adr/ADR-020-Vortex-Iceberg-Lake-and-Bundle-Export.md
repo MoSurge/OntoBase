@@ -1,6 +1,12 @@
 # ADR-020 · Vortex 温列块、Iceberg v3 冷湖与可验证段包
 
-**状态为首审提案。** 基线为 Sprint 11 的 `fe1e0f4`。第 23–24 周的实现授权、依赖选型和最终 RC 签发分别记录。逐项验收口径和探针证据见[专项契约](../validation/phase1/sprint12/acceptance-contract.md)与[首审记录](../validation/phase1/sprint12/README.md)。
+**状态为首审范围已批准，分项夹具复审中。** 首审锁固定在 Sprint 11 的 `fe1e0f4`，复验基线为合并 PR #26 的 `abd3da2`，含 Wasmtime 36.0.24。三表发布、裂变、段包和接口边界已获批准，产品选型与 RC 签发分别审批。[专项契约](../validation/phase1/sprint12/acceptance-contract.md) · [首审原始记录](../validation/phase1/sprint12/README.md) · [分项夹具复验](../validation/phase1/sprint12/fixture-review/README.md)
+
+### 首审批复与实施顺序
+
+全量 Vortex/Iceberg/Parquet 组合已拒绝。允许在两个独立的工作区副本中分别验证最小 v3 冷湖写者和纯 Rust Vortex 温块。冷湖以外部 Iceberg 表扫描在两代快照读到 Variant 和继承行血缘为门；温层以官方 Vortex 读者在独立进程读回遥测与宽对象为门。候选依赖接受合并基线原策略双平台审计，任何精确重复版本例外逐项报复审。以下首审数据保留原提交及其时点。
+
+复审放行后，先交付冷湖三表、温列块及单次目录 CAS，再交付全新实例段包恢复与 B1–B4，随后接入 CLI/MCP/Python 和有可见锚点的单谓词有界路径，最后运行统一基准并提交第二次实现评审。PGQ/GQL 范围已批准为显式常量 `0 ≤ m ≤ n ≤ 8`，输出获权可达端点及共同有效时间片。RC 另验发布候选后签发。
 
 ## 依赖实测与待裁决事项
 
@@ -14,7 +20,7 @@
 | **Vortex 温层单独设门** | 检查经上游修复、兼容 Arrow 58 与 MSRV 的 Vortex 版本或可审计的最小标准编码子集，首个样例须能被独立官方 Vortex 读者识别并重读遥测和宽对象，覆盖损坏拒绝及 Arrow 所有权。此路线仍需相同双平台准入。若没有合格实现，延期温层并保留 RC 缺口，任何范围变更另报审批。 |
 | **等待上游后重探** | 保留本次锁、诊断与读者真值，待上游 Arrow 主版本、原生工具链、许可证与安全依赖有可验证的交集时复测。一次完整的新证据包须把 v3 Variant 表写出、读回和平台交付贯通。外部 Spark/DuckDB/官方 Vortex 工具用于互操作验收；将它们打包或作为产品运行时需单独通过分发、许可和平台审查。 |
 
-本轮请分别裁决依赖路线、三表发布与可移植备份范围、PGQ/GQL 扩展的优先级。完整湖格式与温层两项均保留在 v0.2.0 RC 验收表。
+首审选择了前两条分项夹具路线，批准下述三表发布与可移植备份范围，并将 PGQ/GQL 扩展排在段包恢复之后。完整湖格式与温层两项均保留在 v0.2.0 RC 验收表。
 
 **平台与独立读者的证据。** Windows x64 MSVC 的 Rust 1.90.0 编译了完整候选。Linux x86_64 glibc 2.28 的 GCC 8.3 C-only 客机在 `custom-labels 0.4.6` 构建脚本调用 `c++` 时退出 101，因此不能签发完整组合的 ELF/ABI 结论。列文件子集在两平台均用 Rust 1.90.0 写出逐字节相同的 527 B Parquet，Linux 子集探针 ELF 引用的最高符号为 GLIBC_2.28。Windows 独立 DuckDB 1.5.3 验证三种实值与字段 ID，Linux 独立 DuckDB 亦参与跨读。Iceberg 0.8.0 的 schema API 缺少 Variant，补齐 C++ 也不能解决该语义与严格审计阻断。独立核验同时读取了上游空快照 v3 元数据和 Java 生成的双 blob Puffin 夹具。[跨读程序、来源及哈希](../validation/phase1/sprint12/preflight/standards-support.md) · [平台日志索引](../validation/phase1/sprint12/README.md)
 

@@ -1,0 +1,4 @@
+fixtures/*.vortex binary
+probe.lock -text
+reference-reader/Cargo.lock -text
+*.txt -text whitespace=cr-at-eol

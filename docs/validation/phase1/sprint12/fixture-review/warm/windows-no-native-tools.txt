@@ -1,0 +1,43 @@
+$ cargo +1.90.0 build --offline --locked -p s12-vortex-probe
+   Compiling autocfg v1.5.1
+   Compiling proc-macro2 v1.0.107
+   Compiling libm v0.2.16
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling zerocopy v0.8.66
+   Compiling cfg-if v1.0.5
+   Compiling rustversion v1.0.23
+   Compiling shlex v2.0.1
+   Compiling getrandom v0.4.3
+   Compiling find-msvc-tools v0.1.16
+   Compiling semver v1.0.28
+   Compiling version_check v0.9.5
+   Compiling bytes v1.12.2
+   Compiling once_cell v1.21.4
+   Compiling windows-link v0.2.1
+   Compiling arrow-schema v58.4.2
+   Compiling hashbrown v0.17.2
+   Compiling rustc_version v0.4.1
+   Compiling bitflags v2.13.2
+   Compiling arrayvec v0.7.9
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling ahash v0.8.15
+   Compiling cpufeatures v0.3.1
+   Compiling flatbuffers v25.12.19
+   Compiling blake3 v1.8.8
+   Compiling syn v2.0.119
+   Compiling constant_time_eq v0.6.2
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling chrono v0.4.45
+   Compiling num-bigint v0.4.8
+   Compiling zerocopy-derive v0.8.66
+   Compiling half v2.7.1
+   Compiling arrow-buffer v58.4.2
+   Compiling arrow-data v58.4.2
+   Compiling arrow-array v58.4.2
+   Compiling s12-vortex-probe v0.0.0 (D:\MoSurge\OntoBase\target\s12-fixtures\warm-workspace\probe)
+    Finished `dev` profile [unoptimized] target(s) in 15.96s
+
+exit=0 seconds=16.054

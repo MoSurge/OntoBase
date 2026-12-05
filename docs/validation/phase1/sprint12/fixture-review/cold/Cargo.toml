@@ -1,0 +1,12 @@
+[package]
+name = "s12-lake-probe"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+parquet = { version = "=58.4.2", default-features = false, features = ["arrow"] }
+parquet-variant = { version = "=58.4.2", default-features = false }
+serde_json = { workspace = true }

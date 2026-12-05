@@ -70,3 +70,7 @@ Sprint 10 的四笔提交已获终审批准。第 21 周拟由 runtime 装配 `o
 ## Sprint 12 第一次评审
 
 Sprint 11 第二次评审已通过，首审隔离基线为 `fe1e0f4`。第 23 周拟做温列块、三表快照与独立标准读者，第 24 周拟做可恢复段包、协议与 wheel 对拍。拟议的 Vortex/Iceberg/Parquet 集成组合未通过原工作区严格审计，已提交替代路线供首审。第二次评审和 v0.2.0 RC 最终签发分别验收。[ADR-020](../adr/ADR-020-Vortex-Iceberg-Lake-and-Bundle-Export.md) · [依赖实测与阻断](../validation/phase1/sprint12/README.md) · [专项验收契约](../validation/phase1/sprint12/acceptance-contract.md)
+
+## Sprint 12 分项夹具复审
+
+PR #26 合入 `abd3da2` 后，按批准的范围分别复验冷湖与温层。独立 Iceberg 表读者按两个显式快照重读两份原生产物，独立 Vortex 读者验证最小无压缩子集。温层原策略双平台通过；冷湖有一项精确重复版本候选待裁决。产品依赖放行后按温冷归档、段包恢复、公开接口及有界路径、统一基准的顺序实施。[分项复审证据与待裁决条目](../validation/phase1/sprint12/fixture-review/README.md)
