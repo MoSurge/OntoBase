@@ -5,6 +5,13 @@ use ontobase_metamodel::{Datatype, OntologyDefinition, Property};
 use ontobase_runtime::catalog_ops::*;
 use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
+
+#[path = "catalog_diff/bundle.rs"]
+mod bundle_recovery;
+#[path = "catalog_diff/lake_delivery.rs"]
+mod lake_delivery;
+#[path = "catalog_diff/memory_api.rs"]
+mod memory_protocol;
 fn opts() -> DiffOptions {
     DiffOptions {
         closure: ClosureSelection::All,

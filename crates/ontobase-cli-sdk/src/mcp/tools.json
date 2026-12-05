@@ -1095,39 +1095,74 @@
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {
-          "context_id": {
-            "$ref": "#/$defs/context"
-          },
-          "action": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "focus": {
-            "$ref": "#/$defs/id"
-          },
-          "args": {
+        "oneOf": [
+          {
             "type": "object",
-            "description": "Validated against the input schema of the action at the pinned catalog epoch; bounded before decoding."
+            "properties": {
+              "context_id": {
+                "$ref": "#/$defs/context"
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "focus": {
+                "$ref": "#/$defs/id"
+              },
+              "args": {
+                "type": "object",
+                "description": "Validated against the input schema of the action at the pinned catalog epoch; bounded before decoding."
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "approval_ticket": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "context_id",
+              "action",
+              "focus",
+              "args",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
           },
-          "idempotency_key": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "approval_ticket": {
-            "type": "boolean"
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "artifact_handle": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "action": {
+                "enum": [
+                  "export_lake",
+                  "import_bundle"
+                ]
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "approval_ticket": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "artifact_handle",
+              "action",
+              "idempotency_key"
+            ]
           }
-        },
-        "required": [
-          "context_id",
-          "action",
-          "focus",
-          "args",
-          "idempotency_key"
         ],
-        "additionalProperties": false,
         "$defs": {
           "context": {
             "type": "string",
@@ -1225,7 +1260,14 @@
                     "type": "string"
                   },
                   "valid_at_ns": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "const": null
+                      }
+                    ]
                   }
                 },
                 "required": [

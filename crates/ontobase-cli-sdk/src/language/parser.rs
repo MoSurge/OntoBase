@@ -26,6 +26,7 @@ pub(super) struct Edge<'a> {
     pub label: Name<'a>,
     pub from: usize,
     pub to: usize,
+    pub bounds: Option<(u8, u8, Span)>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -378,6 +379,42 @@ impl<'a> Parser<'a> {
                 return Err(self.unsupported("untyped or dynamic edge"));
             }
             let label = self.name()?;
+            let star = self.span();
+            let bounds = if self.take("*") {
+                let error = || {
+                    LanguageError::unsupported(
+                        self.dialect,
+                        star,
+                        "expected *m..n with constant 0 <= m <= n <= 8",
+                    )
+                };
+                let bound = |token: Option<&(Token<'_>, Span)>| match token {
+                    Some((Token::Number(value), _)) => value.parse::<u8>().ok(),
+                    _ => None,
+                };
+                let min = bound(self.tokens.get(self.index)).ok_or_else(error)?;
+                self.index += 1;
+                if !self.take(".") || !self.take(".") {
+                    return Err(LanguageError::unsupported(
+                        self.dialect,
+                        star,
+                        "bounded repetition requires both limits",
+                    ));
+                }
+                let max = bound(self.tokens.get(self.index))
+                    .filter(|n| min <= *n && *n <= 8)
+                    .ok_or_else(|| {
+                        LanguageError::unsupported(
+                            self.dialect,
+                            star,
+                            "expected constant upper bound in m..=8",
+                        )
+                    })?;
+                self.index += 1;
+                Some((min, max, star))
+            } else {
+                None
+            };
             self.expect("]")?;
             self.expect(if incoming { "-" } else { "->" })?;
             let next = self.node(&mut stmt.nodes)?;
@@ -387,6 +424,7 @@ impl<'a> Parser<'a> {
                 label,
                 from,
                 to,
+                bounds,
             });
             prev = next;
         }

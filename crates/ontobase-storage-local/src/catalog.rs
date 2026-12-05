@@ -108,6 +108,25 @@ impl LocalStorage {
 
 #[async_trait]
 impl CatalogControlPlane for LocalStorage {
+    async fn open_lake_files(
+        &self,
+        source: &BranchVersion,
+        domain: [u8; 32],
+        layout: LakeLayout,
+        limits: BundleLimits,
+    ) -> Result<Arc<dyn LakeReader>> {
+        self.pin_lake_files(source, domain, layout, limits)
+    }
+    async fn publish_lake(&self, projection: LakeProjection) -> Result<LakePublication> {
+        self.publish_projection(projection)
+    }
+    async fn inspect_lake(
+        &self,
+        source: &BranchVersion,
+        domain: [u8; 32],
+    ) -> Result<LakePublication> {
+        self.inspect_projection(source, domain)
+    }
     async fn branch_version(&self, name: &BranchName) -> Result<BranchVersion> {
         self.active_branch(name)?.version()
     }
@@ -257,7 +276,9 @@ impl CatalogControlPlane for LocalStorage {
         };
         let mut batch = self.batch();
         self.stage_media_specs(&mut batch, &branch.scope, state.commit, &specs)?;
-        if state.segments != head.state.segments || state.lake.is_some() {
+        if state.segments != head.state.segments
+            || (state.lake.is_some() && state.lake != head.state.lake)
+        {
             // An externally selected segment or lake view has no complete hot
             // SPO delta. Remember the earliest such epoch for historical L1.
             let key = [branch.scope.as_slice(), b"U"].concat();
@@ -309,10 +330,17 @@ impl CatalogControlPlane for LocalStorage {
             .checked_add(1)
             .ok_or_else(|| invalid("branch", "ID exhausted"))?;
         let dest = scope(name.tenant, id);
-        let state = SemanticSnapshot {
+        let mut state = SemanticSnapshot {
             branch: name.clone(),
             ..source.published.load().state.clone()
         };
+        // Archive grants and UUIDs belong to the source branch generation. A fork
+        // re-exports its own authorized projection over the copied source facts.
+        if let Some(ids) = &state.lake
+            && self.archive_binding(&source.scope, ids)?
+        {
+            state.lake = None;
+        }
         let head = state.commit;
         let instant = &self.db.snapshot();
         let overlay = Overlay::recover(
@@ -326,7 +354,6 @@ impl CatalogControlPlane for LocalStorage {
         self.indexes
             .clone_branch(instant, &mut batch, &source.scope, &dest)?;
         for partition in [
-            &self.history,
             &self.properties,
             &self.action_ids,
             &self.extraction_origins,
@@ -339,6 +366,23 @@ impl CatalogControlPlane for LocalStorage {
             &self.inference,
         ] {
             copy_scope(partition, instant, &mut batch, &source.scope, &dest)?;
+        }
+        for entry in instant.prefix(&self.history, source.scope) {
+            let (key, value) = entry
+                .into_inner()
+                .map_err(|e| backend("copy historical branch manifest", e))?;
+            let e = CommitEpoch(u64::from_be_bytes(crate::record::fixed(&key[10..])?));
+            let mut view = manifest::decode(name, e, &value)?;
+            if let Some(ids) = &view.lake
+                && self.archive_binding(&source.scope, ids)?
+            {
+                view.lake = None;
+            }
+            batch.insert(
+                &self.history,
+                manifest::history_key(&dest, e),
+                manifest::encode(&view)?,
+            );
         }
         copy_scope(
             &self.memory_checkpoints,

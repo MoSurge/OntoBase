@@ -4,6 +4,8 @@
 mod action;
 mod alias;
 mod bundle;
+mod lake;
+pub use lake::*;
 mod catalog;
 mod explain;
 mod extraction;

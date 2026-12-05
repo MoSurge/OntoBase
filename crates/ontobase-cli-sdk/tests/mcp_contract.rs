@@ -35,6 +35,10 @@ mod adapters;
 #[path = "../../ontobase-runtime/tests/week14/memory.rs"]
 mod memory;
 
+#[path = "mcp_contract/archive.rs"]
+mod archive;
+#[path = "mcp_contract/bound_memory.rs"]
+mod bound_memory;
 #[path = "mcp_contract/extracted_sources.rs"]
 mod extracted_sources;
 #[path = "mcp_contract/vector_slots.rs"]
@@ -135,6 +139,7 @@ fn model() -> OntologyDefinition {
 #[derive(Default)]
 struct Pause {
     armed: AtomicBool,
+    archive_revoked: AtomicBool,
     entered: Notify,
     dropped: Notify,
 }
@@ -147,6 +152,44 @@ impl Drop for PendingRead<'_> {
 struct Policy<const MEM: bool>(Arc<Pause>);
 #[async_trait]
 impl<const MEM: bool> SecurityEvaluator for Policy<MEM> {
+    async fn authorize_catalog(
+        &self,
+        ctx: &AuthContext,
+        branch: &BranchName,
+        p: CatalogPermission,
+    ) -> Result<()> {
+        if matches!(p, CatalogPermission::PublishLake)
+            && &ctx.snapshot.branch == branch
+            && ctx.principal.as_ref() == "operator"
+            && !self.0.archive_revoked.load(Ordering::SeqCst)
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_approval(
+        &self,
+        officer: &AuthContext,
+        actor: &AuthContext,
+        spec: &ActionSpec,
+    ) -> Result<()> {
+        if officer.principal.as_ref() == "approval-officer"
+            && actor.principal.as_ref() == "operator"
+            && spec.name.as_ref() == "export_lake"
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_bundle(&self, ctx: &AuthContext, _: BundlePermission) -> Result<()> {
+        if ctx.principal.as_ref() == "operator" {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn authorize_grammar(&self, ctx: &AuthContext, _: ConceptId) -> Result<()> {
         if ctx.principal.as_ref() == "operator" && ctx.snapshot.branch.tenant == TENANT {
             Ok(())

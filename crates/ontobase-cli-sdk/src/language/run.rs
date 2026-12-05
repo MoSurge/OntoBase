@@ -21,6 +21,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     time::Instant,
 };
+mod reach;
 
 #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
 struct Evidence(u64, u8);
@@ -410,7 +411,11 @@ pub(super) async fn execute(
     }
     let mut budget = Budget::new(d, options, start);
     let share = if plan.attributes.is_empty() { 1 } else { 2 };
-    let base = scan(session, &plan.patterns, &plan.params, share, &mut budget).await?;
+    let base = if let Some(reach) = &plan.reach {
+        reach::scan_paths(session, &plan, reach, share, &mut budget).await?
+    } else {
+        scan(session, &plan.patterns, &plan.params, share, &mut budget).await?
+    };
     let lookup = properties(host, session, &plan, &base, &mut budget).await?;
     let mut rows = Vec::new();
     for row in &base {

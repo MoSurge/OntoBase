@@ -180,6 +180,8 @@ async fn handle(req: Request<Incoming>, state: Arc<HttpState>) -> Response<Body>
                 | "resources/templates/list"
                 | "resources/read"
                 | "ontobase/extract"
+                | "ontobase/archive"
+                | "ontobase/memory"
         )
     ) {
         return plain(
@@ -188,7 +190,10 @@ async fn handle(req: Request<Incoming>, state: Arc<HttpState>) -> Response<Body>
         );
     }
     let cancel = CallCancel::default();
-    if !matches!(called, Some("tools/call" | "ontobase/extract")) {
+    if !matches!(
+        called,
+        Some("tools/call" | "ontobase/extract" | "ontobase/archive" | "ontobase/memory")
+    ) {
         return plain(
             StatusCode::OK,
             rpc::dispatch(&state.service, &state.caller, &msg, &cancel).await,

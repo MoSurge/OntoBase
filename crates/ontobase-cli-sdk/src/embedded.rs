@@ -45,6 +45,13 @@ impl NamespacePolicy {
 }
 #[async_trait]
 impl SecurityEvaluator for NamespacePolicy {
+    async fn authorize_bundle(&self, ctx: &AuthContext, _: BundlePermission) -> Result<()> {
+        if ctx.snapshot.branch == self.branch && ctx.principal.as_ref() == "operator" {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
         Ok((ctx.snapshot.branch == self.branch).then(|| Bytes::from_static(b"namespace-tags/v1")))
     }
@@ -62,12 +69,13 @@ impl SecurityEvaluator for NamespacePolicy {
         &self,
         ctx: &AuthContext,
         branch: &BranchName,
-        _: CatalogPermission,
+        permission: CatalogPermission,
     ) -> Result<()> {
-        if ctx.principal.as_ref() == "operator"
-            && ctx.snapshot.branch == self.branch
-            && branch.tenant == self.branch.tenant
-        {
+        let operator = ctx.principal.as_ref() == "operator" && branch.tenant == self.branch.tenant;
+        let scoped_archive = permission == CatalogPermission::PublishLake
+            && branch == &self.branch
+            && ctx.policy_tags.contains("lake-export");
+        if ctx.snapshot.branch == self.branch && (operator || scoped_archive) {
             Ok(())
         } else {
             Err(Error::PermissionDenied)
@@ -375,6 +383,16 @@ impl Embedded {
     }
     pub fn host(&self) -> Arc<OntoBase> {
         self.sessions().host.clone()
+    }
+    pub(crate) async fn reload_after_restore(&self, epoch: CommitEpoch) -> Result<()> {
+        let sessions = assemble(&self.store, &self.branch, &self.policy, &self.kbox)
+            .await
+            .map_err(|source| Error::SourceCommitted {
+                epoch,
+                source: Box::new(source),
+            })?;
+        *self.sessions.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(sessions);
+        Ok(())
     }
     pub fn branch(&self) -> &BranchName {
         &self.branch

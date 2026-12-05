@@ -247,6 +247,13 @@ impl SecurityEvaluator for SourceSecurity {
     async fn allowed_ordinals(&self, ctx: &AuthContext, s: SegmentId) -> Result<RoaringBitmap> {
         self.inner.allowed_ordinals(ctx, s).await
     }
+    async fn authorize_bundle(
+        &self,
+        ctx: &AuthContext,
+        permission: BundlePermission,
+    ) -> Result<()> {
+        self.inner.authorize_bundle(ctx, permission).await
+    }
     async fn authorize_catalog(
         &self,
         ctx: &AuthContext,

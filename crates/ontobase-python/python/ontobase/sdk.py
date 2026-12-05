@@ -124,6 +124,33 @@ class OntoBase:
 
 
 class Snapshot:
+    def _archive_commit(self):
+        if self.valid_at is not None:
+            raise OntoBaseError({"code": "InvalidInput", "message": "archive operations require an all-history snapshot"})
+        return self.commit
+
+    def lake_files(self, directory):
+        """Copy this published authorization domain's standard table files."""
+        return self._db._execute("lake_files", {"commit": self._archive_commit(), "directory": str(directory)})
+
+    def memory(self, operation):
+        return self._db._execute("memory", dict(**self._scope(), operation=operation))
+
+    def bind_stream(self, directory, config):
+        return self._db._execute("bind_stream", dict(**self._scope(), directory=str(directory), config=config))
+
+    def export_lake(self):
+        return self._db._execute("archive", {"commit": self._archive_commit(), "operation": {"op": "export_lake"}})
+
+    def inspect_lake(self):
+        return self._db._execute("archive", {"commit": self._archive_commit(), "operation": {"op": "inspect_lake"}})
+
+    def export_bundle(self, directory):
+        return self._db._execute("export_bundle", {"commit": self._archive_commit(), "directory": str(directory)})
+
+    def import_bundle(self, directory, *, key):
+        return self._db._execute("import_bundle", {"commit": self._archive_commit(), "directory": str(directory), "key": key})
+
     def extract(self, *, class_id, passage, body_fact, document, query, idempotency_key, vector=None):
         """Submit raw candidate JSON so the host can reject duplicate object keys."""
         input_data = {"class": class_id, "passage": passage, "body_fact": body_fact,
@@ -274,6 +301,27 @@ class AsyncOntoBase:
 
 
 class AsyncSnapshot(Snapshot):
+    async def lake_files(self, directory):
+        return await _run(self._db, "lake_files", {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
+
+    async def memory(self, operation):
+        return await _run(self._db, "memory", dict(**self._scope(), operation=operation), write=True)
+
+    async def bind_stream(self, directory, config):
+        return await _run(self._db, "bind_stream", dict(**self._scope(), directory=str(directory), config=config), write=True)
+
+    async def export_lake(self):
+        return await _run(self._db, "archive", {"commit": self._archive_commit(), "operation": {"op": "export_lake"}}, write=True)
+
+    async def inspect_lake(self):
+        return await _run(self._db, "archive", {"commit": self._archive_commit(), "operation": {"op": "inspect_lake"}})
+
+    async def export_bundle(self, directory):
+        return await _run(self._db, "export_bundle", {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
+
+    async def import_bundle(self, directory, *, key):
+        return await _run(self._db, "import_bundle", {"commit": self._archive_commit(), "directory": str(directory), "key": key}, write=True)
+
     async def extract(self, *, class_id, passage, body_fact, document, query, idempotency_key, vector=None):
         input_data = {"class": class_id, "passage": passage, "body_fact": body_fact,
                       "document": document, "query": query, "idempotency_key": idempotency_key, "vector": vector}

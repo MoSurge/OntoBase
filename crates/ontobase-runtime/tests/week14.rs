@@ -29,6 +29,10 @@ mod memory;
 mod observation_sprint11;
 #[path = "week14/sprint11.rs"]
 mod sprint11;
+#[path = "week14/sprint12_bundle_lake.rs"]
+mod sprint12_bundle_lake;
+#[path = "week14/sprint12_lake.rs"]
+mod sprint12_lake;
 #[path = "week14/stream_sprint11.rs"]
 mod stream_sprint11;
 
@@ -133,6 +137,27 @@ struct Access<const ACL: bool> {
 }
 #[async_trait]
 impl<const ACL: bool> SecurityEvaluator for Access<ACL> {
+    async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
+        Ok(ctx
+            .policy_tags
+            .contains("archive-reader")
+            .then_some(Bytes::from_static(b"fixture-policy-v1")))
+    }
+    async fn authorize_catalog(
+        &self,
+        ctx: &AuthContext,
+        b: &BranchName,
+        op: CatalogPermission,
+    ) -> Result<()> {
+        if matches!(op, CatalogPermission::PublishLake)
+            && b == &ctx.snapshot.branch
+            && ctx.policy_tags.contains("archive-reader")
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn authorize_grammar(&self, ctx: &AuthContext, class: ConceptId) -> Result<()> {
         if ctx.principal.as_ref() == "operator" && class.route_prefix() == TENANT.0 {
             Ok(())

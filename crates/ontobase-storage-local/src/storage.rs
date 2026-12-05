@@ -43,6 +43,99 @@ fn accept_candidate(
 
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn retain_stream_input(
+        &self,
+        source: &BranchVersion,
+        partition: [u8; 32],
+        seq: u64,
+        record: Bytes,
+    ) -> Result<()> {
+        self.save_stream_input(source, partition, seq, &record)
+    }
+    async fn retained_stream_input(
+        &self,
+        source: &BranchVersion,
+        partition: [u8; 32],
+        seq: u64,
+    ) -> Result<Option<Bytes>> {
+        self.load_stream_input(source, partition, seq)
+    }
+    async fn export_bundle(
+        &self,
+        source: &BranchVersion,
+        limits: BundleLimits,
+    ) -> Result<BundleManifest> {
+        self.capture_bundle(source, limits)
+    }
+    async fn read_bundle_chunk(
+        &self,
+        source: &BranchVersion,
+        object: &BundleObject,
+        offset: u64,
+        length: u32,
+    ) -> Result<Bytes> {
+        self.read_export_chunk(source, object, offset, length)
+    }
+    async fn stage_bundle_chunk(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        chunk: BundleChunk,
+        limits: BundleLimits,
+    ) -> Result<()> {
+        self.receive_chunk(target, manifest, chunk, limits)
+    }
+    async fn import_bundle(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        limits: BundleLimits,
+    ) -> Result<SemanticSnapshot> {
+        self.restore_bundle(target, manifest, limits, None, &manifest.root, None)
+    }
+    async fn lookup_bundle_import(
+        &self,
+        target: &BranchVersion,
+        root: [u8; 32],
+        key: &str,
+    ) -> Result<Option<SemanticSnapshot>> {
+        self.lookup_import_receipt(target, root, key)
+    }
+    async fn import_bundle_fenced(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        limits: BundleLimits,
+        lease: &WriteLease,
+        idempotency_key: &str,
+    ) -> Result<SemanticSnapshot> {
+        self.restore_bundle(
+            target,
+            manifest,
+            limits,
+            Some(lease),
+            idempotency_key.as_bytes(),
+            None,
+        )
+    }
+    async fn import_bundle_controlled(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        limits: BundleLimits,
+        lease: &WriteLease,
+        idempotency_key: &str,
+        control: &ActionControl,
+    ) -> Result<SemanticSnapshot> {
+        self.restore_bundle(
+            target,
+            manifest,
+            limits,
+            Some(lease),
+            idempotency_key.as_bytes(),
+            Some(control),
+        )
+    }
     async fn memory_descriptors(
         &self,
         view: &SnapshotView,

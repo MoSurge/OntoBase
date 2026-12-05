@@ -102,7 +102,9 @@ impl LocalStorage {
                     .map_err(|e| backend("check legacy segment transition", e))?
                     .as_deref()
                     != Some(crate::journal::COMPACTION);
-            if external || state.lake.is_some() {
+            if external
+                || matches!(state.lake.as_ref(),Some(ids) if !self.archive_binding(scope,ids)?)
+            {
                 first_uncovered = Some(epoch.0);
                 break;
             }
@@ -192,7 +194,7 @@ impl LocalStorage {
         }
         // A segment import can introduce or remove facts with no change in
         // the hot SPO index. Older uncertified rewrites fail closed as well.
-        if state.lake.is_some() {
+        if matches!(state.lake.as_ref(),Some(ids) if !self.archive_binding(&branch.scope,ids)?) {
             return Err(Error::Unsupported {
                 operation: "lake-backed reasoning source",
             });

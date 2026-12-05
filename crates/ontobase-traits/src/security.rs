@@ -217,6 +217,13 @@ pub enum ActionOutcome {
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    async fn authorize_bundle(
+        &self,
+        _ctx: &AuthContext,
+        _permission: crate::BundlePermission,
+    ) -> Result<()> {
+        Err(crate::Error::PermissionDenied)
+    }
     /// A trusted fingerprint of the caller's effective grants at this exact
     /// (commit, business time). Rotate it when external grants change. Returning
     /// None disables reading and recording access heat under this evaluator.
