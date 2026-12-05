@@ -1,0 +1,15 @@
+[package]
+name = "s12-lake-probe"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+vortex = { version = "=0.69.0", default-features = false, features = ["files", "tokio"] }
+iceberg = { version = "=0.8.0", default-features = false, features = ["storage-fs"] }
+arrow-array = "=58.4.2"
+arrow-schema = "=58.4.2"
+parquet = { version = "=58.4.2", default-features = false, features = ["arrow"] }
+parquet-variant = { version = "=58.4.2", default-features = false }

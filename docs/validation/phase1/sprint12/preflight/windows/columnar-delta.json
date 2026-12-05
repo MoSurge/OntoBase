@@ -1,0 +1,42 @@
+{
+  "baseline_registry_packages": 414,
+  "candidate_registry_packages": 421,
+  "added": [
+    [
+      "integer-encoding",
+      "3.0.4",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ],
+    [
+      "ordered-float",
+      "3.9.2",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ],
+    [
+      "parquet",
+      "58.4.2",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ],
+    [
+      "parquet-variant",
+      "58.4.2",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ],
+    [
+      "paste",
+      "1.0.15",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ],
+    [
+      "seq-macro",
+      "0.3.6",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ],
+    [
+      "thrift",
+      "0.23.0",
+      "registry+https://github.com/rust-lang/crates.io-index"
+    ]
+  ],
+  "removed": []
+}

@@ -1,0 +1,180 @@
+{
+  "archives": [
+    {
+      "url": "https://deb.debian.org/debian/dists/bookworm/main/installer-amd64/current/images/netboot/debian-installer/amd64/linux",
+      "name": "vmlinuz",
+      "bytes": 8222656,
+      "sha256": "d8808aa4ca188560da1e6d749dcb930c87a5fd8b11ebff1f3fa6d728af35203d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/debuerreotype/docker-debian-eol-artifacts/e1e40af0d17cf6de4d969e5c04a47ddc2406a76e/buster/amd64/slim/rootfs.tar.xz",
+      "name": "buster.txz",
+      "bytes": 15360536,
+      "sha256": "9178354e72082c427eb42b5e475852ba70a161d5b613353d30c48946aebe8bee"
+    },
+    {
+      "url": "https://qemu.weilnetz.de/w64/2025/qemu-w64-setup-20251224.exe",
+      "name": "qemu.exe",
+      "bytes": 182210704,
+      "sha256": "1285e85026910c7350fdf49c92323bb813f9feb0889f7aa7f2c6e3409c901ed5"
+    },
+    {
+      "url": "https://github.com/duckdb/duckdb/releases/download/v1.4.4/duckdb_cli-linux-amd64.gz",
+      "name": "duckdb.gz",
+      "bytes": 18962600,
+      "sha256": "58882f65fcde335484857d595a6e7c1836eb2b125f78652fcfc813ad74ee348d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/parquet-testing/c2530e407a50ccd9ccefa7292d45c88582c48865/shredded_variant/case-001.parquet",
+      "name": "case-001.parquet",
+      "bytes": 1655,
+      "sha256": "7c49b25af9a687f97477c66e7af9182f16a7f25b5bce5ef005bc3e7a929fd4a9"
+    },
+    {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "name": "7zip.msi",
+      "bytes": 2003456,
+      "sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
+    },
+    {
+      "url": "https://static.rust-lang.org/dist/cargo-1.90.0-x86_64-unknown-linux-gnu.tar.xz",
+      "name": "cargo.txz",
+      "bytes": 10679724,
+      "sha256": "9853db03d68578a30972e2755c89c66aec035fec641cf8f3a7117c81eec2578d"
+    },
+    {
+      "url": "https://static.rust-lang.org/dist/rustc-1.90.0-x86_64-unknown-linux-gnu.tar.xz",
+      "name": "rustc.txz",
+      "bytes": 82519204,
+      "sha256": "48c2a42de9e92fcae8c24568f5fe40d5734696a6f80e83cc6d46eef1a78f13c9"
+    },
+    {
+      "url": "https://static.rust-lang.org/dist/rust-std-1.90.0-x86_64-unknown-linux-gnu.tar.xz",
+      "name": "std.txz",
+      "bytes": 29115852,
+      "sha256": "663f4ab7945b392d5e5294dec1b050a66820a20e86f084ec37eeb0f2f7ff5569"
+    },
+    {
+      "name": "cargo-deny.tgz",
+      "url": "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.2/cargo-deny-0.22.2-x86_64-unknown-linux-musl.tar.gz",
+      "bytes": 5045939,
+      "sha256": "9f831cfb5d03a5093c0810091a7bd3b5e4724a1288cbe5718d8ce8cef2590adf"
+    }
+  ],
+  "buster_dev_debs": [
+    {
+      "name": "binutils-common_2.31.1-16_amd64.deb",
+      "bytes": 2073408,
+      "sha256": "95c39f813e7c99f93d7de3bab571f4c2f52c917a64d4dc33be8ef7c4dad14adb"
+    },
+    {
+      "name": "binutils-x86-64-linux-gnu_2.31.1-16_amd64.deb",
+      "bytes": 1823248,
+      "sha256": "c1da1cffff8a024b5eca0a6795558d9e0ec88fbd24fe059490dc665dc5cac92f"
+    },
+    {
+      "name": "binutils_2.31.1-16_amd64.deb",
+      "bytes": 56756,
+      "sha256": "c2696ba3984dd2fc90bacb01c3bbb6c5f4477bcabbc90fa084cb9fe971b66d6d"
+    },
+    {
+      "name": "cpp-8_8.3.0-6_amd64.deb",
+      "bytes": 8913868,
+      "sha256": "64f5f6fd7559a9f431132f24aa6ec9bfd062b0473f2e403c98dbd638be65f9c0"
+    },
+    {
+      "name": "gcc-8_8.3.0-6_amd64.deb",
+      "bytes": 9452500,
+      "sha256": "05e90f94363055cf27cd88b7968820645180d37a649a93cf5d7ea6f3c7fe973e"
+    },
+    {
+      "name": "gcc_8.3.0-1_amd64.deb",
+      "bytes": 5196,
+      "sha256": "c472cc849c02f03522b44e12191b6dfde496afa2a53b862f9b913dc2ae218f70"
+    },
+    {
+      "name": "libatomic1_8.3.0-6_amd64.deb",
+      "bytes": 9032,
+      "sha256": "f3aed76145c49f0b6be3eb6840abc4245eebf24448b55c8ed0736fc1d45e5f8a"
+    },
+    {
+      "name": "libbinutils_2.31.1-16_amd64.deb",
+      "bytes": 478412,
+      "sha256": "bae88af666531b3b46a5c1b54f699e7354264e6fc1654b02bb537f2076694b05"
+    },
+    {
+      "name": "libc-dev-bin_2.28-10+deb10u1_amd64.deb",
+      "bytes": 275920,
+      "sha256": "4686a7402040d86de622cbfb4af24bc0d0361c077b9270b7c5d2cfda251afa0c"
+    },
+    {
+      "name": "libc6-dev_2.28-10+deb10u1_amd64.deb",
+      "bytes": 2691760,
+      "sha256": "76b8413920d91a9a4289f99839933d0d30095e0ec12b05bb4f1a7f27e5ef4a55"
+    },
+    {
+      "name": "libffi6_3.2.1-9_amd64.deb",
+      "bytes": 20812,
+      "sha256": "d4d748d897e8e53aa239ead23a18724a1a30085cc6ca41a8c31b3b1e1b3452f4"
+    },
+    {
+      "name": "libgcc-8-dev_8.3.0-6_amd64.deb",
+      "bytes": 2298300,
+      "sha256": "a52d5216858c7185bc245e52ad95a6ad515d087bc25e8556df06c5626b41a837"
+    },
+    {
+      "name": "libgmp10_6.1.2+dfsg-4+deb10u1_amd64.deb",
+      "bytes": 251120,
+      "sha256": "91f8037c4ffaf7937a957a33de939a04ad42d088c07b383c19051dfd8476036b"
+    },
+    {
+      "name": "libisl19_0.20-2_amd64.deb",
+      "bytes": 586648,
+      "sha256": "d51e27d3fcba9bd0fe5f3303b61d08ebbd1a3bc57c40d467338b34f5d4ee762f"
+    },
+    {
+      "name": "liblzma5_5.2.4-1+deb10u1_amd64.deb",
+      "bytes": 152628,
+      "sha256": "c054750abd5b2c5b2b023329d04e4a8b432df11cd4a64bf842478a4b60a8e140"
+    },
+    {
+      "name": "libmpc3_1.1.0-1_amd64.deb",
+      "bytes": 41312,
+      "sha256": "a73b05c10399636a7c7bff266205de05631dc4af502bfb441cbbc6af0a7deb2a"
+    },
+    {
+      "name": "libmpfr6_4.0.2-1_amd64.deb",
+      "bytes": 775120,
+      "sha256": "d005438229811b09ea9783491c98b145c9bcf6489284ad7870c19d2d09a8f571"
+    },
+    {
+      "name": "libssl1.1_1.1.1n-0+deb10u3_amd64.deb",
+      "bytes": 1550744,
+      "sha256": "92247c2c011ec4c01f5832a38de0ec1a9c2cfac5c6c5dc229e5a1ac81148854c"
+    },
+    {
+      "name": "linux-libc-dev_4.19.249-2_amd64.deb",
+      "bytes": 1530340,
+      "sha256": "c512f30f5abe413464b79ed23b54958df8cc104446c3ae93d83d28e23728a571"
+    }
+  ],
+  "locks": {
+    "columnar": {
+      "name": "Cargo.lock",
+      "bytes": 111059,
+      "sha256": "64d03e66200427868a679e1320260f3a6d6e1cdcf18008c365cf2ac4d858f183"
+    },
+    "probe-combined": {
+      "name": "Cargo.lock",
+      "bytes": 178962,
+      "sha256": "1f15a4c76705b658e26c81741d8d0b9da5dd50372de44aa72b9054104abda687"
+    }
+  },
+  "windows_writer_fixture": {
+    "name": "s12.parquet",
+    "bytes": 527,
+    "sha256": "73c3660a20d73c20c4f4215d1a55f6b91048e68a8546d4f95e3e5ece4ad20149"
+  },
+  "advisory_git_commit": "7720381ba9643c278c87f0a39c94c5e129d1522d",
+  "policy_sha256": "3a7d08ba2ec5f195b7ecdbd0ccd63548d9e1d9b994341ec18c1d80b411192085"
+}

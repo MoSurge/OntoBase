@@ -1,0 +1,1713 @@
+$ cargo +1.90.0 tree --target x86_64-pc-windows-msvc -p s12-lake-probe
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+     Locking 246 packages to latest Rust 1.90 compatible versions
+      Adding adler2 v2.0.1
+      Adding alloc-no-stdlib v2.0.4
+      Adding alloc-stdlib v0.2.4
+      Adding apache-avro v0.21.0
+      Adding arcref v0.2.0
+      Adding array-init v2.1.0
+      Adding arrayref v0.3.9
+      Adding arrow-arith v57.3.3
+      Adding arrow-array v57.3.3
+      Adding arrow-buffer v57.3.3
+      Adding arrow-cast v57.3.3
+      Adding arrow-data v57.3.3
+      Adding arrow-ipc v57.3.3
+      Adding arrow-ord v57.3.3
+      Adding arrow-schema v57.3.3
+      Adding arrow-select v57.3.3
+      Adding arrow-string v57.3.3
+      Adding as-any v0.3.2
+      Adding async-channel v2.5.0
+      Adding async-executor v1.14.1
+      Adding async-fs v2.2.0
+      Adding async-io v2.6.0
+      Adding async-lock v3.5.0
+      Adding async-net v2.0.0
+      Adding async-process v2.5.0
+      Adding async-signal v0.2.14
+      Adding async-stream v0.3.6
+      Adding async-stream-impl v0.3.6
+      Adding async-task v4.8.0
+      Adding backon v1.7.0
+      Adding better_io v0.2.0
+      Adding bigdecimal v0.4.11
+      Adding bimap v0.6.3
+      Adding bindgen v0.72.1
+      Adding bit-vec v0.9.1
+      Adding bitvec v1.1.1
+      Adding block-buffer v0.10.4
+      Adding blocking v1.7.0
+      Adding borsh v1.8.1
+      Adding borsh-derive v1.8.1
+      Adding brotli v8.0.4
+      Adding brotli-decompressor v5.0.3
+      Adding bs58 v0.5.1
+      Adding cexpr v0.6.0
+      Adding cfg_aliases v0.2.2
+      Adding chacha20 v0.10.2
+      Adding clang-sys v1.9.1
+      Adding concurrent-queue v2.5.0
+      Adding const_for v0.1.6
+      Adding crypto-common v0.1.7
+      Adding custom-labels v0.4.6
+      Adding darling v0.20.11
+      Adding darling v0.24.1
+      Adding darling_core v0.20.11
+      Adding darling_core v0.24.1
+      Adding darling_macro v0.20.11
+      Adding darling_macro v0.24.1
+      Adding derive_builder v0.20.2
+      Adding derive_builder_core v0.20.2
+      Adding derive_builder_macro v0.20.2
+      Adding digest v0.10.7
+      Adding dissimilar v1.0.11
+      Adding dtype_dispatch v0.2.1
+      Adding enum-iterator v2.3.0
+      Adding enum-iterator-derive v1.5.0
+      Adding event-listener v5.4.2
+      Adding event-listener-strategy v0.5.4
+      Adding expect-test v1.5.1
+      Adding ext-trait v1.0.1
+      Adding ext-trait-proc_macros v1.0.1
+      Adding extension-traits v1.0.1
+      Adding fastlanes v0.5.0 (available: v0.5.2, requires Rust 1.91)
+      Adding flate2 v1.1.11
+      Adding fsst-rs v0.5.11
+      Adding funty v2.0.0
+      Adding futures-lite v2.7.0
+      Adding generic-array v0.14.7 (available: v0.14.9)
+      Adding getrandom v0.2.17
+      Adding gloo-timers v0.4.1
+      Adding handle v1.0.2
+      Adding hashbrown v0.12.3
+      Adding hermit-abi v0.5.3
+      Adding humansize v2.1.3
+      Adding hyper-rustls v0.27.10
+      Adding iceberg v0.8.0 (available: v0.11.0, requires Rust 1.95)
+      Adding indexmap v1.9.3
+      Adding integer-encoding v3.0.4
+      Adding ipnet v2.12.3
+      Adding itertools v0.13.0
+      Adding jiff v0.2.46
+      Adding jiff v1.1.0
+      Adding jiff-core v0.1.8
+      Adding jiff-core v1.1.0
+      Adding jiff-static v0.2.46
+      Adding jiff-static v1.1.0
+      Adding jiff-tzdb v0.1.10
+      Adding jiff-tzdb v1.0.0
+      Adding jiff-tzdb-platform v0.1.3
+      Adding jiff-tzdb-platform v1.0.0
+      Adding kanal v0.1.1
+      Adding lasso v0.7.3
+      Adding lending-iterator v0.1.7
+      Adding lending-iterator-proc_macros v0.1.7
+      Adding libloading v0.8.9
+      Adding lru-slab v0.1.3
+      Adding lz4_flex v0.12.3
+      Adding macro_rules_attribute v0.1.3
+      Adding macro_rules_attribute-proc_macro v0.1.3
+      Adding md-5 v0.10.6
+      Adding miniz_oxide v0.8.9
+      Adding miniz_oxide v0.9.1
+      Adding moka v0.12.16
+      Adding multiversion v0.8.1
+      Adding multiversion-macros v0.8.1
+      Adding murmur3 v0.5.2
+      Adding never-say-never v6.6.666
+      Adding nougat v0.2.4
+      Adding nougat-proc_macros v0.2.4
+      Adding num_enum v0.7.6
+      Adding num_enum_derive v0.7.6
+      Adding oneshot v0.2.1
+      Adding opendal v0.55.0
+      Adding ordered-float v3.9.2
+      Adding ordered-float v4.6.0
+      Adding parking v2.2.1
+      Adding parquet v57.3.3
+      Adding parquet v58.4.2 (available: v60.2.0)
+      Adding parquet-variant v58.4.2 (available: v60.2.0)
+      Adding paste v1.0.15
+      Adding pco v1.1.0
+      Adding piper v0.2.5
+      Adding polling v3.12.0
+      Adding polonius-the-crab v0.2.1
+      Adding portable-atomic-util v0.2.8
+      Adding proc-macro-crate v3.5.0
+      Adding prost v0.14.6
+      Adding prost-derive v0.14.6
+      Adding prost-types v0.14.6
+      Adding quad-rand v0.2.3
+      Adding quick-xml v0.38.4
+      Adding quinn v0.11.12
+      Adding quinn-proto v0.11.19
+      Adding quinn-udp v0.5.16
+      Adding radium v0.7.0
+      Adding rand v0.8.8
+      Adding rand v0.10.4
+      Adding rand_chacha v0.3.1
+      Adding rand_core v0.10.1
+      Adding rand_pcg v0.10.3
+      Adding ref-cast v1.0.27
+      Adding ref-cast-impl v1.0.27
+      Adding regex-lite v0.1.9
+      Adding reqwest v0.12.28
+      Adding ring v0.17.14
+      Adding rust_decimal v1.43.0
+      Adding rustls v0.23.48
+      Adding rustls-pki-types v1.16.0
+      Adding rustls-webpki v0.103.17
+      Adding schemars v0.9.0
+      Adding schemars v1.2.3
+      Adding seq-macro v0.3.6
+      Adding serde_bytes v0.11.19
+      Adding serde_repr v0.1.21
+      Adding serde_urlencoded v0.7.1
+      Adding serde_with v3.25.0
+      Adding serde_with_macros v3.25.0
+      Adding shlex v1.3.0
+      Adding signal-hook-registry v1.4.8
+      Adding simd-adler32 v0.3.10
+      Adding smol v2.0.2
+      Adding snap v1.1.2
+      Adding static_assertions v1.1.0
+      Adding strum v0.27.2
+      Adding strum_macros v0.27.2
+      Adding subtle v2.6.1
+      Adding syn v1.0.109
+      Adding sync_wrapper v1.0.2
+      Adding tagptr v0.2.0
+      Adding tap v1.0.1
+      Adding target-features v0.1.6
+      Adding termtree v1.0.0
+      Adding thrift v0.23.0
+      Adding tinyvec v1.13.3
+      Adding tokio-rustls v0.26.6
+      Adding tokio-util v0.7.20
+      Adding toml_datetime v1.1.3+spec-1.1.0
+      Adding toml_edit v0.25.21+spec-1.1.0
+      Adding toml_parser v1.1.7+spec-1.1.0
+      Adding tower v0.5.3
+      Adding tower-http v0.6.11
+      Adding tower-layer v0.3.3
+      Adding tower-service v0.3.3
+      Adding try-lock v0.2.5
+      Adding typed-builder v0.20.1
+      Adding typed-builder-macro v0.20.1
+      Adding untrusted v0.9.0
+      Adding vortex v0.69.0 (available: v0.96.0, requires Rust 1.95)
+      Adding vortex-alp v0.69.0
+      Adding vortex-array v0.69.0
+      Adding vortex-array-macros v0.69.0
+      Adding vortex-btrblocks v0.69.0
+      Adding vortex-buffer v0.69.0
+      Adding vortex-bytebool v0.69.0
+      Adding vortex-compressor v0.69.0
+      Adding vortex-datetime-parts v0.69.0
+      Adding vortex-decimal-byte-parts v0.69.0
+      Adding vortex-error v0.69.0
+      Adding vortex-fastlanes v0.69.0
+      Adding vortex-file v0.69.0
+      Adding vortex-flatbuffers v0.69.0
+      Adding vortex-fsst v0.69.0
+      Adding vortex-io v0.69.0
+      Adding vortex-ipc v0.69.0
+      Adding vortex-layout v0.69.0
+      Adding vortex-mask v0.69.0
+      Adding vortex-metrics v0.69.0
+      Adding vortex-pco v0.69.0
+      Adding vortex-proto v0.69.0
+      Adding vortex-runend v0.69.0
+      Adding vortex-scan v0.69.0
+      Adding vortex-sequence v0.69.0
+      Adding vortex-session v0.69.0
+      Adding vortex-sparse v0.69.0
+      Adding vortex-utils v0.69.0
+      Adding vortex-zigzag v0.69.0
+      Adding want v0.3.2
+      Adding wasm-streams v0.4.2
+      Adding web-sys v0.3.104 (available: v0.3.107)
+      Adding webpki-roots v1.0.12
+      Adding windows-link v0.101.0
+      Adding windows-sys v0.52.0
+      Adding windows-sys v0.101.0
+      Adding windows-targets v0.52.6
+      Adding windows_aarch64_gnullvm v0.52.6
+      Adding windows_aarch64_msvc v0.52.6
+      Adding windows_i686_gnu v0.52.6
+      Adding windows_i686_gnullvm v0.52.6
+      Adding windows_i686_msvc v0.52.6
+      Adding windows_x86_64_gnu v0.52.6
+      Adding windows_x86_64_gnullvm v0.52.6
+      Adding windows_x86_64_msvc v0.52.6
+      Adding winnow v1.0.5
+      Adding wyz v0.5.1
+      Adding zeroize v1.9.2
+      Adding zigzag v0.1.0
+      Adding zlib-rs v0.6.9
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+ Downloading crates ...
+  Downloaded cfg_aliases v0.2.2
+  Downloaded alloc-no-stdlib v2.0.4
+  Downloaded arcref v0.2.0
+  Downloaded lending-iterator-proc_macros v0.1.7
+  Downloaded async-stream v0.3.6
+  Downloaded as-any v0.3.2
+  Downloaded parking v2.2.1
+  Downloaded alloc-stdlib v0.2.4
+  Downloaded arrayref v0.3.9
+  Downloaded event-listener-strategy v0.5.4
+  Downloaded ext-trait v1.0.1
+  Downloaded generic-array v0.14.7
+  Downloaded array-init v2.1.0
+  Downloaded humansize v2.1.3
+  Downloaded darling_macro v0.20.11
+  Downloaded crypto-common v0.1.7
+  Downloaded nougat v0.2.4
+  Downloaded proc-macro-crate v3.5.0
+  Downloaded macro_rules_attribute-proc_macro v0.1.3
+  Downloaded md-5 v0.10.6
+  Downloaded radium v0.7.0
+  Downloaded nougat-proc_macros v0.2.4
+  Downloaded multiversion-macros v0.8.1
+  Downloaded lru-slab v0.1.3
+  Downloaded jiff-static v0.2.46
+  Downloaded extension-traits v1.0.1
+  Downloaded ext-trait-proc_macros v1.0.1
+  Downloaded enum-iterator-derive v1.5.0
+  Downloaded macro_rules_attribute v0.1.3
+  Downloaded funty v2.0.0
+  Downloaded expect-test v1.5.1
+  Downloaded dtype_dispatch v0.2.1
+  Downloaded rand_chacha v0.3.1
+  Downloaded never-say-never v6.6.666
+  Downloaded tower-service v0.3.3
+  Downloaded adler2 v2.0.1
+  Downloaded sync_wrapper v1.0.2
+  Downloaded handle v1.0.2
+  Downloaded windows-link v0.101.0
+  Downloaded derive_builder_macro v0.20.2
+  Downloaded enum-iterator v2.3.0
+  Downloaded try-lock v0.2.5
+  Downloaded zigzag v0.1.0
+  Downloaded async-executor v1.14.1
+  Downloaded bs58 v0.5.1
+  Downloaded tower-layer v0.3.3
+  Downloaded serde_bytes v0.11.19
+  Downloaded termtree v1.0.0
+  Downloaded ref-cast v1.0.27
+  Downloaded multiversion v0.8.1
+  Downloaded hyper-rustls v0.27.10
+  Downloaded blocking v1.7.0
+  Downloaded rand_pcg v0.10.3
+  Downloaded untrusted v0.9.0
+  Downloaded bimap v0.6.3
+  Downloaded subtle v2.6.1
+  Downloaded kanal v0.1.1
+  Downloaded arrow-ord v57.3.3
+  Downloaded serde_urlencoded v0.7.1
+  Downloaded zeroize v1.9.2
+  Downloaded wyz v0.5.1
+  Downloaded serde_repr v0.1.21
+  Downloaded lz4_flex v0.12.3
+  Downloaded tagptr v0.2.0
+  Downloaded getrandom v0.2.17
+  Downloaded futures-lite v2.7.0
+  Downloaded backon v1.7.0
+  Downloaded derive_builder v0.20.2
+  Downloaded vortex-metrics v0.69.0
+  Downloaded arrow-string v57.3.3
+  Downloaded want v0.3.2
+  Downloaded arrow-data v57.3.3
+  Downloaded vortex-proto v0.69.0
+  Downloaded piper v0.2.5
+  Downloaded ordered-float v4.6.0
+  Downloaded murmur3 v0.5.2
+  Downloaded num_enum v0.7.6
+  Downloaded prost-derive v0.14.6
+  Downloaded arrow-arith v57.3.3
+  Downloaded jiff-tzdb v0.1.10
+  Downloaded miniz_oxide v0.9.1
+  Downloaded miniz_oxide v0.8.9
+  Downloaded darling_core v0.20.11
+  Downloaded vortex-utils v0.69.0
+  Downloaded vortex-session v0.69.0
+  Downloaded num_enum_derive v0.7.6
+  Downloaded strum v0.27.2
+  Downloaded arrow-buffer v57.3.3
+  Downloaded target-features v0.1.6
+  Downloaded ref-cast-impl v1.0.27
+  Downloaded typed-builder v0.20.1
+  Downloaded hashbrown v0.12.3
+  Downloaded strum_macros v0.27.2
+  Downloaded tokio-rustls v0.26.6
+  Downloaded static_assertions v1.1.0
+  Downloaded simd-adler32 v0.3.10
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded arrow-cast v57.3.3
+  Downloaded jiff-core v1.1.0
+  Downloaded arrow-ipc v57.3.3
+  Downloaded jiff-core v0.1.8
+  Downloaded itertools v0.13.0
+  Downloaded vortex-error v0.69.0
+  Downloaded bigdecimal v0.4.11
+  Downloaded vortex-pco v0.69.0
+  Downloaded polonius-the-crab v0.2.1
+  Downloaded winnow v1.0.5
+  Downloaded vortex-zigzag v0.69.0
+  Downloaded apache-avro v0.21.0
+  Downloaded snap v1.1.2
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded oneshot v0.2.1
+  Downloaded typed-builder-macro v0.20.1
+  Downloaded toml_parser v1.1.7+spec-1.1.0
+  Downloaded serde_with_macros v3.25.0
+  Downloaded arrow-array v57.3.3
+  Downloaded moka v0.12.16
+  Downloaded vortex-runend v0.69.0
+  Downloaded vortex-flatbuffers v0.69.0
+  Downloaded vortex-sequence v0.69.0
+  Downloaded vortex v0.69.0
+  Downloaded vortex-decimal-byte-parts v0.69.0
+  Downloaded vortex-datetime-parts v0.69.0
+  Downloaded vortex-sparse v0.69.0
+  Downloaded polling v3.12.0
+  Downloaded iceberg v0.8.0
+  Downloaded vortex-buffer v0.69.0
+  Downloaded prost-types v0.14.6
+  Downloaded vortex-io v0.69.0
+  Downloaded vortex-alp v0.69.0
+  Downloaded vortex-fsst v0.69.0
+  Downloaded toml_edit v0.25.21+spec-1.1.0
+  Downloaded vortex-btrblocks v0.69.0
+  Downloaded vortex-compressor v0.69.0
+  Downloaded jiff v0.2.46
+  Downloaded vortex-file v0.69.0
+  Downloaded rand v0.8.8
+  Downloaded brotli v8.0.4
+  Downloaded tinyvec v1.13.3
+  Downloaded schemars v1.2.3
+  Downloaded schemars v0.9.0
+  Downloaded rustls-webpki v0.103.17
+  Downloaded vortex-fastlanes v0.69.0
+  Downloaded tower v0.5.3
+  Downloaded regex-lite v0.1.9
+  Downloaded quinn v0.11.12
+  Downloaded jiff v1.1.0
+  Downloaded bitvec v1.1.1
+  Downloaded vortex-layout v0.69.0
+  Downloaded tokio-util v0.7.20
+  Downloaded pco v1.1.0
+  Downloaded tower-http v0.6.11
+  Downloaded reqwest v0.12.28
+  Downloaded vortex-scan v0.69.0
+  Downloaded vortex-mask v0.69.0
+  Downloaded vortex-ipc v0.69.0
+  Downloaded vortex-bytebool v0.69.0
+  Downloaded brotli-decompressor v5.0.3
+  Downloaded rust_decimal v1.43.0
+  Downloaded quinn-udp v0.5.16
+  Downloaded prost v0.14.6
+  Downloaded vortex-array-macros v0.69.0
+  Downloaded borsh v1.8.1
+  Downloaded webpki-roots v1.0.12
+  Downloaded serde_with v3.25.0
+  Downloaded zlib-rs v0.6.9
+  Downloaded quick-xml v0.38.4
+  Downloaded syn v1.0.109
+  Downloaded arrow-select v57.3.3
+  Downloaded lasso v0.7.3
+  Downloaded smol v2.0.2
+  Downloaded quinn-proto v0.11.19
+  Downloaded flate2 v1.1.11
+  Downloaded fsst-rs v0.5.11
+  Downloaded arrow-schema v57.3.3
+  Downloaded indexmap v1.9.3
+  Downloaded jiff-tzdb v1.0.0
+  Downloaded borsh-derive v1.8.1
+  Downloaded async-process v2.5.0
+  Downloaded async-io v2.6.0
+  Downloaded lending-iterator v0.1.7
+  Downloaded fastlanes v0.5.0
+  Downloaded rustls v0.23.48
+  Downloaded darling v0.20.11
+  Downloaded async-task v4.8.0
+  Downloaded async-lock v3.5.0
+  Downloaded event-listener v5.4.2
+  Downloaded derive_builder_core v0.20.2
+  Downloaded ipnet v2.12.3
+  Downloaded dissimilar v1.0.11
+  Downloaded digest v0.10.7
+  Downloaded async-net v2.0.0
+  Downloaded concurrent-queue v2.5.0
+  Downloaded bit-vec v0.9.1
+  Downloaded async-fs v2.2.0
+  Downloaded async-channel v2.5.0
+  Downloaded tap v1.0.1
+  Downloaded block-buffer v0.10.4
+  Downloaded better_io v0.2.0
+  Downloaded async-stream-impl v0.3.6
+  Downloaded jiff-tzdb-platform v1.0.0
+  Downloaded jiff-tzdb-platform v0.1.3
+  Downloaded const_for v0.1.6
+  Downloaded windows-sys v0.101.0
+  Downloaded vortex-array v0.69.0
+  Downloaded parquet v57.3.3
+  Downloaded opendal v0.55.0
+  Downloaded ring v0.17.14
+s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\phase1\sprint12\windows\combined-v1\probe)
+├── arrow-array v58.4.2
+│   ├── ahash v0.8.15
+│   │   ├── cfg-if v1.0.5
+│   │   ├── getrandom v0.4.3
+│   │   │   ├── cfg-if v1.0.5
+│   │   │   └── rand_core v0.10.1
+│   │   ├── once_cell v1.21.4
+│   │   │   └── parking_lot_core v0.9.12
+│   │   │       ├── cfg-if v1.0.5
+│   │   │       ├── smallvec v1.16.6
+│   │   │       └── windows-link v0.2.1
+│   │   └── zerocopy v0.8.66
+│   │       └── zerocopy-derive v0.8.66 (proc-macro)
+│   │           ├── proc-macro2 v1.0.107
+│   │           │   └── unicode-ident v1.0.27
+│   │           ├── quote v1.0.47
+│   │           │   └── proc-macro2 v1.0.107 (*)
+│   │           └── syn v2.0.119
+│   │               ├── proc-macro2 v1.0.107 (*)
+│   │               ├── quote v1.0.47 (*)
+│   │               └── unicode-ident v1.0.27
+│   │   [build-dependencies]
+│   │   └── version_check v0.9.5
+│   ├── arrow-buffer v58.4.2
+│   │   ├── bytes v1.12.2
+│   │   ├── half v2.7.1
+│   │   │   ├── cfg-if v1.0.5
+│   │   │   ├── num-traits v0.2.19
+│   │   │   │   └── libm v0.2.16
+│   │   │   │   [build-dependencies]
+│   │   │   │   └── autocfg v1.5.1
+│   │   │   └── zerocopy v0.8.66 (*)
+│   │   ├── num-bigint v0.4.8
+│   │   │   ├── num-integer v0.1.47
+│   │   │   │   └── num-traits v0.2.19 (*)
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   └── serde v1.0.228
+│   │   │       ├── serde_core v1.0.228
+│   │   │       └── serde_derive v1.0.228 (proc-macro)
+│   │   │           ├── proc-macro2 v1.0.107 (*)
+│   │   │           ├── quote v1.0.47 (*)
+│   │   │           └── syn v2.0.119 (*)
+│   │   └── num-traits v0.2.19 (*)
+│   ├── arrow-data v58.4.2
+│   │   ├── arrow-buffer v58.4.2 (*)
+│   │   ├── arrow-schema v58.4.2
+│   │   │   ├── bitflags v2.13.2
+│   │   │   ├── serde_core v1.0.228
+│   │   │   └── serde_json v1.0.154
+│   │   │       ├── itoa v1.0.19
+│   │   │       ├── memchr v2.8.3
+│   │   │       ├── serde_core v1.0.228
+│   │   │       └── zmij v1.0.23
+│   │   ├── half v2.7.1 (*)
+│   │   ├── num-integer v0.1.47 (*)
+│   │   └── num-traits v0.2.19 (*)
+│   ├── arrow-schema v58.4.2 (*)
+│   ├── chrono v0.4.45
+│   │   ├── num-traits v0.2.19 (*)
+│   │   └── windows-link v0.2.1
+│   ├── half v2.7.1 (*)
+│   ├── hashbrown v0.17.2
+│   ├── num-complex v0.4.6
+│   │   └── num-traits v0.2.19 (*)
+│   ├── num-integer v0.1.47 (*)
+│   └── num-traits v0.2.19 (*)
+├── arrow-schema v58.4.2 (*)
+├── iceberg v0.8.0
+│   ├── anyhow v1.0.105
+│   ├── apache-avro v0.21.0
+│   │   ├── bigdecimal v0.4.11
+│   │   │   ├── libm v0.2.16
+│   │   │   ├── num-bigint v0.4.8 (*)
+│   │   │   ├── num-integer v0.1.47 (*)
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   └── serde v1.0.228 (*)
+│   │   │   [build-dependencies]
+│   │   │   └── autocfg v1.5.1
+│   │   ├── bon v3.9.3
+│   │   │   ├── bon-macros v3.9.3 (proc-macro)
+│   │   │   │   ├── darling v0.23.0
+│   │   │   │   │   ├── darling_core v0.23.0
+│   │   │   │   │   │   ├── ident_case v1.0.1
+│   │   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   │   │   ├── strsim v0.11.1
+│   │   │   │   │   │   └── syn v2.0.119 (*)
+│   │   │   │   │   └── darling_macro v0.23.0 (proc-macro)
+│   │   │   │   │       ├── darling_core v0.23.0 (*)
+│   │   │   │   │       ├── quote v1.0.47 (*)
+│   │   │   │   │       └── syn v2.0.119 (*)
+│   │   │   │   ├── ident_case v1.0.1
+│   │   │   │   ├── prettyplease v0.2.37
+│   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   └── syn v2.0.119 (*)
+│   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   ├── rustversion v1.0.23 (proc-macro)
+│   │   │   │   └── syn v2.0.119 (*)
+│   │   │   └── rustversion v1.0.23 (proc-macro)
+│   │   ├── digest v0.10.7
+│   │   │   ├── block-buffer v0.10.4
+│   │   │   │   └── generic-array v0.14.7
+│   │   │   │       └── typenum v1.20.1
+│   │   │   │       [build-dependencies]
+│   │   │   │       └── version_check v0.9.5
+│   │   │   └── crypto-common v0.1.7
+│   │   │       ├── generic-array v0.14.7 (*)
+│   │   │       └── typenum v1.20.1
+│   │   ├── log v0.4.35
+│   │   ├── miniz_oxide v0.8.9
+│   │   │   └── adler2 v2.0.1
+│   │   ├── num-bigint v0.4.8 (*)
+│   │   ├── rand v0.9.5
+│   │   │   ├── rand_chacha v0.9.0
+│   │   │   │   ├── ppv-lite86 v0.2.21
+│   │   │   │   │   └── zerocopy v0.8.66 (*)
+│   │   │   │   └── rand_core v0.9.5
+│   │   │   │       └── getrandom v0.3.4
+│   │   │   │           └── cfg-if v1.0.5
+│   │   │   └── rand_core v0.9.5 (*)
+│   │   ├── regex-lite v0.1.9
+│   │   ├── serde v1.0.228 (*)
+│   │   ├── serde_bytes v0.11.19
+│   │   │   └── serde_core v1.0.228
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── strum v0.27.2
+│   │   │   └── strum_macros v0.27.2 (proc-macro)
+│   │   │       ├── heck v0.5.0
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── syn v2.0.119 (*)
+│   │   ├── strum_macros v0.27.2 (proc-macro) (*)
+│   │   ├── thiserror v2.0.18
+│   │   │   └── thiserror-impl v2.0.18 (proc-macro)
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── syn v2.0.119 (*)
+│   │   ├── uuid v1.29.3
+│   │   │   ├── getrandom v0.4.3 (*)
+│   │   │   └── serde_core v1.0.228
+│   │   └── zstd v0.13.6
+│   │       └── zstd-safe v7.4.2
+│   │           └── zstd-sys v2.2.0+zstd.1.6.0
+│   │               [build-dependencies]
+│   │               ├── cc v1.12.0
+│   │               │   ├── find-msvc-tools v0.1.16
+│   │               │   ├── jobserver v0.1.35
+│   │               │   │   └── getrandom v0.4.3
+│   │               │   │       └── cfg-if v1.0.5
+│   │               │   └── shlex v2.0.1
+│   │               └── pkg-config v0.3.34
+│   ├── array-init v2.1.0
+│   ├── arrow-arith v57.3.3
+│   │   ├── arrow-array v57.3.3
+│   │   │   ├── ahash v0.8.15 (*)
+│   │   │   ├── arrow-buffer v57.3.3
+│   │   │   │   ├── bytes v1.12.2
+│   │   │   │   ├── half v2.7.1 (*)
+│   │   │   │   ├── num-bigint v0.4.8 (*)
+│   │   │   │   └── num-traits v0.2.19 (*)
+│   │   │   ├── arrow-data v57.3.3
+│   │   │   │   ├── arrow-buffer v57.3.3 (*)
+│   │   │   │   ├── arrow-schema v57.3.3
+│   │   │   │   ├── half v2.7.1 (*)
+│   │   │   │   ├── num-integer v0.1.47 (*)
+│   │   │   │   └── num-traits v0.2.19 (*)
+│   │   │   ├── arrow-schema v57.3.3
+│   │   │   ├── chrono v0.4.45 (*)
+│   │   │   ├── half v2.7.1 (*)
+│   │   │   ├── hashbrown v0.16.1
+│   │   │   │   ├── allocator-api2 v0.2.22
+│   │   │   │   ├── equivalent v1.0.3
+│   │   │   │   └── foldhash v0.2.0
+│   │   │   ├── num-complex v0.4.6 (*)
+│   │   │   ├── num-integer v0.1.47 (*)
+│   │   │   └── num-traits v0.2.19 (*)
+│   │   ├── arrow-buffer v57.3.3 (*)
+│   │   ├── arrow-data v57.3.3 (*)
+│   │   ├── arrow-schema v57.3.3
+│   │   ├── chrono v0.4.45 (*)
+│   │   └── num-traits v0.2.19 (*)
+│   ├── arrow-array v57.3.3 (*)
+│   ├── arrow-buffer v57.3.3 (*)
+│   ├── arrow-cast v57.3.3
+│   │   ├── arrow-array v57.3.3 (*)
+│   │   ├── arrow-buffer v57.3.3 (*)
+│   │   ├── arrow-data v57.3.3 (*)
+│   │   ├── arrow-ord v57.3.3
+│   │   │   ├── arrow-array v57.3.3 (*)
+│   │   │   ├── arrow-buffer v57.3.3 (*)
+│   │   │   ├── arrow-data v57.3.3 (*)
+│   │   │   ├── arrow-schema v57.3.3
+│   │   │   └── arrow-select v57.3.3
+│   │   │       ├── ahash v0.8.15 (*)
+│   │   │       ├── arrow-array v57.3.3 (*)
+│   │   │       ├── arrow-buffer v57.3.3 (*)
+│   │   │       ├── arrow-data v57.3.3 (*)
+│   │   │       ├── arrow-schema v57.3.3
+│   │   │       └── num-traits v0.2.19 (*)
+│   │   ├── arrow-schema v57.3.3
+│   │   ├── arrow-select v57.3.3 (*)
+│   │   ├── atoi v2.0.0
+│   │   │   └── num-traits v0.2.19 (*)
+│   │   ├── base64 v0.22.1
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── half v2.7.1 (*)
+│   │   ├── lexical-core v1.0.6
+│   │   │   ├── lexical-parse-float v1.0.6
+│   │   │   │   ├── lexical-parse-integer v1.0.6
+│   │   │   │   │   └── lexical-util v1.0.7
+│   │   │   │   └── lexical-util v1.0.7
+│   │   │   ├── lexical-parse-integer v1.0.6 (*)
+│   │   │   ├── lexical-util v1.0.7
+│   │   │   ├── lexical-write-float v1.0.6
+│   │   │   │   ├── lexical-util v1.0.7
+│   │   │   │   └── lexical-write-integer v1.0.6
+│   │   │   │       └── lexical-util v1.0.7
+│   │   │   └── lexical-write-integer v1.0.6 (*)
+│   │   ├── num-traits v0.2.19 (*)
+│   │   └── ryu v1.0.23
+│   ├── arrow-ord v57.3.3 (*)
+│   ├── arrow-schema v57.3.3
+│   ├── arrow-select v57.3.3 (*)
+│   ├── arrow-string v57.3.3
+│   │   ├── arrow-array v57.3.3 (*)
+│   │   ├── arrow-buffer v57.3.3 (*)
+│   │   ├── arrow-data v57.3.3 (*)
+│   │   ├── arrow-schema v57.3.3
+│   │   ├── arrow-select v57.3.3 (*)
+│   │   ├── memchr v2.8.3
+│   │   ├── num-traits v0.2.19 (*)
+│   │   ├── regex v1.13.2
+│   │   │   ├── aho-corasick v1.1.5
+│   │   │   │   └── memchr v2.8.3
+│   │   │   ├── memchr v2.8.3
+│   │   │   ├── regex-automata v0.4.19
+│   │   │   │   ├── aho-corasick v1.1.5 (*)
+│   │   │   │   ├── memchr v2.8.3
+│   │   │   │   └── regex-syntax v0.8.12
+│   │   │   └── regex-syntax v0.8.12
+│   │   └── regex-syntax v0.8.12
+│   ├── as-any v0.3.2
+│   ├── async-trait v0.1.89 (proc-macro)
+│   │   ├── proc-macro2 v1.0.107 (*)
+│   │   ├── quote v1.0.47 (*)
+│   │   └── syn v2.0.119 (*)
+│   ├── backon v1.7.0
+│   │   ├── fastrand v2.5.0
+│   │   └── tokio v1.54.1
+│   │       ├── bytes v1.12.2
+│   │       ├── mio v1.2.5
+│   │       │   └── windows-sys v0.61.2
+│   │       │       └── windows-link v0.2.1
+│   │       ├── pin-project-lite v0.2.19
+│   │       ├── socket2 v0.6.5
+│   │       │   └── windows-sys v0.61.2 (*)
+│   │       ├── tokio-macros v2.7.2 (proc-macro)
+│   │       │   ├── proc-macro2 v1.0.107 (*)
+│   │       │   ├── quote v1.0.47 (*)
+│   │       │   └── syn v3.0.10
+│   │       │       ├── proc-macro2 v1.0.107 (*)
+│   │       │       ├── quote v1.0.47 (*)
+│   │       │       └── unicode-ident v1.0.27
+│   │       └── windows-sys v0.61.2 (*)
+│   ├── base64 v0.22.1
+│   ├── bimap v0.6.3
+│   ├── bytes v1.12.2
+│   ├── chrono v0.4.45 (*)
+│   ├── derive_builder v0.20.2
+│   │   └── derive_builder_macro v0.20.2 (proc-macro)
+│   │       ├── derive_builder_core v0.20.2
+│   │       │   ├── darling v0.20.11
+│   │       │   │   ├── darling_core v0.20.11
+│   │       │   │   │   ├── fnv v1.0.7
+│   │       │   │   │   ├── ident_case v1.0.1
+│   │       │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │       │   │   │   ├── quote v1.0.47 (*)
+│   │       │   │   │   ├── strsim v0.11.1
+│   │       │   │   │   └── syn v2.0.119 (*)
+│   │       │   │   └── darling_macro v0.20.11 (proc-macro)
+│   │       │   │       ├── darling_core v0.20.11 (*)
+│   │       │   │       ├── quote v1.0.47 (*)
+│   │       │   │       └── syn v2.0.119 (*)
+│   │       │   ├── proc-macro2 v1.0.107 (*)
+│   │       │   ├── quote v1.0.47 (*)
+│   │       │   └── syn v2.0.119 (*)
+│   │       └── syn v2.0.119 (*)
+│   ├── expect-test v1.5.1
+│   │   ├── dissimilar v1.0.11
+│   │   └── once_cell v1.21.4 (*)
+│   ├── flate2 v1.1.11
+│   │   ├── crc32fast v1.5.6
+│   │   │   └── cfg-if v1.0.5
+│   │   ├── miniz_oxide v0.9.1
+│   │   │   ├── adler2 v2.0.1
+│   │   │   └── simd-adler32 v0.3.10
+│   │   └── zlib-rs v0.6.9
+│   ├── fnv v1.0.7
+│   ├── futures v0.3.33
+│   │   ├── futures-channel v0.3.34
+│   │   │   ├── futures-core v0.3.34
+│   │   │   └── futures-sink v0.3.34
+│   │   ├── futures-core v0.3.34
+│   │   ├── futures-executor v0.3.33
+│   │   │   ├── futures-core v0.3.34
+│   │   │   ├── futures-task v0.3.34
+│   │   │   └── futures-util v0.3.33
+│   │   │       ├── futures-channel v0.3.34 (*)
+│   │   │       ├── futures-core v0.3.34
+│   │   │       ├── futures-io v0.3.34
+│   │   │       ├── futures-macro v0.3.33 (proc-macro)
+│   │   │       │   ├── proc-macro2 v1.0.107 (*)
+│   │   │       │   ├── quote v1.0.47 (*)
+│   │   │       │   └── syn v2.0.119 (*)
+│   │   │       ├── futures-sink v0.3.34
+│   │   │       ├── futures-task v0.3.34
+│   │   │       ├── memchr v2.8.3
+│   │   │       ├── pin-project-lite v0.2.19
+│   │   │       └── slab v0.4.12
+│   │   ├── futures-io v0.3.34
+│   │   ├── futures-sink v0.3.34
+│   │   ├── futures-task v0.3.34
+│   │   └── futures-util v0.3.33 (*)
+│   ├── itertools v0.13.0
+│   │   └── either v1.19.0
+│   ├── moka v0.12.16
+│   │   ├── async-lock v3.5.0
+│   │   │   ├── event-listener v5.4.2
+│   │   │   │   ├── parking v2.2.1
+│   │   │   │   └── pin-project-lite v0.2.19
+│   │   │   ├── event-listener-strategy v0.5.4
+│   │   │   │   ├── event-listener v5.4.2 (*)
+│   │   │   │   └── pin-project-lite v0.2.19
+│   │   │   └── pin-project-lite v0.2.19
+│   │   ├── crossbeam-channel v0.5.17
+│   │   │   └── crossbeam-utils v0.8.23
+│   │   ├── crossbeam-epoch v0.9.21
+│   │   │   └── crossbeam-utils v0.8.23
+│   │   ├── crossbeam-utils v0.8.23
+│   │   ├── equivalent v1.0.3
+│   │   ├── event-listener v5.4.2 (*)
+│   │   ├── futures-util v0.3.33 (*)
+│   │   ├── parking_lot v0.12.5
+│   │   │   ├── lock_api v0.4.14
+│   │   │   │   └── scopeguard v1.2.0
+│   │   │   └── parking_lot_core v0.9.12 (*)
+│   │   ├── portable-atomic v1.15.0
+│   │   ├── smallvec v1.16.6
+│   │   ├── tagptr v0.2.0
+│   │   └── uuid v1.29.3 (*)
+│   ├── murmur3 v0.5.2
+│   ├── num-bigint v0.4.8 (*)
+│   ├── once_cell v1.21.4 (*)
+│   ├── opendal v0.55.0
+│   │   ├── anyhow v1.0.105
+│   │   ├── backon v1.7.0 (*)
+│   │   ├── base64 v0.22.1
+│   │   ├── bytes v1.12.2
+│   │   ├── futures v0.3.33 (*)
+│   │   ├── http v1.5.0
+│   │   │   ├── bytes v1.12.2
+│   │   │   └── itoa v1.0.19
+│   │   ├── http-body v1.1.0
+│   │   │   ├── bytes v1.12.2
+│   │   │   └── http v1.5.0 (*)
+│   │   ├── jiff v0.2.46
+│   │   │   ├── jiff-core v0.1.8
+│   │   │   ├── jiff-tzdb-platform v0.1.3
+│   │   │   │   └── jiff-tzdb v0.1.10
+│   │   │   ├── serde_core v1.0.228
+│   │   │   └── windows-link v0.2.1
+│   │   ├── log v0.4.35
+│   │   ├── md-5 v0.10.6
+│   │   │   ├── cfg-if v1.0.5
+│   │   │   └── digest v0.10.7 (*)
+│   │   ├── percent-encoding v2.3.2
+│   │   ├── quick-xml v0.38.4
+│   │   │   ├── memchr v2.8.3
+│   │   │   └── serde v1.0.228 (*)
+│   │   ├── reqwest v0.12.28
+│   │   │   ├── base64 v0.22.1
+│   │   │   ├── bytes v1.12.2
+│   │   │   ├── futures-core v0.3.34
+│   │   │   ├── futures-util v0.3.33 (*)
+│   │   │   ├── http v1.5.0 (*)
+│   │   │   ├── http-body v1.1.0 (*)
+│   │   │   ├── http-body-util v0.1.5
+│   │   │   │   ├── bytes v1.12.2
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   └── pin-project-lite v0.2.19
+│   │   │   ├── hyper v1.13.0
+│   │   │   │   ├── atomic-waker v1.1.2
+│   │   │   │   ├── bytes v1.12.2
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   ├── httparse v1.10.1
+│   │   │   │   ├── itoa v1.0.19
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   ├── smallvec v1.16.6
+│   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   └── want v0.3.2
+│   │   │   │       └── try-lock v0.2.5
+│   │   │   ├── hyper-rustls v0.27.10
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── hyper v1.13.0 (*)
+│   │   │   │   ├── hyper-util v0.1.21
+│   │   │   │   │   ├── base64 v0.23.1
+│   │   │   │   │   ├── bytes v1.12.2
+│   │   │   │   │   ├── futures-channel v0.3.34 (*)
+│   │   │   │   │   ├── futures-util v0.3.33 (*)
+│   │   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   │   ├── httparse v1.10.1
+│   │   │   │   │   ├── hyper v1.13.0 (*)
+│   │   │   │   │   ├── ipnet v2.12.3
+│   │   │   │   │   ├── libc v0.2.191
+│   │   │   │   │   ├── percent-encoding v2.3.2
+│   │   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   │   ├── socket2 v0.6.5 (*)
+│   │   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   │   └── tracing v0.1.44
+│   │   │   │   │       ├── pin-project-lite v0.2.19
+│   │   │   │   │       └── tracing-core v0.1.36
+│   │   │   │   │           └── once_cell v1.21.4 (*)
+│   │   │   │   ├── rustls v0.23.48
+│   │   │   │   │   ├── once_cell v1.21.4 (*)
+│   │   │   │   │   ├── ring v0.17.14
+│   │   │   │   │   │   ├── cfg-if v1.0.5
+│   │   │   │   │   │   ├── getrandom v0.2.17
+│   │   │   │   │   │   │   └── cfg-if v1.0.5
+│   │   │   │   │   │   └── untrusted v0.9.0
+│   │   │   │   │   │   [build-dependencies]
+│   │   │   │   │   │   └── cc v1.12.0 (*)
+│   │   │   │   │   ├── rustls-pki-types v1.16.0
+│   │   │   │   │   │   └── zeroize v1.9.2
+│   │   │   │   │   ├── rustls-webpki v0.103.17
+│   │   │   │   │   │   ├── ring v0.17.14 (*)
+│   │   │   │   │   │   ├── rustls-pki-types v1.16.0 (*)
+│   │   │   │   │   │   └── untrusted v0.9.0
+│   │   │   │   │   ├── subtle v2.6.1
+│   │   │   │   │   └── zeroize v1.9.2
+│   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   ├── tokio-rustls v0.26.6
+│   │   │   │   │   ├── rustls v0.23.48 (*)
+│   │   │   │   │   └── tokio v1.54.1 (*)
+│   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   └── webpki-roots v1.0.12
+│   │   │   │       └── rustls-pki-types v1.16.0 (*)
+│   │   │   ├── hyper-util v0.1.21 (*)
+│   │   │   ├── log v0.4.35
+│   │   │   ├── percent-encoding v2.3.2
+│   │   │   ├── pin-project-lite v0.2.19
+│   │   │   ├── rustls v0.23.48 (*)
+│   │   │   ├── rustls-pki-types v1.16.0 (*)
+│   │   │   ├── serde v1.0.228 (*)
+│   │   │   ├── serde_json v1.0.154 (*)
+│   │   │   ├── serde_urlencoded v0.7.1
+│   │   │   │   ├── form_urlencoded v1.2.3
+│   │   │   │   │   └── percent-encoding v2.3.2
+│   │   │   │   ├── itoa v1.0.19
+│   │   │   │   ├── ryu v1.0.23
+│   │   │   │   └── serde v1.0.228 (*)
+│   │   │   ├── sync_wrapper v1.0.2
+│   │   │   │   └── futures-core v0.3.34
+│   │   │   ├── tokio v1.54.1 (*)
+│   │   │   ├── tokio-rustls v0.26.6 (*)
+│   │   │   ├── tokio-util v0.7.20
+│   │   │   │   ├── bytes v1.12.2
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── futures-sink v0.3.34
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   └── tokio v1.54.1 (*)
+│   │   │   ├── tower v0.5.3
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── futures-util v0.3.33 (*)
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   ├── sync_wrapper v1.0.2 (*)
+│   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   ├── tower-layer v0.3.3
+│   │   │   │   └── tower-service v0.3.3
+│   │   │   ├── tower-http v0.6.11
+│   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   ├── bytes v1.12.2
+│   │   │   │   ├── futures-util v0.3.33 (*)
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   ├── tower v0.5.3 (*)
+│   │   │   │   ├── tower-layer v0.3.3
+│   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   └── url v2.5.9
+│   │   │   │       ├── form_urlencoded v1.2.3 (*)
+│   │   │   │       ├── idna v1.1.0
+│   │   │   │       │   ├── idna_adapter v1.2.2
+│   │   │   │       │   │   ├── icu_normalizer v2.4.0
+│   │   │   │       │   │   │   ├── icu_collections v2.4.0
+│   │   │   │       │   │   │   │   ├── displaydoc v0.2.7 (proc-macro)
+│   │   │   │       │   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │   └── syn v3.0.10 (*)
+│   │   │   │       │   │   │   │   ├── potential_utf v0.1.6
+│   │   │   │       │   │   │   │   │   └── zerovec v0.11.9
+│   │   │   │       │   │   │   │   │       ├── yoke v0.8.4
+│   │   │   │       │   │   │   │   │       │   ├── stable_deref_trait v1.2.1
+│   │   │   │       │   │   │   │   │       │   ├── yoke-derive v0.8.4 (proc-macro)
+│   │   │   │       │   │   │   │   │       │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │       │   │   ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │       │   │   ├── syn v3.0.10 (*)
+│   │   │   │       │   │   │   │   │       │   │   └── synstructure v0.14.0
+│   │   │   │       │   │   │   │   │       │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │       │   │       ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │       │   │       └── syn v3.0.10 (*)
+│   │   │   │       │   │   │   │   │       │   └── zerofrom v0.1.8
+│   │   │   │       │   │   │   │   │       │       └── zerofrom-derive v0.1.8 (proc-macro)
+│   │   │   │       │   │   │   │   │       │           ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │       │           ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │       │           ├── syn v3.0.10 (*)
+│   │   │   │       │   │   │   │   │       │           └── synstructure v0.14.0 (*)
+│   │   │   │       │   │   │   │   │       ├── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   │       └── zerovec-derive v0.11.7 (proc-macro)
+│   │   │   │       │   │   │   │   │           ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │           ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │           └── syn v3.0.10 (*)
+│   │   │   │       │   │   │   │   ├── utf8_iter v1.1.0
+│   │   │   │       │   │   │   │   │   └── utf_types v1.0.0
+│   │   │   │       │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │       │   │   │   │   ├── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   ├── icu_normalizer_data v2.4.0
+│   │   │   │       │   │   │   ├── icu_provider v2.4.0
+│   │   │   │       │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   ├── icu_locale_core v2.4.0
+│   │   │   │       │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   │   ├── litemap v0.8.3
+│   │   │   │       │   │   │   │   │   ├── tinystr v0.8.5
+│   │   │   │       │   │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   │   │   ├── writeable v0.6.4
+│   │   │   │       │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   │   ├── writeable v0.6.4
+│   │   │   │       │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │       │   │   │   │   ├── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   ├── zerotrie v0.2.5
+│   │   │   │       │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │       │   │   │   │   │   └── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   ├── smallvec v1.16.6
+│   │   │   │       │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   └── icu_properties v2.4.0
+│   │   │   │       │   │       ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │       ├── icu_collections v2.4.0 (*)
+│   │   │   │       │   │       ├── icu_locale_core v2.4.0 (*)
+│   │   │   │       │   │       ├── icu_properties_data v2.4.0
+│   │   │   │       │   │       ├── icu_provider v2.4.0 (*)
+│   │   │   │       │   │       ├── zerotrie v0.2.5 (*)
+│   │   │   │       │   │       └── zerovec v0.11.9 (*)
+│   │   │   │       │   ├── smallvec v1.16.6
+│   │   │   │       │   └── utf8_iter v1.1.0 (*)
+│   │   │   │       └── percent-encoding v2.3.2
+│   │   │   ├── tower-service v0.3.3
+│   │   │   ├── url v2.5.9 (*)
+│   │   │   └── webpki-roots v1.0.12 (*)
+│   │   ├── serde v1.0.228 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── url v2.5.9 (*)
+│   │   └── uuid v1.29.3 (*)
+│   ├── ordered-float v4.6.0
+│   │   └── num-traits v0.2.19 (*)
+│   ├── parquet v57.3.3
+│   │   ├── ahash v0.8.15 (*)
+│   │   ├── arrow-array v57.3.3 (*)
+│   │   ├── arrow-buffer v57.3.3 (*)
+│   │   ├── arrow-cast v57.3.3 (*)
+│   │   ├── arrow-data v57.3.3 (*)
+│   │   ├── arrow-ipc v57.3.3
+│   │   │   ├── arrow-array v57.3.3 (*)
+│   │   │   ├── arrow-buffer v57.3.3 (*)
+│   │   │   ├── arrow-data v57.3.3 (*)
+│   │   │   ├── arrow-schema v57.3.3
+│   │   │   ├── arrow-select v57.3.3 (*)
+│   │   │   └── flatbuffers v25.12.19
+│   │   │       └── bitflags v2.13.2
+│   │   │       [build-dependencies]
+│   │   │       └── rustc_version v0.4.1
+│   │   │           └── semver v1.0.28
+│   │   ├── arrow-schema v57.3.3
+│   │   ├── arrow-select v57.3.3 (*)
+│   │   ├── base64 v0.22.1
+│   │   ├── brotli v8.0.4
+│   │   │   ├── alloc-no-stdlib v2.0.4
+│   │   │   ├── alloc-stdlib v0.2.4
+│   │   │   │   └── alloc-no-stdlib v2.0.4
+│   │   │   └── brotli-decompressor v5.0.3
+│   │   │       ├── alloc-no-stdlib v2.0.4
+│   │   │       └── alloc-stdlib v0.2.4 (*)
+│   │   ├── bytes v1.12.2
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── flate2 v1.1.11 (*)
+│   │   ├── futures v0.3.33 (*)
+│   │   ├── half v2.7.1 (*)
+│   │   ├── hashbrown v0.16.1 (*)
+│   │   ├── lz4_flex v0.12.3
+│   │   │   └── twox-hash v2.1.5
+│   │   ├── num-bigint v0.4.8 (*)
+│   │   ├── num-integer v0.1.47 (*)
+│   │   ├── num-traits v0.2.19 (*)
+│   │   ├── paste v1.0.15 (proc-macro)
+│   │   ├── seq-macro v0.3.6 (proc-macro)
+│   │   ├── simdutf8 v0.1.5
+│   │   ├── snap v1.1.2
+│   │   ├── thrift v0.23.0
+│   │   │   ├── byteorder v1.5.0
+│   │   │   ├── integer-encoding v3.0.4
+│   │   │   ├── ordered-float v3.9.2
+│   │   │   │   └── num-traits v0.2.19 (*)
+│   │   │   └── uuid v1.29.3 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── twox-hash v2.1.5
+│   │   └── zstd v0.13.6 (*)
+│   ├── rand v0.8.8
+│   │   ├── rand_chacha v0.3.1
+│   │   │   ├── ppv-lite86 v0.2.21 (*)
+│   │   │   └── rand_core v0.6.4
+│   │   │       └── getrandom v0.2.17 (*)
+│   │   └── rand_core v0.6.4 (*)
+│   ├── reqwest v0.12.28 (*)
+│   ├── roaring v0.11.5
+│   │   ├── bytemuck v1.25.2
+│   │   └── byteorder v1.5.0
+│   ├── rust_decimal v1.43.0
+│   │   ├── arrayvec v0.7.9
+│   │   └── num-traits v0.2.19 (*)
+│   ├── serde v1.0.228 (*)
+│   ├── serde_bytes v0.11.19 (*)
+│   ├── serde_derive v1.0.228 (proc-macro) (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── serde_repr v0.1.21 (proc-macro)
+│   │   ├── proc-macro2 v1.0.107 (*)
+│   │   ├── quote v1.0.47 (*)
+│   │   └── syn v3.0.10 (*)
+│   ├── serde_with v3.25.0
+│   │   ├── serde_core v1.0.228
+│   │   └── serde_with_macros v3.25.0 (proc-macro)
+│   │       ├── darling v0.24.1
+│   │       │   ├── darling_core v0.24.1
+│   │       │   │   ├── ident_case v1.0.1
+│   │       │   │   ├── proc-macro2 v1.0.107 (*)
+│   │       │   │   ├── quote v1.0.47 (*)
+│   │       │   │   ├── strsim v0.11.1
+│   │       │   │   └── syn v3.0.10 (*)
+│   │       │   └── darling_macro v0.24.1 (proc-macro)
+│   │       │       ├── darling_core v0.24.1 (*)
+│   │       │       ├── quote v1.0.47 (*)
+│   │       │       └── syn v3.0.10 (*)
+│   │       ├── proc-macro2 v1.0.107 (*)
+│   │       ├── quote v1.0.47 (*)
+│   │       └── syn v3.0.10 (*)
+│   ├── strum v0.27.2 (*)
+│   ├── tokio v1.54.1 (*)
+│   ├── typed-builder v0.20.1
+│   │   └── typed-builder-macro v0.20.1 (proc-macro)
+│   │       ├── proc-macro2 v1.0.107 (*)
+│   │       ├── quote v1.0.47 (*)
+│   │       └── syn v2.0.119 (*)
+│   ├── url v2.5.9 (*)
+│   ├── uuid v1.29.3 (*)
+│   └── zstd v0.13.6 (*)
+├── parquet v58.4.2
+│   ├── ahash v0.8.15 (*)
+│   ├── arrow-array v58.4.2 (*)
+│   ├── arrow-buffer v58.4.2 (*)
+│   ├── arrow-data v58.4.2 (*)
+│   ├── arrow-ipc v58.4.2
+│   │   ├── arrow-array v58.4.2 (*)
+│   │   ├── arrow-buffer v58.4.2 (*)
+│   │   ├── arrow-data v58.4.2 (*)
+│   │   ├── arrow-schema v58.4.2 (*)
+│   │   ├── arrow-select v58.4.2
+│   │   │   ├── ahash v0.8.15 (*)
+│   │   │   ├── arrow-array v58.4.2 (*)
+│   │   │   ├── arrow-buffer v58.4.2 (*)
+│   │   │   ├── arrow-data v58.4.2 (*)
+│   │   │   ├── arrow-schema v58.4.2 (*)
+│   │   │   └── num-traits v0.2.19 (*)
+│   │   └── flatbuffers v25.12.19 (*)
+│   ├── arrow-schema v58.4.2 (*)
+│   ├── arrow-select v58.4.2 (*)
+│   ├── base64 v0.22.1
+│   ├── bytes v1.12.2
+│   ├── chrono v0.4.45 (*)
+│   ├── half v2.7.1 (*)
+│   ├── hashbrown v0.17.2
+│   ├── num-bigint v0.4.8 (*)
+│   ├── num-integer v0.1.47 (*)
+│   ├── num-traits v0.2.19 (*)
+│   ├── paste v1.0.15 (proc-macro)
+│   ├── seq-macro v0.3.6 (proc-macro)
+│   ├── thrift v0.23.0 (*)
+│   └── twox-hash v2.1.5
+├── parquet-variant v58.4.2
+│   ├── arrow v58.4.2
+│   │   ├── arrow-arith v58.4.2
+│   │   │   ├── arrow-array v58.4.2 (*)
+│   │   │   ├── arrow-buffer v58.4.2 (*)
+│   │   │   ├── arrow-data v58.4.2 (*)
+│   │   │   ├── arrow-schema v58.4.2 (*)
+│   │   │   ├── chrono v0.4.45 (*)
+│   │   │   └── num-traits v0.2.19 (*)
+│   │   ├── arrow-array v58.4.2 (*)
+│   │   ├── arrow-buffer v58.4.2 (*)
+│   │   ├── arrow-cast v58.4.2
+│   │   │   ├── arrow-array v58.4.2 (*)
+│   │   │   ├── arrow-buffer v58.4.2 (*)
+│   │   │   ├── arrow-data v58.4.2 (*)
+│   │   │   ├── arrow-ord v58.4.2
+│   │   │   │   ├── arrow-array v58.4.2 (*)
+│   │   │   │   ├── arrow-buffer v58.4.2 (*)
+│   │   │   │   ├── arrow-data v58.4.2 (*)
+│   │   │   │   ├── arrow-schema v58.4.2 (*)
+│   │   │   │   └── arrow-select v58.4.2 (*)
+│   │   │   ├── arrow-schema v58.4.2 (*)
+│   │   │   ├── arrow-select v58.4.2 (*)
+│   │   │   ├── atoi v2.0.0 (*)
+│   │   │   ├── base64 v0.22.1
+│   │   │   ├── chrono v0.4.45 (*)
+│   │   │   ├── half v2.7.1 (*)
+│   │   │   ├── lexical-core v1.0.6 (*)
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   └── ryu v1.0.23
+│   │   ├── arrow-data v58.4.2 (*)
+│   │   ├── arrow-ord v58.4.2 (*)
+│   │   ├── arrow-row v58.4.2
+│   │   │   ├── arrow-array v58.4.2 (*)
+│   │   │   ├── arrow-buffer v58.4.2 (*)
+│   │   │   ├── arrow-data v58.4.2 (*)
+│   │   │   ├── arrow-schema v58.4.2 (*)
+│   │   │   └── half v2.7.1 (*)
+│   │   ├── arrow-schema v58.4.2 (*)
+│   │   ├── arrow-select v58.4.2 (*)
+│   │   └── arrow-string v58.4.2
+│   │       ├── arrow-array v58.4.2 (*)
+│   │       ├── arrow-buffer v58.4.2 (*)
+│   │       ├── arrow-data v58.4.2 (*)
+│   │       ├── arrow-schema v58.4.2 (*)
+│   │       ├── arrow-select v58.4.2 (*)
+│   │       ├── memchr v2.8.3
+│   │       ├── num-traits v0.2.19 (*)
+│   │       ├── regex v1.13.2 (*)
+│   │       └── regex-syntax v0.8.12
+│   ├── arrow-schema v58.4.2 (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── half v2.7.1 (*)
+│   ├── indexmap v2.14.2
+│   │   ├── equivalent v1.0.3
+│   │   └── hashbrown v0.17.2
+│   ├── num-traits v0.2.19 (*)
+│   └── uuid v1.29.3 (*)
+└── vortex v0.69.0
+    ├── vortex-alp v0.69.0
+    │   ├── itertools v0.14.0
+    │   │   └── either v1.19.0
+    │   ├── num-traits v0.2.19 (*)
+    │   ├── prost v0.14.6
+    │   │   ├── bytes v1.12.2
+    │   │   └── prost-derive v0.14.6 (proc-macro)
+    │   │       ├── anyhow v1.0.105
+    │   │       ├── itertools v0.14.0
+    │   │       │   └── either v1.19.0
+    │   │       ├── proc-macro2 v1.0.107 (*)
+    │   │       ├── quote v1.0.47 (*)
+    │   │       └── syn v2.0.119 (*)
+    │   ├── rustc-hash v2.1.3
+    │   ├── vortex-array v0.69.0
+    │   │   ├── arcref v0.2.0
+    │   │   ├── arrow-arith v58.4.2 (*)
+    │   │   ├── arrow-array v58.4.2 (*)
+    │   │   ├── arrow-buffer v58.4.2 (*)
+    │   │   ├── arrow-cast v58.4.2 (*)
+    │   │   ├── arrow-data v58.4.2 (*)
+    │   │   ├── arrow-ord v58.4.2 (*)
+    │   │   ├── arrow-schema v58.4.2 (*)
+    │   │   ├── arrow-select v58.4.2 (*)
+    │   │   ├── arrow-string v58.4.2 (*)
+    │   │   ├── async-lock v3.5.0 (*)
+    │   │   ├── bytes v1.12.2
+    │   │   ├── cfg-if v1.0.5
+    │   │   ├── enum-iterator v2.3.0
+    │   │   │   └── enum-iterator-derive v1.5.0 (proc-macro)
+    │   │   │       ├── proc-macro2 v1.0.107 (*)
+    │   │   │       ├── quote v1.0.47 (*)
+    │   │   │       └── syn v2.0.119 (*)
+    │   │   ├── flatbuffers v25.12.19 (*)
+    │   │   ├── futures v0.3.33 (*)
+    │   │   ├── half v2.7.1 (*)
+    │   │   ├── humansize v2.1.3
+    │   │   │   └── libm v0.2.16
+    │   │   ├── inventory v0.3.25
+    │   │   ├── itertools v0.14.0 (*)
+    │   │   ├── jiff v0.2.46 (*)
+    │   │   ├── multiversion v0.8.1
+    │   │   │   ├── multiversion-macros v0.8.1 (proc-macro)
+    │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │   ├── quote v1.0.47 (*)
+    │   │   │   │   ├── syn v2.0.119 (*)
+    │   │   │   │   └── target-features v0.1.6
+    │   │   │   └── target-features v0.1.6
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── num_enum v0.7.6
+    │   │   │   ├── num_enum_derive v0.7.6 (proc-macro)
+    │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │   ├── quote v1.0.47 (*)
+    │   │   │   │   └── syn v2.0.119 (*)
+    │   │   │   └── rustversion v1.0.23 (proc-macro)
+    │   │   ├── parking_lot v0.12.5 (*)
+    │   │   ├── paste v1.0.15 (proc-macro)
+    │   │   ├── pin-project-lite v0.2.19
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── rand v0.10.4
+    │   │   │   ├── chacha20 v0.10.2
+    │   │   │   │   ├── cfg-if v1.0.5
+    │   │   │   │   ├── cpufeatures v0.3.1
+    │   │   │   │   └── rand_core v0.10.1
+    │   │   │   ├── getrandom v0.4.3 (*)
+    │   │   │   └── rand_core v0.10.1
+    │   │   ├── rustc-hash v2.1.3
+    │   │   ├── simdutf8 v0.1.5
+    │   │   ├── static_assertions v1.1.0
+    │   │   ├── termtree v1.0.0
+    │   │   ├── tracing v0.1.44 (*)
+    │   │   ├── uuid v1.29.3 (*)
+    │   │   ├── vortex-array-macros v0.69.0 (proc-macro)
+    │   │   │   ├── proc-macro2 v1.0.107 (*)
+    │   │   │   ├── quote v1.0.47 (*)
+    │   │   │   └── syn v2.0.119 (*)
+    │   │   ├── vortex-buffer v0.69.0
+    │   │   │   ├── arrow-buffer v58.4.2 (*)
+    │   │   │   ├── bitvec v1.1.1
+    │   │   │   │   ├── funty v2.0.0
+    │   │   │   │   ├── radium v0.7.0
+    │   │   │   │   ├── tap v1.0.1
+    │   │   │   │   └── wyz v0.5.1
+    │   │   │   │       └── tap v1.0.1
+    │   │   │   ├── bytes v1.12.2
+    │   │   │   ├── itertools v0.14.0 (*)
+    │   │   │   ├── simdutf8 v0.1.5
+    │   │   │   └── vortex-error v0.69.0
+    │   │   │       ├── arrow-schema v58.4.2 (*)
+    │   │   │       ├── flatbuffers v25.12.19 (*)
+    │   │   │       ├── jiff v0.2.46 (*)
+    │   │   │       ├── prost v0.14.6 (*)
+    │   │   │       └── tokio v1.54.1 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-flatbuffers v0.69.0
+    │   │   │   ├── flatbuffers v25.12.19 (*)
+    │   │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   │   └── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0
+    │   │   │   ├── itertools v0.14.0 (*)
+    │   │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   │   └── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-proto v0.69.0
+    │   │   │   ├── prost v0.14.6 (*)
+    │   │   │   └── prost-types v0.14.6
+    │   │   │       └── prost v0.14.6 (*)
+    │   │   ├── vortex-session v0.69.0
+    │   │   │   ├── arcref v0.2.0
+    │   │   │   ├── dashmap v6.2.1
+    │   │   │   │   ├── cfg-if v1.0.5
+    │   │   │   │   ├── crossbeam-utils v0.8.23
+    │   │   │   │   ├── hashbrown v0.14.5
+    │   │   │   │   │   ├── ahash v0.8.15 (*)
+    │   │   │   │   │   └── allocator-api2 v0.2.22
+    │   │   │   │   ├── lock_api v0.4.14 (*)
+    │   │   │   │   ├── once_cell v1.21.4 (*)
+    │   │   │   │   └── parking_lot_core v0.9.12 (*)
+    │   │   │   ├── lasso v0.7.3
+    │   │   │   │   ├── dashmap v6.2.1 (*)
+    │   │   │   │   └── hashbrown v0.14.5 (*)
+    │   │   │   ├── parking_lot v0.12.5 (*)
+    │   │   │   ├── vortex-error v0.69.0 (*)
+    │   │   │   └── vortex-utils v0.69.0
+    │   │   │       ├── dashmap v6.2.1 (*)
+    │   │   │       ├── hashbrown v0.16.1 (*)
+    │   │   │       └── vortex-error v0.69.0 (*)
+    │   │   └── vortex-utils v0.69.0 (*)
+    │   ├── vortex-buffer v0.69.0 (*)
+    │   ├── vortex-error v0.69.0 (*)
+    │   ├── vortex-fastlanes v0.69.0
+    │   │   ├── fastlanes v0.5.0
+    │   │   │   ├── arrayref v0.3.9
+    │   │   │   ├── const_for v0.1.6
+    │   │   │   ├── num-traits v0.2.19 (*)
+    │   │   │   ├── paste v1.0.15 (proc-macro)
+    │   │   │   └── seq-macro v0.3.6 (proc-macro)
+    │   │   ├── itertools v0.14.0 (*)
+    │   │   ├── lending-iterator v0.1.7
+    │   │   │   ├── extension-traits v1.0.1
+    │   │   │   │   └── ext-trait v1.0.1
+    │   │   │   │       └── ext-trait-proc_macros v1.0.1 (proc-macro)
+    │   │   │   │           ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │           ├── quote v1.0.47 (*)
+    │   │   │   │           └── syn v1.0.109
+    │   │   │   │               ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │               ├── quote v1.0.47 (*)
+    │   │   │   │               └── unicode-ident v1.0.27
+    │   │   │   ├── lending-iterator-proc_macros v0.1.7 (proc-macro)
+    │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │   ├── quote v1.0.47 (*)
+    │   │   │   │   └── syn v1.0.109 (*)
+    │   │   │   ├── macro_rules_attribute v0.1.3
+    │   │   │   │   ├── macro_rules_attribute-proc_macro v0.1.3 (proc-macro)
+    │   │   │   │   └── paste v1.0.15 (proc-macro)
+    │   │   │   ├── never-say-never v6.6.666
+    │   │   │   ├── nougat v0.2.4
+    │   │   │   │   ├── macro_rules_attribute v0.1.3 (*)
+    │   │   │   │   └── nougat-proc_macros v0.2.4 (proc-macro)
+    │   │   │   │       ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │       ├── quote v1.0.47 (*)
+    │   │   │   │       └── syn v1.0.109 (*)
+    │   │   │   └── polonius-the-crab v0.2.1
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-mask v0.69.0 (*)
+    │   ├── vortex-session v0.69.0 (*)
+    │   └── vortex-utils v0.69.0 (*)
+    ├── vortex-array v0.69.0 (*)
+    ├── vortex-btrblocks v0.69.0
+    │   ├── itertools v0.14.0 (*)
+    │   ├── num-traits v0.2.19 (*)
+    │   ├── rand v0.10.4 (*)
+    │   ├── rustc-hash v2.1.3
+    │   ├── tracing v0.1.44 (*)
+    │   ├── vortex-alp v0.69.0 (*)
+    │   ├── vortex-array v0.69.0 (*)
+    │   ├── vortex-buffer v0.69.0 (*)
+    │   ├── vortex-compressor v0.69.0
+    │   │   ├── itertools v0.14.0 (*)
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── parking_lot v0.12.5 (*)
+    │   │   ├── rand v0.10.4 (*)
+    │   │   ├── rustc-hash v2.1.3
+    │   │   ├── tracing v0.1.44 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-utils v0.69.0 (*)
+    │   ├── vortex-datetime-parts v0.69.0
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-decimal-byte-parts v0.69.0
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-error v0.69.0 (*)
+    │   ├── vortex-fastlanes v0.69.0 (*)
+    │   ├── vortex-fsst v0.69.0
+    │   │   ├── fsst-rs v0.5.11
+    │   │   │   └── rustc-hash v2.1.3
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-mask v0.69.0 (*)
+    │   ├── vortex-runend v0.69.0
+    │   │   ├── arrow-array v58.4.2 (*)
+    │   │   ├── itertools v0.14.0 (*)
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-sequence v0.69.0
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   ├── vortex-proto v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-sparse v0.69.0
+    │   │   ├── itertools v0.14.0 (*)
+    │   │   ├── num-traits v0.2.19 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-utils v0.69.0 (*)
+    │   └── vortex-zigzag v0.69.0
+    │       ├── vortex-array v0.69.0 (*)
+    │       ├── vortex-buffer v0.69.0 (*)
+    │       ├── vortex-error v0.69.0 (*)
+    │       ├── vortex-mask v0.69.0 (*)
+    │       ├── vortex-session v0.69.0 (*)
+    │       └── zigzag v0.1.0
+    │           └── num-traits v0.2.19 (*)
+    ├── vortex-buffer v0.69.0 (*)
+    ├── vortex-bytebool v0.69.0
+    │   ├── num-traits v0.2.19 (*)
+    │   ├── vortex-array v0.69.0 (*)
+    │   ├── vortex-buffer v0.69.0 (*)
+    │   ├── vortex-error v0.69.0 (*)
+    │   ├── vortex-mask v0.69.0 (*)
+    │   └── vortex-session v0.69.0 (*)
+    ├── vortex-datetime-parts v0.69.0 (*)
+    ├── vortex-decimal-byte-parts v0.69.0 (*)
+    ├── vortex-error v0.69.0 (*)
+    ├── vortex-fastlanes v0.69.0 (*)
+    ├── vortex-file v0.69.0
+    │   ├── async-trait v0.1.89 (proc-macro) (*)
+    │   ├── bytes v1.12.2
+    │   ├── flatbuffers v25.12.19 (*)
+    │   ├── futures v0.3.33 (*)
+    │   ├── itertools v0.14.0 (*)
+    │   ├── kanal v0.1.1
+    │   │   ├── futures-core v0.3.34
+    │   │   └── lock_api v0.4.14 (*)
+    │   ├── moka v0.12.16 (*)
+    │   ├── oneshot v0.2.1
+    │   ├── parking_lot v0.12.5 (*)
+    │   ├── pin-project-lite v0.2.19
+    │   ├── tokio v1.54.1 (*)
+    │   ├── tracing v0.1.44 (*)
+    │   ├── vortex-alp v0.69.0 (*)
+    │   ├── vortex-array v0.69.0 (*)
+    │   ├── vortex-btrblocks v0.69.0 (*)
+    │   ├── vortex-buffer v0.69.0 (*)
+    │   ├── vortex-bytebool v0.69.0 (*)
+    │   ├── vortex-datetime-parts v0.69.0 (*)
+    │   ├── vortex-decimal-byte-parts v0.69.0 (*)
+    │   ├── vortex-error v0.69.0 (*)
+    │   ├── vortex-fastlanes v0.69.0 (*)
+    │   ├── vortex-flatbuffers v0.69.0 (*)
+    │   ├── vortex-fsst v0.69.0 (*)
+    │   ├── vortex-io v0.69.0
+    │   │   ├── async-fs v2.2.0
+    │   │   │   ├── async-lock v3.5.0 (*)
+    │   │   │   ├── blocking v1.7.0
+    │   │   │   │   ├── async-channel v2.5.0
+    │   │   │   │   │   ├── concurrent-queue v2.5.0
+    │   │   │   │   │   │   └── crossbeam-utils v0.8.23
+    │   │   │   │   │   ├── event-listener-strategy v0.5.4 (*)
+    │   │   │   │   │   ├── futures-core v0.3.34
+    │   │   │   │   │   └── pin-project-lite v0.2.19
+    │   │   │   │   ├── async-task v4.8.0
+    │   │   │   │   ├── futures-io v0.3.34
+    │   │   │   │   ├── futures-lite v2.7.0
+    │   │   │   │   │   ├── fastrand v2.5.0
+    │   │   │   │   │   ├── futures-core v0.3.34
+    │   │   │   │   │   ├── futures-io v0.3.34
+    │   │   │   │   │   ├── parking v2.2.1
+    │   │   │   │   │   └── pin-project-lite v0.2.19
+    │   │   │   │   └── piper v0.2.5
+    │   │   │   │       ├── atomic-waker v1.1.2
+    │   │   │   │       ├── fastrand v2.5.0
+    │   │   │   │       └── futures-io v0.3.34
+    │   │   │   └── futures-lite v2.7.0 (*)
+    │   │   ├── async-stream v0.3.6
+    │   │   │   ├── async-stream-impl v0.3.6 (proc-macro)
+    │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+    │   │   │   │   ├── quote v1.0.47 (*)
+    │   │   │   │   └── syn v2.0.119 (*)
+    │   │   │   ├── futures-core v0.3.34
+    │   │   │   └── pin-project-lite v0.2.19
+    │   │   ├── async-trait v0.1.89 (proc-macro) (*)
+    │   │   ├── bytes v1.12.2
+    │   │   ├── futures v0.3.33 (*)
+    │   │   ├── glob v0.3.4
+    │   │   ├── handle v1.0.2
+    │   │   ├── kanal v0.1.1 (*)
+    │   │   ├── oneshot v0.2.1
+    │   │   ├── parking_lot v0.12.5 (*)
+    │   │   ├── pin-project-lite v0.2.19
+    │   │   ├── smol v2.0.2
+    │   │   │   ├── async-channel v2.5.0 (*)
+    │   │   │   ├── async-executor v1.14.1
+    │   │   │   │   ├── async-task v4.8.0
+    │   │   │   │   ├── concurrent-queue v2.5.0 (*)
+    │   │   │   │   ├── fastrand v2.5.0
+    │   │   │   │   ├── futures-lite v2.7.0 (*)
+    │   │   │   │   ├── pin-project-lite v0.2.19
+    │   │   │   │   └── slab v0.4.12
+    │   │   │   ├── async-fs v2.2.0 (*)
+    │   │   │   ├── async-io v2.6.0
+    │   │   │   │   ├── cfg-if v1.0.5
+    │   │   │   │   ├── concurrent-queue v2.5.0 (*)
+    │   │   │   │   ├── futures-io v0.3.34
+    │   │   │   │   ├── futures-lite v2.7.0 (*)
+    │   │   │   │   ├── parking v2.2.1
+    │   │   │   │   ├── polling v3.12.0
+    │   │   │   │   │   ├── cfg-if v1.0.5
+    │   │   │   │   │   ├── concurrent-queue v2.5.0 (*)
+    │   │   │   │   │   ├── pin-project-lite v0.2.19
+    │   │   │   │   │   └── windows-sys v0.101.0
+    │   │   │   │   │       └── windows-link v0.101.0
+    │   │   │   │   ├── rustix v1.1.6
+    │   │   │   │   │   ├── bitflags v2.13.2
+    │   │   │   │   │   ├── errno v0.3.15
+    │   │   │   │   │   │   └── windows-sys v0.61.2 (*)
+    │   │   │   │   │   └── windows-sys v0.61.2 (*)
+    │   │   │   │   ├── slab v0.4.12
+    │   │   │   │   └── windows-sys v0.61.2 (*)
+    │   │   │   │   [build-dependencies]
+    │   │   │   │   └── autocfg v1.5.1
+    │   │   │   ├── async-lock v3.5.0 (*)
+    │   │   │   ├── async-net v2.0.0
+    │   │   │   │   ├── async-io v2.6.0 (*)
+    │   │   │   │   ├── blocking v1.7.0 (*)
+    │   │   │   │   └── futures-lite v2.7.0 (*)
+    │   │   │   ├── async-process v2.5.0
+    │   │   │   │   ├── async-channel v2.5.0 (*)
+    │   │   │   │   ├── async-io v2.6.0 (*)
+    │   │   │   │   ├── async-task v4.8.0
+    │   │   │   │   ├── blocking v1.7.0 (*)
+    │   │   │   │   ├── cfg-if v1.0.5
+    │   │   │   │   ├── event-listener v5.4.2 (*)
+    │   │   │   │   └── futures-lite v2.7.0 (*)
+    │   │   │   ├── blocking v1.7.0 (*)
+    │   │   │   └── futures-lite v2.7.0 (*)
+    │   │   ├── tokio v1.54.1 (*)
+    │   │   ├── tracing v0.1.44 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-metrics v0.69.0
+    │   │   │   ├── parking_lot v0.12.5 (*)
+    │   │   │   └── sketches-ddsketch v0.4.2
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-layout v0.69.0
+    │   │   ├── arcref v0.2.0
+    │   │   ├── arrow-array v58.4.2 (*)
+    │   │   ├── arrow-schema v58.4.2 (*)
+    │   │   ├── async-stream v0.3.6 (*)
+    │   │   ├── async-trait v0.1.89 (proc-macro) (*)
+    │   │   ├── bit-vec v0.9.1
+    │   │   ├── flatbuffers v25.12.19 (*)
+    │   │   ├── futures v0.3.33 (*)
+    │   │   ├── itertools v0.14.0 (*)
+    │   │   ├── kanal v0.1.1 (*)
+    │   │   ├── moka v0.12.16 (*)
+    │   │   ├── once_cell v1.21.4 (*)
+    │   │   ├── oneshot v0.2.1
+    │   │   ├── parking_lot v0.12.5 (*)
+    │   │   ├── paste v1.0.15 (proc-macro)
+    │   │   ├── pin-project-lite v0.2.19
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── rustc-hash v2.1.3
+    │   │   ├── sketches-ddsketch v0.4.2
+    │   │   ├── termtree v1.0.0
+    │   │   ├── tokio v1.54.1 (*)
+    │   │   ├── tracing v0.1.44 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-btrblocks v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-flatbuffers v0.69.0 (*)
+    │   │   ├── vortex-io v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   ├── vortex-metrics v0.69.0 (*)
+    │   │   ├── vortex-scan v0.69.0
+    │   │   │   ├── async-trait v0.1.89 (proc-macro) (*)
+    │   │   │   ├── futures v0.3.33 (*)
+    │   │   │   ├── roaring v0.11.5 (*)
+    │   │   │   ├── tracing v0.1.44 (*)
+    │   │   │   ├── vortex-array v0.69.0 (*)
+    │   │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   │   ├── vortex-error v0.69.0 (*)
+    │   │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   │   └── vortex-session v0.69.0 (*)
+    │   │   ├── vortex-sequence v0.69.0 (*)
+    │   │   ├── vortex-session v0.69.0 (*)
+    │   │   └── vortex-utils v0.69.0 (*)
+    │   ├── vortex-mask v0.69.0 (*)
+    │   ├── vortex-metrics v0.69.0 (*)
+    │   ├── vortex-pco v0.69.0
+    │   │   ├── pco v1.1.0
+    │   │   │   ├── better_io v0.2.0
+    │   │   │   ├── dtype_dispatch v0.2.1
+    │   │   │   ├── half v2.7.1 (*)
+    │   │   │   └── rand_xoshiro v0.6.0
+    │   │   │       └── rand_core v0.6.4 (*)
+    │   │   ├── prost v0.14.6 (*)
+    │   │   ├── vortex-array v0.69.0 (*)
+    │   │   ├── vortex-buffer v0.69.0 (*)
+    │   │   ├── vortex-error v0.69.0 (*)
+    │   │   ├── vortex-mask v0.69.0 (*)
+    │   │   └── vortex-session v0.69.0 (*)
+    │   ├── vortex-runend v0.69.0 (*)
+    │   ├── vortex-scan v0.69.0 (*)
+    │   ├── vortex-sequence v0.69.0 (*)
+    │   ├── vortex-session v0.69.0 (*)
+    │   ├── vortex-sparse v0.69.0 (*)
+    │   ├── vortex-utils v0.69.0 (*)
+    │   └── vortex-zigzag v0.69.0 (*)
+    ├── vortex-flatbuffers v0.69.0 (*)
+    ├── vortex-fsst v0.69.0 (*)
+    ├── vortex-io v0.69.0 (*)
+    ├── vortex-ipc v0.69.0
+    │   ├── bytes v1.12.2
+    │   ├── flatbuffers v25.12.19 (*)
+    │   ├── futures v0.3.33 (*)
+    │   ├── itertools v0.14.0 (*)
+    │   ├── pin-project-lite v0.2.19
+    │   ├── vortex-array v0.69.0 (*)
+    │   ├── vortex-buffer v0.69.0 (*)
+    │   ├── vortex-error v0.69.0 (*)
+    │   ├── vortex-flatbuffers v0.69.0 (*)
+    │   └── vortex-session v0.69.0 (*)
+    ├── vortex-layout v0.69.0 (*)
+    ├── vortex-mask v0.69.0 (*)
+    ├── vortex-metrics v0.69.0 (*)
+    ├── vortex-pco v0.69.0 (*)
+    ├── vortex-proto v0.69.0 (*)
+    ├── vortex-runend v0.69.0 (*)
+    ├── vortex-scan v0.69.0 (*)
+    ├── vortex-sequence v0.69.0 (*)
+    ├── vortex-session v0.69.0 (*)
+    ├── vortex-sparse v0.69.0 (*)
+    ├── vortex-utils v0.69.0 (*)
+    └── vortex-zigzag v0.69.0 (*)
+
+exit=0 seconds=56.028

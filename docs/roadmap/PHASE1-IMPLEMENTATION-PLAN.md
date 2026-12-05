@@ -65,4 +65,8 @@ Sprint 10 的四笔提交已获终审批准。第 21 周拟由 runtime 装配 `o
 
 ## Sprint 11 第二次评审
 
-实施基线为 Sprint 10 合并提交 `e03d278`。受管槽、三层记忆、来源与授权域隔离、迟滞桥已接入六插件运行时。CHK-03 在本地和独立内存栈各核对 30,906 个点查与递归证明；100 Hz 遥测在四组回放中均以 4 行 ABox 变更发布 120,000 个样本对应的两段状态。等待本地第二次评审。[ADR-019](../adr/ADR-019-Bitemporal-Agent-Memory-and-Stream-Bridge.md) · [验收及门禁索引](../validation/phase1/sprint11/README.md)
+实施基线为 Sprint 10 合并提交 `e03d278`。受管槽、三层记忆、来源与授权域隔离、迟滞桥已接入六插件运行时。CHK-03 在本地和独立内存栈各核对 30,906 个点查与递归证明；100 Hz 遥测在四组回放中均以 4 行 ABox 变更发布 120,000 个样本对应的两段状态。第二次评审已通过，分支已推送至 `fe1e0f4`。[ADR-019](../adr/ADR-019-Bitemporal-Agent-Memory-and-Stream-Bridge.md) · [验收及门禁索引](../validation/phase1/sprint11/README.md) · [Push CI](https://github.com/MoSurge/OntoBase/actions/runs/47451387580)
+
+## Sprint 12 第一次评审
+
+Sprint 11 第二次评审已通过，首审隔离基线为 `fe1e0f4`。第 23 周拟做温列块、三表快照与独立标准读者，第 24 周拟做可恢复段包、协议与 wheel 对拍。拟议的 Vortex/Iceberg/Parquet 集成组合未通过原工作区严格审计，已提交替代路线供首审。第二次评审和 v0.2.0 RC 最终签发分别验收。[ADR-020](../adr/ADR-020-Vortex-Iceberg-Lake-and-Bundle-Export.md) · [依赖实测与阻断](../validation/phase1/sprint12/README.md) · [专项验收契约](../validation/phase1/sprint12/acceptance-contract.md)

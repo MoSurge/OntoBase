@@ -1,0 +1,56 @@
+{
+  "repository": "MoSurge/OntoBase",
+  "ref": "refs/heads/feat/sprint11-memory-stream",
+  "head_sha": "fe1e0f496b57f104d22a3e0941501552ede03901",
+  "event": "push",
+  "run_id": 47451387580,
+  "run_number": 68,
+  "status": "completed",
+  "conclusion": "failure",
+  "html_url": "https://github.com/MoSurge/OntoBase/actions/runs/47451387580",
+  "jobs": [
+    {
+      "job": "minimum-rust",
+      "id": 145453763526,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "job": "workspace (windows-latest)",
+      "id": 145453763813,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "job": "dependencies",
+      "id": 145453763829,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "job": "workspace (ubuntu-latest)",
+      "id": 145453764079,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "job": "dco",
+      "id": 145453765520,
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "advisory_ids": [
+    "RUSTSEC-2026-0633",
+    "RUSTSEC-2026-0634",
+    "RUSTSEC-2026-0637",
+    "RUSTSEC-2026-0638",
+    "RUSTSEC-2026-0639",
+    "RUSTSEC-2026-0640",
+    "RUSTSEC-2026-0642",
+    "RUSTSEC-2026-0646",
+    "RUSTSEC-2026-0648"
+  ],
+  "audited_package": "wasmtime 36.0.23",
+  "strict_gate_exit": 1
+}
