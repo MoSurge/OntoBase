@@ -1,0 +1,15 @@
+{
+  "compiler": "rustc 1.90.0 x86_64-pc-windows-msvc",
+  "flags": "-C opt-level=3 -C codegen-units=1 --emit=asm",
+  "scope": "whole standalone binary reaching quant::Query::dot; new binary also reaches 32-row Query::dots",
+  "instruction_sites": {
+    "59c75ab": {
+      "vpgatherdd": 3,
+      "vpshufb": 0
+    },
+    "new": {
+      "vpgatherdd": 0,
+      "vpshufb": 48
+    }
+  }
+}

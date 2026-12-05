@@ -19,7 +19,7 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--zig-root", required=True, type=Path, help="Zig distribution used for the Linux linker")
+    parser.add_argument("--zig-root", type=Path, help="Zig distribution used for the Linux linker")
     parser.add_argument("--rust-toolchain", default="1.90.0")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
@@ -43,8 +43,9 @@ def main():
         texts[digest] = content
         return digest
 
+    release_version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
     rows = [
-        "OntoBase v0.1.0 release candidate · Third-party notices",
+        f"OntoBase v{release_version} release candidate · Third-party notices",
         "",
         "This inventory covers the entire Cargo.lock, including development tools and",
         "target-specific alternatives. An entry does not imply linkage into every artifact.",
@@ -91,9 +92,10 @@ def main():
         for label, path in labels:
             rows.append(f"  {label}: {reference(path)}")
         rows.append("")
-    rows.append("Linux cross-linker runtime materials: Zig 0.14.1 and bundled LLVM libunwind")
-    for rel in ("LICENSE", "lib/libunwind/LICENSE.TXT"):
-        rows.append(f"  {rel}: {reference(args.zig_root / rel)}")
+    if args.zig_root:
+        rows.append("Linux cross-linker runtime materials: Zig 0.14.1 and bundled LLVM libunwind")
+        for rel in ("LICENSE", "lib/libunwind/LICENSE.TXT"):
+            rows.append(f"  {rel}: {reference(args.zig_root / rel)}")
     for digest, content in sorted(texts.items()):
         rows.extend(["", "=" * 72, digest, "", content])
     (args.output / "THIRD-PARTY-NOTICES.txt").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")

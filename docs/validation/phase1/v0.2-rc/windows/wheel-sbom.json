@@ -1,0 +1,13 @@
+{
+  "wheel": "ontobase-0.2.0-cp310-abi3-win_amd64.whl",
+  "embedded_sbom": "ontobase-0.2.0.dist-info/sboms/ontobase-python.cyclonedx.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "sbom_components": 429,
+  "sbom_sha256": "b5e18ef90236c9fe3fc653362911eba32c8f5842897001b7fead0930c943ee82",
+  "verified_license_files_sha256": {
+    "LICENSE": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+    "THIRD-PARTY-NOTICES.txt": "100b7e74154abf0e95e798072970c6ef207d6294fabcb54a9b2ac73ce52da90c",
+    "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60"
+  }
+}

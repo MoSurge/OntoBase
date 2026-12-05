@@ -3,10 +3,17 @@
 
 mod action;
 mod alias;
+mod bundle;
+mod lake;
+pub use lake::*;
 mod catalog;
 mod explain;
+mod extraction;
+pub use extraction::*;
 mod federation;
 mod media;
+mod memory;
+pub use memory::*;
 mod reasoning;
 mod security;
 mod semantics;
@@ -15,6 +22,7 @@ mod storage;
 pub use action::*;
 pub use alias::*;
 pub use async_trait::async_trait;
+pub use bundle::*;
 pub use bytes::Bytes;
 pub use catalog::*;
 pub use explain::*;
@@ -46,6 +54,12 @@ pub struct ConstraintViolation {
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum Error {
+    #[error("managed memory interval conflicts with the authoritative timeline")]
+    MemoryTimelineConflict,
+    #[error("branch identity or lease fencing token is no longer current")]
+    Fenced,
+    #[error("write lease expired before commit")]
+    LeaseExpired,
     /// The Stated transaction is durable even when the subsequent entailment notification fails.
     #[error("source commit {epoch:?} is durable; entailment failed: {source}")]
     SourceCommitted {
@@ -70,7 +84,7 @@ pub enum Error {
     },
     #[error("backend does not support {operation}")]
     Unsupported { operation: &'static str },
-    #[error("candidate write violates {} shape constraint(s)", violations.len())]
+    #[error("candidate write violates graph constraints")]
     ConstraintViolations {
         violations: Vec<ConstraintViolation>,
     },

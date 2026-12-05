@@ -10,6 +10,74 @@ pub struct StatedCommit {
     pub schema: SchemaEpoch,
     pub changes: Vec<FactChange>,
 }
+/// Canonical source part of the v1 replay transcript. Storage verifiers and
+/// reasoning materializers feed these exact byte slices into BLAKE3 in order.
+impl StatedCommit {
+    pub fn visit_recovery_v1(&self, previous: &[u8; 32], mut write: impl FnMut(&[u8])) {
+        use crate::{ChangeKind, FactKind, TrustTier};
+        write(previous);
+        write(&self.epoch.0.to_be_bytes());
+        write(&self.schema.0.to_be_bytes());
+        for c in &self.changes {
+            let f = &c.fact;
+            let op = match c.kind {
+                ChangeKind::Insert => 0,
+                ChangeKind::Retract => 1,
+            };
+            let kind = match f.handle.kind {
+                FactKind::Stated => 0,
+                FactKind::Inferred => 1,
+            };
+            let trust = match f.handle.trust {
+                TrustTier::SystemVerified => 0,
+                TrustTier::UserDirect => 1,
+                TrustTier::ExternalUntrusted => 2,
+            };
+            write(&[op, kind, trust]);
+            write(&f.handle.tenant.0.to_be_bytes());
+            write(&f.handle.id.to_be_bytes());
+            write(&f.subject.to_be_bytes());
+            write(&f.predicate.to_be_bytes());
+            framed(&mut write, f.object.as_bytes());
+            write(&f.valid.start().0.to_be_bytes());
+            write(&[u8::from(f.valid.end().is_some())]);
+            if let Some(t) = f.valid.end() {
+                write(&t.0.to_be_bytes());
+            }
+            framed(&mut write, f.handle.namespace.as_bytes());
+            write(&(f.handle.policy_tags.len() as u64).to_be_bytes());
+            for tag in &*f.handle.policy_tags {
+                framed(&mut write, tag.as_bytes());
+            }
+            write(&f.confidence.to_bits().to_be_bytes());
+            write(&[u8::from(f.props_ref.is_some())]);
+            if let Some(p) = f.props_ref {
+                write(&p.0.to_be_bytes());
+            }
+        }
+    }
+}
+fn framed(write: &mut impl FnMut(&[u8]), data: &[u8]) {
+    write(&(data.len() as u64).to_be_bytes());
+    write(data);
+}
+/// Canonical allocation part of the same transcript. An allocation remains
+/// committed after its last visible interval has been withdrawn.
+pub fn visit_inferred_allocation_v1(
+    previous: &[u8; 32],
+    subject: crate::NodeId,
+    predicate: crate::PredId,
+    object: crate::EncodedValue,
+    id: FactId,
+    mut write: impl FnMut(&[u8]),
+) {
+    write(b"OntoBase inferred identity v1");
+    write(previous);
+    write(&subject.to_be_bytes());
+    write(&predicate.to_be_bytes());
+    framed(&mut write, object.as_bytes());
+    write(&id.to_be_bytes());
+}
 
 /// Durable, versioned engine recovery state for the complete closure at a source commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,10 +193,27 @@ pub trait QueryEntailment: Send + Sync {
             operation: "pinned retrieval proof",
         })
     }
+    /// Return only authorized rows. Physical predicate names and visit counts stay in the executor.
+    async fn closure_rows(
+        &self,
+        _ctx: &crate::AuthContext,
+        _declared: &std::collections::BTreeSet<crate::PredId>,
+        _all: bool,
+        _evidence: &dyn QueryEvidence,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Vec<crate::FactRecord>> {
+        Err(crate::Error::Unsupported {
+            operation: "authorized closure comparison",
+        })
+    }
     fn branch(&self) -> &crate::BranchName;
     fn schema(&self) -> SchemaEpoch;
     fn epoch(&self) -> CommitEpoch;
     fn rules(&self) -> [u8; 32];
+    /// True only if the pinned catalog completely describes the program, weights and governance.
+    fn catalog_program(&self) -> bool {
+        false
+    }
     fn govern(
         &self,
         row: &crate::FactRecord,

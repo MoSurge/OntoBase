@@ -16,6 +16,7 @@ pub(super) struct ScopedScheduler {
     calls: AtomicUsize,
     queries: AtomicUsize,
     simulations: AtomicUsize,
+    pub(super) interrupt_submit: std::sync::atomic::AtomicBool,
 }
 
 impl ScopedScheduler {
@@ -26,6 +27,7 @@ impl ScopedScheduler {
             calls: AtomicUsize::default(),
             queries: AtomicUsize::default(),
             simulations: AtomicUsize::default(),
+            interrupt_submit: Default::default(),
         }
     }
     pub fn calls(&self) -> usize {
@@ -118,6 +120,11 @@ impl ReasoningScheduler for ScopedScheduler {
     }
     async fn submit_committed(&self, branch: &BranchName, epoch: CommitEpoch) -> Result<()> {
         self.accept(branch)?;
+        if self.interrupt_submit.swap(false, Ordering::AcqRel) {
+            return Err(Error::Cancelled {
+                operation: "injected notification loss",
+            });
+        }
         self.inner.submit_committed(branch, epoch).await
     }
     async fn submit_delta(&self, epoch: CommitEpoch, delta: FactDeltaBatch) -> Result<()> {

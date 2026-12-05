@@ -1,0 +1,16 @@
+$ cargo clippy --locked --workspace --all-targets -- -D warnings
+    Checking ontobase-id v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-id)
+    Checking ontobase-traits v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-traits)
+    Checking ontobase-segment v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-segment)
+    Checking ontobase-metamodel v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-metamodel)
+    Checking ontobase-memory v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-memory)
+    Checking ontobase-reasoner v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-reasoner)
+    Checking ontobase-storage-local v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-storage-local)
+    Checking ontobase-query v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-query)
+    Checking ontobase-runtime v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-runtime)
+    Checking ontobase-kbox v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-kbox)
+    Checking ontobase-cli-sdk v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-cli-sdk)
+    Checking ontobase-python v0.2.0 (C:\Users\james\.codex\worktrees\v02-rc\OntoBase\crates\ontobase-python)
+    Finished `dev` profile [unoptimized] target(s) in 31.13s
+
+exit=0 seconds=31.718

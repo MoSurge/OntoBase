@@ -1,0 +1,5 @@
+$ D:\MoSurge\OntoBase\target\phase1\sprint12\windows\combined-v1\target\debug\official-vortex-reader.exe --promotion D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\promotion
+official_vortex=0.69.0 domain=reader rows_checked=100 strong_columns=3 4pct_overflow_rows=4 5pct_strong_rows=5 core_rows=1 all_null_core_columns=0 mismatches=0
+official_vortex=0.69.0 domain=schema rows_checked=100 strong_columns=5 4pct_overflow_rows=4 5pct_strong_rows=5 core_rows=1 all_null_core_columns=2 mismatches=0
+elapsed_seconds=0.031419
+exit=0

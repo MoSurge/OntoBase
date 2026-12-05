@@ -1,0 +1,9 @@
+# Preserve the captured platform output and the interoperability fixture byte-for-byte.
+windows/*.txt -text whitespace=cr-at-eol
+linux/*.txt -text whitespace=cr-at-eol
+fixtures/*.parquet binary
+
+# cargo-deny's diagnostic gutters contain literal trailing spaces.
+linux/strict-deny.txt whitespace=cr-at-eol,-blank-at-eol
+windows/combined-deny.txt whitespace=cr-at-eol,-blank-at-eol
+windows/columnar-deny.txt whitespace=cr-at-eol,-blank-at-eol

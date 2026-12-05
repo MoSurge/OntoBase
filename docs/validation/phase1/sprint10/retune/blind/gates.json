@@ -1,0 +1,9 @@
+{
+  "profile": "release",
+  "mode": "release",
+  "scope": "all",
+  "violations": [
+    "synthetic-multi at 5%: P95 speedup 1.568x < 2.0x",
+    "synthetic-multi at 25%: P95 speedup 1.890x < 2.0x"
+  ]
+}

@@ -1,0 +1,43 @@
+FILE /mirror/ontobase-x86_64-unknown-linux-gnu
+6cb61246e8ebabb89bfd746392526d0be68a9d248c2af091bfec0a280879442f  /mirror/ontobase-x86_64-unknown-linux-gnu
+  Class:                             ELF64
+  Type:                              DYN (Shared object file)
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [librt.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+	linux-vdso.so.1 (0x00007ffe29900000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fbd2f321000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007fbd2f317000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007fbd2f2f6000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fbd2f173000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007fbd2f16e000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fbd2efae000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fbd31fd8000)
+Name: GLIBC_2.28
+FILE /tmp/final-wheel-native.so
+e451b4a1d93d85412a365d23273d41f4f6eb83b058b398b9e54e5771e6f23c02  /tmp/final-wheel-native.so
+  Class:                             ELF64
+  Type:                              DYN (Shared object file)
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [librt.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+	linux-vdso.so.1 (0x00007ffd1c7c4000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f02ce517000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f02ce50d000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f02ce4ec000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f02ce369000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f02ce364000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f02ce1a4000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f02d103b000)
+Name: GLIBC_2.28
+ELF_FINAL_EXIT=0

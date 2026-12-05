@@ -19,6 +19,8 @@ use std::{
 
 pub struct Binding {
     db: Embedded,
+    archives: crate::archive::Archives,
+    memory: crate::memory_api::MemoryOperations,
     tools: RwLock<Arc<DecisionService>>,
     principal: String,
     namespace: String,
@@ -26,6 +28,45 @@ pub struct Binding {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Request {
+    Memory {
+        commit: u64,
+        valid_at: i64,
+        operation: crate::memory_api::MemoryRequest,
+    },
+    BindStream {
+        commit: u64,
+        valid_at: i64,
+        directory: std::path::PathBuf,
+        config: crate::memory_api::LocalStreamConfig,
+    },
+    Archive {
+        commit: u64,
+        operation: crate::archive::Operation,
+    },
+    ExportBundle {
+        commit: u64,
+        directory: std::path::PathBuf,
+    },
+    LakeFiles {
+        commit: u64,
+        directory: std::path::PathBuf,
+    },
+    ImportBundle {
+        commit: u64,
+        directory: std::path::PathBuf,
+        key: String,
+    },
+    Extract {
+        commit: u64,
+        valid_at: i64,
+        input: crate::extraction::Input,
+    },
+    Grammar {
+        commit: u64,
+        valid_at: Option<i64>,
+        class: String,
+        dialect: String,
+    },
     DefineSchema {
         model: Value,
         expected_schema: u64,
@@ -71,7 +112,17 @@ pub enum Request {
 }
 impl Request {
     pub fn may_commit(&self) -> bool {
-        matches!(self, Self::DefineSchema { .. } | Self::Write { .. })
+        matches!(
+            self,
+            Self::DefineSchema { .. } | Self::Write { .. } | Self::Extract { .. }
+        ) || matches!(
+            self,
+            Self::ExportBundle { .. }
+                | Self::LakeFiles { .. }
+                | Self::ImportBundle { .. }
+                | Self::Memory { .. }
+                | Self::BindStream { .. }
+        ) || matches!(self, Self::Archive{operation,..} if operation.may_commit())
             || matches!(self,Self::Tool{name,..} if name=="onto_invoke_action")
     }
 }
@@ -95,6 +146,8 @@ pub fn diagnostic(error: &Error) -> Value {
             return json!({"code":"BudgetExceeded","message":"reasoning budget exhausted","resource":resource,"used":used,"limit":limit});
         }
         Error::PermissionDenied => "PermissionDenied",
+        Error::Fenced => "Fenced",
+        Error::LeaseExpired => "LeaseExpired",
         Error::IdempotencyConflict => "IdempotencyConflict",
         Error::Timeout { .. } => "Timeout",
         Error::Cancelled { .. } => "Cancelled",
@@ -136,6 +189,8 @@ impl Binding {
         let tools = RwLock::new(Arc::new(DecisionService::new(db.host())));
         Ok(Self {
             db,
+            archives: Default::default(),
+            memory: Default::default(),
             tools,
             principal,
             namespace,
@@ -211,9 +266,41 @@ impl Binding {
         }
         let writes = request.may_commit();
         let execute = async {
-            self.dispatch(caller, request, cancel)
+            let restores = matches!(
+                &request,
+                Request::ImportBundle { .. }
+                    | Request::Archive {
+                        operation: crate::archive::Operation::ImportBundle { .. },
+                        ..
+                    }
+            );
+            let _writer = if restores {
+                Some(
+                    self.db
+                        .admit_write(cancel)
+                        .await
+                        .map_err(|e| diagnostic(&e))?,
+                )
+            } else {
+                None
+            };
+            let result = self
+                .dispatch(caller, request, cancel)
                 .await
-                .map_err(failure)
+                .map_err(failure)?;
+            if restores {
+                let epoch = result["commit"]
+                    .as_str()
+                    .and_then(|s| s.parse().ok())
+                    .ok_or_else(|| diagnostic(&invalid("commit", "invalid import receipt")))?;
+                self.db
+                    .reload_after_restore(CommitEpoch(epoch))
+                    .await
+                    .map_err(|e| diagnostic(&e))?;
+                *self.tools.write().unwrap_or_else(|e| e.into_inner()) =
+                    Arc::new(DecisionService::new(self.db.host()));
+            }
+            Ok(result)
         };
         if writes {
             execute.await
@@ -228,6 +315,108 @@ impl Binding {
         cancel: &CallCancel,
     ) -> std::result::Result<Value, QueryFailure> {
         let output = match request {
+            Request::Memory {
+                commit,
+                valid_at,
+                operation,
+            } => {
+                let mut ctx = self.ctx(Some(commit), Some(valid_at)).await?;
+                if self.principal == "operator" {
+                    ctx.policy_tags.insert("memory-slot-authority".into());
+                }
+                self.memory
+                    .run(&self.db.host(), &ctx, operation, &cancel.write_control())
+                    .await?
+            }
+            Request::BindStream {
+                commit,
+                valid_at,
+                directory,
+                config,
+            } => {
+                self.require_operator()?;
+                let mut ctx = self.ctx(Some(commit), Some(valid_at)).await?;
+                ctx.policy_tags.insert("memory-slot-authority".into());
+                self.memory
+                    .bind_local(
+                        &self.db.host(),
+                        &ctx,
+                        &directory,
+                        config,
+                        &cancel.write_control(),
+                    )
+                    .await?;
+                json!({})
+            }
+            Request::Archive { commit, operation } => {
+                self.archives
+                    .run(
+                        &self.db.host(),
+                        &self.ctx(Some(commit), None).await?,
+                        operation,
+                        &cancel.write_control(),
+                    )
+                    .await?
+            }
+            Request::LakeFiles { commit, directory } => {
+                crate::archive::lake_files::export(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), None).await?,
+                    &directory,
+                    &cancel.write_control(),
+                )
+                .await?
+            }
+            Request::ExportBundle { commit, directory } => {
+                crate::archive::directory::export(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), None).await?,
+                    &directory,
+                    &cancel.write_control(),
+                )
+                .await?
+            }
+            Request::ImportBundle {
+                commit,
+                directory,
+                key,
+            } => {
+                crate::archive::directory::restore(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), None).await?,
+                    &directory,
+                    &key,
+                    &cancel.write_control(),
+                )
+                .await?
+            }
+            Request::Extract {
+                commit,
+                valid_at,
+                input,
+            } => {
+                crate::extraction::submit(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), Some(valid_at)).await?,
+                    input,
+                    cancel.write_control(),
+                )
+                .await?
+            }
+            Request::Grammar {
+                commit,
+                valid_at,
+                class,
+                dialect,
+            } => {
+                crate::extraction::grammar(
+                    &self.db.host(),
+                    &self.ctx(Some(commit), valid_at).await?,
+                    &class,
+                    &dialect,
+                )
+                .await?
+            }
             Request::DefineSchema {
                 model,
                 expected_schema,

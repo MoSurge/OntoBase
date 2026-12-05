@@ -172,7 +172,17 @@ async fn handle(req: Request<Incoming>, state: Arc<HttpState>) -> Response<Body>
     }
     if !matches!(
         called,
-        Some("server/discover" | "tools/list" | "tools/call")
+        Some(
+            "server/discover"
+                | "tools/list"
+                | "tools/call"
+                | "resources/list"
+                | "resources/templates/list"
+                | "resources/read"
+                | "ontobase/extract"
+                | "ontobase/archive"
+                | "ontobase/memory"
+        )
     ) {
         return plain(
             StatusCode::NOT_FOUND,
@@ -180,7 +190,10 @@ async fn handle(req: Request<Incoming>, state: Arc<HttpState>) -> Response<Body>
         );
     }
     let cancel = CallCancel::default();
-    if called != Some("tools/call") {
+    if !matches!(
+        called,
+        Some("tools/call" | "ontobase/extract" | "ontobase/archive" | "ontobase/memory")
+    ) {
         return plain(
             StatusCode::OK,
             rpc::dispatch(&state.service, &state.caller, &msg, &cancel).await,

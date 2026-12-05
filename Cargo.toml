@@ -5,6 +5,7 @@ members = [
     "crates/ontobase-runtime",
     "crates/ontobase-storage-local",
     "crates/ontobase-metamodel",
+    "crates/ontobase-memory",
     "crates/ontobase-segment",
     "crates/ontobase-reasoner",
     "crates/ontobase-query",
@@ -15,7 +16,7 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.90"
 license = "Apache-2.0"
@@ -32,8 +33,8 @@ fsst = { package = "fsst-rs", version = "0.7" }
 futures-core = "0.3"
 futures-executor = "0.3"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-ontobase-id = { version = "0.1.0", path = "crates/ontobase-id" }
-ontobase-traits = { version = "0.1.0", path = "crates/ontobase-traits" }
+ontobase-id = { version = "0.2.0", path = "crates/ontobase-id" }
+ontobase-traits = { version = "0.2.0", path = "crates/ontobase-traits" }
 proptest = { version = "1", default-features = false, features = ["std"] }
 roaring = "0.11"
 thiserror = "2"
@@ -42,5 +43,5 @@ tempfile = "3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 regex = "1"
-ontobase-segment = { version = "0.1.0", path = "crates/ontobase-segment" }
-ontobase-metamodel = { version = "0.1.0", path = "crates/ontobase-metamodel" }
+ontobase-segment = { version = "0.2.0", path = "crates/ontobase-segment" }
+ontobase-metamodel = { version = "0.2.0", path = "crates/ontobase-metamodel" }

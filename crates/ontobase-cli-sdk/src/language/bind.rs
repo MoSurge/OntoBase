@@ -39,6 +39,15 @@ pub(super) struct Plan {
     pub columns: Vec<(String, Source)>,
     pub order: Vec<(usize, bool)>,
     pub limit: Option<usize>,
+    pub reach: Option<Reach>,
+}
+pub(super) struct Reach {
+    pub index: usize,
+    pub endpoints: [u8; 2],
+    pub anchor: u8,
+    pub min: u8,
+    pub max: u8,
+    pub declared: BTreeSet<PredId>,
 }
 struct Binder<'a> {
     d: Dialect,
@@ -187,6 +196,7 @@ pub(super) fn compile<'a>(
         }
     }
     let mut repeated_edges = Vec::new();
+    let mut repetition = None;
     for e in &s.edges {
         let (p, t) = binder.predicate(e.label)?;
         if t != Datatype::Node {
@@ -213,6 +223,16 @@ pub(super) fn compile<'a>(
             }
         }
         let (from, to) = (node_slots[e.from], node_slots[e.to]);
+        if let Some((min, max, span)) = e.bounds {
+            if s.edges.len() != 1 || s.nodes.len() != 2 || e.name.is_some() {
+                return Err(LanguageError::unsupported(
+                    d,
+                    span,
+                    "bounded reachability supports one anonymous directed edge",
+                ));
+            }
+            repetition = Some((index, [from, to], min, max, span));
+        }
         witnessed.extend([from, to]);
         patterns.push(Pattern {
             subject: Slot::Var(from),
@@ -332,6 +352,41 @@ pub(super) fn compile<'a>(
         })
         .collect::<Result<Vec<_>>>()?;
     let mut values = Vec::new();
+    let reach = repetition
+        .map(|(index, endpoints, min, max, span)| {
+            let anchor = endpoints
+                .iter()
+                .copied()
+                .find(|n| pinned.contains_key(n))
+                .ok_or_else(|| {
+                    LanguageError::unsupported(
+                        d,
+                        span,
+                        "bounded reachability requires a bound endpoint",
+                    )
+                })?;
+            let declared = if min == 0 {
+                model
+                    .tbox
+                    .predicates
+                    .keys()
+                    .copied()
+                    .chain([model.abox.type_predicate])
+                    .map(PredId::new)
+                    .collect()
+            } else {
+                BTreeSet::new()
+            };
+            Ok(Reach {
+                index,
+                endpoints,
+                anchor,
+                min,
+                max,
+                declared,
+            })
+        })
+        .transpose()?;
     let mut substitutions = BTreeMap::new();
     for (&slot, raw) in &pinned {
         let index =
@@ -351,6 +406,7 @@ pub(super) fn compile<'a>(
         }
     }
     Ok(Plan {
+        reach,
         patterns,
         params: values,
         constants: pinned,

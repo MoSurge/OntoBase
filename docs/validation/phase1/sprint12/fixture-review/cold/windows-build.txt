@@ -1,0 +1,4 @@
+cargo +1.90.0 build --offline --locked -p s12-lake-probe
+   Compiling s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\s12-fixtures\cold-workspace\probe)
+    Finished `dev` profile [unoptimized] target(s) in 9.42s
+exit=0

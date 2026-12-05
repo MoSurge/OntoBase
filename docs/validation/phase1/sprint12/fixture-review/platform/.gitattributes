@@ -1,0 +1,7 @@
+# Keep original console bytes; Git diagnostics understand Windows CRLF.
+*.txt -text whitespace=cr-at-eol
+*.gz binary
+# cargo-deny includes literal trailing spaces after diagnostic gutter characters.
+cold-windows-deny.txt whitespace=cr-at-eol,-blank-at-eol
+cold-linux.txt whitespace=cr-at-eol,-blank-at-eol
+run-linux.sh text eol=lf

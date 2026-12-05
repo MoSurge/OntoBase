@@ -1,0 +1,5 @@
+Encoder wall time from creation of the preallocated vector file until writing its offsets after the final flush (Windows UTC).
+multi-doc 2026-12-03T23:57:28.905772+00:00 2026-12-04T00:45:53.259541+00:00 2904.354 s
+multi-query 2026-12-03T23:57:15.129153+00:00 2026-12-03T23:57:26.653023+00:00 11.524 s
+mrl-doc 2026-12-03T23:57:19.944679+00:00 2026-12-04T00:54:06.174243+00:00 3406.230 s
+mrl-query 2026-12-03T23:57:08.229963+00:00 2026-12-03T23:57:17.620357+00:00 9.390 s

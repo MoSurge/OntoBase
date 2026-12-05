@@ -1,0 +1,7 @@
+$ cargo build --locked --release -p ontobase-cli-sdk -p ontobase-python --features ontobase-python/python
+    Blocking waiting for file lock on build directory
+    Blocking waiting for file lock on artifact directory
+   Compiling ontobase-python v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 21m 16s
+
+exit=0 seconds=1277.440

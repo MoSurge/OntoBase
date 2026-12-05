@@ -1,0 +1,5 @@
+command=cargo deny check --deny warnings
+input=isolated manifest probe on 20880e5, 12 workspace members
+host=x86_64-pc-windows-msvc; deny.toml [graph] all-features=true; includes dev licenses
+advisories ok, bans ok, licenses ok, sources ok
+exit=0

@@ -90,6 +90,8 @@ pub(super) fn domain(err: Error, action: bool) -> Value {
             resource, limit, ..
         } => json!({"code":"budget","resource":resource,"limit":limit}),
         Error::Conflict { .. } => json!({"code":"conflict"}),
+        Error::Fenced => json!({"code":"fenced"}),
+        Error::LeaseExpired => json!({"code":"lease_expired"}),
         Error::IdempotencyConflict => json!({"code":"idempotency_conflict"}),
         Error::Cancelled { .. } => json!({"code":"cancelled"}),
         Error::Timeout { .. } => json!({"code":"timeout"}),
@@ -136,7 +138,154 @@ pub(super) async fn dispatch(
     }
     let mut result = match msg["method"].as_str() {
         Some("server/discover") => {
-            json!({"resultType":"complete","supportedVersions":[VERSION],"capabilities":{"tools":{}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"OntoBase","version":env!("CARGO_PKG_VERSION")}}})
+            let mut discovery = json!({"resultType":"complete","supportedVersions":[VERSION],"capabilities":{"tools":{},"resources":{},"experimental":{"io.ontobase/extraction-v1":{"method":"ontobase/extract","requires":"context_id"}}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"OntoBase","version":env!("CARGO_PKG_VERSION")}}});
+            if service
+                .archive_branch
+                .as_ref()
+                .is_some_and(|b| b.tenant == caller.tenant)
+            {
+                discovery["capabilities"]["experimental"]["io.ontobase/archive-v1"] = json!({"method":"ontobase/archive","encoding":"base64url","max_chunk_bytes":262144});
+            }
+            if service
+                .memory
+                .as_ref()
+                .is_some_and(|(b, _)| b.tenant == caller.tenant)
+            {
+                discovery["capabilities"]["experimental"]["io.ontobase/memory-v1"] =
+                    json!({"method":"ontobase/memory"});
+            }
+            discovery
+        }
+        Some("ontobase/memory") => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Params {
+                commit: String,
+                valid_at: String,
+                operation: crate::memory_api::MemoryRequest,
+                #[serde(rename = "_meta")]
+                _meta: Value,
+            }
+            let Some((branch, memory)) = service
+                .memory
+                .as_ref()
+                .filter(|(b, _)| b.tenant == caller.tenant)
+            else {
+                return error(id, -32601, "unavailable method");
+            };
+            let Ok(p) = serde_json::from_value::<Params>(msg["params"].clone()) else {
+                return error(id, -32602, "invalid memory request");
+            };
+            let (Ok(epoch), Ok(at)) = (p.commit.parse::<u64>(), p.valid_at.parse::<i64>()) else {
+                return error(id, -32602, "invalid snapshot");
+            };
+            let ctx = AuthContext {
+                principal: caller.principal.clone(),
+                namespace: caller.namespace.clone(),
+                policy_tags: caller.policy_tags.clone(),
+                snapshot: SnapshotView {
+                    branch: branch.clone(),
+                    commit: CommitEpoch(epoch),
+                    valid_at: Some(TimestampNs(at)),
+                },
+            };
+            match memory
+                .run_public(&service.host, &ctx, p.operation, &cancel.write_control())
+                .await
+            {
+                Ok(value) => json!({"resultType":"complete","structuredContent":value}),
+                Err(e) => domain(e, true),
+            }
+        }
+        Some("ontobase/archive") => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Params {
+                commit: String,
+                operation: crate::archive::Operation,
+                #[serde(rename = "_meta")]
+                _meta: Value,
+            }
+            let Some(branch) = service
+                .archive_branch
+                .as_ref()
+                .filter(|b| b.tenant == caller.tenant)
+            else {
+                return error(id, -32601, "unavailable method");
+            };
+            let Ok(p) = serde_json::from_value::<Params>(msg["params"].clone()) else {
+                return error(id, -32602, "invalid archive request");
+            };
+            let Ok(commit) = p.commit.parse::<u64>() else {
+                return error(id, -32602, "invalid source commit");
+            };
+            let ctx = AuthContext {
+                principal: caller.principal.clone(),
+                namespace: caller.namespace.clone(),
+                policy_tags: caller.policy_tags.clone(),
+                snapshot: SnapshotView {
+                    branch: branch.clone(),
+                    commit: CommitEpoch(commit),
+                    valid_at: None,
+                },
+            };
+            let result = if p.operation.may_commit() {
+                cancel
+                    .read(service.admin_actions.issue(
+                        &service.host,
+                        &service.archives,
+                        caller,
+                        &ctx,
+                        p.operation,
+                    ))
+                    .await
+            } else {
+                service
+                    .archives
+                    .run(&service.host, &ctx, p.operation, &cancel.write_control())
+                    .await
+            };
+            match result {
+                Ok(result) => json!({"resultType":"complete","structuredContent":result}),
+                Err(e) => domain(e, true),
+            }
+        }
+        Some("ontobase/extract") => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct ExtractParams {
+                context_id: String,
+                input: crate::extraction::Input,
+                #[serde(rename = "_meta")]
+                _metadata: Value,
+            }
+            let Ok(p) = serde_json::from_value::<ExtractParams>(msg["params"].clone()) else {
+                return error(id, -32602, "invalid extraction envelope");
+            };
+            match service
+                .extract(caller, &p.context_id, p.input, cancel)
+                .await
+            {
+                Ok(content) => {
+                    json!({"resultType":"complete","content":[],"structuredContent":content})
+                }
+                Err(e) => domain(e, true),
+            }
+        }
+        Some("resources/list") => json!({"resources":[]}),
+        Some("resources/templates/list") => {
+            json!({"resourceTemplates":[{"name":"ontology-grammar","uriTemplate":"ontobase://grammar/{branch_b64}/{commit}/{valid_at_ns}/{class_id}/{dialect}","mimeType":"application/json","description":"Base64url branch name, decimal source and instant, hexadecimal ConceptId and llguidance/xgrammar/json-schema dialect"}]})
+        }
+        Some("resources/read") => {
+            let Some(uri) = msg["params"]["uri"].as_str() else {
+                return error(id, -32602, "missing resource URI");
+            };
+            match cancel.read(service.read_grammar(caller, uri)).await {
+                Ok(resource) => {
+                    json!({"contents":[{"uri":uri,"mimeType":"application/json","text":resource.to_string()}]})
+                }
+                Err(_) => return error(id, -32002, "resource unavailable"),
+            }
         }
         Some("tools/list") => match schema::catalog() {
             Ok(v) => v.clone(),

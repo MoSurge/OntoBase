@@ -1,0 +1,12 @@
+
+running 1 test
+model=multi docs=20000 build_s=13.460 coarse_bytes=82240000 raw_bytes=324364800 oseg_bytes=412378752 sections=[(272, 256), (273, 1280000), (274, 81920000), (275, 1374932), (276, 324364800), (277, 2340000), (278, 294976)]
+geometry=Some([16, 4, 32, 172, 170, 1536]) budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 1536 }
+model=multi rate_pm=5 round=0 source=calibration
+model=multi rate_pm=10 round=0 source=calibration
+model=multi rate_pm=50 round=0 source=calibration
+model=multi rate_pm=250 round=0 source=calibration
+model=multi rate_pm=1000 round=0 source=calibration
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.30s

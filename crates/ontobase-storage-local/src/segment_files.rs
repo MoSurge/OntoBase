@@ -106,6 +106,26 @@ impl SegmentFiles {
         persist(batch)
     }
 
+    /// Only touch verified OSEG metadata when the entire mapping fits the caller's allowance.
+    pub(crate) fn warm(&self, id: SegmentId, limit: usize) -> Result<usize> {
+        let Some(receipt) = self
+            .receipts
+            .get(id.0)
+            .map_err(|e| backend("read segment receipt", e))?
+        else {
+            return Ok(0);
+        };
+        let (header, _) = receipt
+            .split_first_chunk::<13>()
+            .ok_or_else(|| corrupt("short segment receipt"))?;
+        let size = u64::from_be_bytes(crate::record::fixed(&header[5..13])?);
+        if header[0] != 1 || size > limit as u64 {
+            return Ok(0);
+        }
+        self.open(id)?;
+        Ok(size as usize)
+    }
+
     pub(crate) fn open(&self, id: SegmentId) -> Result<UnifiedSegment> {
         let receipt = self
             .receipts

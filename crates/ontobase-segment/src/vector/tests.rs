@@ -2,6 +2,8 @@ use super::*;
 use crate::{attach_extensions, encode_segment};
 use ontobase_id::EntityId;
 use ontobase_traits::{NodeId, RoaringBitmap, TenantId};
+#[path = "nibble_tests.rs"]
+mod nibble_tests;
 #[path = "recall_tests.rs"]
 mod recall_tests;
 

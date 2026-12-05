@@ -1,0 +1,8 @@
+SQuAD1.1 train bytes=30288272 sha256=3527663986b8295af4f7fcdff1ba1ff3f72d07d61a20f487cb238a6ef92fd955
+SQuAD1.1 dev bytes=4854279 sha256=95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9
+selected_docs=10000 ids_sha256=b0c2d66fa8fc5a893ca2d41ea23e7e670c199be0cd29eafb8041f453e97c52ba
+calibration_queries=32 ids_sha256=180f905137699241c9fc70a99241a9a9555e5569a0e6f1833757ffb62cff4dc4
+held_out_queries=128 ids_sha256=938488a5aebc49700f920bae7604208cc5db8509650114d2b6ca9a8c2f441cff
+scalar MaxSim asymmetry, empty sets, negative scores, ties, repeated tokens and rational check: PASS
+Hamming/Tanimoto disjoint/empty union and 65-bit padding masking: PASS
+synthetic seed=42 docs=80 queries=8 dim=32 visible_per_query=20 top10_sha256=d6aba09c08c55d05360a0769795adef2440fb24c4cc55c6e23d51ef954cd6676

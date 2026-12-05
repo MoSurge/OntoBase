@@ -1,0 +1,14 @@
+command=python docs/validation/phase1/sprint10/nibble/probe.py
+legacy assembly sites: {'vpgatherdd': 3, 'vpshufb': 0}
+seed=42 dimension=8192 bits=4 AVX2=true checksum=622309b81c43c03c reference=coordinate-i64/exact-f64
+kind=Query::new rows=0 median_us=272.13 p95_us=292.97
+kind=single rows=1000 median_us=1385.40 p95_us=2265.30
+kind=single rows=5000 median_us=7642.10 p95_us=9730.90
+new assembly sites: {'vpgatherdd': 0, 'vpshufb': 48}
+seed=42 dimension=8192 bits=4 AVX2=true checksum=622309b81c43c03c reference=coordinate-i64/exact-f64
+kind=Query::new rows=0 median_us=77.73 p95_us=95.20
+kind=single rows=1000 median_us=648.60 p95_us=790.80
+kind=batch32 rows=1000 median_us=523.60 p95_us=693.60
+kind=single rows=5000 median_us=4213.60 p95_us=5439.50
+kind=batch32 rows=5000 median_us=3625.90 p95_us=5972.20
+exit=0

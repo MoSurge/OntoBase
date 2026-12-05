@@ -1,0 +1,8 @@
+{
+  "profile": "release",
+  "mode": "calibration",
+  "scope": "real-multi",
+  "violations": [
+    "real-multi at 100%: Recall@10 0.89062 < 0.95"
+  ]
+}

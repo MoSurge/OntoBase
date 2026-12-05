@@ -1,0 +1,13 @@
+[package]
+name = "s12-vortex-probe"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+arrow-array = "=58.4.2"
+arrow-buffer = "=58.4.2"
+flatbuffers = "=25.12.19"
+blake3 = { version = "=1.8.8", features = ["pure"] }

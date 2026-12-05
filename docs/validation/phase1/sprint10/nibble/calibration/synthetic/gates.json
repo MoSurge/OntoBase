@@ -1,0 +1,6 @@
+{
+  "profile": "release",
+  "mode": "calibration",
+  "scope": "synthetic-multi",
+  "violations": []
+}

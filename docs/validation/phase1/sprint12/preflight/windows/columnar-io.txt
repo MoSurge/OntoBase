@@ -1,0 +1,6 @@
+$ cargo +1.90.0 run --locked --offline -p s12-lake-probe -- s12.parquet
+    Finished `dev` profile [unoptimized] target(s) in 0.47s
+     Running `target\debug\s12-lake-probe.exe s12.parquet`
+rows=3 parquet_field_id=10 logical_type=VARIANT(1) roundtrip=string,i64,variant-null
+
+exit=0 seconds=1.643

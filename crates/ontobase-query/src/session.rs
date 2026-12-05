@@ -14,6 +14,7 @@ use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::sync::Arc;
 
+mod media_proofs;
 mod retrieval;
 
 pub struct QueryEngine {
@@ -183,6 +184,91 @@ pub struct QuerySession {
 }
 
 impl QuerySession {
+    /// Depth admitted by the host for graph traversal on this snapshot.
+    pub fn max_traversal_depth(&self) -> usize {
+        self.reader.budget.max_depth
+    }
+    /// Stream authorized physical assertions from the pinned snapshot. The caller
+    /// cannot substitute handles or triples for the storage plugin's candidates.
+    pub async fn archive_stated(
+        &self,
+    ) -> Result<impl futures_util::Stream<Item = Result<FactRecord>> + Send + '_> {
+        use std::ops::Bound::Unbounded;
+        let read = &self.reader;
+        if read.ctx.snapshot.valid_at.is_some() {
+            return Err(Error::InvalidInput {
+                field: "lake snapshot",
+                reason: "requires complete authorized history".into(),
+            });
+        }
+        read.storage
+            .check_stated_snapshot_readonly(&read.ctx.snapshot)
+            .await?;
+        let raw = read
+            .storage
+            .scan_spo(
+                SpoRange {
+                    start: Unbounded,
+                    end: Unbounded,
+                },
+                read.ctx.snapshot.clone(),
+            )
+            .await?;
+        let mut visits = 0usize;
+        let started = std::time::Instant::now();
+        Ok(raw
+            .map(move |record| {
+                visits = visits.saturating_add(1);
+                if visits > read.budget.max_candidates {
+                    return Err(Error::ReasoningBudget {
+                        epoch: read.ctx.snapshot.commit,
+                        stratum: None,
+                        rule: None,
+                        resource: "archive scan",
+                        used: read.budget.max_candidates.saturating_add(1),
+                        limit: read.budget.max_candidates,
+                    });
+                }
+                if started.elapsed() >= read.budget.timeout {
+                    return Err(Error::Timeout {
+                        operation: "archive scan",
+                        timeout: read.budget.timeout,
+                    });
+                }
+                record
+            })
+            .and_then(move |record| async move {
+                let row = record.fact;
+                let intervals = self.archive_intervals(&row).await?;
+                Ok(stream::iter(intervals.into_iter().map(move |valid| {
+                    Ok(FactRecord {
+                        valid,
+                        ..row.clone()
+                    })
+                })))
+            })
+            .try_flatten())
+    }
+    async fn archive_intervals(&self, row: &FactRecord) -> Result<Vec<ValidInterval>> {
+        let read = &self.reader;
+        if read.ctx.snapshot.valid_at.is_some()
+            || row.handle.kind != FactKind::Stated
+            || !read.graph.endpoints_visible(row)?
+        {
+            return Ok(Vec::new());
+        }
+        let grants = read
+            .graph
+            .historical_grants(&read.ctx, std::slice::from_ref(row))
+            .await?
+            .into_rows(1)?
+            .remove(0);
+        if grants.is_empty() {
+            return Ok(Vec::new());
+        }
+        let (ranges, _) = read.view.govern(row, None, read.budget)?;
+        Ok(ValidInterval::intersect_unions(&grants, &ranges))
+    }
     /// Point-in-time aliases. Every equality hop and member assertion must
     /// survive both endpoint grants before the reader can traverse the path.
     pub async fn alias_facts(&self, subject: NodeId) -> Result<Vec<AliasFact>> {
@@ -214,6 +300,39 @@ impl QuerySession {
             operation: "pinned graph explanation",
             timeout: read.budget.timeout,
         })?
+    }
+    /// Read the authorized L1/L2 closure without exposing physical work counters.
+    pub async fn conclusions(
+        &self,
+        declared: &std::collections::BTreeSet<PredId>,
+        all: bool,
+        budget: ReasoningBudget,
+    ) -> Result<Vec<FactRecord>> {
+        let reader = &self.reader;
+        let budget = ReasoningBudget {
+            max_candidates: budget.max_candidates.min(reader.budget.max_candidates),
+            max_derived: budget.max_derived.min(reader.budget.max_derived),
+            max_depth: budget.max_depth.min(reader.budget.max_depth),
+            max_bytes: budget.max_bytes.min(reader.budget.max_bytes),
+            timeout: budget.timeout.min(reader.budget.timeout),
+        };
+        tokio::time::timeout(
+            budget.timeout,
+            reader
+                .view
+                .closure_rows(&reader.ctx, declared, all, &*reader.graph, budget),
+        )
+        .await
+        .map_err(|_| Error::Timeout {
+            operation: "read authorized closure",
+            timeout: budget.timeout,
+        })?
+    }
+    pub fn catalog_program(&self) -> Option<[u8; 32]> {
+        self.reader
+            .view
+            .catalog_program()
+            .then(|| self.reader.view.rules())
     }
     pub fn schema_epoch(&self) -> SchemaEpoch {
         self.manifest.schema

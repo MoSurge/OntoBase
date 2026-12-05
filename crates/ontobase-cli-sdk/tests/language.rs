@@ -101,6 +101,157 @@ fn pgq_gql_and_native_join_agree_on_cross_segment_l0_bags_and_authorized_history
 }
 
 #[test]
+fn bounded_reachability_uses_authorized_witnesses_at_every_hop() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(check_reachability());
+}
+async fn check_reachability() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Embedded::open(dir.path(), TENANT, "main").await.unwrap();
+    db.define_schema(&model(), SchemaEpoch(0)).await.unwrap();
+    let edges = [
+        (1, 2, 0, 12, false),
+        (2, 3, 4, 8, false),
+        (3, 1, 4, 6, false),
+        (1, 4, 1, 10, true),
+        (4, 5, 0, 10, false),
+        (2, 6, 15, 20, false),
+        (1, 7, 4, 9, false),
+        (7, 3, 4, 8, false),
+        (8, 9, 0, 20, true),
+    ];
+    let head = write(
+        &db,
+        edges
+            .into_iter()
+            .enumerate()
+            .map(|(i, (a, b, s, e, secret))| {
+                fact(
+                    i as u64 + 1,
+                    node(a),
+                    2,
+                    EncodedValue::node(node(b)),
+                    s,
+                    e,
+                    secret,
+                )
+            })
+            .collect(),
+    )
+    .await;
+    let ctx = db
+        .context("reader", "default", Some(head), None)
+        .await
+        .unwrap();
+    let params = BTreeMap::from([("anchor".into(), json!(node_hex(node(1))))]);
+    let gql = "MATCH (a)-[:knows*2..2]->(b) WHERE a=$anchor RETURN b ORDER BY b";
+    let pgq = "SELECT * FROM GRAPH_TABLE(g MATCH (a)-[:knows*2..2]->(b) WHERE a=$anchor COLUMNS(b)) ORDER BY b";
+    let result = db
+        .query(ctx.clone(), Dialect::Gql, gql, &params)
+        .await
+        .unwrap();
+    assert_eq!(
+        result,
+        db.query(ctx.clone(), Dialect::Pgq, pgq, &params)
+            .await
+            .unwrap()
+    );
+    assert_eq!(result.rows.len(), 1);
+    assert_eq!(result.rows[0].values, [json!(node_hex(node(3)))]);
+    assert_eq!(
+        (
+            &*result.rows[0].valid_start_ns,
+            result.rows[0].valid_end_ns.as_deref()
+        ),
+        ("4", Some("8"))
+    );
+    let cycle = db
+        .query(
+            ctx.clone(),
+            Dialect::Gql,
+            &gql.replace("2..2", "3..3"),
+            &params,
+        )
+        .await
+        .unwrap();
+    assert_eq!(cycle.rows[0].values, [json!(node_hex(node(1)))]);
+    assert_eq!(cycle.rows[0].valid_end_ns.as_deref(), Some("6"));
+    let right_anchor = BTreeMap::from([("anchor".into(), json!(node_hex(node(3))))]);
+    let reverse = db
+        .query(
+            ctx.clone(),
+            Dialect::Gql,
+            "MATCH (b)<-[:knows*2..2]-(a) WHERE b=$anchor RETURN a",
+            &right_anchor,
+        )
+        .await
+        .unwrap();
+    assert_eq!(reverse.rows[0].values, [json!(node_hex(node(1)))]);
+    let mut point = ctx.clone();
+    point.snapshot.valid_at = Some(TimestampNs(5));
+    let eight = db
+        .query(point, Dialect::Gql, &gql.replace("2..2", "8..8"), &params)
+        .await
+        .unwrap();
+    assert!(
+        eight
+            .rows
+            .iter()
+            .any(|r| r.values == [json!(node_hex(node(3)))])
+    );
+    let zero = gql.replace("2..2", "0..0");
+    assert!(
+        !db.query(ctx.clone(), Dialect::Gql, &zero, &params)
+            .await
+            .unwrap()
+            .rows
+            .is_empty()
+    );
+    let hidden = BTreeMap::from([("anchor".into(), json!(node_hex(node(8))))]);
+    assert!(
+        db.query(ctx.clone(), Dialect::Gql, &zero, &hidden)
+            .await
+            .unwrap()
+            .rows
+            .is_empty()
+    );
+    let session = db.session(ctx.clone()).await.unwrap();
+    let tiny = JoinOptions {
+        max_visits: 1,
+        ..Default::default()
+    };
+    assert_eq!(
+        language::execute(&db.host(), &session, Dialect::Gql, gql, &params, tiny)
+            .await
+            .unwrap_err()
+            .code(),
+        "BudgetExceeded"
+    );
+    for q in [
+        gql.replace("2..2", "1..9"),
+        gql.replace("2..2", "1..$n"),
+        gql.replace("2..2", ""),
+        gql.replace("[:knows", "[p:knows"),
+    ] {
+        let err = language::execute(
+            &db.host(),
+            &session,
+            Dialect::Gql,
+            &q,
+            &params,
+            Default::default(),
+        )
+        .await
+        .unwrap_err();
+        assert!(err.span.is_some());
+        assert_eq!(err.code(), "UnsupportedFeature");
+    }
+}
+
+#[test]
 fn explain_hidden_and_uninterned_long_literals_have_identical_history_and_point_results() {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()

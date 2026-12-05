@@ -1,0 +1,8 @@
+blind synthetic-multi 3200 0882a093ecee2a6e4a61e48ca6dae22242c34b5c3b475dd1fd1290c37a529076 max_normalized_exact_error 7.70564911e-16
+blind real-multi 3200 ef97c5cc6b199aa2d2e64e8035f17e721d8c72c8f0e8a32b57d6a9f2bdb99954 max_normalized_exact_error 9.47765517e-16
+blind real-768 3200 e4b73feaeecb08a11cfde8ac0168722e558cb9490f83834ccb6abfbd7734a768 max_normalized_exact_error 2.33146835e-15
+blind real-256 3200 17fdf89dbd87a1d43191d17eb804d5aed0e6c1c657b4cbfc5bb8c47bc614a896 max_normalized_exact_error 2.33146835e-15
+blind real-512 3200 787de8d4527cc8423652047f06b097b1455db125aab516cf75e7811b32014466 max_normalized_exact_error 2.33146835e-15
+hard violations ['synthetic-multi at 5%: P95 speedup 1.568x < 2.0x', 'synthetic-multi at 25%: P95 speedup 1.890x < 2.0x']
+ci synthetic-ci-multi 80 dcae4237fda6f28e05b0b3fc0fac8c4a14fa76433fafcbd71e39dda3278d54a3 max_normalized_exact_error 6.31917590e-16
+hard violations []

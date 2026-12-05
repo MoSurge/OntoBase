@@ -8,7 +8,7 @@ use crate::{
 };
 
 /// Content address of an immutable segment. A segment ID never names a mutable shard.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SegmentId(pub [u8; 32]);
 
 /// A zero-based position in the immutable segment containing an index.
@@ -282,6 +282,238 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Retain the immutable, already acknowledged producer sample separately
+    /// from ABox state. Only a host-bound input adapter uses this interface.
+    async fn retain_stream_input(
+        &self,
+        _source: &crate::BranchVersion,
+        _partition: [u8; 32],
+        _sequence: u64,
+        _record: Bytes,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "self-contained stream input",
+        })
+    }
+    async fn retained_stream_input(
+        &self,
+        _source: &crate::BranchVersion,
+        _partition: [u8; 32],
+        _sequence: u64,
+    ) -> Result<Option<Bytes>> {
+        Err(Error::Unsupported {
+            operation: "self-contained stream input",
+        })
+    }
+    /// Aligned immutable tier descriptors visible at E. Older backends cannot
+    /// create memory records. Implementations admitting them must override.
+    async fn memory_descriptors(
+        &self,
+        _view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Option<Bytes>>> {
+        Ok(vec![None; ids.len()])
+    }
+    /// Trusted host only. Returns the last interval, including a closed one.
+    async fn memory_slot(
+        &self,
+        _view: &SnapshotView,
+        _slot: crate::MemorySlot,
+    ) -> Result<Option<FactRecord>> {
+        Err(Error::Unsupported {
+            operation: "managed memory slot",
+        })
+    }
+    /// Internal lineage candidates only; each target and every live proof
+    /// premise still require authorization at the requested snapshot.
+    async fn memory_dependents(
+        &self,
+        _view: &SnapshotView,
+        _source: crate::FactId,
+        _limit: usize,
+    ) -> Result<Vec<crate::FactId>> {
+        Err(Error::Unsupported {
+            operation: "memory reverse lineage",
+        })
+    }
+    async fn lookup_memory_receipt(
+        &self,
+        _key: &crate::ActionReceiptKey,
+        _request_hash: [u8; 32],
+    ) -> Result<Option<crate::ActionReceipt>> {
+        Err(Error::Unsupported {
+            operation: "read memory receipt",
+        })
+    }
+    async fn commit_memory(&self, _req: crate::MemoryCommit) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic memory commit",
+        })
+    }
+    async fn memory_checkpoint(
+        &self,
+        _branch: &crate::BranchVersion,
+        _key: &[u8],
+    ) -> Result<Option<crate::MemoryCheckpoint>> {
+        Err(Error::Unsupported {
+            operation: "read memory checkpoint",
+        })
+    }
+    /// Control-only durable CAS. Does not advance the Stated head or trigger L2.
+    async fn checkpoint_memory(
+        &self,
+        _branch: &crate::BranchVersion,
+        _lease: &crate::WriteLease,
+        _update: crate::MemoryCheckpointUpdate,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "write memory checkpoint",
+        })
+    }
+    /// Resolve immutable source links at this commit. Backends without extraction
+    /// writes have no such links. Empty inner sets denote ordinary Stated roots.
+    async fn extraction_supports(
+        &self,
+        _view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSupport>>> {
+        Ok(vec![Vec::new(); ids.len()])
+    }
+    async fn extraction_sources(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSource>>> {
+        Ok(self
+            .extraction_supports(view, ids)
+            .await?
+            .into_iter()
+            .map(|proofs| proofs.into_iter().map(|p| p.source).collect())
+            .collect())
+    }
+    /// Read potential Stated roots for stored decision witnesses. Results require authorization.
+    async fn decision_facts(
+        &self,
+        _view: &SnapshotView,
+        _ids: &[crate::FactId],
+    ) -> Result<Vec<FactRecord>> {
+        Err(Error::Unsupported {
+            operation: "extraction decision witnesses",
+        })
+    }
+    /// Dictionary, lineage, business facts and the receipt must publish in one fenced batch.
+    async fn commit_extraction(
+        &self,
+        _request: crate::ExtractionCommit,
+    ) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic extraction",
+        })
+    }
+    /// Issuing a newer lease fences all earlier holders of this branch.
+    async fn acquire_write_lease(
+        &self,
+        _version: &crate::BranchVersion,
+        _ttl: std::time::Duration,
+    ) -> Result<crate::WriteLease> {
+        Err(Error::Unsupported {
+            operation: "write lease",
+        })
+    }
+    async fn apply_conditional(
+        &self,
+        _writes: WriteBatch,
+        _media: crate::MediaBatch,
+        _lease: &crate::WriteLease,
+        _expected: CommitEpoch,
+    ) -> Result<CommitEpoch> {
+        Err(Error::Unsupported {
+            operation: "fenced write",
+        })
+    }
+    /// Derive the closed set of objects from the specified source snapshot.
+    async fn export_bundle(
+        &self,
+        _source: &crate::BranchVersion,
+        _limits: crate::BundleLimits,
+    ) -> Result<crate::BundleManifest> {
+        Err(Error::Unsupported {
+            operation: "export bundle",
+        })
+    }
+    /// Read a bounded portion of a declared content-addressed component.
+    async fn read_bundle_chunk(
+        &self,
+        _source: &crate::BranchVersion,
+        _object: &crate::BundleObject,
+        _offset: u64,
+        _length: u32,
+    ) -> Result<Bytes> {
+        Err(Error::Unsupported {
+            operation: "read bundle chunk",
+        })
+    }
+    /// Stage an invisible chunk under a manifest digest. Identical retries are idempotent.
+    async fn stage_bundle_chunk(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _chunk: crate::BundleChunk,
+        _limits: crate::BundleLimits,
+    ) -> Result<()> {
+        Err(Error::Unsupported {
+            operation: "stage bundle chunk",
+        })
+    }
+    /// Verify contents, source coverage and cross-object references before publishing by CAS.
+    async fn import_bundle(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _limits: crate::BundleLimits,
+    ) -> Result<crate::SemanticSnapshot> {
+        Err(Error::Unsupported {
+            operation: "import bundle",
+        })
+    }
+    /// Restore under a host-issued fencing capability and a caller-scoped replay key.
+    async fn lookup_bundle_import(
+        &self,
+        _target: &crate::BranchVersion,
+        _root: [u8; 32],
+        _key: &str,
+    ) -> Result<Option<crate::SemanticSnapshot>> {
+        Err(Error::Unsupported {
+            operation: "bundle import receipt",
+        })
+    }
+    async fn import_bundle_fenced(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _limits: crate::BundleLimits,
+        _lease: &crate::WriteLease,
+        _idempotency_key: &str,
+    ) -> Result<crate::SemanticSnapshot> {
+        Err(Error::Unsupported {
+            operation: "fenced bundle import",
+        })
+    }
+    /// Read an exact-parameter replay, or return IdempotencyConflict if the key
+    /// is bound to another digest. A cancelled restore can replay a prior commit.
+    async fn import_bundle_controlled(
+        &self,
+        _target: &crate::BranchVersion,
+        _manifest: &crate::BundleManifest,
+        _limits: crate::BundleLimits,
+        _lease: &crate::WriteLease,
+        _idempotency_key: &str,
+        _control: &crate::ActionControl,
+    ) -> Result<crate::SemanticSnapshot> {
+        Err(Error::Unsupported {
+            operation: "cancellable fenced bundle import",
+        })
+    }
     /// Read an exact-parameter replay, or return IdempotencyConflict if the key
     /// is bound to a different digest. Older backends fail closed for actions.
     async fn lookup_action_receipt(
@@ -375,6 +607,28 @@ pub trait StorageBackend: Send + Sync {
         })
     }
     /// Publish graph and search-field changes under the same commit.
+    async fn apply_multimodal_v2(
+        &self,
+        writes: WriteBatch,
+        media: crate::media_v2::MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
+        let fields = media
+            .fields
+            .into_iter()
+            .map(TryInto::try_into)
+            .collect::<Result<_>>()?;
+        self.apply_multimodal(
+            writes,
+            crate::MediaBatch {
+                nodes: media.nodes,
+                fields,
+            },
+            opts,
+        )
+        .await
+    }
+
     async fn apply_multimodal(
         &self,
         writes: WriteBatch,
@@ -396,6 +650,27 @@ pub trait StorageBackend: Send + Sync {
     ) -> Result<crate::MediaBatch> {
         Err(Error::Unsupported {
             operation: "multimodal overlay",
+        })
+    }
+    /// Full modality and model identity for unsealed field versions.
+    async fn media_delta_v2(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<crate::media_v2::MediaBatch> {
+        self.media_delta(view, checkpoint).await.map(Into::into)
+    }
+    /// Internal only: access after the caller has authorized a field of this
+    /// slot at this snapshot. Bytes fix the projection coefficients used by L0.
+    async fn media_slot_definition(
+        &self,
+        _view: &SnapshotView,
+        _predicate: PredId,
+        _model_id: u32,
+        _modality: crate::media_v2::Modality,
+    ) -> Result<Option<crate::Bytes>> {
+        Err(Error::Unsupported {
+            operation: "extended media slot definition",
         })
     }
     /// Graph-only plugins derive liveness entirely from the immutable bitmap.
@@ -436,6 +711,17 @@ pub trait StorageBackend: Send + Sync {
             ids.push(self.intern_text(branch, text).await?);
         }
         Ok(ids)
+    }
+    /// Resolve a previously authorized object under an explicit scratch-memory bound.
+    async fn resolve_text_bounded(
+        &self,
+        _view: &SnapshotView,
+        _id: u64,
+        _max_bytes: usize,
+    ) -> Result<String> {
+        Err(Error::Unsupported {
+            operation: "bounded dictionary lookup",
+        })
     }
     async fn resolve_text(&self, branch: &BranchName, id: u64) -> Result<String>;
     /// Find an existing dictionary ID without inserting a row. RDF inverse

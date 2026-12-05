@@ -1,0 +1,3 @@
+# Keep raw native tool output and cross-platform interchange fixtures reproducible.
+**/*.txt -text whitespace=cr-at-eol
+**/*.vortex binary

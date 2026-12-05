@@ -45,6 +45,87 @@ impl NamespacePolicy {
 }
 #[async_trait]
 impl SecurityEvaluator for NamespacePolicy {
+    async fn disclose_lake_core_schema(&self, ctx: &AuthContext) -> Result<bool> {
+        Ok(ctx.snapshot.branch == self.branch
+            && (ctx.principal.as_ref() == "operator" || ctx.policy_tags.contains("schema-reader")))
+    }
+    async fn authorize_bundle(&self, ctx: &AuthContext, _: BundlePermission) -> Result<()> {
+        if ctx.snapshot.branch == self.branch && ctx.principal.as_ref() == "operator" {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn memory_access_domain(&self, ctx: &AuthContext) -> Result<Option<Bytes>> {
+        Ok((ctx.snapshot.branch == self.branch).then(|| Bytes::from_static(b"namespace-tags/v1")))
+    }
+    async fn authorize_memory_slot(&self, ctx: &AuthContext, _: MemorySlot) -> Result<()> {
+        if ctx.snapshot.branch == self.branch
+            && ctx.principal.as_ref() == "operator"
+            && ctx.policy_tags.contains("memory-slot-authority")
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_catalog(
+        &self,
+        ctx: &AuthContext,
+        branch: &BranchName,
+        permission: CatalogPermission,
+    ) -> Result<()> {
+        let operator = ctx.principal.as_ref() == "operator" && branch.tenant == self.branch.tenant;
+        let scoped_archive = permission == CatalogPermission::PublishLake
+            && branch == &self.branch
+            && ctx.policy_tags.contains("lake-export");
+        if ctx.snapshot.branch == self.branch && (operator || scoped_archive) {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_grammar(&self, ctx: &AuthContext, _: ConceptId) -> Result<()> {
+        if ctx.snapshot.branch == self.branch
+            && (ctx.principal.as_ref() == "operator" || ctx.policy_tags.contains("schema-reader"))
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_approval(
+        &self,
+        approver: &AuthContext,
+        requester: &AuthContext,
+        _: &ActionSpec,
+    ) -> Result<()> {
+        if approver.principal.as_ref() == "approval-officer"
+            && approver.snapshot.branch == self.branch
+            && requester.snapshot.branch == self.branch
+            && approver.namespace == requester.namespace
+            && requester.policy_tags.is_subset(&approver.policy_tags)
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
+    async fn authorize_receipt_read(
+        &self,
+        ctx: &AuthContext,
+        key: &ActionReceiptKey,
+    ) -> Result<()> {
+        if ctx.snapshot.branch == self.branch
+            && key.branch == self.branch
+            && key.principal == ctx.principal
+            && key.namespace == ctx.namespace
+        {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn filter_facts(&self, ctx: &AuthContext, facts: &[FactHandle]) -> Result<RoaringBitmap> {
         if facts.len() > u32::MAX as usize {
             return Err(invalid("facts", "candidate count exceeds u32"));
@@ -125,6 +206,9 @@ impl ReasonedActions {
         control: Option<ActionControl>,
     ) -> Result<ActionOutcome> {
         let result = self.wasm.invoke_receipted(req, ctx, control).await?;
+        self.notify(ctx, result).await
+    }
+    async fn notify(&self, ctx: &AuthContext, result: ActionDecision) -> Result<ActionOutcome> {
         if let ActionDecision::Committed(receipt) = &result {
             self.scheduler
                 .submit_committed(&ctx.snapshot.branch, receipt.commit)
@@ -139,6 +223,23 @@ impl ReasonedActions {
 }
 #[async_trait]
 impl ActionRuntime for ReasonedActions {
+    async fn request_approval(
+        &self,
+        req: ActionInvocation,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        self.wasm.request_approval(req, ctx, control).await
+    }
+    async fn resume_approved(
+        &self,
+        decision: &TrustedApproval,
+        ctx: &AuthContext,
+        control: ActionControl,
+    ) -> Result<ActionOutcome> {
+        let result = self.wasm.resume_receipted(decision, ctx, control).await?;
+        self.notify(ctx, result).await
+    }
     async fn invoke(&self, req: ActionInvocation, ctx: &AuthContext) -> Result<ActionOutcome> {
         self.execute(req, ctx, None).await
     }
@@ -208,6 +309,10 @@ pub struct Embedded {
     writes: Mutex<()>,
 }
 impl Embedded {
+    /// Trusted embedding boundary; never exported as a CLI, MCP or Python RPC.
+    pub fn approval_authority(&self) -> ApprovalAuthority {
+        self.kbox.approval_authority()
+    }
     pub async fn open(path: &Path, tenant: TenantId, branch: &str) -> Result<Self> {
         if branch.is_empty() || branch.len() > 255 {
             return Err(invalid("branch", "expected 1–255 bytes"));
@@ -229,7 +334,11 @@ impl Embedded {
         let kbox = Arc::new(KBox::new(
             store.clone(),
             store.clone(),
-            policy.clone(),
+            ontobase_runtime::extraction::source_security(
+                store.clone(),
+                store.clone(),
+                policy.clone(),
+            ),
             Default::default(),
         )?);
         let modules = path.join("wasm");
@@ -278,6 +387,16 @@ impl Embedded {
     }
     pub fn host(&self) -> Arc<OntoBase> {
         self.sessions().host.clone()
+    }
+    pub(crate) async fn reload_after_restore(&self, epoch: CommitEpoch) -> Result<()> {
+        let sessions = assemble(&self.store, &self.branch, &self.policy, &self.kbox)
+            .await
+            .map_err(|source| Error::SourceCommitted {
+                epoch,
+                source: Box::new(source),
+            })?;
+        *self.sessions.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(sessions);
+        Ok(())
     }
     pub fn branch(&self) -> &BranchName {
         &self.branch
@@ -382,69 +501,27 @@ impl Embedded {
         cancel: &CallCancel,
     ) -> Result<CommitEpoch> {
         let _guard = self.admit_write(cancel).await?;
-        let mut snap = self.store.read_manifest(&self.branch, None).await?;
-        if snap.schema != expected_schema {
+        let catalog = self.host();
+        let expected = catalog.catalog().branch_version(&self.branch).await?;
+        if expected.schema != expected_schema {
             return Err(invalid("expected_schema", "schema changed"));
-        }
-        if model.epoch != snap.schema.0
-            && self
-                .store
-                .entailed_checkpoint(&self.branch, None)
-                .await?
-                .is_some()
-        {
-            return Err(Error::Unsupported {
-                operation: "in-place reasoning program migration",
-            });
         }
         let compiled = model
             .compile(HierarchyBudget::default())
             .map_err(|e| invalid("schema", e.to_string()))?;
         Program::compile(&compiled, vec![], Default::default())
             .map_err(|e| invalid("rules", e.to_string()))?;
-        // Registration is the first persistent operation. Finish publication once admitted.
+        let bytes = model
+            .to_bytes()
+            .map_err(|e| invalid("ontology", e.to_string()))?;
         cancel.read(async { Ok(()) }).await?;
-        self.store.register_ontology(self.branch.tenant, model)?;
-        if model.epoch == snap.schema.0 {
-            return Ok(snap.commit);
+        let published = catalog
+            .catalog()
+            .publish_schema(&expected, Bytes::from(bytes))
+            .await?;
+        if published.commit == expected.head {
+            return Ok(published.commit);
         }
-        let expected_head = snap.commit;
-        snap.schema = SchemaEpoch(model.epoch);
-        let mut clock = expected_head;
-        let mut retries = 0;
-        let published = loop {
-            snap.commit = CommitEpoch(
-                clock
-                    .0
-                    .checked_add(1)
-                    .ok_or_else(|| invalid("commit", "overflow"))?,
-            );
-            match self
-                .store
-                .commit_manifest(ManifestDelta {
-                    expected_head,
-                    next: snap.clone(),
-                })
-                .await
-            {
-                // Branch CAS and the database-wide source clock are distinct.
-                // Another branch may already own the proposed source number.
-                Err(Error::Conflict { expected, actual })
-                    if expected == snap.commit && actual >= snap.commit && retries < 8 =>
-                {
-                    retries += 1;
-                    clock = actual;
-                    let current = self.store.read_manifest(&self.branch, None).await?.commit;
-                    if current != expected_head {
-                        return Err(Error::Conflict {
-                            expected: expected_head,
-                            actual: current,
-                        });
-                    }
-                }
-                result => break result?,
-            }
-        };
         let sessions = assemble(&self.store, &self.branch, &self.policy, &self.kbox)
             .await
             .map_err(|source| Error::SourceCommitted {

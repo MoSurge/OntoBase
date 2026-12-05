@@ -1,0 +1,49 @@
+$ cargo deny check --deny warnings
+error[duplicate]: found 2 duplicate entries for crate 'ordered-float'
+    ┌─ D:\MoSurge\OntoBase\target\s12-fixtures\cold-workspace/Cargo.lock:247:1
+    │  
+247 │ ╭ ordered-float 3.9.2 registry+https://github.com/rust-lang/crates.io-index
+248 │ │ ordered-float 5.5.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ ordered-float v3.9.2
+      └── thrift v0.23.0
+          └── parquet v58.4.2
+              └── s12-lake-probe v0.0.0
+    ├ ordered-float v5.5.1
+      ├── egglog v3.0.0
+      │   └── ontobase-query v0.1.0
+      │       ├── ontobase-cli-sdk v0.1.0
+      │       │   └── ontobase-python v0.1.0
+      │       └── ontobase-runtime v0.1.0
+      │           ├── ontobase-cli-sdk v0.1.0 (*)
+      │           ├── (dev) ontobase-query v0.1.0 (*)
+      │           └── (dev) ontobase-reasoner v0.1.0
+      │               ├── ontobase-cli-sdk v0.1.0 (*)
+      │               ├── (dev) ontobase-query v0.1.0 (*)
+      │               └── (dev) ontobase-runtime v0.1.0 (*)
+      ├── egglog-ast v3.0.0
+      │   └── egglog v3.0.0 (*)
+      ├── egglog-bridge v3.0.0
+      │   └── egglog v3.0.0 (*)
+      ├── egraph-serialize v0.3.0
+      │   └── egglog v3.0.0 (*)
+      └── tantivy-query-grammar v0.27.0
+          └── tantivy v0.27.0
+              └── ontobase-segment v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── ontobase-kbox v0.1.0
+                  │   ├── ontobase-cli-sdk v0.1.0 (*)
+                  │   └── (dev) ontobase-runtime v0.1.0 (*)
+                  ├── ontobase-query v0.1.0 (*)
+                  ├── ontobase-runtime v0.1.0 (*)
+                  └── ontobase-storage-local v0.1.0
+                      ├── ontobase-cli-sdk v0.1.0 (*)
+                      ├── (dev) ontobase-kbox v0.1.0 (*)
+                      ├── (dev) ontobase-query v0.1.0 (*)
+                      ├── (dev) ontobase-reasoner v0.1.0 (*)
+                      └── (dev) ontobase-runtime v0.1.0 (*)
+
+advisories ok, bans FAILED, licenses ok, sources ok
+
+exit=2 seconds=3.114

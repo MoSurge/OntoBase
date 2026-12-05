@@ -43,6 +43,296 @@ fn accept_candidate(
 
 #[async_trait]
 impl StorageBackend for LocalStorage {
+    async fn retain_stream_input(
+        &self,
+        source: &BranchVersion,
+        partition: [u8; 32],
+        seq: u64,
+        record: Bytes,
+    ) -> Result<()> {
+        self.save_stream_input(source, partition, seq, &record)
+    }
+    async fn retained_stream_input(
+        &self,
+        source: &BranchVersion,
+        partition: [u8; 32],
+        seq: u64,
+    ) -> Result<Option<Bytes>> {
+        self.load_stream_input(source, partition, seq)
+    }
+    async fn export_bundle(
+        &self,
+        source: &BranchVersion,
+        limits: BundleLimits,
+    ) -> Result<BundleManifest> {
+        self.capture_bundle(source, limits)
+    }
+    async fn read_bundle_chunk(
+        &self,
+        source: &BranchVersion,
+        object: &BundleObject,
+        offset: u64,
+        length: u32,
+    ) -> Result<Bytes> {
+        self.read_export_chunk(source, object, offset, length)
+    }
+    async fn stage_bundle_chunk(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        chunk: BundleChunk,
+        limits: BundleLimits,
+    ) -> Result<()> {
+        self.receive_chunk(target, manifest, chunk, limits)
+    }
+    async fn import_bundle(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        limits: BundleLimits,
+    ) -> Result<SemanticSnapshot> {
+        self.restore_bundle(target, manifest, limits, None, &manifest.root, None)
+    }
+    async fn lookup_bundle_import(
+        &self,
+        target: &BranchVersion,
+        root: [u8; 32],
+        key: &str,
+    ) -> Result<Option<SemanticSnapshot>> {
+        self.lookup_import_receipt(target, root, key)
+    }
+    async fn import_bundle_fenced(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        limits: BundleLimits,
+        lease: &WriteLease,
+        idempotency_key: &str,
+    ) -> Result<SemanticSnapshot> {
+        self.restore_bundle(
+            target,
+            manifest,
+            limits,
+            Some(lease),
+            idempotency_key.as_bytes(),
+            None,
+        )
+    }
+    async fn import_bundle_controlled(
+        &self,
+        target: &BranchVersion,
+        manifest: &BundleManifest,
+        limits: BundleLimits,
+        lease: &WriteLease,
+        idempotency_key: &str,
+        control: &ActionControl,
+    ) -> Result<SemanticSnapshot> {
+        self.restore_bundle(
+            target,
+            manifest,
+            limits,
+            Some(lease),
+            idempotency_key.as_bytes(),
+            Some(control),
+        )
+    }
+    async fn memory_descriptors(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Option<Bytes>>> {
+        if ids.len() > 65_536 {
+            return Err(invalid("memory descriptors", "read budget exceeded"));
+        }
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let mut total = 0usize;
+        ids.iter()
+            .map(|id| {
+                let key = crate::memory::descriptor_key(&branch.scope, *id);
+                let Some(raw) = self
+                    .memory_slots
+                    .get(key)
+                    .map_err(|e| crate::backend("read memory tier binding", e))?
+                else {
+                    return Ok(None);
+                };
+                let (epoch, _) = raw
+                    .split_first_chunk::<8>()
+                    .ok_or_else(|| crate::corrupt("tier creation epoch"))?;
+                if u64::from_be_bytes(*epoch) > view.commit.0 {
+                    return Ok(None);
+                }
+                total += raw.len() - 8;
+                if total > 8 << 20 {
+                    return Err(Error::ReasoningBudget {
+                        epoch: view.commit,
+                        stratum: None,
+                        rule: None,
+                        resource: "memory tier descriptor bytes",
+                        used: total,
+                        limit: 8 << 20,
+                    });
+                }
+                Ok(Some(Bytes::from_owner(raw).slice(8..)))
+            })
+            .collect()
+    }
+    async fn memory_slot(
+        &self,
+        view: &SnapshotView,
+        slot: MemorySlot,
+    ) -> Result<Option<FactRecord>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let snap = crate::manifest::at(&self.history, &branch.scope, &view.branch, view.commit)?;
+        if !self
+            .model(view.branch.tenant, snap.schema)?
+            .is_some_and(|m| {
+                m.definition()
+                    .functional_at_time
+                    .contains(&slot.predicate.get())
+            })
+        {
+            return Err(Error::Unsupported {
+                operation: "undeclared managed memory slot",
+            });
+        }
+        self.fetch_slot(&branch, view, slot)
+    }
+
+    async fn lookup_memory_receipt(
+        &self,
+        key: &ActionReceiptKey,
+        request_hash: [u8; 32],
+    ) -> Result<Option<ActionReceipt>> {
+        let branch = self.active_branch(&key.branch)?;
+        let key = action::receipt_key(&branch.scope, key)?;
+        action::lookup(&self.memory_receipts, &key, &request_hash)
+    }
+
+    async fn memory_dependents(
+        &self,
+        view: &SnapshotView,
+        source: FactId,
+        limit: usize,
+    ) -> Result<Vec<FactId>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let prefix = [branch.scope.as_slice(), &source.to_be_bytes()].concat();
+        let mut ids = std::collections::BTreeSet::new();
+        for (i, entry) in self.memory_dependents.prefix(&prefix).enumerate() {
+            let key = entry
+                .key()
+                .map_err(|e| crate::backend("read memory reverse lineage", e))?;
+            let tail: &[u8; 16] = key[prefix.len()..]
+                .try_into()
+                .map_err(|_| crate::corrupt("memory reverse lineage key"))?;
+            if u64::from_be_bytes(crate::record::fixed(&tail[..8])?) > view.commit.0 {
+                break;
+            }
+            if i >= limit {
+                return Err(Error::ReasoningBudget {
+                    epoch: view.commit,
+                    stratum: None,
+                    rule: None,
+                    resource: "memory reverse lineage",
+                    used: i + 1,
+                    limit,
+                });
+            }
+            ids.insert(
+                FactId::from_be_bytes(crate::record::fixed(&tail[8..])?)
+                    .map_err(|e| crate::corrupt(e.to_string()))?,
+            );
+        }
+        Ok(ids.into_iter().collect())
+    }
+
+    async fn commit_memory(&self, req: MemoryCommit) -> Result<ActionReceipt> {
+        let a = req.action;
+        if req.lease.branch != a.key.branch {
+            return Err(Error::Fenced);
+        }
+        let branch = self.active_branch(&a.key.branch)?;
+        let pending = action::PendingReceipt {
+            key: action::receipt_key(&branch.scope, &a.key)?,
+            request_hash: a.request_hash,
+            output: a.output,
+            control: a.control,
+            origins: Default::default(),
+            texts: req.texts,
+            memory: Some(crate::memory::MemoryEffects {
+                advance_epoch: req.advance_epoch,
+                schema: req.schema,
+                slot: req.slot,
+                origins: req.origins,
+                checkpoint: req.checkpoint,
+            }),
+        };
+        self.write_checked(
+            a.writes,
+            req.media.into(),
+            WriteOptions {
+                branch: a.key.branch,
+                expected_head: Some(a.expected_head),
+            },
+            Some(pending),
+            Some(&req.lease),
+        )
+        .await
+    }
+
+    async fn memory_checkpoint(
+        &self,
+        version: &BranchVersion,
+        key: &[u8],
+    ) -> Result<Option<MemoryCheckpoint>> {
+        let _guard = self.writer()?;
+        let branch = self.active_branch(&version.branch)?;
+        branch.compare(version)?;
+        self.read_checkpoint(&branch.scope, key)
+    }
+
+    async fn checkpoint_memory(
+        &self,
+        version: &BranchVersion,
+        lease: &WriteLease,
+        update: MemoryCheckpointUpdate,
+    ) -> Result<()> {
+        if update.key.starts_with(MEMORY_DESCRIPTOR_PREFIX) {
+            return Err(Error::PermissionDenied);
+        }
+        let clock = self.writer()?;
+        let branch = self.active_branch(&version.branch)?;
+        self.check_fence(&branch, &clock, Some(lease))?;
+        branch.compare(version)?;
+        let mut batch = self.batch();
+        self.stage_checkpoint(&mut batch, &branch.scope, &update)?;
+        self.check_fence(&branch, &clock, Some(lease))?;
+        persist(batch)
+    }
+
+    async fn acquire_write_lease(
+        &self,
+        expected: &BranchVersion,
+        ttl: std::time::Duration,
+    ) -> Result<WriteLease> {
+        self.issue_lease(expected, ttl)
+    }
+    async fn apply_conditional(
+        &self,
+        writes: WriteBatch,
+        media: MediaBatch,
+        lease: &WriteLease,
+        expected: CommitEpoch,
+    ) -> Result<CommitEpoch> {
+        let opts = WriteOptions {
+            branch: lease.branch.clone(),
+            expected_head: Some(expected),
+        };
+        Ok(self
+            .write_checked(writes, media.into(), opts, None, Some(lease))
+            .await?
+            .commit)
+    }
     async fn check_stated_snapshot_readonly(&self, view: &SnapshotView) -> Result<()> {
         self.check_complete_stated(view, false)
     }
@@ -88,6 +378,161 @@ impl StorageBackend for LocalStorage {
             .await
     }
 
+    async fn decision_facts(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<FactRecord>> {
+        use fjall::Readable;
+        use std::{future::poll_fn, ops::Bound};
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let snapshot = self.db.snapshot();
+        let mut output = Vec::new();
+        for id in ids {
+            let prefix = [branch.scope.as_slice(), &id.to_be_bytes()].concat();
+            for row in snapshot.prefix(&self.action_ids, &prefix) {
+                let raw = row
+                    .key()
+                    .map_err(|e| crate::backend("decision witness", e))?;
+                let mut payload = raw
+                    .get(prefix.len()..)
+                    .ok_or_else(|| crate::corrupt("decision witness key"))?;
+                let (subject, rest) = payload
+                    .split_first_chunk::<8>()
+                    .ok_or_else(|| crate::corrupt("decision subject"))?;
+                payload = rest;
+                let (role, obj) = payload
+                    .split_first_chunk::<4>()
+                    .ok_or_else(|| crate::corrupt("decision predicate"))?;
+                let key = SpoKey {
+                    kind: FactKind::Stated,
+                    subject: NodeId::from_be_bytes(*subject)
+                        .map_err(|e| crate::corrupt(e.to_string()))?,
+                    predicate: PredId::from_be_bytes(*role),
+                    object: EncodedValue::from_bytes(obj)
+                        .map_err(|e| crate::corrupt(e.to_string()))?,
+                };
+                let mut stream = self.indexes.scan_spo(
+                    &snapshot,
+                    &branch.scope,
+                    SpoRange {
+                        start: Bound::Included(key.clone()),
+                        end: Bound::Included(key),
+                    },
+                    view,
+                )?;
+                while let Some(f) = poll_fn(|cx| stream.as_mut().poll_next(cx)).await {
+                    let f = f?.fact;
+                    if f.handle.id == *id {
+                        output.push(f);
+                    }
+                    if output.len() > 65536 {
+                        return Err(invalid("decision witnesses", "read budget exceeded"));
+                    }
+                }
+            }
+        }
+        Ok(output)
+    }
+    async fn extraction_supports(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Vec<ExtractionSupport>>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let snap = self.db.snapshot();
+        use fjall::Readable;
+        if snap
+            .prefix(&self.extraction_origins, branch.scope)
+            .next()
+            .map(fjall::Guard::key)
+            .transpose()
+            .map_err(|e| crate::backend("read extraction coverage", e))?
+            .is_none()
+        {
+            return Ok(vec![Vec::new(); ids.len()]);
+        }
+        let mut result = Vec::with_capacity(ids.len());
+        for id in ids {
+            let prefix = [branch.scope.as_slice(), &id.to_be_bytes()].concat();
+            let mut roots = std::collections::BTreeSet::new();
+            for row in snap.prefix(&self.extraction_origins, &prefix) {
+                let (raw, guards) = row
+                    .into_inner()
+                    .map_err(|e| crate::backend("read extraction lineage", e))?;
+                let tail = raw
+                    .get(prefix.len()..)
+                    .filter(|tail| matches!(tail.len(), 24 | 56))
+                    .and_then(|s| s[..24].as_chunks::<8>().0.try_into().ok())
+                    .ok_or_else(|| crate::corrupt("malformed extraction lineage"))?;
+                let [epoch, passage, body]: &[[u8; 8]; 3] = tail;
+                if u64::from_be_bytes(*epoch) > view.commit.0 {
+                    break;
+                }
+                let (frames, tail) = guards.as_chunks::<8>();
+                if !tail.is_empty() || frames.len() > 1024 {
+                    return Err(crate::corrupt("invalid decision evidence"));
+                }
+                let evidence = frames
+                    .iter()
+                    .map(|f| FactId::from_be_bytes(*f).map_err(|e| crate::corrupt(e.to_string())))
+                    .collect::<Result<_>>()?;
+                roots.insert(ExtractionSupport {
+                    evidence,
+                    source: ExtractionSource {
+                        passage: NodeId::from_be_bytes(*passage)
+                            .map_err(|e| crate::corrupt(e.to_string()))?,
+                        body: FactId::from_be_bytes(*body)
+                            .map_err(|e| crate::corrupt(e.to_string()))?,
+                    },
+                });
+                if roots.len() > 1024 {
+                    return Err(invalid("extraction", "source proof budget exceeded"));
+                }
+            }
+            result.push(roots.into_iter().collect());
+        }
+        Ok(result)
+    }
+    async fn commit_extraction(&self, req: ExtractionCommit) -> Result<ActionReceipt> {
+        let action = req.action;
+        let changed_ids: std::collections::BTreeSet<_> = action
+            .writes
+            .changes
+            .iter()
+            .map(|r| r.fact.handle.id)
+            .collect();
+        if action.writes.changes.is_empty()
+            || !changed_ids.iter().eq(req.origins.keys())
+            || action.writes.changes.iter().any(|c| {
+                c.fact.handle.trust != TrustTier::ExternalUntrusted
+                    || !req.origins.contains_key(&c.fact.handle.id)
+            })
+        {
+            return Err(Error::PermissionDenied);
+        }
+        if req.lease.branch != action.key.branch {
+            return Err(Error::Fenced);
+        }
+        let branch = self.branch(&action.key.branch)?;
+        let pending = action::PendingReceipt {
+            memory: None,
+            key: action::receipt_key(&branch.scope, &action.key)?,
+            request_hash: action.request_hash,
+            output: action.output,
+            control: action.control,
+            texts: req.texts,
+            origins: req.origins,
+        };
+        self.write_checked(
+            action.writes,
+            media_v2::MediaBatch::default(),
+            WriteOptions {
+                branch: action.key.branch,
+                expected_head: Some(action.expected_head),
+            },
+            Some(pending),
+            Some(&req.lease),
+        )
+        .await
+    }
+
     async fn lookup_action_receipt(
         &self,
         key: &ActionReceiptKey,
@@ -101,6 +546,9 @@ impl StorageBackend for LocalStorage {
     async fn commit_action(&self, action: ActionCommit) -> Result<ActionReceipt> {
         let branch = self.branch(&action.key.branch)?;
         let pending = action::PendingReceipt {
+            memory: None,
+            origins: Default::default(),
+            texts: Default::default(),
             key: action::receipt_key(&branch.scope, &action.key)?,
             request_hash: action.request_hash,
             output: action.output,
@@ -108,12 +556,13 @@ impl StorageBackend for LocalStorage {
         };
         self.write_checked(
             action.writes,
-            MediaBatch::default(),
+            media_v2::MediaBatch::default(),
             WriteOptions {
                 branch: action.key.branch,
                 expected_head: Some(action.expected_head),
             },
             Some(pending),
+            None,
         )
         .await
     }
@@ -124,7 +573,19 @@ impl StorageBackend for LocalStorage {
         media: MediaBatch,
         opts: WriteOptions,
     ) -> Result<CommitEpoch> {
-        Ok(self.write_checked(writes, media, opts, None).await?.commit)
+        self.apply_multimodal_v2(writes, media.into(), opts).await
+    }
+
+    async fn apply_multimodal_v2(
+        &self,
+        writes: WriteBatch,
+        media: media_v2::MediaBatch,
+        opts: WriteOptions,
+    ) -> Result<CommitEpoch> {
+        Ok(self
+            .write_checked(writes, media, opts, None, None)
+            .await?
+            .commit)
     }
 
     async fn media_delta(
@@ -132,9 +593,35 @@ impl StorageBackend for LocalStorage {
         view: &SnapshotView,
         checkpoint: CommitEpoch,
     ) -> Result<MediaBatch> {
+        let media = self.media_delta_v2(view, checkpoint).await?;
+        let fields = media
+            .fields
+            .into_iter()
+            .filter(|f| crate::FieldFormat::try_from(f.format).is_ok())
+            .map(TryInto::try_into)
+            .collect::<Result<_>>()?;
+        Ok(MediaBatch {
+            nodes: media.nodes,
+            fields,
+        })
+    }
+    async fn media_delta_v2(
+        &self,
+        view: &SnapshotView,
+        checkpoint: CommitEpoch,
+    ) -> Result<media_v2::MediaBatch> {
         self.read_media_delta(&view.branch, checkpoint, view.commit)
     }
 
+    async fn media_slot_definition(
+        &self,
+        view: &SnapshotView,
+        predicate: PredId,
+        model_id: u32,
+        modality: media_v2::Modality,
+    ) -> Result<Option<Bytes>> {
+        self.definition_at(view, (predicate, model_id, modality))
+    }
     async fn node_liveness(
         &self,
         view: &SnapshotView,
@@ -182,12 +669,22 @@ impl StorageBackend for LocalStorage {
     async fn intern_text(&self, name: &BranchName, text: &str) -> Result<u64> {
         let _guard = self.writer()?;
         self.dictionary
-            .intern(&self.db, &self.branch(name)?.scope, text)
+            .intern(&self.db, &self.active_branch(name)?.scope, text)
     }
     async fn intern_texts(&self, name: &BranchName, texts: &[&str]) -> Result<Vec<u64>> {
         let _guard = self.writer()?;
         self.dictionary
-            .intern_many(&self.db, &self.branch(name)?.scope, texts)
+            .intern_many(&self.db, &self.active_branch(name)?.scope, texts)
+    }
+    async fn resolve_text_bounded(
+        &self,
+        view: &SnapshotView,
+        id: u64,
+        max_bytes: usize,
+    ) -> Result<String> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        self.dictionary
+            .resolve_bounded(&branch.scope, id, view.commit, max_bytes)
     }
     async fn resolve_text(&self, name: &BranchName, id: u64) -> Result<String> {
         self.dictionary.resolve(&self.branch(name)?.scope, id)
@@ -229,20 +726,44 @@ impl StorageBackend for LocalStorage {
 }
 
 impl LocalStorage {
-    async fn write_checked(
+    pub(crate) async fn write_checked(
         &self,
         writes: WriteBatch,
-        media: MediaBatch,
+        media: media_v2::MediaBatch,
         opts: WriteOptions,
         receipt: Option<action::PendingReceipt>,
+        lease: Option<&WriteLease>,
     ) -> Result<ActionReceipt> {
-        let branch = self.branch(&opts.branch)?;
+        let branch = if let Some(lease) = lease {
+            // Reject a wrong holder before reporting heads or evaluating SHACL on this branch.
+            let clock = self.writer()?;
+            let branch = self
+                .branches
+                .load()
+                .get(&opts.branch)
+                .cloned()
+                .ok_or(Error::Fenced)?;
+            self.check_fence(&branch, &clock, Some(lease))?;
+            branch
+        } else {
+            self.active_branch(&opts.branch)?
+        };
         let mut base = branch.published.load_full();
         if let Some(action) = &receipt {
-            let _clock = self.writer()?;
-            if let Some(saved) =
-                action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
+            let clock = self.writer()?;
+            self.check_fence(&branch, &clock, lease)?;
+            if action
+                .memory
+                .as_ref()
+                .is_some_and(|m| m.schema != branch.published.load().state.schema)
             {
+                return Err(Error::Fenced);
+            }
+            if let Some(saved) = action::lookup(
+                self.receipt_space(action),
+                &action.key,
+                &action.request_hash,
+            )? {
                 return Ok(saved);
             }
             action.control.check()?;
@@ -258,8 +779,18 @@ impl LocalStorage {
         {
             return Err(invalid("fact kind", "assertions require a stated fact"));
         }
+        let guard_memory = |state: &SemanticSnapshot| {
+            self.check_memory_writes(
+                &branch,
+                state,
+                &writes,
+                &media,
+                receipt.as_ref().and_then(|r| r.memory.as_ref()),
+            )
+        };
+        guard_memory(&base.state)?;
         let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
-        let media_bytes = crate::journal::encode_media(opts.branch.tenant, &media)?;
+        let (media_bytes, specs) = self.prepare_media(&branch.scope, opts.branch.tenant, &media)?;
         if !media.nodes.is_empty() || !media.fields.is_empty() {
             encoded[0] = 2;
         }
@@ -268,11 +799,25 @@ impl LocalStorage {
             if let Some(expected) = opts.expected_head {
                 check_head(expected, base.state.commit)?;
             }
-            let violation = shape_result(self.validate_candidate(&base.state, &writes).await)?;
+            let violation = shape_result(
+                self.validate_candidate(&base.state, &writes, receipt.as_ref().map(|r| &r.texts))
+                    .await,
+            )?;
             let clock = self.writer()?;
+            self.check_fence(&branch, &clock, lease)?;
+            if receipt
+                .as_ref()
+                .and_then(|r| r.memory.as_ref())
+                .is_some_and(|m| m.schema != branch.published.load().state.schema)
+            {
+                return Err(Error::Fenced);
+            }
             if let Some(action) = &receipt
-                && let Some(saved) =
-                    action::lookup(&self.action_receipts, &action.key, &action.request_hash)?
+                && let Some(saved) = action::lookup(
+                    self.receipt_space(action),
+                    &action.key,
+                    &action.request_hash,
+                )?
             {
                 return Ok(saved);
             }
@@ -288,14 +833,35 @@ impl LocalStorage {
                 break (clock, base);
             }
             base = branch.published.load_full();
+            guard_memory(&base.state)?;
         };
         if let Some(action) = &receipt
             && writes.changes.is_empty()
             && writes.properties.is_empty()
+            && media.fields.is_empty()
+            && media.nodes.is_empty()
+            && !action
+                .memory
+                .as_ref()
+                .is_some_and(|m| m.advance_epoch || !m.origins.is_empty())
         {
+            if !action.texts.is_empty() {
+                return Err(invalid("memory dictionary", "no source changes"));
+            }
             let mut batch = self.batch();
-            action.stage(&self.action_receipts, &mut batch, base.state.commit)?;
+            if let Some(effects) = &action.memory {
+                self.stage_memory(
+                    &mut batch,
+                    &branch,
+                    &base.state,
+                    base.state.commit,
+                    &writes,
+                    effects,
+                )?;
+            }
+            action.stage(self.receipt_space(action), &mut batch, base.state.commit)?;
             action.control.check()?;
+            self.check_fence(&branch, &clock, lease)?;
             persist(batch)?;
             return Ok(ActionReceipt {
                 commit: base.state.commit,
@@ -311,6 +877,9 @@ impl LocalStorage {
         let mut batch = self.batch();
         if let Some(action) = &receipt {
             self.check_action_ids(&base.state, &branch.scope, &writes, &action.control)?;
+            if let Some(effects) = &action.memory {
+                self.stage_memory(&mut batch, &branch, &base.state, commit, &writes, effects)?;
+            }
         }
         for row in writes
             .changes
@@ -320,27 +889,41 @@ impl LocalStorage {
         {
             action::stage_identity(&self.action_ids, &mut batch, &branch.scope, row);
         }
-        self.stage_specs(
-            &mut batch,
-            &branch.scope,
-            media.fields.iter().filter_map(|f| {
-                let FieldFormat::Dense {
-                    dim,
-                    bit_width,
-                    metric,
-                } = f.format
-                else {
-                    return None;
-                };
-                Some(ontobase_segment::vector::VectorSpec {
-                    predicate: f.fact.predicate,
-                    model_id: f.model_id,
-                    dim,
-                    bit_width,
-                    metric,
-                })
-            }),
-        )?;
+        let mut promoted = None;
+        if let Some(action) = &receipt {
+            let texts = action
+                .texts
+                .values()
+                .map(String::as_str)
+                .collect::<Vec<_>>();
+            let (ids, table) = self
+                .dictionary
+                .stage_many(&mut batch, &branch.scope, &texts)?;
+            if !ids.iter().eq(action.texts.keys()) {
+                return Err(Error::IdempotencyConflict);
+            }
+            promoted = table;
+            for (id, source) in &action.origins {
+                let key = [
+                    branch.scope.as_slice(),
+                    &id.to_be_bytes(),
+                    &commit.0.to_be_bytes(),
+                    &source.source.passage.to_be_bytes(),
+                    &source.source.body.to_be_bytes(),
+                ]
+                .concat();
+                if source.evidence.len() > 1024 {
+                    return Err(invalid("decision witnesses", "too many roots"));
+                }
+                let guards = source
+                    .evidence
+                    .iter()
+                    .flat_map(|f| f.to_be_bytes())
+                    .collect::<Vec<_>>();
+                batch.insert(&self.extraction_origins, key, guards);
+            }
+        }
+        self.stage_media_specs(&mut batch, &branch.scope, commit, &specs)?;
         props::stage(&self.properties, &mut batch, &branch.scope, commit, &writes)?;
         for change in &writes.changes {
             let f = &change.fact;
@@ -348,6 +931,7 @@ impl LocalStorage {
                 .object
                 .decode(None)
                 .map_err(|e| invalid("object", e.to_string()))?
+                && !receipt.as_ref().is_some_and(|r| r.texts.contains_key(&id))
                 && !self.dictionary.contains(&branch.scope, id)?
             {
                 return Err(missing("dictionary row", id.to_string()));
@@ -379,14 +963,18 @@ impl LocalStorage {
             );
         }
         if let Some(action) = &receipt {
-            action.stage(&self.action_receipts, &mut batch, commit)?;
+            action.stage(self.receipt_space(action), &mut batch, commit)?;
             action.control.check()?;
         }
         #[cfg(test)]
         crate::recovery_tests::crash_at("before");
+        self.check_fence(&branch, &clock, lease)?;
         persist(batch)?;
         #[cfg(test)]
         crate::recovery_tests::crash_at("after");
+        if let Some(table) = promoted {
+            self.dictionary.cache_table(&branch.scope, &table);
+        }
         base.overlay.publish(commit, pending);
         branch.published.store(Arc::new(Published {
             state,

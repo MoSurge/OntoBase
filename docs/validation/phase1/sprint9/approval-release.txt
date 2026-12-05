@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Finished `release` profile [optimized] target(s) in 4m 42s
+     Running tests\sandbox.rs (target\phase1\sprint9\build\release\deps\sandbox-7b2577ec9148afce.exe)
+
+running 1 test
+test ticket_recovery_requires_the_configured_host_current_rights_and_pinned_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 1.18s

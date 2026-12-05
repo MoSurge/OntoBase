@@ -1,0 +1,75 @@
+$ cargo +1.90.0 build --locked -p s12-lake-probe --jobs 4
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling num-traits v0.2.19
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling zerocopy v0.8.66
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.3
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling num-integer v0.1.47
+   Compiling version_check v0.9.5
+   Compiling itoa v1.0.19
+   Compiling ahash v0.8.15
+   Compiling num-bigint v0.4.8
+   Compiling bytes v1.12.2
+   Compiling windows-link v0.2.1
+   Compiling once_cell v1.21.4
+   Compiling hashbrown v0.17.2
+   Compiling chrono v0.4.45
+   Compiling zerocopy-derive v0.8.66
+   Compiling arrow-schema v58.4.2
+   Compiling num-complex v0.4.6
+   Compiling lexical-util v1.0.7
+   Compiling semver v1.0.28
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling rustc_version v0.4.1
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.12
+   Compiling flatbuffers v25.12.19
+   Compiling lexical-write-float v1.0.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling base64 v0.22.1
+   Compiling lexical-core v1.0.6
+   Compiling regex-automata v0.4.19
+   Compiling uuid v1.29.3
+   Compiling atoi v2.0.0
+   Compiling bitflags v2.13.2
+   Compiling paste v1.0.15
+   Compiling ryu v1.0.23
+   Compiling ordered-float v3.9.2
+   Compiling equivalent v1.0.3
+   Compiling integer-encoding v3.0.4
+   Compiling byteorder v1.5.0
+   Compiling indexmap v2.14.2
+   Compiling half v2.7.1
+   Compiling regex v1.13.2
+   Compiling arrow-buffer v58.4.2
+   Compiling thrift v0.23.0
+   Compiling arrow-data v58.4.2
+   Compiling twox-hash v2.1.5
+   Compiling seq-macro v0.3.6
+   Compiling arrow-array v58.4.2
+   Compiling arrow-select v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-ipc v58.4.2
+   Compiling arrow-cast v58.4.2
+   Compiling parquet v58.4.2
+   Compiling arrow v58.4.2
+   Compiling parquet-variant v58.4.2
+   Compiling s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\phase1\sprint12\windows\columnar-v1\probe)
+    Finished `dev` profile [unoptimized] target(s) in 46.78s
+
+exit=0 seconds=46.891

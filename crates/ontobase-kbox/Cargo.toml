@@ -8,7 +8,7 @@ repository.workspace = true
 description = "Deterministic WebAssembly action execution for OntoBase"
 
 [dependencies]
-wasmtime = { version = "=36.0.23", default-features = false, features = ["std", "runtime", "cranelift"] }
+wasmtime = { version = "=36.0.24", default-features = false, features = ["std", "runtime", "cranelift"] }
 ontobase-traits.workspace = true
 ontobase-metamodel.workspace = true
 ontobase-segment.workspace = true
@@ -16,8 +16,9 @@ ontobase-id.workspace = true
 thiserror.workspace = true
 futures-util.workspace = true
 blake3.workspace = true
+getrandom = "=0.4.3"
 
 [dev-dependencies]
 futures-executor.workspace = true
-ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }
+ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
 tempfile.workspace = true

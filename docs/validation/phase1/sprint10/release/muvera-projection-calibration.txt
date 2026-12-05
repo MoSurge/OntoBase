@@ -1,0 +1,14 @@
+Sprint 10 | Synthetic MUVERA projection calibration | Full visibility
+Only the fixed 32 calibration queries (IDs 0..31) out of 160 were evaluated.
+20,000 documents; seed 42; 128-dimensional tokens; same exact f64 MaxSim ground truth as the acceptance harness.
+Exhaustive IP of f32 bucket tensors and the first 128 candidates. Each line reports per-query exact top-ten coverage.
+All three tests used the exact 16 sets of four planes exported from SlotSpec::canonical_definition() (first 92 bytes header, then 8192 Gaussian f32 coefficients).
+Baseline: canonical +-1/sqrt(16) weights from the production definition.
+Orthogonal diagnostic: independently signed and permuted 128x128 Walsh-Hadamard basis per repeat; first 16 row axes. Same 4096d output.
+SplitMix64 initial state is 42 XOR 0x4a4c2f4841440000 XOR repetition (0 through 15); Fisher-Yates row then column permutations, then one input sign per dimension.
+Unprojected diagnostic: direct inner products on uncompressed 128d bucket coordinates; 32,768d output, outside the contracted dimension.
+Document occupied buckets are token means; empty buckets take the first nearest token by Hamming distance. Queries are sums. No FDE normalization.
+Per-query raw FDE top-128 coverage below. The threshold requires 304/320. The production mapping was retained before opening the blind split.
+rust-iid-jl overlap 282 / 320 [10, 10, 10, 8, 9, 6, 10, 7, 6, 9, 9, 9, 9, 8, 9, 7, 5, 7, 10, 8, 10, 10, 10, 10, 10, 8, 9, 10, 10, 10, 10, 9]
+signed-orthogonal-jl overlap 288 / 320 [10, 10, 10, 7, 9, 10, 10, 7, 8, 10, 8, 9, 9, 8, 9, 9, 8, 8, 10, 8, 10, 7, 10, 10, 10, 10, 9, 10, 8, 8, 10, 9]
+unprojected-bucket-128d overlap 296 / 320 [10, 10, 10, 7, 9, 10, 10, 9, 9, 10, 10, 10, 9, 8, 10, 9, 7, 8, 10, 8, 10, 10, 9, 9, 10, 8, 9, 10, 9, 10, 10, 9]

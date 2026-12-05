@@ -1,18 +1,19 @@
 use crate::{LocalStorage, backend, check_value_size, corrupt, invalid, manifest, persist};
 use ontobase_metamodel::{
     CompiledOntology, HierarchyBudget, OntologyDefinition,
-    validation::{ValidationBudget, ValidationError, validate_batch},
+    validation::{ValidationBudget, ValidationError, validate_batch_with_texts},
 };
 use ontobase_traits::*;
 use std::sync::Arc;
 
-impl LocalStorage {
-    /// Install a six-part definition and its compatibility TBox in the same durable batch.
-    pub fn register_ontology(
-        &self,
-        tenant: TenantId,
-        definition: &OntologyDefinition,
-    ) -> Result<()> {
+pub(super) struct PreparedOntology {
+    pub epoch: SchemaEpoch,
+    raw: Vec<u8>,
+    tbox: Vec<u8>,
+    pub compiled: Arc<CompiledOntology>,
+}
+impl PreparedOntology {
+    pub fn new(definition: &OntologyDefinition) -> Result<Self> {
         let epoch = SchemaEpoch(definition.epoch);
         if epoch.0 == 0 {
             return Err(invalid("schema", "epoch zero is the empty schema"));
@@ -29,24 +30,52 @@ impl LocalStorage {
         let tbox = manifest::encode_schema(&tbox)?;
         check_value_size("ontology", raw.len())?;
         check_value_size("schema", tbox.len())?;
-        let _guard = self.writer()?;
-        let key = manifest::schema_key(tenant, epoch);
-        if self
+        Ok(Self {
+            epoch,
+            raw,
+            tbox,
+            compiled: Arc::new(compiled),
+        })
+    }
+    /// Caller holds the writer. The same tenant/epoch can only bind one model.
+    pub fn stage(
+        &self,
+        store: &LocalStorage,
+        tenant: TenantId,
+        batch: &mut crate::Batch,
+    ) -> Result<bool> {
+        let key = manifest::schema_key(tenant, self.epoch);
+        if store
             .schemas
             .contains_key(&key)
             .map_err(|e| backend("read schema", e))?
         {
-            return if self.ontology_bytes(tenant, epoch)?.as_deref() == Some(raw.as_slice()) {
-                Ok(())
-            } else {
-                Err(invalid("ontology", "schema epoch already bound"))
-            };
+            if store.ontology_bytes(tenant, self.epoch)?.as_deref() != Some(self.raw.as_slice()) {
+                return Err(invalid("ontology", "schema epoch already bound"));
+            }
+            return Ok(false);
         }
+        batch.insert(&store.schemas, key.clone(), self.tbox.as_slice());
+        batch.insert(&store.models, key, self.raw.as_slice());
+        Ok(true)
+    }
+}
+
+impl LocalStorage {
+    /// Install a six-part definition and its compatibility TBox in the same durable batch.
+    pub fn register_ontology(
+        &self,
+        tenant: TenantId,
+        definition: &OntologyDefinition,
+    ) -> Result<()> {
+        let prepared = PreparedOntology::new(definition)?;
+        let _guard = self.writer()?;
         let mut batch = self.batch();
-        batch.insert(&self.schemas, key.clone(), tbox);
-        batch.insert(&self.models, key, raw);
-        persist(batch)?;
-        self.compiled.insert((tenant, epoch), Arc::new(compiled));
+        if prepared.stage(self, tenant, &mut batch)? {
+            persist(batch)?;
+            self.compiled
+                .insert((tenant, prepared.epoch), prepared.compiled);
+        }
         Ok(())
     }
 
@@ -60,7 +89,11 @@ impl LocalStorage {
             .map(|v| v.map(Bytes::from_owner))
             .map_err(|e| backend("read ontology", e))
     }
-    fn model(&self, tenant: TenantId, epoch: SchemaEpoch) -> Result<Option<Arc<CompiledOntology>>> {
+    pub(crate) fn model(
+        &self,
+        tenant: TenantId,
+        epoch: SchemaEpoch,
+    ) -> Result<Option<Arc<CompiledOntology>>> {
         if epoch.0 == 0 {
             return Ok(None);
         }
@@ -89,6 +122,7 @@ impl LocalStorage {
         &self,
         state: &SemanticSnapshot,
         writes: &WriteBatch,
+        texts: Option<&std::collections::BTreeMap<u64, String>>,
     ) -> Result<()> {
         if writes.changes.is_empty() {
             return Ok(());
@@ -108,12 +142,19 @@ impl LocalStorage {
             commit: state.commit,
             valid_at: None,
         };
-        let violations = validate_batch(&model, self, &view, writes, ValidationBudget::default())
-            .await
-            .map_err(|e| match e {
-                ValidationError::Storage(error) => error,
-                error => backend("validate candidate graph", error),
-            })?;
+        let violations = validate_batch_with_texts(
+            &model,
+            self,
+            &view,
+            writes,
+            ValidationBudget::default(),
+            texts,
+        )
+        .await
+        .map_err(|e| match e {
+            ValidationError::Storage(error) => error,
+            error => backend("validate candidate graph", error),
+        })?;
         if violations.is_empty() {
             Ok(())
         } else {

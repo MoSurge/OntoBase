@@ -21,6 +21,112 @@ fn fault(error: Error) -> SandboxFault {
 }
 
 #[test]
+fn ticket_recovery_requires_the_configured_host_current_rights_and_pinned_version() {
+    let f = Fixture::new(
+        Default::default(),
+        &[("change", Some(ECHO), Risk::AutoCommit, false)],
+        TrustTier::SystemVerified,
+    );
+    let control = || ActionControl::new(Duration::from_secs(5));
+    let req = |key: &str| {
+        let echo = request(
+            "change",
+            key,
+            b"received",
+            &[effect(91, 2, EncodedValue::int64(7))],
+        );
+        ActionInvocation::new(
+            ActionSpec {
+                name: "change".into(),
+                risk: ActionRisk::AutoCommit,
+            },
+            key.into(),
+            echo.into_input(),
+            TrustTier::ExternalUntrusted,
+            [],
+        )
+    };
+    block_on(async {
+        let mut officer = f.ctx.clone();
+        officer.principal = "approval-officer".into();
+        let authority = f.kbox.approval_authority();
+        let ActionOutcome::ApprovalPending(ticket) = f
+            .kbox
+            .request_approval(req("case"), &f.ctx, control())
+            .await
+            .unwrap()
+        else {
+            panic!("expected negotiated ticket")
+        };
+        let ActionOutcome::ApprovalPending(stale) = f
+            .kbox
+            .request_approval(req("other"), &f.ctx, control())
+            .await
+            .unwrap()
+        else {
+            panic!("expected second ticket")
+        };
+        assert_eq!(ticket.impact, ApprovalImpact::NotSimulated);
+        let forged = ApprovalAuthority::default().attest(ticket.id.clone(), officer.clone());
+        let self_signed = authority.attest(ticket.id.clone(), f.ctx.clone());
+        let authorized = authority.attest(ticket.id.clone(), officer.clone());
+        let mut other = f.ctx.clone();
+        other.principal = "another-operator".into();
+        for (decision, actor) in [
+            (&forged, &f.ctx),
+            (&self_signed, &f.ctx),
+            (&authorized, &other),
+        ] {
+            assert!(matches!(
+                f.kbox.resume_approved(decision, actor, control()).await,
+                Err(Error::PermissionDenied)
+            ));
+        }
+        f.policy
+            .deny_writes
+            .store(true, std::sync::atomic::Ordering::Release);
+        assert!(matches!(
+            f.kbox.resume_approved(&authorized, &f.ctx, control()).await,
+            Err(Error::PermissionDenied)
+        ));
+        f.policy
+            .deny_writes
+            .store(false, std::sync::atomic::Ordering::Release);
+        assert_eq!((f.kbox.guest_calls(), f.kbox.commit_attempts()), (0, 0));
+        let first = f
+            .kbox
+            .resume_approved(&authorized, &f.ctx, control())
+            .await
+            .unwrap();
+        assert_eq!(first, ActionOutcome::Completed(Arc::from(&b"received"[..])));
+        f.policy
+            .deny_receipts
+            .store(true, std::sync::atomic::Ordering::Release);
+        assert!(matches!(
+            f.kbox.resume_approved(&authorized, &f.ctx, control()).await,
+            Err(Error::PermissionDenied)
+        ));
+        f.policy
+            .deny_receipts
+            .store(false, std::sync::atomic::Ordering::Release);
+        assert_eq!(
+            f.kbox
+                .resume_approved(&authorized, &f.ctx, control())
+                .await
+                .unwrap(),
+            first
+        );
+        assert!(matches!(
+            f.kbox
+                .resume_approved(&authority.attest(stale.id, officer), &f.ctx, control())
+                .await,
+            Err(Error::Conflict { .. })
+        ));
+        assert_eq!((f.kbox.guest_calls(), f.kbox.commit_attempts()), (1, 1));
+    });
+}
+
+#[test]
 fn no_host_imports_and_initially_empty_memory_stays_fixed_during_start() {
     // (memory 0), plus a start function that requests one ordinary page.
     let grow = [

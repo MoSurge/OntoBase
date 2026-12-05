@@ -1,0 +1,18 @@
+{
+  "baseline": "e03d278e30e2c4b227ed33b102d75e88414aa371",
+  "review": "db4ca58c5099b780194801a1a4db0f2b546f7f00",
+  "host": "Microsoft Windows 10.0.26300",
+  "arch": "X64",
+  "processor": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "logical_cpus": 16,
+  "physical_memory_bytes": 34071240704,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "msrv": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "cargo_deny": "cargo-deny 0.22.2",
+  "lock_sha256": "ab83a5331de865e806d22745474c328c044d06f7d1397929812710bfcdee6140",
+  "fixture_sha256": "3c8eaf4e0c60eb939f1d271e87b24cb8660f74ad523df91702478235011f38ff",
+  "release_target": "x86_64-pc-windows-msvc",
+  "external_crates_added": 0,
+  "deny_exceptions_added": 0
+}

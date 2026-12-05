@@ -1,0 +1,480 @@
+WHPX: setting APIC emulation mode in the hypervisor
+Windows Hypervisor Platform accelerator is operational
+whpx: injection failed, MSI (0, 0) delivery: 0, dest_mode: 0, trigger mode: 0, vector: 0, lost (c0350005)
+[    0.000188] RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!
+
+S12_LINUX_PREFLIGHT_BEGIN
+Linux (none) 6.1.0-50-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+glibc 2.28
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+gcc (Debian 8.3.0-6) 8.3.0
+4
+STANDARD_READER
+v1.4.4 (Andium) 6ddac802ff
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+  INTERP         0x0002e0 0x00000000004002e0 0x00000000004002e0 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+Name: GLIBC_2.25
+	linux-vdso.so.1 (0x00007ffcc4e4b000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007fd700b4d000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007fd700b2c000)
+	libstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fd7009a8000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fd700825000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fd70080b000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd70064b000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fd700b56000)
+column_name,column_type,null,key,default,extra
+id,INTEGER,YES,NULL,NULL,NULL
+var,JSON,YES,NULL,NULL,NULL
+id,var
+1,"[""comedy"",""drama""]"
+APACHE_FIXTURE_EXIT=0
+column_name,column_type,null,key,default,extra
+_variant_overflow,JSON,YES,NULL,NULL,NULL
+decoded
+"""lake"""
+-42
+NULL
+[1m[31mInvalid Input Error:
+[0mrow mismatch
+CROSS_READER_EXIT=1
+COLUMNAR_LINUX
+64d03e66200427868a679e1320260f3a6d6e1cdcf18008c365cf2ac4d858f183  Cargo.lock
+[1m[32m   Compiling[0m autocfg v1.5.1
+[1m[32m   Compiling[0m libm v0.2.16
+[1m[32m   Compiling[0m proc-macro2 v1.0.107
+[1m[32m   Compiling[0m quote v1.0.47
+[1m[32m   Compiling[0m unicode-ident v1.0.27
+[1m[32m   Compiling[0m cfg-if v1.0.5
+[1m[32m   Compiling[0m memchr v2.8.3
+[1m[32m   Compiling[0m num-traits v0.2.19
+[1m[32m   Compiling[0m libc v0.2.191
+[1m[32m   Compiling[0m zerocopy v0.8.66
+[1m[32m   Compiling[0m zmij v1.0.23
+[1m[32m   Compiling[0m syn v2.0.119
+[1m[32m   Compiling[0m getrandom v0.4.3
+[1m[32m   Compiling[0m serde_core v1.0.228
+[1m[32m   Compiling[0m serde_json v1.0.154
+[1m[32m   Compiling[0m num-integer v0.1.47
+[1m[32m   Compiling[0m itoa v1.0.19
+[1m[32m   Compiling[0m version_check v0.9.5
+[1m[32m   Compiling[0m num-bigint v0.4.8
+[1m[32m   Compiling[0m ahash v0.8.15
+[1m[32m   Compiling[0m bytes v1.12.2
+[1m[32m   Compiling[0m once_cell v1.21.4
+[1m[32m   Compiling[0m hashbrown v0.17.2
+[1m[32m   Compiling[0m iana-time-zone v0.1.65
+[1m[32m   Compiling[0m num-complex v0.4.6
+[1m[32m   Compiling[0m zerocopy-derive v0.8.66
+[1m[32m   Compiling[0m chrono v0.4.45
+[1m[32m   Compiling[0m lexical-util v1.0.7
+[1m[32m   Compiling[0m arrow-schema v58.4.2
+[1m[32m   Compiling[0m semver v1.0.28
+[1m[32m   Compiling[0m rustc_version v0.4.1
+[1m[32m   Compiling[0m lexical-write-integer v1.0.6
+[1m[32m   Compiling[0m lexical-parse-integer v1.0.6
+[1m[32m   Compiling[0m aho-corasick v1.1.5
+[1m[32m   Compiling[0m regex-syntax v0.8.12
+[1m[32m   Compiling[0m lexical-parse-float v1.0.6
+[1m[32m   Compiling[0m lexical-write-float v1.0.6
+[1m[32m   Compiling[0m flatbuffers v25.12.19
+[1m[32m   Compiling[0m base64 v0.22.1
+[1m[32m   Compiling[0m lexical-core v1.0.6
+[1m[32m   Compiling[0m uuid v1.29.3
+[1m[32m   Compiling[0m atoi v2.0.0
+[1m[32m   Compiling[0m regex-automata v0.4.19
+[1m[32m   Compiling[0m bitflags v2.13.2
+[1m[32m   Compiling[0m paste v1.0.15
+[1m[32m   Compiling[0m ryu v1.0.23
+[1m[32m   Compiling[0m ordered-float v3.9.2
+[1m[32m   Compiling[0m byteorder v1.5.0
+[1m[32m   Compiling[0m integer-encoding v3.0.4
+[1m[32m   Compiling[0m equivalent v1.0.3
+[1m[32m   Compiling[0m indexmap v2.14.2
+[1m[32m   Compiling[0m thrift v0.23.0
+[1m[32m   Compiling[0m twox-hash v2.1.5
+[1m[32m   Compiling[0m seq-macro v0.3.6
+[1m[32m   Compiling[0m regex v1.13.2
+[1m[32m   Compiling[0m half v2.7.1
+[1m[32m   Compiling[0m arrow-buffer v58.4.2
+[1m[32m   Compiling[0m arrow-data v58.4.2
+[1m[32m   Compiling[0m arrow-array v58.4.2
+[1m[32m   Compiling[0m arrow-select v58.4.2
+[1m[32m   Compiling[0m arrow-arith v58.4.2
+[1m[32m   Compiling[0m arrow-row v58.4.2
+[1m[32m   Compiling[0m arrow-ord v58.4.2
+[1m[32m   Compiling[0m arrow-string v58.4.2
+[1m[32m   Compiling[0m arrow-ipc v58.4.2
+[1m[32m   Compiling[0m arrow-cast v58.4.2
+[1m[32m   Compiling[0m parquet v58.4.2
+[1m[32m   Compiling[0m arrow v58.4.2
+[1m[32m   Compiling[0m parquet-variant v58.4.2
+[1m[32m   Compiling[0m s12-lake-probe v0.0.0 (/columnar/probe)
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 38.04s
+COLUMNAR_BUILD_EXIT=0
+rows=3 parquet_field_id=10 logical_type=VARIANT(1) roundtrip=string,i64,variant-null
+COLUMNAR_IO_EXIT=0
+73c3660a20d73c20c4f4215d1a55f6b91048e68a8546d4f95e3e5ece4ad20149  /tmp/linux.parquet
+73c3660a20d73c20c4f4215d1a55f6b91048e68a8546d4f95e3e5ece4ad20149  /windows.parquet
+WIRE_COMPARE_EXIT=0
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+  INTERP         0x0002e0 0x00000000000002e0 0x00000000000002e0 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+Name: GLIBC_2.28
+	linux-vdso.so.1 (0x00007ffcb2d96000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fbf83d2d000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fbf846a7000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fbf83baa000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007fbf83b89000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fbf83b6f000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007fbf83b6a000)
+COMBINED_LINUX
+1f15a4c76705b658e26c81741d8d0b9da5dd50372de44aa72b9054104abda687  Cargo.lock
+    │   │   │   │   │       └── linux-raw-sys v0.12.1
+    │   │   │   │   ├── clang-sys v1.9.1
+    │   │   │   └── cc v1.12.0 (*)
+    │   │   │   ├── bindgen v0.72.1
+    │   │   │   ├── roaring v0.11.5 (*)
+    │   │   ├── arrow-string v58.4.2 (*)
+│   │               ├── cc v1.12.0
+│   │           └── zstd-sys v2.2.0+zstd.1.6.0
+│   │   │   │   │   │   └── cc v1.12.0 (*)
+│   │   │   │   │   │   ├── ring v0.17.14 (*)
+│   │   │   │   │   ├── ring v0.17.14
+│   │   └── arrow-string v58.4.2
+│   │   ├── crc32fast v1.5.6
+│   ├── arrow-string v57.3.3
+│   ├── roaring v0.11.5
+[1m[32m   Compiling[0m libc v0.2.191
+[1m[32m   Compiling[0m serde_core v1.0.228
+[1m[32m   Compiling[0m syn v2.0.119
+[1m[32m   Compiling[0m smallvec v1.16.6
+[1m[32m   Compiling[0m syn v3.0.10
+[1m[32m   Compiling[0m num-traits v0.2.19
+[1m[32m   Compiling[0m parking_lot_core v0.9.12
+[1m[32m   Compiling[0m pin-project-lite v0.2.19
+[1m[32m   Compiling[0m serde v1.0.228
+[1m[32m   Compiling[0m once_cell v1.21.4
+[1m[32m   Compiling[0m rand_core v0.10.1
+[1m[32m   Compiling[0m getrandom v0.4.3
+[1m[32m   Compiling[0m bitflags v2.13.2
+[1m[32m   Compiling[0m num-integer v0.1.47
+[1m[32m   Compiling[0m futures-core v0.3.34
+[1m[32m   Compiling[0m serde_json v1.0.154
+[1m[32m   Compiling[0m futures-io v0.3.34
+[1m[32m   Compiling[0m chrono v0.4.45
+[1m[32m   Compiling[0m num-complex v0.4.6
+[1m[32m   Compiling[0m zerocopy-derive v0.8.66
+[1m[32m   Compiling[0m serde_derive v1.0.228
+[1m[32m   Compiling[0m crossbeam-utils v0.8.23
+[1m[32m   Compiling[0m tokio-macros v2.7.2
+[1m[32m   Compiling[0m socket2 v0.6.5
+[1m[32m   Compiling[0m mio v1.2.5
+[1m[32m   Compiling[0m tokio v1.54.1
+[1m[32m   Compiling[0m arrow-schema v58.4.2
+[1m[32m   Compiling[0m zerocopy v0.8.66
+[1m[32m   Compiling[0m either v1.19.0
+[1m[32m   Compiling[0m slab v0.4.12
+[1m[32m   Compiling[0m parking v2.2.1
+[1m[32m   Compiling[0m allocator-api2 v0.2.22
+[1m[32m   Compiling[0m num-bigint v0.4.8
+[1m[32m   Compiling[0m futures-sink v0.3.34
+[1m[32m   Compiling[0m anyhow v1.0.105
+[1m[32m   Compiling[0m flatbuffers v25.12.19
+[1m[32m   Compiling[0m futures-channel v0.3.34
+[1m[32m   Compiling[0m futures-macro v0.3.33
+[1m[32m   Compiling[0m foldhash v0.2.0
+[1m[32m   Compiling[0m futures-task v0.3.34
+[1m[32m   Compiling[0m hashbrown v0.16.1
+[1m[32m   Compiling[0m futures-util v0.3.33
+[1m[32m   Compiling[0m half v2.7.1
+[1m[32m   Compiling[0m ahash v0.8.15
+[1m[32m   Compiling[0m arrow-buffer v58.4.2
+[1m[32m   Compiling[0m event-listener v5.4.2
+[1m[32m   Compiling[0m itertools v0.14.0
+[1m[32m   Compiling[0m scopeguard v1.2.0
+[1m[32m   Compiling[0m lock_api v0.4.14
+[1m[32m   Compiling[0m arrow-data v58.4.2
+[1m[32m   Compiling[0m event-listener-strategy v0.5.4
+[1m[32m   Compiling[0m jiff-core v0.1.8
+[1m[32m   Compiling[0m arrow-array v58.4.2
+[1m[32m   Compiling[0m prost-derive v0.14.6
+[1m[32m   Compiling[0m jiff v0.2.46
+[1m[32m   Compiling[0m uuid v1.29.3
+[1m[32m   Compiling[0m jobserver v0.1.35
+[1m[32m   Compiling[0m shlex v2.0.1
+[1m[32m   Compiling[0m find-msvc-tools v0.1.16
+[1m[32m   Compiling[0m prost v0.14.6
+[1m[32m   Compiling[0m rustversion v1.0.23
+[1m[32m   Compiling[0m cc v1.12.0
+[1m[32m   Compiling[0m tracing-core v0.1.36
+[1m[32m   Compiling[0m atoi v2.0.0
+[1m[32m   Compiling[0m radium v0.7.0
+[1m[32m   Compiling[0m tracing v0.1.44
+[1m[32m   Compiling[0m arrow-select v58.4.2
+[1m[32m   Compiling[0m vortex-error v0.69.0
+[1m[32m   Compiling[0m async-lock v3.5.0
+[1m[32m   Compiling[0m rustc-hash v2.1.3
+[1m[32m   Compiling[0m simdutf8 v0.1.5
+[1m[32m   Compiling[0m tap v1.0.1
+[1m[32m   Compiling[0m wyz v0.5.1
+[1m[32m   Compiling[0m futures-executor v0.3.33
+[1m[32m   Compiling[0m parking_lot v0.12.5
+[1m[32m   Compiling[0m hashbrown v0.14.5
+[1m[32m   Compiling[0m target-features v0.1.6
+[1m[32m   Compiling[0m funty v2.0.0
+[1m[32m   Compiling[0m futures v0.3.33
+[1m[32m   Compiling[0m arrow-ord v58.4.2
+[1m[32m   Compiling[0m bitvec v1.1.1
+[1m[32m   Compiling[0m dashmap v6.2.1
+[1m[32m   Compiling[0m arrow-string v58.4.2
+[1m[32m   Compiling[0m vortex-buffer v0.69.0
+[1m[32m   Compiling[0m arrow-cast v58.4.2
+[1m[32m   Compiling[0m arrow-arith v58.4.2
+[1m[32m   Compiling[0m cpufeatures v0.3.1
+[1m[32m   Compiling[0m chacha20 v0.10.2
+[1m[32m   Compiling[0m multiversion-macros v0.8.1
+[1m[32m   Compiling[0m lasso v0.7.3
+[1m[32m   Compiling[0m vortex-utils v0.69.0
+[1m[32m   Compiling[0m prost-types v0.14.6
+[1m[32m   Compiling[0m enum-iterator-derive v1.5.0
+[1m[32m   Compiling[0m num_enum_derive v0.7.6
+[1m[32m   Compiling[0m arcref v0.2.0
+[1m[32m   Compiling[0m vortex-session v0.69.0
+[1m[32m   Compiling[0m enum-iterator v2.3.0
+[1m[32m   Compiling[0m vortex-proto v0.69.0
+[1m[32m   Compiling[0m num_enum v0.7.6
+[1m[32m   Compiling[0m multiversion v0.8.1
+[1m[32m   Compiling[0m rand v0.10.4
+[1m[32m   Compiling[0m vortex-mask v0.69.0
+[1m[32m   Compiling[0m vortex-flatbuffers v0.69.0
+[1m[32m   Compiling[0m vortex-array-macros v0.69.0
+[1m[32m   Compiling[0m synstructure v0.14.0
+[1m[32m   Compiling[0m humansize v2.1.3
+[1m[32m   Compiling[0m termtree v1.0.0
+[1m[32m   Compiling[0m inventory v0.3.25
+[1m[32m   Compiling[0m static_assertions v1.1.0
+[1m[32m   Compiling[0m ident_case v1.0.1
+[1m[32m   Compiling[0m vortex-array v0.69.0
+[1m[32m   Compiling[0m strsim v0.11.1
+[1m[32m   Compiling[0m zerofrom-derive v0.1.8
+[1m[32m   Compiling[0m yoke-derive v0.8.4
+[1m[32m   Compiling[0m zerofrom v0.1.8
+[1m[32m   Compiling[0m stable_deref_trait v1.2.1
+[1m[32m   Compiling[0m fastrand v2.5.0
+[1m[32m   Compiling[0m yoke v0.8.4
+[1m[32m   Compiling[0m getrandom v0.2.17
+[1m[32m   Compiling[0m zerovec-derive v0.11.7
+[1m[32m   Compiling[0m syn v1.0.109
+[1m[32m   Compiling[0m atomic-waker v1.1.2
+[1m[32m   Compiling[0m displaydoc v0.2.7
+[1m[32m   Compiling[0m concurrent-queue v2.5.0
+[1m[32m   Compiling[0m zerovec v0.11.9
+[1m[32m   Compiling[0m futures-lite v2.7.0
+[1m[32m   Compiling[0m rustix v1.1.6
+[1m[32m   Compiling[0m glob v0.3.4
+[1m[32m   Compiling[0m tinystr v0.8.5
+[1m[32m   Compiling[0m utf_types v1.0.0
+[1m[32m   Compiling[0m clang-sys v1.9.1
+[1m[32m   Compiling[0m litemap v0.8.3
+[1m[32m   Compiling[0m linux-raw-sys v0.12.1
+[1m[32m   Compiling[0m writeable v0.6.4
+[1m[32m   Compiling[0m icu_locale_core v2.4.0
+[1m[32m   Compiling[0m utf8_iter v1.1.0
+[1m[32m   Compiling[0m potential_utf v0.1.6
+[1m[32m   Compiling[0m zerotrie v0.2.5
+[1m[32m   Compiling[0m ring v0.17.14
+[1m[32m   Compiling[0m arrow-buffer v57.3.3
+[1m[32m   Compiling[0m async-io v2.6.0
+[1m[32m   Compiling[0m arrow-schema v57.3.3
+[1m[32m   Compiling[0m icu_normalizer_data v2.4.0
+[1m[32m   Compiling[0m icu_properties_data v2.4.0
+[1m[32m   Compiling[0m minimal-lexical v0.2.1
+[1m[32m   Compiling[0m regex-syntax v0.8.12
+[1m[32m   Compiling[0m async-task v4.8.0
+[1m[32m   Compiling[0m memchr v2.8.3
+[1m[32m   Compiling[0m nom v7.1.3
+[1m[32m   Compiling[0m regex-automata v0.4.19
+[1m[32m   Compiling[0m polling v3.12.0
+[1m[32m   Compiling[0m arrow-data v57.3.3
+[1m[32m   Compiling[0m icu_provider v2.4.0
+[1m[32m   Compiling[0m ext-trait-proc_macros v1.0.1
+[1m[32m   Compiling[0m icu_collections v2.4.0
+[1m[32m   Compiling[0m async-channel v2.5.0
+[1m[32m   Compiling[0m http v1.5.0
+[1m[32m   Compiling[0m generic-array v0.14.7
+[1m[32m   Compiling[0m libloading v0.8.9
+[1m[32m   Compiling[0m zeroize v1.9.2
+[1m[32m   Compiling[0m percent-encoding v2.3.2
+[1m[32m   Compiling[0m macro_rules_attribute-proc_macro v0.1.3
+[1m[32m   Compiling[0m pkg-config v0.3.34
+[1m[32m   Compiling[0m bindgen v0.72.1
+[1m[32m   Compiling[0m http-body v1.1.0
+[1m[32m   Compiling[0m macro_rules_attribute v0.1.3
+[1m[32m   Compiling[0m zstd-sys v2.2.0+zstd.1.6.0
+[1m[32m   Compiling[0m rustls-pki-types v1.16.0
+[1m[32m   Compiling[0m ext-trait v1.0.1
+[1m[32m   Compiling[0m arrow-array v57.3.3
+[1m[32m   Compiling[0m regex v1.13.2
+[1m[32m   Compiling[0m cexpr v0.6.0
+[1m[32m   Compiling[0m nougat-proc_macros v0.2.4
+[1m[32m   Compiling[0m piper v0.2.5
+[1m[32m   Compiling[0m rand_core v0.6.4
+[1m[32m   Compiling[0m itertools v0.13.0
+[1m[32m   Compiling[0m errno v0.3.15
+[1m[32m   Compiling[0m shlex v1.3.0
+[1m[32m   Compiling[0m typenum v1.20.1
+[1m[32m   Compiling[0m untrusted v0.9.0
+[1m[32m   Compiling[0m httparse v1.10.1
+[1m[32m   Compiling[0m signal-hook-registry v1.4.8
+[1m[32m   Compiling[0m blocking v1.7.0
+[1m[32m   Compiling[0m nougat v0.2.4
+[1m[32m   Compiling[0m icu_properties v2.4.0
+[1m[32m   Compiling[0m icu_normalizer v2.4.0
+[1m[32m   Compiling[0m extension-traits v1.0.1
+[1m[32m   Compiling[0m lending-iterator-proc_macros v0.1.7
+[1m[32m   Compiling[0m fnv v1.0.7
+[1m[32m   Compiling[0m portable-atomic v1.15.0
+[1m[32m   Compiling[0m tower-service v0.3.3
+[1m[32m   Compiling[0m polonius-the-crab v0.2.1
+[1m[32m   Compiling[0m arrayref v0.3.9
+[1m[32m   Compiling[0m rustls v0.23.48
+[1m[32m   Compiling[0m never-say-never v6.6.666
+[1m[32m   Compiling[0m crossbeam-epoch v0.9.21
+[1m[32m   Compiling[0m try-lock v0.2.5
+[1m[32m   Compiling[0m getrandom v0.3.4
+[1m[32m   Compiling[0m const_for v0.1.6
+[1m[32m   Compiling[0m fastlanes v0.5.0
+[1m[32m   Compiling[0m custom-labels v0.4.6
+[1m[32m   Compiling[0m want v0.3.2
+[1m[32m   Compiling[0m lending-iterator v0.1.7
+[1m[32m   Compiling[0m darling_core v0.20.11
+[1m[32m   Compiling[0m idna_adapter v1.2.2
+[1m[32m   Compiling[0m rustls-webpki v0.103.17
+[1m[32m   Compiling[0m async-signal v0.2.14
+[1m[32m   Compiling[0m arrow-select v57.3.3
+[1m[32m   Compiling[0m form_urlencoded v1.2.3
+[1m[32m   Compiling[0m darling_core v0.23.0
+[1m[32m   Compiling[0m ppv-lite86 v0.2.21
+[1m[32m   Compiling[0m async-trait v0.1.89
+[1m[32m   Compiling[0m zstd-safe v7.4.2
+[1m[32m   Compiling[0m prettyplease v0.2.37
+[1m[32m   Compiling[0m subtle v2.6.1
+[1m[32m   Compiling[0m bytemuck v1.25.2
+[1m[32m   Compiling[0m adler2 v2.0.1
+[1m[32m   Compiling[0m roaring v0.11.5
+[1m[32m   Compiling[0m darling_macro v0.23.0
+[1m[32m   Compiling[0m hyper v1.13.0
+[1m[32m   Compiling[0m async-process v2.5.0
+[1m[32m   Compiling[0m idna v1.1.0
+[1m[32m   Compiling[0m darling_macro v0.20.11
+[1m[32m   Compiling[0m vortex-fastlanes v0.69.0
+[1m[33mwarning[0m[1m:[0m custom-labels@0.4.6: Compiler family detection failed due to error: ToolNotFound: failed to find tool "c++": No such file or directory (os error 2)
+[1m[31merror[0m[1m:[0m failed to run custom build command for `custom-labels v0.4.6`
+
+Caused by:
+  process didn't exit successfully: `/tmp/rust-target/debug/build/custom-labels-5dc6d7151808f04a/build-script-build` (exit status: 1)
+  --- stdout
+  cargo:rerun-if-changed=src/customlabels.cpp
+  cargo:rerun-if-changed=./build.rs
+  cargo:rerun-if-changed=src/customlabels.h
+  cargo:rerun-if-changed=./dlist
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CXX_x86_64-unknown-linux-gnu
+  CXX_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CXX_x86_64_unknown_linux_gnu
+  CXX_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CXX
+  HOST_CXX = None
+  cargo:rerun-if-env-changed=CXX
+  CXX = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "c++": No such file or directory (os error 2)
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CXXFLAGS
+  CXXFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CXXFLAGS
+  HOST_CXXFLAGS = None
+  cargo:rerun-if-env-changed=CXXFLAGS_x86_64_unknown_linux_gnu
+  CXXFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CXXFLAGS_x86_64-unknown-linux-gnu
+  CXXFLAGS_x86_64-unknown-linux-gnu = None
+
+  --- stderr
+
+
+  error occurred in cc-rs: failed to find tool "c++": No such file or directory (os error 2)
+
+
+[1m[33mwarning[0m[1m:[0m build failed, waiting for other jobs to finish...
+COMBINED_BUILD_EXIT=101
+S12_LINUX_PREFLIGHT_END
+[  100.042650] sysrq: Power Off
+[  100.043401] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000000
+[  100.044543] CPU: 2 PID: 1 Comm: init Not tainted 6.1.0-50-amd64 #1  Debian 6.1.176-1
+[  100.046903] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[  100.049030] Call Trace:
+[  100.049756]  <TASK>
+[  100.050307]  dump_stack_lvl+0x44/0x5c
+[  100.051295]  panic+0x118/0x2f4
+[  100.051899]  do_exit.cold+0x15/0x15
+[  100.052517]  do_group_exit+0x2d/0x80
+[  100.053246]  __x64_sys_exit_group+0x14/0x20
+[  100.053837]  do_syscall_64+0x5d/0xb0
+[  100.054346]  ? exit_to_user_mode_prepare+0x44/0x240
+[  100.055102]  ? syscall_exit_to_user_mode+0x1e/0x40
+[  100.056186]  ? do_syscall_64+0x69/0xb0
+[  100.056734]  ? handle_mm_fault+0xdb/0x2d0
+[  100.057401]  ? do_user_addr_fault+0x1b0/0x550
+[  100.058050]  ? exit_to_user_mode_prepare+0x44/0x240
+[  100.058749]  entry_SYSCALL_64_after_hwframe+0x6e/0xd8
+[  100.059598] RIP: 0033:0x7effd5419876
+[  100.060212] Code: 00 4c 8b 0d 1c 36 0f 00 eb 19 66 2e 0f 1f 84 00 00 00 00 00 89 d7 89 f0 0f 05 48 3d 00 f0 ff ff 77 22 f4 89 d7 44 89 c0 0f 05 <48> 3d 00 f0 ff ff 76 e2 f7 d8 64 41 89 01 eb da 66 2e 0f 1f 84 00
+[  100.062773] RSP: 002b:00007ffdc4b14248 EFLAGS: 00000246 ORIG_RAX: 00000000000000e7
+[  100.063815] RAX: ffffffffffffffda RBX: 0000000000000000 RCX: 00007effd5419876
+[  100.064775] RDX: 0000000000000000 RSI: 000000000000003c RDI: 0000000000000000
+[  100.065716] RBP: 000055a2b5eacdc0 R08: 00000000000000e7 R09: ffffffffffffff80
+[  100.066656] R10: 0000000000000000 R11: 0000000000000246 R12: 000055a2b5e9b760
+[  100.067599] R13: 00007ffdc4b14520 R14: 0000000000000000 R15: 0000000000000000
+[  100.068564]  </TASK>
+[  100.069260] Kernel Offset: 0xd800000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)

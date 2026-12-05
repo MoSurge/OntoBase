@@ -32,7 +32,7 @@ fn check_limit(n: usize, max: usize) -> Result<()> {
     Ok(())
 }
 type EdgeKey = (u8, NodeId, PredId, NodeId, TimestampNs);
-type FieldKey = (NodeId, PredId, u32, bool, TimestampNs);
+use ontobase_traits::media_v2::{FieldChange, FieldValue, ScopedFieldKey as FieldKey};
 fn edge_key(f: &FactRecord) -> Result<Option<EdgeKey>> {
     match f
         .object
@@ -93,7 +93,7 @@ impl Edits {
             if change.value.is_some() {
                 self.touch_node(node);
             }
-            self.fields.insert(change.key(), change);
+            self.fields.insert(change.scoped_key(), change);
         }
         Ok(())
     }
@@ -204,7 +204,12 @@ fn groups(runs: Vec<Run>, edits: &Edits, target: usize) -> Vec<Group> {
         let size = match &f.value {
             Some(FieldValue::Dense(v)) => std::mem::size_of_val(v.as_ref()),
             Some(FieldValue::Text(t)) => t.len(),
+            Some(FieldValue::Binary(v)) => v.len(),
+            Some(FieldValue::MultiVector(v)) => v.iter().fold(0usize, |len, row| {
+                len.saturating_add(std::mem::size_of_val(row.as_ref()))
+            }),
             None => continue,
+            Some(_) => 0,
         };
         let n = field_bytes.entry(f.fact.subject).or_default();
         *n = n.saturating_add(size);
@@ -362,8 +367,8 @@ fn collect_segment(
             }
         }
     }
-    for field in crate::media::fields(seg)? {
-        data.fields.insert(field.key(), field);
+    for field in ontobase_segment::search_fields_v2::fields(seg)? {
+        data.fields.insert(field.scoped_key(), field);
     }
     Ok(())
 }
@@ -444,6 +449,7 @@ impl LocalStorage {
     async fn write_compacted_segments(
         &self,
         tenant: TenantId,
+        scope: &[u8; 10],
         jobs: Vec<Group>,
         baseline: Data,
         prior_boundary: Boundary,
@@ -486,7 +492,7 @@ impl LocalStorage {
                 continue;
             };
             let segment = encode_segment(tenant, &nodes, &facts).map_err(segment_error)?;
-            let segment = crate::media::seal(segment, &fields)?;
+            let segment = self.seal_fields(scope, segment, &fields)?;
             // Compare the actual emitted CSR projection at the unchanged boundary.
             // Interior edges must have exactly one matching row in each direction.
             let reader = SegmentReader::open(&segment).map_err(segment_error)?;
@@ -537,7 +543,7 @@ impl LocalStorage {
         if options.target_segment_bytes == 0 {
             return Err(invalid("target_segment_bytes", "must be positive"));
         }
-        let branch = self.branch(branch_name)?;
+        let branch = self.active_branch(branch_name)?;
         let state = branch.published.load_full().state.clone();
         let layout = self
             .compaction_index
@@ -608,9 +614,16 @@ impl LocalStorage {
         baseline.apply(edits, options)?;
 
         let (output, written, reused) = self
-            .write_compacted_segments(branch_name.tenant, jobs, baseline, prior_boundary)
+            .write_compacted_segments(
+                branch_name.tenant,
+                &branch.scope,
+                jobs,
+                baseline,
+                prior_boundary,
+            )
             .await?;
         let mut clock = self.writer()?;
+        branch.ensure_live()?;
         check_head(state.commit, branch.published.load().state.commit)?;
         let publication = clock
             .epoch

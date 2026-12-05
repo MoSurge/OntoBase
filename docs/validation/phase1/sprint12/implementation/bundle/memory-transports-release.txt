@@ -1,0 +1,7 @@
+{"transport": "python", "activated_closed_reactivated": 3, "samples": 6, "last_sequence": 5, "head": 9}
+{"transport": "cli", "activated_closed_reactivated": 3, "samples": 6, "last_sequence": 5, "head": 9}
+{"transport": "stdio", "activated_closed_reactivated": 3, "samples": 6, "last_sequence": 5, "head": 9}
+{"transport": "http", "activated_closed_reactivated": 3, "samples": 6, "last_sequence": 5, "head": 9}
+portable_tiers=3 memory_history_projections=4 source_removed=1 raw_spool_removed=1 fresh_spool_duplicate=1 fresh_spool_continuation=1
+transports=4 timeline_mutations=12 raw_samples=24 denied_mcp_writes=2 memory_tiers_checked=12 before_after_historical_recalls=12 exit_code=0
+exit_code=0

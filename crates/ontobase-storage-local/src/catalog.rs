@@ -64,7 +64,7 @@ impl LocalStorage {
         &self,
         tenant: TenantId,
         ids: &[SegmentId],
-    ) -> Result<Vec<ontobase_segment::vector::VectorSpec>> {
+    ) -> Result<Vec<crate::media::RegisteredSpec>> {
         let mut seen = HashSet::new();
         let mut graph = Vec::new();
         let mut specs = Vec::new();
@@ -108,6 +108,65 @@ impl LocalStorage {
 
 #[async_trait]
 impl CatalogControlPlane for LocalStorage {
+    async fn open_lake_files(
+        &self,
+        source: &BranchVersion,
+        domain: [u8; 32],
+        layout: LakeLayout,
+        limits: BundleLimits,
+    ) -> Result<Arc<dyn LakeReader>> {
+        self.pin_lake_files(source, domain, layout, limits)
+    }
+    async fn publish_lake(&self, projection: LakeProjection) -> Result<LakePublication> {
+        self.publish_projection(projection)
+    }
+    async fn inspect_lake(
+        &self,
+        source: &BranchVersion,
+        domain: [u8; 32],
+    ) -> Result<LakePublication> {
+        self.inspect_projection(source, domain)
+    }
+    async fn branch_version(&self, name: &BranchName) -> Result<BranchVersion> {
+        self.active_branch(name)?.version()
+    }
+    async fn list_branches(
+        &self,
+        tenant: TenantId,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<BranchVersion>> {
+        self.live_branches(tenant, after, limit)
+    }
+    async fn delete_branch(&self, expected: &BranchVersion) -> Result<()> {
+        self.retire(expected)
+    }
+    async fn publish_schema(
+        &self,
+        expected: &BranchVersion,
+        ontology: Bytes,
+    ) -> Result<SemanticSnapshot> {
+        self.publish_model(expected, &ontology)
+    }
+    async fn diff_rules(
+        &self,
+        left: &DiffSnapshot,
+        right: &DiffSnapshot,
+        budget: ReasoningBudget,
+    ) -> Result<RuleDiff> {
+        self.rule_difference(left, right, budget)
+    }
+    async fn warmup(&self, hint: &WarmupHint) -> Result<()> {
+        self.warm_snapshot(hint)
+    }
+    async fn read_ontology_bounded(
+        &self,
+        source: &BranchVersion,
+        limit: usize,
+    ) -> Result<Option<Bytes>> {
+        self.pinned_version(source)?;
+        self.bounded_model(source, limit)
+    }
     async fn read_ontology(&self, tenant: TenantId, epoch: SchemaEpoch) -> Result<Option<Bytes>> {
         self.ontology_bytes(tenant, epoch)
     }
@@ -117,7 +176,7 @@ impl CatalogControlPlane for LocalStorage {
         at: Option<CommitEpoch>,
     ) -> Result<SemanticSnapshot> {
         let Some(at) = at else {
-            return Ok(self.branch(name)?.published.load().state.clone());
+            return Ok(self.active_branch(name)?.published.load().state.clone());
         };
         let (branch, published) = self.pin(name, at)?;
         if at == published.state.commit {
@@ -130,7 +189,7 @@ impl CatalogControlPlane for LocalStorage {
         if name.tenant != tenant {
             return Err(Error::PermissionDenied);
         }
-        let epoch = self.branch(name)?.published.load().state.schema;
+        let epoch = self.active_branch(name)?.published.load().state.schema;
         if epoch.0 == 0 {
             return Ok(Arc::new(ImmutableTBox {
                 epoch,
@@ -161,8 +220,24 @@ impl CatalogControlPlane for LocalStorage {
         // Files and their receipts are immutable. Recheck the branch head after
         // validating its proposed graph without holding the database writer.
         let mut clock = self.writer()?;
+        branch.ensure_live()?;
         let head = branch.published.load();
         check_head(delta.expected_head, head.state.commit)?;
+        let model = self.model(state.branch.tenant, state.schema)?;
+        let empty = Default::default();
+        let managed = model
+            .as_ref()
+            .map_or(&empty, |m| &m.definition().functional_at_time);
+        if state.schema != head.state.schema {
+            self.check_managed_migration(&branch, &head.state, managed)?;
+        }
+        if !managed.is_empty()
+            && (state.segments != head.state.segments || state.lake != head.state.lake)
+        {
+            return Err(Error::Unsupported {
+                operation: "external manifest replacement with managed timelines",
+            });
+        }
         if state.commit <= head.state.commit {
             return Err(invalid("commit", "must advance the branch head"));
         }
@@ -200,8 +275,10 @@ impl CatalogControlPlane for LocalStorage {
             )?)
         };
         let mut batch = self.batch();
-        self.stage_specs(&mut batch, &branch.scope, specs)?;
-        if state.segments != head.state.segments || state.lake.is_some() {
+        self.stage_media_specs(&mut batch, &branch.scope, state.commit, &specs)?;
+        if state.segments != head.state.segments
+            || (state.lake.is_some() && state.lake != head.state.lake)
+        {
             // An externally selected segment or lake view has no complete hot
             // SPO delta. Remember the earliest such epoch for historical L1.
             let key = [branch.scope.as_slice(), b"U"].concat();
@@ -247,16 +324,23 @@ impl CatalogControlPlane for LocalStorage {
         if self.branches.load().contains_key(name) {
             return Err(invalid("branch", "name already exists"));
         }
-        let source = self.branch(from)?;
+        let source = self.active_branch(from)?;
         let id = clock
             .branch_id
             .checked_add(1)
             .ok_or_else(|| invalid("branch", "ID exhausted"))?;
         let dest = scope(name.tenant, id);
-        let state = SemanticSnapshot {
+        let mut state = SemanticSnapshot {
             branch: name.clone(),
             ..source.published.load().state.clone()
         };
+        // Archive grants and UUIDs belong to the source branch generation. A fork
+        // re-exports its own authorized projection over the copied source facts.
+        if let Some(ids) = &state.lake
+            && self.archive_binding(&source.scope, ids)?
+        {
+            state.lake = None;
+        }
         let head = state.commit;
         let instant = &self.db.snapshot();
         let overlay = Overlay::recover(
@@ -270,9 +354,11 @@ impl CatalogControlPlane for LocalStorage {
         self.indexes
             .clone_branch(instant, &mut batch, &source.scope, &dest)?;
         for partition in [
-            &self.history,
             &self.properties,
             &self.action_ids,
+            &self.extraction_origins,
+            &self.memory_slots,
+            &self.memory_dependents,
             self.dictionary.space(),
             &self.journal,
             &self.media_journal,
@@ -281,6 +367,30 @@ impl CatalogControlPlane for LocalStorage {
         ] {
             copy_scope(partition, instant, &mut batch, &source.scope, &dest)?;
         }
+        for entry in instant.prefix(&self.history, source.scope) {
+            let (key, value) = entry
+                .into_inner()
+                .map_err(|e| backend("copy historical branch manifest", e))?;
+            let e = CommitEpoch(u64::from_be_bytes(crate::record::fixed(&key[10..])?));
+            let mut view = manifest::decode(name, e, &value)?;
+            if let Some(ids) = &view.lake
+                && self.archive_binding(&source.scope, ids)?
+            {
+                view.lake = None;
+            }
+            batch.insert(
+                &self.history,
+                manifest::history_key(&dest, e),
+                manifest::encode(&view)?,
+            );
+        }
+        copy_scope(
+            &self.memory_checkpoints,
+            instant,
+            &mut batch,
+            &[source.scope.as_slice(), MEMORY_DESCRIPTOR_PREFIX].concat(),
+            &[dest.as_slice(), MEMORY_DESCRIPTOR_PREFIX].concat(),
+        )?;
         self.publish_branch(batch, id, Branch::new(dest, state, overlay), &mut clock)?;
         Ok(BranchMeta {
             branch: name.clone(),
@@ -293,8 +403,8 @@ fn copy_scope(
     partition: &Keyspace,
     instant: &Snapshot,
     batch: &mut Batch,
-    from: &[u8; 10],
-    to: &[u8; 10],
+    from: &[u8],
+    to: &[u8],
 ) -> Result<()> {
     for row in instant.prefix(partition, from) {
         let (key, data) = row

@@ -1,0 +1,22 @@
+cargo test --release -p ontobase-runtime --test week14 stream_sprint11 -- --include-ignored --nocapture --test-threads=1
+   Compiling ontobase-runtime v0.1.0 (<workspace>\crates\ontobase-runtime)
+    Finished `release` profile [optimized] target(s) in 40.95s
+     Running tests\week14.rs (target\release\build\ontobase-runtime/bb78b3aef03ed0bf\out\week14-bb78b3aef03ed0bf.exe)
+
+running 7 tests
+test stream_sprint11::abrupt_process_exit_recovers_from_durable_raw ... abrupt subprocess exits=3 codes=71/72/73 persisted_revisions=1/3/7 source_transitions=2 recovered_interval=[30ms,90ms)
+ok
+test stream_sprint11::gap_and_integer_boundaries ... ok
+test stream_sprint11::jitter_never_publishes ... ok
+test stream_sprint11::raw_failure_replay_and_lost_response ... ok
+test stream_sprint11::sourced_alarm_rechecks_domain_and_closes_original_fact ... ok
+test stream_sprint11::stale_recovery_cannot_close_a_replaced_activation ... ok
+test stream_sprint11::telemetry_100hz_release ... stack=Local restart=false N=120000 Hz=100 raw_BLAKE3=537685f13056a419ee9d69752841383ee9d917d7612540255514c6cb8f882245 raw_ack=120000 checkpoint_writes=31 checkpoint_value_bytes=2573 source_commits=4 W=4 strict_1000W_lt_N=true expected_confirmations=[17499, 37499, 67499, 97499] extra=0 missing=0 early=0 late=0 duplicate=0 raw_ABox_rows=0 intervals=2 L2_watermark=5 max_in_flight=1 wall_s=0.155271 samples_per_s=772845 enter_p95_us=3191 recover_p95_us=2678 epochs=[CommitEpoch(2), CommitEpoch(3), CommitEpoch(4), CommitEpoch(5)] ids=[FactId(216181296305940031), FactId(216181292825620092)]
+stack=Local restart=true N=120000 Hz=100 raw_BLAKE3=537685f13056a419ee9d69752841383ee9d917d7612540255514c6cb8f882245 raw_ack=123233 checkpoint_writes=31 checkpoint_value_bytes=2573 source_commits=4 W=4 strict_1000W_lt_N=true expected_confirmations=[17499, 37499, 67499, 97499] extra=0 missing=0 early=0 late=0 duplicate=0 raw_ABox_rows=0 intervals=2 L2_watermark=5 max_in_flight=1 wall_s=0.406118 samples_per_s=295481 enter_p95_us=2924 recover_p95_us=2030 epochs=[CommitEpoch(2), CommitEpoch(3), CommitEpoch(4), CommitEpoch(5)] ids=[FactId(216181296305940031), FactId(216181292825620092)]
+stack=Memory restart=false N=120000 Hz=100 raw_BLAKE3=537685f13056a419ee9d69752841383ee9d917d7612540255514c6cb8f882245 raw_ack=120000 checkpoint_writes=31 checkpoint_value_bytes=2573 source_commits=4 W=4 strict_1000W_lt_N=true expected_confirmations=[17499, 37499, 67499, 97499] extra=0 missing=0 early=0 late=0 duplicate=0 raw_ABox_rows=0 intervals=2 L2_watermark=5 max_in_flight=1 wall_s=0.091598 samples_per_s=1310072 enter_p95_us=228 recover_p95_us=267 epochs=[CommitEpoch(2), CommitEpoch(3), CommitEpoch(4), CommitEpoch(5)] ids=[FactId(216181296305940031), FactId(216181292825620092)]
+stack=Memory restart=true N=120000 Hz=100 raw_BLAKE3=537685f13056a419ee9d69752841383ee9d917d7612540255514c6cb8f882245 raw_ack=123233 checkpoint_writes=31 checkpoint_value_bytes=2573 source_commits=4 W=4 strict_1000W_lt_N=true expected_confirmations=[17499, 37499, 67499, 97499] extra=0 missing=0 early=0 late=0 duplicate=0 raw_ABox_rows=0 intervals=2 L2_watermark=5 max_in_flight=1 wall_s=0.092795 samples_per_s=1293176 enter_p95_us=327 recover_p95_us=353 epochs=[CommitEpoch(2), CommitEpoch(3), CommitEpoch(4), CommitEpoch(5)] ids=[FactId(216181296305940031), FactId(216181292825620092)]
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 9.41s
+
+exit_code=0

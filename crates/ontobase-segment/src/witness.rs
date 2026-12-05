@@ -50,7 +50,10 @@ pub fn write_fact(
     if fact.handle.tenant != tenant {
         return Err(Error::PermissionDenied);
     }
-    out.push(fact.handle.kind as u8);
+    out.push(match fact.handle.kind {
+        FactKind::Stated => 0,
+        FactKind::Inferred => 1,
+    });
     out.extend(fact.subject.to_be_bytes());
     out.extend(fact.predicate.to_be_bytes());
     frame(out, fact.object.as_bytes())?;

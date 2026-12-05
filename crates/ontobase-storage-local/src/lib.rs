@@ -2,13 +2,22 @@
 #![deny(unsafe_code)]
 
 mod action;
+mod bundle;
+pub use bundle::RawInputDirectory;
 mod catalog;
+mod catalog_diff;
 pub mod compaction;
 mod dictionary;
 mod index;
 mod journal;
+pub(crate) mod lake;
+mod lifecycle;
 mod manifest;
-use ontobase_segment::search_fields as media;
+mod media;
+mod media_wal;
+mod memory;
+#[cfg(test)]
+mod memory_tests;
 mod ontology;
 mod overlay;
 mod props;
@@ -23,6 +32,7 @@ mod storage;
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod test_common;
+pub mod warm;
 
 use std::{
     collections::{BTreeSet, HashMap},
@@ -68,9 +78,11 @@ fn missing(kind: &'static str, key: impl Into<String>) -> Error {
 struct Clock {
     epoch: u64,
     branch_id: u64,
+    leases: HashMap<[u8; 10], (WriteLease, std::time::Instant)>,
 }
 struct Branch {
     scope: [u8; 10],
+    retired: std::sync::atomic::AtomicBool,
     published: ArcSwap<Published>,
 }
 struct Published {
@@ -96,16 +108,28 @@ impl Default for LocalStorageOptions {
 /// access only immutable fact versions at or below its transaction epoch.
 pub struct LocalStorage {
     db: Database,
+    lake_dir: std::path::PathBuf,
+    lake_publications: Keyspace,
+    bundle_io: Keyspace,
+    bundle_streams: Keyspace,
+    bundle_dir: std::path::PathBuf,
     compaction_index: Keyspace,
+    settings: Keyspace,
     indexes: Indexes,
     properties: Keyspace,
     dictionary: DictionaryStore,
     names: Keyspace,
+    fences: Keyspace,
     history: Keyspace,
     journal: Keyspace,
     media_journal: Keyspace,
     action_receipts: Keyspace,
     action_ids: Keyspace,
+    extraction_origins: Keyspace,
+    memory_slots: Keyspace,
+    memory_receipts: Keyspace,
+    memory_checkpoints: Keyspace,
+    memory_dependents: Keyspace,
     inference: Keyspace,
     options: LocalStorageOptions,
     schemas: Keyspace,
@@ -158,7 +182,9 @@ impl LocalStorage {
             .get("format-pos")
             .map_err(|e| backend("read POS configuration", e))?
         {
-            Some(stored) if stored.as_ref() != config => {
+            Some(stored)
+                if !matches!(stored.first(), Some(1 | 2)) || stored.get(1..) != config.get(1..) =>
+            {
                 return Err(invalid(
                     "pos_predicates",
                     "configuration differs from the durable index definition",
@@ -188,12 +214,7 @@ impl LocalStorage {
                 t.try_into().map_err(|_| corrupt("invalid tenant"))?,
             ));
             let name = std::str::from_utf8(n).map_err(|_| corrupt("invalid branch name"))?;
-            let id = u64::from_be_bytes(
-                value
-                    .as_ref()
-                    .try_into()
-                    .map_err(|_| corrupt("invalid branch ID"))?,
-            );
+            let (id, retired) = lifecycle::decode_name(&value)?;
             let branch = BranchName {
                 tenant,
                 name: name.into(),
@@ -210,10 +231,20 @@ impl LocalStorage {
             )?;
             clock.epoch = clock.epoch.max(state.commit.0);
             clock.branch_id = clock.branch_id.max(id);
-            branches.insert(branch, Arc::new(Branch::new(scope, state, overlay)));
+            let restored = Branch::new(scope, state, overlay);
+            restored
+                .retired
+                .store(retired, std::sync::atomic::Ordering::Release);
+            branches.insert(branch, Arc::new(restored));
         }
         Ok(Self {
+            bundle_io: partition("bundle-transfers-v1")?,
+            bundle_streams: partition("bundle-input-partitions-v1")?,
+            bundle_dir: path.join("bundle-objects"),
             options,
+            settings: meta,
+            lake_dir: path.join("lake"),
+            lake_publications: partition("lake-publications-v1")?,
             compaction_index: partition("compaction-index-v1")?,
             journal: partition("change-journal-v1")?,
             media_journal: partition("media-journal-v1")?,
@@ -228,7 +259,13 @@ impl LocalStorage {
             models: partition("ontology-models")?,
             action_receipts: partition("action-receipts")?,
             action_ids: partition("action-fact-identities")?,
+            extraction_origins: partition("extraction-origins")?,
+            memory_slots: partition("memory-slot-v1")?,
+            memory_receipts: partition("memory-receipts-v1")?,
+            memory_checkpoints: partition("memory-checkpoints-v1")?,
+            memory_dependents: partition("memory-dependents-v1")?,
             compiled: Default::default(),
+            fences: partition("write-fences-v1")?,
             db,
             indexes,
             names,
@@ -361,7 +398,7 @@ impl LocalStorage {
     pub fn train_dictionary(&self, name: &BranchName, samples: &[&str]) -> Result<()> {
         let _guard = self.writer()?;
         self.dictionary
-            .train(&self.db, &self.branch(name)?.scope, samples)
+            .train(&self.db, &self.active_branch(name)?.scope, samples)
     }
 }
 
@@ -369,6 +406,7 @@ impl Branch {
     fn new(scope: [u8; 10], state: SemanticSnapshot, overlay: Overlay) -> Self {
         Self {
             scope,
+            retired: Default::default(),
             published: ArcSwap::from_pointee(Published {
                 state,
                 overlay: Arc::new(overlay),

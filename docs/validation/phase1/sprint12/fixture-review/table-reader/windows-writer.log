@@ -1,0 +1,43 @@
+$ D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\jdk-21.0.9+10\bin\java.exe -version
+openjdk version "21.0.9" 2025-10-21 LTS
+OpenJDK Runtime Environment Microsoft-12574459 (build 21.0.9+10-LTS)
+OpenJDK 64-Bit Server VM Microsoft-12574459 (build 21.0.9+10-LTS, mixed mode, sharing)
+exit=0
+$ D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\jdk-21.0.9+10\bin\javac.exe -cp D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\iceberg-runtime.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\hadoop-api.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\hadoop-runtime.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\slf4j-api.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\slf4j-simple.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\commons-logging.jar -d D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\tmp9u3pmbzn D:\MoSurge\OntoBase\docs\validation\phase1\sprint12\fixture-review\table-reader\ReadFixture.java
+exit=0
+$ D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\jdk-21.0.9+10\bin\java.exe -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dfile.encoding=UTF-8 -cp D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\tmp9u3pmbzn;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\iceberg-runtime.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\hadoop-api.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\hadoop-runtime.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\slf4j-api.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\slf4j-simple.jar;D:\MoSurge\OntoBase\target\s12-fixtures\table-reader\commons-logging.jar ReadFixture D:\MoSurge\OntoBase\target\s12-fixtures\warehouse\demo\objects
+runtime=21.0.9+10-LTS reader=Apache Iceberg 1.12.0 (commit 212aa894e919ff9fdf89160da4aadcbe6858ac01)
+[main] WARN org.apache.hadoop.util.Shell - Did not find winutils.exe: {}
+java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+	at org.apache.hadoop.util.Shell.fileNotFoundException(Shell.java:601)
+	at org.apache.hadoop.util.Shell.getHadoopHomeDir(Shell.java:622)
+	at org.apache.hadoop.util.Shell.getQualifiedBin(Shell.java:645)
+	at org.apache.hadoop.util.Shell.<clinit>(Shell.java:742)
+	at org.apache.hadoop.util.StringUtils.<clinit>(StringUtils.java:80)
+	at org.apache.hadoop.fs.FileSystem$Cache$Key.<init>(FileSystem.java:3883)
+	at org.apache.hadoop.fs.FileSystem$Cache$Key.<init>(FileSystem.java:3878)
+	at org.apache.hadoop.fs.FileSystem$Cache.get(FileSystem.java:3666)
+	at org.apache.hadoop.fs.FileSystem.get(FileSystem.java:557)
+	at org.apache.hadoop.fs.Path.getFileSystem(Path.java:366)
+	at org.apache.iceberg.hadoop.Util.getFs(Util.java:55)
+	at org.apache.iceberg.hadoop.HadoopInputFile.fromLocation(HadoopInputFile.java:58)
+	at org.apache.iceberg.hadoop.HadoopFileIO.newInputFile(HadoopFileIO.java:83)
+	at ReadFixture$ObservedIO.newInputFile(ReadFixture.java:51)
+	at org.apache.iceberg.TableMetadataParser.read(TableMetadataParser.java:296)
+	at org.apache.iceberg.StaticTableOperations.current(StaticTableOperations.java:62)
+	at ReadFixture.open(ReadFixture.java:62)
+	at ReadFixture.main(ReadFixture.java:135)
+Caused by: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset.
+	at org.apache.hadoop.util.Shell.checkHadoopHomeInner(Shell.java:521)
+	at org.apache.hadoop.util.Shell.checkHadoopHome(Shell.java:492)
+	at org.apache.hadoop.util.Shell.<clinit>(Shell.java:569)
+	... 14 more
+[main] WARN org.apache.hadoop.util.NativeCodeLoader - Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+registered-puffin type=org.ontobase.fixture.marker.v1 snapshot=202 sequence=2 fields=[10] payload=ontobase-variant-202
+snapshot=101 block-puffin=false planned=[101.parquet] rows=[Row[entity=11, type=STRING, value=lake, rowId=0, lastUpdated=1], Row[entity=12, type=INT64, value=-42, rowId=1, lastUpdated=1]]
+snapshot=202 block-puffin=false planned=[101.parquet, 202.parquet] rows=[Row[entity=11, type=STRING, value=lake, rowId=0, lastUpdated=1], Row[entity=12, type=INT64, value=-42, rowId=1, lastUpdated=1], Row[entity=21, type=NULL, value=null, rowId=2, lastUpdated=2], Row[entity=22, type=BOOLEAN_TRUE, value=true, rowId=3, lastUpdated=2]]
+snapshot=101 block-puffin=true planned=[101.parquet] rows=[Row[entity=11, type=STRING, value=lake, rowId=0, lastUpdated=1], Row[entity=12, type=INT64, value=-42, rowId=1, lastUpdated=1]]
+snapshot=202 block-puffin=true planned=[101.parquet, 202.parquet] rows=[Row[entity=11, type=STRING, value=lake, rowId=0, lastUpdated=1], Row[entity=12, type=INT64, value=-42, rowId=1, lastUpdated=1], Row[entity=21, type=NULL, value=null, rowId=2, lastUpdated=2], Row[entity=22, type=BOOLEAN_TRUE, value=true, rowId=3, lastUpdated=2]]
+snapshot=101 block-puffin=true planned=[101.parquet] rows=[Row[entity=11, type=STRING, value=lake, rowId=0, lastUpdated=1], Row[entity=12, type=INT64, value=-42, rowId=1, lastUpdated=1]]
+metadata-generations=2 snapshots=2 scans=5 decoy-rows=0 sidecar-opens-during-scans=0 oracle-differences=0
+exit=0

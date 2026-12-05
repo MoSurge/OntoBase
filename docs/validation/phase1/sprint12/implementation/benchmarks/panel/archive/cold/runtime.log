@@ -1,0 +1,15 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-runtime --test week14 sprint12_lake -- --nocapture
+    Finished `release` profile [optimized] target(s) in 5.22s
+     Running tests\week14.rs (target\release\deps\week14-6087b7d75a738946.exe)
+
+running 1 test
+source_epoch=2 table_snapshots=7,8,9 root=5449799af2edbc11ed486470e763afea89f4c8faefd4af4af7206470fd781947
+source_epoch=3 table_snapshots=10,11,12 root=6a421709b58ca165c749d473cbba8a852ecbdbc9eb96f5b7068ebac52aa2c1a5
+source_epoch=4 table_snapshots=13,14,15 root=040e50e3f0945a990cd6fcda0d61ccea244a2621ec227df9447316bf2a4dceea
+stale_generation_reads_denied=2 revoked_historic_inspect_or_chunk_denied=2
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.96s
+
+elapsed_seconds=8.319110
+exit=0

@@ -1,0 +1,10 @@
+Python 3.13.2 numpy 2.2.6 onnxruntime 1.24.1
+ONNX CPUExecutionProvider; float32 model; six intra-op threads per encoder; batch 16; one search thread; seed 42
+CPU ISA (NumPy dispatch): MMX, SSE, SSE2, SSE3, SSSE3, SSE41, POPCNT, SSE42, AVX, F16C, FMA3, AVX2
+models/colbert/model.onnx 436194949 bfe81fa313c4c2a12319ec9ef0cdf1c995daad051e9c5a1fcabcb90feb3c8286
+models/nomic/model.onnx 547602079 3046cea194c3e309904fc9df6539890df6eefdd200f4ef4deccce8d82aa7acb8
+corpus/dev-v1.1.json 4854279 95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9
+corpus/train-v1.1.json 30288272 3527663986b8295af4f7fcdff1ba1ff3f72d07d61a20f487cb238a6ef92fd955
+real/masks.u32 6400000 ee0b1c0620d292c5d9e9583f9738ca4422feb9ccfc6491e40ae5d4286d1aa990
+synthetic/masks.u32 12800000 f31736ca6e14ec3e08635b64fc1246a0f39aee2d6d132302a348825c48fa6e59
+synthetic-ci/masks.u32 384000 64dcc881049ba87920613a95b0b2f7704c1610fcd2e9dbf15098c4a9275547ce

@@ -1,0 +1,3 @@
+*.txt -text
+*.log -text
+*.json text eol=lf

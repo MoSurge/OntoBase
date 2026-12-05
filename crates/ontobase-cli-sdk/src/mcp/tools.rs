@@ -4,62 +4,14 @@ use super::{
 };
 use crate::wire::{node, node_hex, pred};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use ontobase_metamodel::{AnchorKind, Datatype, MultimodalAnchor};
+use ontobase_metamodel::{AnchorKind, Datatype};
 use ontobase_query::retrieval::{RetrievalRequest, TOKENIZER};
-use ontobase_segment::search::{SearchHit, SnapshotSearch};
+use ontobase_runtime::grounding::{GroundQuery, GroundSlot, ground_entities_with_slots};
 use serde_json::{Map, json};
 use std::collections::BTreeSet;
 
 pub(super) fn evidence(id: FactId, kind: FactKind, trust: TrustTier) -> Value {
     json!({"fact_id":node_hex(NodeId::Fact(id)),"kind":if kind==FactKind::Stated{"Stated"}else{"Inferred"},"trust":match trust{TrustTier::ExternalUntrusted=>"external_untrusted",TrustTier::UserDirect=>"user_direct",TrustTier::SystemVerified=>"system_verified"}})
-}
-fn model_id(a: &MultimodalAnchor) -> Result<u32> {
-    a.physical_model_id
-        .or_else(|| a.model.parse().ok())
-        .ok_or(Error::Unsupported {
-            operation: "catalog physical model binding",
-        })
-}
-struct Hit {
-    score: f64,
-    concepts: BTreeSet<String>,
-    proof: BTreeMap<FactId, Value>,
-}
-
-fn triple(f: &FactRecord) -> ReasoningTriple {
-    ReasoningTriple {
-        subject: f.subject,
-        predicate: f.predicate,
-        object: f.object,
-    }
-}
-async fn proof_handles(
-    ctx: &mut ActionContext<'_>,
-    goal: ReasoningTriple,
-) -> Result<Vec<FactHandle>> {
-    let Some(view) = ctx.explain(goal, ExplainOptions::default()).await? else {
-        return Ok(Vec::new());
-    };
-    let mut leaves = BTreeMap::new();
-    let mut work = 0;
-    for proof in &view.result.proofs {
-        let mut pending = vec![proof.tree.as_ref()];
-        while let Some(next) = pending.pop() {
-            for p in &next.premises {
-                work += 1;
-                if work > GRAPH.max_edges {
-                    return Err(invalid("proof", "grounding evidence budget exceeded"));
-                }
-                match p {
-                    Evidence::Stated(f) => {
-                        leaves.insert(f.handle.id, f.handle.clone());
-                    }
-                    Evidence::Inferred(child) => pending.push(child),
-                }
-            }
-        }
-    }
-    Ok(leaves.into_values().collect())
 }
 pub(super) async fn ground(
     host: &OntoBase,
@@ -68,7 +20,7 @@ pub(super) async fn ground(
     args: &Value,
 ) -> Result<Value> {
     let query = &args["query"];
-    let concepts: BTreeSet<_> = args["concepts"]
+    let concepts: Vec<_> = args["concepts"]
         .as_array()
         .into_iter()
         .flatten()
@@ -83,159 +35,79 @@ pub(super) async fn ground(
             }
         })
         .collect::<Result<_>>()?;
-    let model = ctx.model().clone();
-    let compiled = model
-        .compile(Default::default())
-        .map_err(|_| invalid("schema", "invalid pinned ontology"))?;
-    if !concepts.iter().all(|c| model.tbox.classes.contains_key(c)) {
-        return Err(invalid("concept", "unknown catalog class"));
-    }
-    let mut search = SnapshotSearch::open(
-        host.storage(),
-        host.catalog(),
-        host.security(),
-        ctx.context(),
-        GRAPH,
-    )
-    .await?;
-    // A backend may supply inferred media. Verify its authorized roots before
-    // its geometry or text contributes to any score, including corpus statistics.
-    let mut inferred = BTreeSet::new();
-    search.restrict_fields(|f| {
-        if f.handle.kind == FactKind::Inferred {
-            inferred.insert(triple(f));
-        }
-        true
-    });
-    let mut roots = BTreeMap::new();
-    for goal in inferred {
-        let leaves = proof_handles(ctx, goal).await?;
-        if !leaves.is_empty() {
-            roots.insert(goal, leaves);
-        }
-    }
-    search.restrict_fields(|f| f.handle.kind == FactKind::Stated || roots.contains_key(&triple(f)));
-    let mut vectors = Vec::new();
-    let mut requested = None;
-    if let Some(dense) = query.get("dense") {
-        requested = Some((
-            pred(string(dense, "predicate")?)?.get(),
-            string(dense, "model_id")?,
-        ));
-        for value in items(dense, "values")? {
-            let n = value
-                .as_f64()
-                .ok_or_else(|| invalid("dense", "expected number"))? as f32;
-            if !n.is_finite() {
-                return Err(invalid("dense", "nonfinite f32"));
-            }
-            vectors.push(n);
-        }
-    }
-    let mut dense_found = false;
-    let mut rankings = Vec::<(u64, Vec<SearchHit>)>::new();
-    for anchor in &model.anchors {
-        let p = PredId::new(anchor.predicate);
-        let rows = match anchor.kind {
-            AnchorKind::FullText => {
-                if let Some(text) = query["text"].as_str() {
-                    let physical = model_id(anchor)?;
-                    ctx.include_evidence(search.text_corpus_trust(p, physical));
-                    search.text(p, physical, text, GRAPH.max_edges)?
-                } else {
-                    continue;
-                }
-            }
-            AnchorKind::Dense { dimensions } => {
-                if requested == Some((anchor.predicate, anchor.model.as_str())) {
-                    if vectors.len() != dimensions as usize {
-                        return Err(invalid("dense", "model dimension mismatch"));
-                    }
-                    dense_found = true;
-                    search.grounded_vectors(p, model_id(anchor)?, &vectors, 8 << 20)?
-                } else {
-                    continue;
-                }
-            }
-        };
-        if rankings
-            .iter()
-            .map(|(_, r)| r.len())
-            .sum::<usize>()
-            .saturating_add(rows.len())
-            > GRAPH.max_edges
-        {
-            return Err(invalid("grounding", "candidate budget exceeded"));
-        }
-        rankings.push((anchor.owner_class, rows));
-    }
-    if requested.is_some() && !dense_found {
-        return Err(invalid("dense", "unknown model or predicate"));
-    }
-    let mut result = BTreeMap::<NodeId, Hit>::new();
-    for (owner, rows) in rankings {
-        for (position, hit) in rows.into_iter().enumerate() {
-            ctx.include_evidence(hit.fact.handle.trust);
-            let subject = hit.fact.subject;
-            if !matches!(subject, NodeId::Entity(_)) {
-                continue;
-            }
-            let mut proof = BTreeMap::new();
-            let mut add = |h: &FactHandle| {
-                proof.insert(h.id, evidence(h.id, h.kind, h.trust));
-            };
-            add(&hit.fact.handle);
-            if let Some(leaves) = roots.get(&triple(&hit.fact)) {
-                for h in leaves {
-                    add(h);
-                }
-            }
-            let mut classes = BTreeSet::new();
-            for row in ctx.alias_facts(subject).await? {
-                if row.fact.predicate.get() != model.abox.type_predicate {
-                    continue;
-                }
-                if let Ok(ontobase_id::Value::Node(NodeId::Concept(c))) =
-                    row.fact.object.decode(None)
-                {
-                    let raw = u64::from_be_bytes(c.to_be_bytes());
-                    if compiled.classes().is_subtype(raw, owner) {
-                        classes.insert(raw);
-                        add(&row.fact.handle);
-                        for link in &row.path {
-                            add(link);
-                        }
-                    }
-                }
-            }
-            if classes.is_empty()
-                || (!concepts.is_empty()
-                    && !classes.iter().any(|c| {
-                        concepts
-                            .iter()
-                            .any(|p| compiled.classes().is_subtype(*c, *p))
-                    }))
-            {
-                continue;
-            }
-            let item = result.entry(subject).or_insert_with(|| Hit {
-                score: 0.0,
-                concepts: BTreeSet::new(),
-                proof: BTreeMap::new(),
-            });
-            item.score += 1.0 / (61.0 + position as f64);
-            item.concepts
-                .extend(classes.into_iter().map(|n| format!("{n:016x}")));
-            item.proof.extend(proof);
-        }
-    }
-    let mut results: Vec<_> = result.into_iter().collect();
-    results.sort_by(|(a, x), (b, y)| y.score.total_cmp(&x.score).then(a.cmp(b)));
+    let dense = query
+        .get("dense")
+        .map(|d| -> Result<_> {
+            Ok((
+                pred(string(d, "predicate")?)?,
+                string(d, "model_id")?.to_owned(),
+                coordinates(items(d, "values")?)?,
+            ))
+        })
+        .transpose()?;
+    let slots = query["slots"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(parse_slot)
+        .collect::<Result<Vec<_>>>()?;
     let k = args["top_k"]
         .as_u64()
         .ok_or_else(|| invalid("top_k", "expected integer"))? as usize;
-    let hits=results.into_iter().take(k).map(|(n,h)|json!({"entity":node_hex(n),"score":h.score,"concepts":h.concepts,"evidence":h.proof.into_values().collect::<Vec<_>>()})).collect::<Vec<_>>();
+    let query = GroundQuery {
+        text: query["text"].as_str().map(str::to_owned),
+        dense,
+    };
+    let hits=ground_entities_with_slots(host,ctx,&query,&slots,&concepts,k).await?.into_iter().map(|h|json!({"entity":node_hex(h.entity),"score":h.score,"concepts":h.concepts.into_iter().map(|n|format!("{n:016x}")).collect::<Vec<_>>(),"evidence":h.evidence.iter().map(|f|evidence(f.id,f.kind,f.trust)).collect::<Vec<_>>()})).collect::<Vec<_>>();
     Ok(json!({"context_id":id,"commit":ctx.context().snapshot.commit.0.to_string(),"hits":hits}))
+}
+
+fn coordinates(values: &[Value]) -> Result<Vec<f32>> {
+    values
+        .iter()
+        .map(|value| {
+            let number = value
+                .as_f64()
+                .ok_or_else(|| invalid("vector", "expected a number"))?
+                as f32;
+            if number.is_finite() {
+                Ok(number)
+            } else {
+                Err(invalid("vector", "coordinate outside finite f32 range"))
+            }
+        })
+        .collect()
+}
+
+fn parse_slot(slot: &Value) -> Result<GroundSlot> {
+    use media_v2::FieldValue;
+    let value = match string(slot, "modality")? {
+        "dense" => FieldValue::Dense(coordinates(items(slot, "values")?)?.into()),
+        "multi_vector" => {
+            let tokens = items(slot, "tokens")?
+                .iter()
+                .map(|row| {
+                    let values = row
+                        .as_array()
+                        .ok_or_else(|| invalid("tokens", "expected a coordinate array"))?;
+                    coordinates(values).map(Into::into)
+                })
+                .collect::<Result<Vec<_>>>()?;
+            FieldValue::MultiVector(tokens.into())
+        }
+        "binary" => {
+            let bytes = STANDARD
+                .decode(string(slot, "bytes_base64")?)
+                .map_err(|_| invalid("binary", "invalid base64 words"))?;
+            FieldValue::Binary(bytes.into())
+        }
+        _ => return Err(invalid("modality", "unknown vector query modality")),
+    };
+    Ok(GroundSlot {
+        predicate: pred(string(slot, "predicate")?)?,
+        model: string(slot, "model_id")?.into(),
+        value,
+    })
 }
 
 pub(super) async fn expand(ctx: &mut ActionContext<'_>, id: &str, args: &Value) -> Result<Value> {
@@ -359,20 +231,55 @@ pub(super) async fn invoke(
     }
     cancel.control.check()?;
     state.dispatch = Some((key.to_owned(), hash));
-    match state
-        .ctx
-        .invoke_controlled(
-            name.into(),
-            key.into(),
-            input.into(),
-            cancel.control.clone(),
-        )
-        .await?
-    {
+    let result = if args["approval_ticket"].as_bool() == Some(true) {
+        state
+            .ctx
+            .invoke_with_ticket(
+                name.into(),
+                key.into(),
+                input.into(),
+                cancel.control.clone(),
+            )
+            .await?
+    } else {
+        state
+            .ctx
+            .invoke_controlled(
+                name.into(),
+                key.into(),
+                input.into(),
+                cancel.control.clone(),
+            )
+            .await?
+    };
+    match result {
         ActionOutcome::Completed(receipt) => {
             Ok(json!({"status":"completed","receipt_b64":STANDARD.encode(&receipt)}))
         }
         ActionOutcome::ApprovalRequired => Ok(json!({"status":"hitl_approval_required"})),
+        ActionOutcome::ApprovalPending(ticket) => {
+            let impact = match ticket.impact {
+                ApprovalImpact::NotSimulated => json!("not_simulated"),
+                ApprovalImpact::Simulated {
+                    additions,
+                    withdrawals,
+                    conflicts_added,
+                    conflicts_removed,
+                } => {
+                    json!({"additions":additions,"withdrawals":withdrawals,"conflicts_added":conflicts_added,"conflicts_removed":conflicts_removed})
+                }
+                _ => {
+                    return Err(Error::Unsupported {
+                        operation: "approval impact",
+                    });
+                }
+            };
+            Ok(json!({"status":"hitl_approval_required", "ticket":{
+                "id":ticket.id.as_ref(), "impact":impact, "branch":ticket.snapshot.branch.name.as_ref(),
+                "branch_identity":ticket.branch_identity.to_string(), "commit":ticket.snapshot.commit.0.to_string(),
+                "schema":ticket.schema.0.to_string(), "valid_at_ns":ticket.snapshot.valid_at.ok_or(Error::PermissionDenied)?.0.to_string()
+            }}))
+        }
         _ => Err(Error::Unsupported {
             operation: "action outcome",
         }),

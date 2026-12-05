@@ -1,0 +1,57 @@
+cargo +1.90.0 test --locked --release -p ontobase-segment --lib --no-run; running vector::v3::tests --nocapture
+
+running 7 tests
+metric=SquaredL2 bits=1 cases=32 mean_abs_error=2.083820732 max_abs_error=8.962667254
+test vector::v3::tests::asymmetric_projection_fills_empty_buckets_from_first_nearest_original_token ... ok
+test vector::v3::tests::binary_edges_and_bit_order_agree_with_independent_sets ... ok
+test vector::v3::tests::opposite_nonzero_tokens_produce_exactly_zero_fde_and_finite_estimates ... ok
+test vector::v3::tests::nine_planes_handle_zero_and_maximum_dimension_without_overflow ... ok
+test vector::v3::tests::reject_mixed_capabilities_and_digest_correct_misbinding ... ok
+test vector::v3::tests::slot_bytes_are_canonical_and_full_precision_reranks_distinct_metrics ... ok
+metric=SquaredL2 bits=2 cases=32 mean_abs_error=1.160269287 max_abs_error=4.508991053
+metric=SquaredL2 bits=3 cases=32 mean_abs_error=0.422076626 max_abs_error=1.584389183
+metric=SquaredL2 bits=4 cases=32 mean_abs_error=0.240310477 max_abs_error=0.736828606
+metric=SquaredL2 bits=5 cases=32 mean_abs_error=0.111876769 max_abs_error=0.637027688
+metric=SquaredL2 bits=6 cases=32 mean_abs_error=0.074861888 max_abs_error=0.335127235
+metric=SquaredL2 bits=7 cases=32 mean_abs_error=0.048092426 max_abs_error=0.170393130
+metric=SquaredL2 bits=8 cases=32 mean_abs_error=0.020919171 max_abs_error=0.086115483
+metric=SquaredL2 bits=9 cases=32 mean_abs_error=0.012316341 max_abs_error=0.070186667
+metric=Cosine bits=1 cases=32 mean_abs_error=0.078392852 max_abs_error=0.351145118
+metric=Cosine bits=2 cases=32 mean_abs_error=0.053187805 max_abs_error=0.179936206
+metric=Cosine bits=3 cases=32 mean_abs_error=0.023389508 max_abs_error=0.103775960
+metric=Cosine bits=4 cases=32 mean_abs_error=0.011715593 max_abs_error=0.050454588
+metric=Cosine bits=5 cases=32 mean_abs_error=0.005820262 max_abs_error=0.036235668
+metric=Cosine bits=6 cases=32 mean_abs_error=0.004266566 max_abs_error=0.021415932
+metric=Cosine bits=7 cases=32 mean_abs_error=0.002226930 max_abs_error=0.009646906
+metric=Cosine bits=8 cases=32 mean_abs_error=0.001119718 max_abs_error=0.005022731
+metric=Cosine bits=9 cases=32 mean_abs_error=0.000442268 max_abs_error=0.001735824
+metric=InnerProduct bits=1 cases=32 mean_abs_error=1.041910366 max_abs_error=4.481333627
+metric=InnerProduct bits=2 cases=32 mean_abs_error=0.580134643 max_abs_error=2.254495526
+metric=InnerProduct bits=3 cases=32 mean_abs_error=0.211038313 max_abs_error=0.792194591
+metric=InnerProduct bits=4 cases=32 mean_abs_error=0.120155239 max_abs_error=0.368414303
+metric=InnerProduct bits=5 cases=32 mean_abs_error=0.055938384 max_abs_error=0.318513844
+metric=InnerProduct bits=6 cases=32 mean_abs_error=0.037430944 max_abs_error=0.167563617
+metric=InnerProduct bits=7 cases=32 mean_abs_error=0.024046213 max_abs_error=0.085196565
+metric=InnerProduct bits=8 cases=32 mean_abs_error=0.010459586 max_abs_error=0.043057741
+metric=InnerProduct bits=9 cases=32 mean_abs_error=0.006158171 max_abs_error=0.035093333
+test vector::v3::tests::packed_planes_and_metric_estimates_match_scalar_across_odd_dimensions ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.28s
+
+exit=0
+cargo +1.90.0 test --locked --release -p ontobase-segment --lib --no-run; running tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint --nocapture
+
+running 1 test
+test tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.04s
+
+exit=0
+cargo +1.90.0 test --locked --release -p ontobase-segment --lib --no-run; running vector::compatibility::open_and_query_original_fixed_degree_multifield_segment --nocapture
+
+running 1 test
+test vector::compatibility::open_and_query_original_fixed_degree_multifield_segment ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.04s
+
+exit=0

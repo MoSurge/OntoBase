@@ -1,4 +1,5 @@
 //! Shared, authenticated MCP tool dispatcher for network and embedded clients.
+mod archive_actions;
 mod rpc;
 mod sandbox;
 mod schema;
@@ -98,6 +99,9 @@ impl Default for CallCancel {
     }
 }
 impl CallCancel {
+    pub(crate) fn write_control(&self) -> ActionControl {
+        self.control.clone()
+    }
     pub fn cancel(&self) {
         self.control.cancel();
         self.signal.send_replace(true);
@@ -150,14 +154,114 @@ pub struct DecisionService {
     host: Arc<OntoBase>,
     decisions: Mutex<Registry>,
     ttl: Duration,
+    archive_branch: Option<BranchName>,
+    archives: crate::archive::Archives,
+    admin_actions: archive_actions::AdminActions,
+    memory: Option<(BranchName, Arc<crate::memory_api::MemoryOperations>)>,
 }
 impl DecisionService {
+    async fn extract(
+        &self,
+        caller: &Caller,
+        id: &str,
+        input: crate::extraction::Input,
+        cancel: &CallCancel,
+    ) -> Result<Value> {
+        let entry = self.entry(caller, id).await?;
+        let mut state = cancel
+            .read(async { Ok(entry.decision.lock().await) })
+            .await?;
+        if entry.expires <= Instant::now() || state.dispatch.is_some() {
+            return Err(Error::PermissionDenied);
+        }
+        state.ctx.include_evidence(TrustTier::ExternalUntrusted);
+        state.ctx.bind_evidence(input.document.as_bytes());
+        crate::extraction::submit(
+            &self.host,
+            state.ctx.context(),
+            input,
+            cancel.write_control(),
+        )
+        .await
+    }
+    async fn read_grammar(&self, caller: &Caller, uri: &str) -> Result<Value> {
+        let mut path = uri
+            .strip_prefix("ontobase://grammar/")
+            .filter(|s| s.len() <= 512)
+            .ok_or(Error::PermissionDenied)?
+            .split('/');
+        let branch = path
+            .next()
+            .and_then(|s| URL_SAFE_NO_PAD.decode(s).ok())
+            .and_then(|b| String::from_utf8(b).ok())
+            .filter(|s| !s.is_empty() && s.len() <= 255)
+            .ok_or(Error::PermissionDenied)?;
+        let commit = path
+            .next()
+            .and_then(|v| v.parse().ok())
+            .map(CommitEpoch)
+            .ok_or(Error::PermissionDenied)?;
+        let instant = path
+            .next()
+            .and_then(|v| v.parse().ok())
+            .map(TimestampNs)
+            .ok_or(Error::PermissionDenied)?;
+        let class = path.next().ok_or(Error::PermissionDenied)?;
+        let dialect = path.next().ok_or(Error::PermissionDenied)?;
+        if path.next().is_some() {
+            return Err(Error::PermissionDenied);
+        }
+        let ctx = AuthContext {
+            principal: caller.principal.clone(),
+            namespace: caller.namespace.clone(),
+            policy_tags: caller.policy_tags.clone(),
+            snapshot: SnapshotView {
+                branch: BranchName {
+                    tenant: caller.tenant,
+                    name: branch.into(),
+                },
+                commit,
+                valid_at: Some(instant),
+            },
+        };
+        crate::extraction::grammar(&self.host, &ctx, class, dialect).await
+    }
     pub fn new(host: Arc<OntoBase>) -> Self {
         Self {
             host,
             decisions: Mutex::default(),
             ttl: TTL,
+            archive_branch: None,
+            archives: Default::default(),
+            admin_actions: Default::default(),
+            memory: None,
         }
+    }
+    /// Bind archive operations to a branch selected by the server operator.
+    pub fn with_archive_branch(mut self, branch: BranchName) -> Self {
+        self.archive_branch = Some(branch);
+        self
+    }
+    /// Capability for the trusted host approval adapter. Never serialized on either transport.
+    pub fn archive_approval_authority(&self) -> ApprovalAuthority {
+        self.admin_actions.authority()
+    }
+    pub async fn resume_archive_approved(
+        &self,
+        decision: &TrustedApproval,
+        control: &ActionControl,
+    ) -> Result<Value> {
+        self.admin_actions
+            .resume(&self.host, &self.archives, decision, control)
+            .await
+    }
+    pub fn with_memory(
+        mut self,
+        branch: BranchName,
+        memory: Arc<crate::memory_api::MemoryOperations>,
+    ) -> Self {
+        self.memory = Some((branch, memory));
+        self
     }
     fn budget() -> ReasoningBudget {
         ReasoningBudget {
@@ -297,6 +401,14 @@ impl DecisionService {
     ) -> Result<Value> {
         let tool = schema::tool(name)?;
         schema::check(&arguments, &tool["inputSchema"])?;
+        if name == "onto_invoke_action" && arguments.get("artifact_handle").is_some() {
+            let out = self
+                .admin_actions
+                .invoke(&self.host, caller, &arguments, cancel)
+                .await?;
+            schema::check(&out, &tool["outputSchema"])?;
+            return Ok(out);
+        }
         let (id, created) = if let Some(scope) = arguments.get("scope") {
             let commit = scope
                 .get("commit")
@@ -363,6 +475,15 @@ impl DecisionService {
             }
         };
         let result = cancel.read(task).await;
+        if let Ok(value) = &result {
+            let mut content = value.clone();
+            if let Some(object) = content.as_object_mut() {
+                object.remove("context_id");
+            }
+            let disclosure = serde_json::to_vec(&content)
+                .map_err(|_| invalid("evidence", "invalid host result"))?;
+            state.ctx.bind_evidence(&disclosure);
+        }
         // Even an authorized rejection or truncated diagnostic may expose an
         // unenumerated dependency. Subsequent automatic dispatch fails closed.
         if result.is_err() {

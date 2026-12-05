@@ -1,0 +1,35 @@
+
+running 1 test
+persisted_muvera=16,4,32,172,170,1536
+request_budget=8192,65536,1536 slot_digest=[6e, c2, 05, 9e, 8f, 42, 91, 55, 76, c0, 3f, 8a, 17, a4, c9, 44, d1, 50, 3a, 3a, 85, 71, 48, 68, 4e, 91, 23, 7a, 12, 02, ff, 5f]
+model=multi docs=10000 build_s=6.947 coarse_bytes=41120000 raw_bytes=625266688 oseg_bytes=672129920 sections=[(272, 256), (273, 640000), (274, 40960000), (275, 3395520), (276, 625266688), (277, 1170000), (278, 294976)]
+geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 1536 }
+model=multi rate_pm=5 round=0 source=release
+model=multi rate_pm=5 round=1 source=release
+model=multi rate_pm=5 round=2 source=release
+model=multi rate_pm=5 round=3 source=release
+model=multi rate_pm=5 round=4 source=release
+model=multi rate_pm=10 round=0 source=release
+model=multi rate_pm=10 round=1 source=release
+model=multi rate_pm=10 round=2 source=release
+model=multi rate_pm=10 round=3 source=release
+model=multi rate_pm=10 round=4 source=release
+model=multi rate_pm=50 round=0 source=release
+model=multi rate_pm=50 round=1 source=release
+model=multi rate_pm=50 round=2 source=release
+model=multi rate_pm=50 round=3 source=release
+model=multi rate_pm=50 round=4 source=release
+test multimodal_filtered_retrieval has been running for over 60 seconds
+model=multi rate_pm=250 round=0 source=release
+model=multi rate_pm=250 round=1 source=release
+model=multi rate_pm=250 round=2 source=release
+model=multi rate_pm=250 round=3 source=release
+model=multi rate_pm=250 round=4 source=release
+model=multi rate_pm=1000 round=0 source=release
+model=multi rate_pm=1000 round=1 source=release
+model=multi rate_pm=1000 round=2 source=release
+model=multi rate_pm=1000 round=3 source=release
+model=multi rate_pm=1000 round=4 source=release
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 791.04s

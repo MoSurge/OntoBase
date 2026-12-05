@@ -1,0 +1,107 @@
+{
+  "started_utc": "2026-12-04T15:35:52.648426+00:00",
+  "profile": "sprint10-release",
+  "root_seed": 42,
+  "cargo_profile": "release",
+  "git_head_at_measurement": "59c75ab6871732cf754cf9b9c7b15fe857434ade",
+  "uncommitted_source_at_measurement": true,
+  "source_sha256": "7b2ee9da3d68aa7cbf863bc16d186dd0d654143019904069e166876759c233bb",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "logical_cpus": 16,
+  "ram_bytes": 34071240704,
+  "accelerator": "CPU",
+  "cargo_build_jobs": "6",
+  "rustflags": "",
+  "rss_method": "Kernel PeakWorkingSetSize of test process, sampled every 20 ms and at exit",
+  "timing": "wall clock; Rust compilation excluded from test process timing",
+  "power_policy": "鐢垫簮鏂规 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (骞宠　)",
+  "temperature": "not sampled",
+  "search_threads": 1,
+  "muvera_override": null,
+  "muvera_budget_override": null,
+  "input_sha256": {
+    "real/masks.u32": "ee0b1c0620d292c5d9e9583f9738ca4422feb9ccfc6491e40ae5d4286d1aa990",
+    "real/mrl-doc.f32": "ee4f11b383192ac1e7efd7b4754393bb34d34621c7a2c54d8e82183bf8e6a1cc",
+    "real/mrl-doc.idx": "bfa51082c985807664172f8108ff1df0c4ffe05e1fc5d93327a6f25244c7cef7",
+    "real/mrl-query.f32": "94332d1b38b923404b90a1c0cf56cac609865f411871c65bd1bf7cf6b729a9d6",
+    "real/mrl-query.idx": "a50bb33f109160854c0c228244ae1a99fafcefd99cc09f53c32bd8b5af85260b",
+    "real/mrl-truth.f64": "4a953724c90a9d8795ea70064bd12076c6161934aac2a63773755eb7412d5a19",
+    "real/multi-doc.f32": "9b519a1ababa031de092060f3e83cf786df3a535a2231f690e7a3d1e5088a1ca",
+    "real/multi-doc.idx": "9d99a6da26877dce3e38fbb28d38f8d88ad5a0b6fde0d305066f23f75c31ce3c",
+    "real/multi-query.f32": "b595c22522f83fe96efbdd2451d93f82d426055fcc504387254d21cb5ccc5dcd",
+    "real/multi-query.idx": "229b9b27e30e7b40f9fc8495a2022ecfd707a1cb37b9d9bef72eaa784146b4ee",
+    "real/multi-truth.f64": "45321c6fc43f651c5ef7da937afdd1808108fd3ed1564ec17ace1da9feb56917",
+    "synthetic/masks.u32": "f31736ca6e14ec3e08635b64fc1246a0f39aee2d6d132302a348825c48fa6e59",
+    "synthetic/multi-doc.f32": "8e41f1872f45caba1da256f643ad33df9054a69c5030c46b2bfe62f84b39e132",
+    "synthetic/multi-doc.idx": "c2f1e242a883c57220353b44c4c94bbd834a8835e7a3d3fe191ab4cf5ac78f9f",
+    "synthetic/multi-query.f32": "c10ef1b52165f899e8230bd71cec3ebc0268fa869653af1cb50414270cbde50c",
+    "synthetic/multi-query.idx": "7ff921da621d5c1690a683a90ed993c8d690d81e4672465c4b3612d6816ed6f5",
+    "synthetic/multi-truth.f64": "e0dbee34945664bc890261403ea46ea466355891a68020224f12155129b942b6"
+  },
+  "measured_slots": {
+    "synthetic-multi": {
+      "muvera": [
+        16,
+        4,
+        32,
+        172,
+        170,
+        1536
+      ],
+      "budget": [
+        8192,
+        65536,
+        1536
+      ],
+      "persisted_slot_digest": "6ec2059e8f42915576c03f8a17a4c944d1503a3a857148684e91237a1202ff5f"
+    },
+    "real-multi": {
+      "muvera": [
+        16,
+        4,
+        32,
+        172,
+        170,
+        1536
+      ],
+      "budget": [
+        8192,
+        65536,
+        1536
+      ],
+      "persisted_slot_digest": "6ec2059e8f42915576c03f8a17a4c944d1503a3a857148684e91237a1202ff5f"
+    },
+    "real-768": {
+      "muvera": null,
+      "budget": [
+        8192,
+        65536,
+        256
+      ],
+      "persisted_slot_digest": "033af6239a053c3c347baab923530fa4d9a18802219f447869f58e129856850c"
+    },
+    "real-256": {
+      "muvera": null,
+      "budget": [
+        8192,
+        65536,
+        256
+      ],
+      "persisted_slot_digest": "9084575959615c4ab0e1c882cc4114f2901734fcc80c5d8c721bcfcdc4ad082c"
+    },
+    "real-512": {
+      "muvera": null,
+      "budget": [
+        8192,
+        65536,
+        256
+      ],
+      "persisted_slot_digest": "8cc5eccb53dcbe7ca1964a4b1243d42fa44bd6f47a8065242384ee2e49c83f8c"
+    }
+  }
+}

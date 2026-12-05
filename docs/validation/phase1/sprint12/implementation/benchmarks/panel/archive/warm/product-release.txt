@@ -1,0 +1,19 @@
+
+running 8 tests
+test warm::tests::w1_threshold_collision_order_and_w2_block_migration ... W1 100 rows occurrences 4/5/6/1/0; W2 promotion 4→5, historical full rows 200/200, collision splits and 6 permutations exact
+ok
+test warm::tests::w2_adjacent_physical_blocks_and_double_occupancy ... W2 two snapshots × two 100-row blocks = 400 rows, reversible placement 4/5 → 5/4, physical duplicate rejected
+ok
+test warm::tests::w3_format_only_explicit_null_empty_and_nested ... ok
+test warm::tests::w3_null_payloads_never_reach_exported_bytes ... W3 null-slot physical secret in fixed, text, binary and list removed from 4/4 paths
+ok
+test warm::tests::w3_original_flat_files ... ok
+test warm::tests::w3_standard_nullable_multiblock_and_corruption ... W3 sliced arrays chunks=2 nullable columns=7; address and retained owner verified; tampered files rejected 4/4
+ok
+test warm::tests::w4_archive_ttl_and_replayed_input ... W4 archive TTL t-1/t, 2 epochs, reopened old/new + pinned reader, denied authorization domain, duplicate/conflicting raw replay verified
+ok
+test warm::tests::w4_release_120000 ... W4 input=120001 durable_replay=1 unique=120000 chunks=2 file_bytes=3841440 encode_us=3538 encode_write_fsync_us=9607 read_verify_all_us=31493 project_verify_one_us=2480 projected_value_bytes=960000 payload_copy_after_load=0 initial_owned_read_bytes=3841440
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.19s
+

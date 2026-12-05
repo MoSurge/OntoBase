@@ -1,0 +1,2 @@
+synthetic ordered f64 coordinate and token reductions vs archived oracle (query, document, absolute error): [(0, 1, np.float64(8.881784197001252e-16)), (15, 31, np.float64(0.0)), (19, 85, np.float64(0.0)), (31, 126, np.float64(0.0))]
+real ordered f64 coordinate and token reductions vs archived oracle (query, document, absolute error): [(0, 1, np.float64(0.0)), (15, 31, np.float64(0.0)), (19, 85, np.float64(1.7763568394002505e-15)), (31, 126, np.float64(0.0))]

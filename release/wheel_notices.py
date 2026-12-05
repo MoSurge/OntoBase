@@ -8,11 +8,17 @@ import io
 import os
 from pathlib import Path
 import tempfile
+import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTICE_NAMES = ("LICENSE", "THIRD-PARTY-NOTICES.txt", "RUST-STDLIB-NOTICES.html")
+
+
+def current_notice_dir():
+    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+    return ROOT / "release" / ("v" + ".".join(version.split(".")[:2]))
 
 
 def notices(directory):
@@ -86,7 +92,7 @@ def pack(wheel, notice_dir, destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheel", type=Path, help="Original cp310-abi3 maturin wheel")
-    parser.add_argument("--notices", type=Path, default=ROOT / "release/v0.1")
+    parser.add_argument("--notices", type=Path, default=current_notice_dir())
     parser.add_argument("--output", type=Path, required=True, help="Directory for the distribution-ready wheel")
     args = parser.parse_args()
     print(pack(args.wheel, args.notices, args.output))

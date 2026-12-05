@@ -8,18 +8,21 @@ repository.workspace = true
 description = "Application composition and guarded action dispatch for OntoBase"
 
 [dependencies]
+futures-util.workspace = true
+ontobase-id.workspace = true
+blake3.workspace = true
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
 ontobase-metamodel.workspace = true
-ontobase-query = { version = "0.1.0", path = "../ontobase-query" }
+ontobase-memory = { version = "0.2.0", path = "../ontobase-memory" }
+ontobase-query = { version = "0.2.0", path = "../ontobase-query" }
 ontobase-segment.workspace = true
 ontobase-traits.workspace = true
 
 [dev-dependencies]
-blake3.workspace = true
-ontobase-id.workspace = true
+fjall.workspace = true
+serde_json.workspace = true
 futures-executor.workspace = true
-futures-util.workspace = true
-ontobase-kbox = { version = "0.1.0", path = "../ontobase-kbox" }
-ontobase-reasoner = { version = "0.1.0", path = "../ontobase-reasoner" }
-ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }
+ontobase-kbox = { version = "0.2.0", path = "../ontobase-kbox" }
+ontobase-reasoner = { version = "0.2.0", path = "../ontobase-reasoner" }
+ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
 tempfile.workspace = true

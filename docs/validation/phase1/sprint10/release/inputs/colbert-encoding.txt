@@ -1,0 +1,32 @@
+masks.u32 ee0b1c0620d292c5d9e9583f9738ca4422feb9ccfc6491e40ae5d4286d1aa990
+colbert tokenizer.json 5fd1c882abbd30517dced455a2c9768945ec726b96727927e4959348d9de550b
+colbert vocab.txt 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+colbert config.json cbdcc01dc7772fd0e5e1d85d5de695faf8c4935ae3c7ea3fdb6c24397b284f3c
+colbert special_tokens_map.json 303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3
+colbert tokenizer_config.json a16a31c8d474339d7a46afe7eb8583b24f8b74806af6e25294506523f9d0acfb
+colbert-ir/colbertv2.0 c1e84128e85ef755c096a95bdb06b47793b13acf fp32 onnxruntime 1.24.1 numpy 2.2.6 threads 6 inputs [('input_ids', ['batch', 'batch']), ('attention_mask', ['batch', 'batch'])] outputs [('contextual', ['batch', 'batch', 128])]
+multi-query 16 / 160 1.1 s
+multi-query idx 1288 229b9b27e30e7b40f9fc8495a2022ecfd707a1cb37b9d9bef72eaa784146b4ee
+multi-query f32 2621440 b595c22522f83fe96efbdd2451d93f82d426055fcc504387254d21cb5ccc5dcd
+multi-doc 16 / 10000 1.1 s
+multi-doc 528 / 10000 57.4 s
+multi-doc 1040 / 10000 144.5 s
+multi-doc 1552 / 10000 256.4 s
+multi-doc 2064 / 10000 431.1 s
+multi-doc 2576 / 10000 596.4 s
+multi-doc 3088 / 10000 832.3 s
+multi-doc 3600 / 10000 1032.9 s
+multi-doc 4112 / 10000 1222.7 s
+multi-doc 4624 / 10000 1378.5 s
+multi-doc 5136 / 10000 1545.2 s
+multi-doc 5648 / 10000 1717.2 s
+multi-doc 6160 / 10000 1955.4 s
+multi-doc 6672 / 10000 2093.1 s
+multi-doc 7184 / 10000 2198.7 s
+multi-doc 7696 / 10000 2367.5 s
+multi-doc 8208 / 10000 2509.4 s
+multi-doc 8720 / 10000 2637.0 s
+multi-doc 9232 / 10000 2731.7 s
+multi-doc 9744 / 10000 2850.7 s
+multi-doc idx 80008 9d99a6da26877dce3e38fbb28d38f8d88ad5a0b6fde0d305066f23f75c31ce3c
+multi-doc f32 625266688 9b519a1ababa031de092060f3e83cf786df3a535a2231f690e7a3d1e5088a1ca

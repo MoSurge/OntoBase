@@ -1,0 +1,82 @@
+$ C:\Python313\python.exe C:\Users\james\.codex\worktrees\v02-rc\OntoBase\release\wheel_notices.py D:\MoSurge\OntoBase\target\v02-rc\raw-windows\ontobase-0.2.0-cp310-abi3-win_amd64.whl --notices C:\Users\james\.codex\worktrees\v02-rc\OntoBase\release\v0.2 --output D:\MoSurge\OntoBase\target\v02-rc\artifacts
+D:\MoSurge\OntoBase\target\v02-rc\artifacts\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+exit=0 seconds=2.937
+$ D:\MoSurge\OntoBase\target\v02-rc\artifacts\ontobase-x86_64-pc-windows-msvc.exe --version
+ontobase 0.2.0
+exit=0 seconds=1.429
+$ "D:\Softwares\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\dumpbin.exe" /NOLOGO /DEPENDENTS D:\MoSurge\OntoBase\target\v02-rc\raw-windows\_native.pyd
+
+Dump of file D:\MoSurge\OntoBase\target\v02-rc\raw-windows\_native.pyd
+
+File Type: DLL
+
+  Image has the following dependencies:
+
+    python3.dll
+    kernel32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    ntdll.dll
+    bcryptprimitives.dll
+    VCRUNTIME140.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+
+  Summary
+
+        3000 .data
+      15D000 .pdata
+      8D8000 .rdata
+       31000 .reloc
+     202E000 .text
+exit=0 seconds=1.345
+$ "D:\Softwares\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\dumpbin.exe" /NOLOGO /DEPENDENTS D:\MoSurge\OntoBase\target\v02-rc\artifacts\ontobase-x86_64-pc-windows-msvc.exe
+
+Dump of file D:\MoSurge\OntoBase\target\v02-rc\artifacts\ontobase-x86_64-pc-windows-msvc.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    kernel32.dll
+    bcryptprimitives.dll
+    ws2_32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    ntdll.dll
+    VCRUNTIME140.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+
+  Summary
+
+        3000 .data
+      172000 .pdata
+      937000 .rdata
+       32000 .reloc
+     21C0000 .text
+exit=0 seconds=0.070
+wheel inventory:
+ontobase-0.2.0.dist-info/licenses/LICENSE
+ontobase-0.2.0.dist-info/licenses/THIRD-PARTY-NOTICES.txt
+ontobase-0.2.0.dist-info/licenses/RUST-STDLIB-NOTICES.html
+raw_wheel_sha256=ed685be8a424185bb0181c8f98edb45aeec5a658254caaca94cdf9fbf440ca19
+[
+  {
+    "name": "ontobase-x86_64-pc-windows-msvc.exe",
+    "bytes": 46769152,
+    "sha256": "2196d514b72de00e37da7a53ed9e97c534699deec2130c84fd19fe70d83ffd51",
+    "platform": "windows-x86_64",
+    "kind": "cli"
+  },
+  {
+    "name": "ontobase-0.2.0-cp310-abi3-win_amd64.whl",
+    "bytes": 14734945,
+    "sha256": "f65ea5d970f9263c73a2481b36e2f6c841b16a3eee3443b75c3deab66d89a263",
+    "platform": "windows-x86_64",
+    "kind": "wheel"
+  }
+]

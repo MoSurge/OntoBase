@@ -1,0 +1,26 @@
+ontobase-0.2.0-cp310-abi3-win_amd64.whl sha256=f65ea5d970f9263c73a2481b36e2f6c841b16a3eee3443b75c3deab66d89a263
+ontobase-x86_64-pc-windows-msvc.exe sha256=2196d514b72de00e37da7a53ed9e97c534699deec2130c84fd19fe70d83ffd51
+$ C:\Python313\python.exe -I -m venv C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env
+
+exit=0 seconds=15.602
+$ C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Scripts\python.exe -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: D:\MoSurge\OntoBase\target\v02-rc\artifacts\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\target\v02-rc\artifacts\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=4.349
+$ C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Scripts\python.exe -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == '0.2.0'; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))"
+3.13.2 (tags/v3.13.2:4f8bb39, Feb  4 2025, 15:23:48) [MSC v.1942 64 bit (AMD64)] win-amd64 C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Lib\site-packages\ontobase\_native.pyd 0.2.0
+exit=0 seconds=1.394
+$ C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\wheel_contract.py
+3.13.2 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=2.186
+$ C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=5.356
+$ C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\archive_contract.py --cli D:\MoSurge\OntoBase\target\v02-rc\artifacts\ontobase-x86_64-pc-windows-msvc.exe
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=9.301
+$ C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\env\Scripts\python.exe -I C:\Users\james\AppData\Local\Temp\onto-abi3-vt6seufu\quickstart\phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "9c2cff88af8f9779b0d3948ee45aab41c18c13502842dc752f125371eda84e19", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=5.141
+cell_exit=0

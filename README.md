@@ -84,15 +84,15 @@ Ontology technology has evolved across Semantic Web stores, semantic metric laye
 
 ### 5-Minute Verified Demo (Prebuilt Binary + Python Wheel)
 
-Requires CPython `3.11–3.15` on Windows x64 or Linux x86_64 (`glibc 2.28+`). Clone the repository and run the end-to-end verifier against the official release assets:
+OntoBase v0.2.0 supports Windows x64 and Linux x86_64 (glibc 2.28+) with standard CPython 3.11–3.15. From the matching source checkout, run the verifier to download the CLI and wheel for your platform.
 
 ```shell
-git clone https://github.com/MoSurge/OntoBase.git
-cd OntoBase
 python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download
 ```
 
-The script verifies SHA-256 checksums, installs the native CLI and embedded Python wheel into an isolated environment, and walks through ontology modeling, SHACL rejection, cyclic reasoning with authorized proofs, PGQ/GQL parity, live MCP tool calls, What-If simulation, taint-triggered approval escalation, deterministic Wasm action replay, and crash-safe restart. See [quickstart/README.md](./quickstart/README.md) for offline mirror and usage details.
+The verifier checks SHA-256, installs the engine in a fresh environment, exercises modeling, reasoning, MCP and guarded action replay, and checks the lake export and bundle restore after removing the source.
+
+[Quickstart](quickstart/README.md) · [Asset manifest](release/v0.2/manifest.json) · [Upgrade and recovery](docs/migration-v0.2.md)
 
 ### Build & Test from Source
 
@@ -106,13 +106,13 @@ cargo test --workspace
 
 ### Reproducible Benchmarks
 
-Run the four-dimension verification suite (cyclic reasoning, filtered ANN, equal-token grounded retrieval, and WAL crash recovery / cross-modal MVCC):
+The seven release panels cover cyclic updates, filtered ANN, equal-token QA, crash recovery and MVCC, multimodal vectors, memory and telemetry, and archive recovery. Prepare the frozen vector inputs and the external Vortex and Iceberg readers listed in the benchmark guide before running the scaled CI profile.
 
 ```shell
-python benches/run.py --suite all --profile ci --seed 42 --output results/ci
+python benches/run.py --suite all --profile ci --seed 42 --vector-inputs target/phase1/sprint10 --output results/ci
 ```
 
-Full release-profile methodology, hardware specs, and raw per-case results are published in the [Evaluation Report](./docs/validation/sprint8/week16/README.md).
+[v0.2 commands, datasets and measured results](docs/validation/phase1/v0.2-rc/benchmarks.md) · [v0.1 report](docs/validation/sprint8/week16/README.md)
 
 ---
 
@@ -146,7 +146,7 @@ OntoBase is licensed under the permissive [Apache License 2.0](./LICENSE).
 
 - **Releases & Changelog**: [GitHub Releases](https://github.com/MoSurge/OntoBase/releases) · [CHANGELOG.md](./CHANGELOG.md)
 - **Architecture & ADRs**: [Architecture Overview](./docs/architecture/00-Architecture-Overview.md) · [ADR Directory](./docs/adr/)
-- **Benchmarks & Quickstart**: [Evaluation Report](./docs/validation/sprint8/week16/README.md) · [Quickstart Guide](./quickstart/README.md) · [Benchmark Runner](./benches/README.md)
+- **Benchmarks & Quickstart**: [v0.2 Benchmark Evidence](./docs/validation/phase1/v0.2-rc/benchmarks.md) · [Quickstart Guide](./quickstart/README.md) · [Benchmark Runner](./benches/README.md)
 - **Contributing & Governance**: [CONTRIBUTING.md](./CONTRIBUTING.md) · [SECURITY.md](./SECURITY.md) · [AGENTS.md](./AGENTS.md)
 
 If OntoBase resonates with your work, consider starring the repository to support the project.

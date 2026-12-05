@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 12m 51s
+     Running unittests src\lib.rs (target\release\build\ontobase-storage-local/e299a4b82920a8d9\out\ontobase_storage_local-e299a4b82920a8d9.exe)
+
+running 6 tests
+external_only_raw_checkpoints_rejected=1 mismatched_checkpoints_rejected=1 verified_checkpoint_raw_pairs=1
+test bundle::tests::external_stream_checkpoint_requires_a_portable_raw_archive ... ok
+fresh_target=1 removed_source=1 reopened=1 epochs=4 time_points=9 readers=5 comparisons=180 differences=0
+test bundle::tests::fresh_database_restores_source_history_and_replays_after_reopen ... ok
+malformed_and_scope_cases=10 deleted_recreated_old_generation_refused=1 concurrent_publishers=2 publications=1 initial_head_reopen=0
+process_cut=bundle-staged exit=72 durable_head=0 restored=3 replay_same=true
+test bundle::tests::reject_incomplete_corrupt_and_conflicting_retries_without_mutating_head ... ok
+internally_rehashed_semantic_omissions=3 accepted=0 changed_heads_after_reopen=0
+test bundle::tests::missing_typed_dependencies_fail_even_under_a_new_consistent_content_root ... ok
+process_cut=before-bundle exit=72 durable_head=0 restored=3 replay_same=true
+process_cut=after-bundle exit=72 durable_head=3 restored=3 replay_same=true
+test bundle::tests::bundle_crash_cuts_resume_in_a_new_process ... ok
+valid_recovery=1 semantic_negative_roots=6 refused_before_publication=6 unchanged_heads_and_watermarks_after_restart=6
+test bundle::tests::internally_rehashed_bundles_must_replay_their_exact_proof_sources_before_publish ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 27.32s
+
+exit_code=0

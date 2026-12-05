@@ -1,0 +1,11 @@
+official=0.69.0 file=migration_0_0.vortex rows=100 fields=5 mismatches=0
+official=0.69.0 file=migration_0_1.vortex rows=100 fields=6 mismatches=0
+official=0.69.0 file=migration_1_0.vortex rows=100 fields=6 mismatches=0
+official=0.69.0 file=migration_1_1.vortex rows=100 fields=5 mismatches=0
+official=0.69.0 file=mixed.vortex rows=3 fields=7 mismatches=0
+official=0.69.0 file=nested_variant.vortex rows=1 fields=2 mismatches=0
+official=0.69.0 file=null_payload.vortex rows=2 fields=4 mismatches=0
+official=0.69.0 file=objects_0.vortex rows=100 fields=9 mismatches=0
+official=0.69.0 file=objects_1.vortex rows=100 fields=10 mismatches=0
+official=0.69.0 file=telemetry.vortex rows=120000 fields=4 mismatches=0
+120000 unique events; duplicate=0 missing=0 four transitions={17499, 37499, 67499, 97499}

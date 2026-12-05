@@ -49,7 +49,7 @@ impl StoredFields {
     pub(crate) fn open(r: &SegmentReader<'_>) -> Result<Self> {
         let caps = r.header().capabilities;
         let mut vectors: BTreeMap<FieldId, Vec<FieldChange>> = BTreeMap::new();
-        if caps & 4 != 0 {
+        if caps & 4 != 0 && caps & 0x10 == 0 {
             for field in read_rows(r, VECTOR_WITNESS)? {
                 vectors
                     .entry((field.fact.predicate, field.model_id))
@@ -117,6 +117,9 @@ impl StoredFields {
 }
 
 pub(crate) fn validate(segment: &UnifiedSegment, r: &SegmentReader<'_>) -> Result<()> {
+    if let Some(index) = vector::v3::SlotIndex::open(r).map_err(physical)? {
+        index.validate(r).map_err(physical)?;
+    }
     let index = vector::VectorIndex::open(r).map_err(physical)?;
     if let Some(index) = &index {
         index.validate().map_err(physical)?;

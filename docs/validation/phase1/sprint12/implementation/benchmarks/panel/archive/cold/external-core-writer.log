@@ -1,0 +1,7 @@
+$ cargo +1.90.0 run --offline --release --target-dir D:\MoSurge\OntoBase\target --manifest-path D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\consumer\Cargo.toml -- D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\promotion
+   Compiling lake-external-consumer v0.1.0 (D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\consumer)
+    Finished `release` profile [optimized] target(s) in 12.23s
+     Running `target\release\make-promotion.exe D:\MoSurge\OntoBase\target\s12-fixtures\v02-review-release\archive\cold\tmpud20t6lo\promotion`
+published_domains=2 source_rows=111 visible_rows_per_domain=110 objects_per_domain=100
+elapsed_seconds=15.352370
+exit=0

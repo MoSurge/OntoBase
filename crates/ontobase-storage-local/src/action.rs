@@ -167,6 +167,9 @@ pub(crate) fn lookup(
 }
 
 pub(crate) struct PendingReceipt {
+    pub memory: Option<crate::memory::MemoryEffects>,
+    pub texts: BTreeMap<u64, String>,
+    pub origins: BTreeMap<FactId, ExtractionSupport>,
     pub key: Vec<u8>,
     pub request_hash: [u8; 32],
     pub output: Bytes,

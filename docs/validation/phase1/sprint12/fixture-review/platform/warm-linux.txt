@@ -1,0 +1,86 @@
+WHPX: setting APIC emulation mode in the hypervisor
+Windows Hypervisor Platform accelerator is operational
+whpx: injection failed, MSI (0, 0) delivery: 0, dest_mode: 0, trigger mode: 0, vector: 0, lost (c0350005)
+[    0.000173] RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!
+BEGIN_S12_REVIEW_warm
+7720381ba9643c278c87f0a39c94c5e129d1522d
+x86_64
+glibc 2.28
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+cargo-deny 0.22.2
+45dd5949aa084485b76f9231fbb8fc9224553eb5c3803c3fc6496dce43e36a82  Cargo.lock
+3a7d08ba2ec5f195b7ecdbd0ccd63548d9e1d9b994341ec18c1d80b411192085  deny.toml
+Native source compilation disabled (Rust ELF linker available).
+[1m[32m   Compiling[0m autocfg v1.5.1
+[1m[32m   Compiling[0m libm v0.2.16
+[1m[32m   Compiling[0m proc-macro2 v1.0.107
+[1m[32m   Compiling[0m unicode-ident v1.0.27
+[1m[32m   Compiling[0m quote v1.0.47
+[1m[32m   Compiling[0m cfg-if v1.0.5
+[1m[32m   Compiling[0m num-traits v0.2.19
+[1m[32m   Compiling[0m zerocopy v0.8.66
+[1m[32m   Compiling[0m rustversion v1.0.23
+[1m[32m   Compiling[0m libc v0.2.191
+[1m[32m   Compiling[0m syn v2.0.119
+[1m[32m   Compiling[0m semver v1.0.28
+[1m[32m   Compiling[0m version_check v0.9.5
+[1m[32m   Compiling[0m find-msvc-tools v0.1.16
+[1m[32m   Compiling[0m shlex v2.0.1
+[1m[32m   Compiling[0m getrandom v0.4.3
+[1m[32m   Compiling[0m cc v1.12.0
+[1m[32m   Compiling[0m ahash v0.8.15
+[1m[32m   Compiling[0m num-integer v0.1.47
+[1m[32m   Compiling[0m constant_time_eq v0.6.2
+[1m[32m   Compiling[0m rustc_version v0.4.1
+[1m[32m   Compiling[0m num-bigint v0.4.8
+[1m[32m   Compiling[0m bytes v1.12.2
+[1m[32m   Compiling[0m blake3 v1.8.8
+[1m[32m   Compiling[0m flatbuffers v25.12.19
+[1m[32m   Compiling[0m iana-time-zone v0.1.65
+[1m[32m   Compiling[0m arrow-schema v58.4.2
+[1m[32m   Compiling[0m once_cell v1.21.4
+[1m[32m   Compiling[0m chrono v0.4.45
+[1m[32m   Compiling[0m num-complex v0.4.6
+[1m[32m   Compiling[0m zerocopy-derive v0.8.66
+[1m[32m   Compiling[0m arrayvec v0.7.9
+[1m[32m   Compiling[0m hashbrown v0.17.2
+[1m[32m   Compiling[0m cpufeatures v0.3.1
+[1m[32m   Compiling[0m bitflags v2.13.2
+[1m[32m   Compiling[0m half v2.7.1
+[1m[32m   Compiling[0m arrow-buffer v58.4.2
+[1m[32m   Compiling[0m arrow-data v58.4.2
+[1m[32m   Compiling[0m arrow-array v58.4.2
+[1m[32m   Compiling[0m s12-vortex-probe v0.0.0 (/fixture/probe)
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 10.64s
+MSRV_BUILD_EXIT=0
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 0.09s
+[1m[32m     Running[0m `/tmp/review-build/debug/s12-vortex-probe '/D:/MoSurge/OntoBase/target/s12-fixtures/linux-generated/warm'`
+telemetry: rows=5 fields=4 bytes=992 blake3=7bf70337a13f59f4ef2023de69b461fe5149e291eed3b67355812a9cc2003f6e all_values_exact=true shared_after_owner_drop=true corruptions_rejected=4 misaligned_owner_rejected=true
+objects: rows=4 fields=17 bytes=2408 blake3=c745020fca8d81d314bbf6ca2e349d0f4b6dd386fc7d2c984cfa77b08329cbb9 all_values_exact=true shared_after_owner_drop=true corruptions_rejected=4 misaligned_owner_rejected=true
+FIXTURE_IO_EXIT=0
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+Name: GLIBC_2.28
+	linux-vdso.so.1 (0x00007ffeb7bf5000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fc40527a000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fc405637000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007fc405259000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fc40523f000)
+advisories [32mok[0m, bans [32mok[0m, licenses [32mok[0m, sources [32mok[0m
+STRICT_DENY_EXIT=0
+RESULT_EXIT=0
+d574250be17ef657297ff19a00ad31d8e333550f573542c12d9d3dbc9153cc01  ./objects.vortex
+f4ebfba78026ed695c72bf3a342a64c431c4747dd17fb34a3d238950c859064d  ./telemetry.vortex
+exported_fixture_archive_sha256=1fc8ae43318bf9128f47018d090d65d89e076f46ddcde3a68af6dd2711fc28d3
+END_S12_REVIEW_warm
+[   22.591612] sysrq: Power Off
+[   22.593279] reboot: Power down

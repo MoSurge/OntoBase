@@ -3,7 +3,7 @@
   "tools": [
     {
       "name": "onto_ground_entities",
-      "description": "Bind a decision or continue one, and ground a text or dense query on authorized evidence.",
+      "description": "Bind or continue a decision and ground text or catalog-bound vector queries on authorized evidence.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -15,52 +15,43 @@
             "$ref": "#/$defs/context"
           },
           "query": {
-            "oneOf": [
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              },
+              "dense": {
+                "$ref": "#/$defs/dense"
+              },
+              "slots": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "$ref": "#/$defs/vectorSlot"
+                }
+              }
+            },
+            "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 8192
-                  }
-                },
                 "required": [
                   "text"
-                ],
-                "additionalProperties": false
+                ]
               },
               {
-                "type": "object",
-                "properties": {
-                  "dense": {
-                    "$ref": "#/$defs/dense"
-                  }
-                },
                 "required": [
                   "dense"
-                ],
-                "additionalProperties": false
+                ]
               },
               {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 8192
-                  },
-                  "dense": {
-                    "$ref": "#/$defs/dense"
-                  }
-                },
                 "required": [
-                  "text",
-                  "dense"
-                ],
-                "additionalProperties": false
+                  "slots"
+                ]
               }
-            ]
+            ],
+            "additionalProperties": false
           },
           "concepts": {
             "type": "array",
@@ -165,6 +156,106 @@
           "id": {
             "type": "string",
             "pattern": "^[0-9a-f]{16}$"
+          },
+          "vectorSlot": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "predicate": {
+                    "$ref": "#/$defs/predicate"
+                  },
+                  "model_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "modality": {
+                    "const": "dense"
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 65536
+                  }
+                },
+                "required": [
+                  "predicate",
+                  "model_id",
+                  "modality",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "predicate": {
+                    "$ref": "#/$defs/predicate"
+                  },
+                  "model_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "modality": {
+                    "const": "multi_vector"
+                  },
+                  "tokens": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1024,
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 1,
+                      "maxItems": 65536
+                    }
+                  }
+                },
+                "required": [
+                  "predicate",
+                  "model_id",
+                  "modality",
+                  "tokens"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "predicate": {
+                    "$ref": "#/$defs/predicate"
+                  },
+                  "model_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "modality": {
+                    "const": "binary"
+                  },
+                  "bytes_base64": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 10924,
+                    "description": "Base64 of packed big-endian u64 words. Bit zero is the low bit of the first word."
+                  }
+                },
+                "required": [
+                  "predicate",
+                  "model_id",
+                  "modality",
+                  "bytes_base64"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         }
       },
@@ -1004,36 +1095,74 @@
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {
-          "context_id": {
-            "$ref": "#/$defs/context"
-          },
-          "action": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "focus": {
-            "$ref": "#/$defs/id"
-          },
-          "args": {
+        "oneOf": [
+          {
             "type": "object",
-            "description": "Validated against the input schema of the action at the pinned catalog epoch; bounded before decoding."
+            "properties": {
+              "context_id": {
+                "$ref": "#/$defs/context"
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "focus": {
+                "$ref": "#/$defs/id"
+              },
+              "args": {
+                "type": "object",
+                "description": "Validated against the input schema of the action at the pinned catalog epoch; bounded before decoding."
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "approval_ticket": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "context_id",
+              "action",
+              "focus",
+              "args",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
           },
-          "idempotency_key": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "artifact_handle": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "action": {
+                "enum": [
+                  "export_lake",
+                  "import_bundle"
+                ]
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "approval_ticket": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "artifact_handle",
+              "action",
+              "idempotency_key"
+            ]
           }
-        },
-        "required": [
-          "context_id",
-          "action",
-          "focus",
-          "args",
-          "idempotency_key"
         ],
-        "additionalProperties": false,
         "$defs": {
           "context": {
             "type": "string",
@@ -1074,6 +1203,83 @@
             "properties": {
               "status": {
                 "const": "hitl_approval_required"
+              },
+              "ticket": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  },
+                  "impact": {
+                    "oneOf": [
+                      {
+                        "const": "not_simulated"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "additions",
+                          "withdrawals",
+                          "conflicts_added",
+                          "conflicts_removed"
+                        ],
+                        "properties": {
+                          "additions": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "withdrawals": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "conflicts_added": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "conflicts_removed": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "branch": {
+                    "type": "string"
+                  },
+                  "branch_identity": {
+                    "type": "string"
+                  },
+                  "commit": {
+                    "type": "string"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "valid_at_ns": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "const": null
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "impact",
+                  "branch",
+                  "branch_identity",
+                  "commit",
+                  "schema",
+                  "valid_at_ns"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [

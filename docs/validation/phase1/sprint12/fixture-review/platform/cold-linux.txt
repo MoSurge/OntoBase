@@ -1,0 +1,197 @@
+WHPX: setting APIC emulation mode in the hypervisor
+Windows Hypervisor Platform accelerator is operational
+whpx: injection failed, MSI (0, 0) delivery: 0, dest_mode: 0, trigger mode: 0, vector: 0, lost (c0350005)
+[    0.000163] RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!
+BEGIN_S12_REVIEW_cold
+7720381ba9643c278c87f0a39c94c5e129d1522d
+x86_64
+glibc 2.28
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+cargo-deny 0.22.2
+27f8ee0ee5158592b2026af66337e3b4c271fcf77905fef5f202b22854ba990b  Cargo.lock
+3a7d08ba2ec5f195b7ecdbd0ccd63548d9e1d9b994341ec18c1d80b411192085  deny.toml
+[1m[32m   Compiling[0m libm v0.2.16
+[1m[32m   Compiling[0m autocfg v1.5.1
+[1m[32m   Compiling[0m proc-macro2 v1.0.107
+[1m[32m   Compiling[0m quote v1.0.47
+[1m[32m   Compiling[0m unicode-ident v1.0.27
+[1m[32m   Compiling[0m cfg-if v1.0.5
+[1m[32m   Compiling[0m memchr v2.8.3
+[1m[32m   Compiling[0m num-traits v0.2.19
+[1m[32m   Compiling[0m zerocopy v0.8.66
+[1m[32m   Compiling[0m libc v0.2.191
+[1m[32m   Compiling[0m zmij v1.0.23
+[1m[32m   Compiling[0m syn v2.0.119
+[1m[32m   Compiling[0m serde_core v1.0.228
+[1m[32m   Compiling[0m getrandom v0.4.3
+[1m[32m   Compiling[0m serde_json v1.0.154
+[1m[32m   Compiling[0m num-integer v0.1.47
+[1m[32m   Compiling[0m version_check v0.9.5
+[1m[32m   Compiling[0m itoa v1.0.19
+[1m[32m   Compiling[0m ahash v0.8.15
+[1m[32m   Compiling[0m num-bigint v0.4.8
+[1m[32m   Compiling[0m bytes v1.12.2
+[1m[32m   Compiling[0m iana-time-zone v0.1.65
+[1m[32m   Compiling[0m hashbrown v0.17.2
+[1m[32m   Compiling[0m once_cell v1.21.4
+[1m[32m   Compiling[0m chrono v0.4.45
+[1m[32m   Compiling[0m num-complex v0.4.6
+[1m[32m   Compiling[0m zerocopy-derive v0.8.66
+[1m[32m   Compiling[0m lexical-util v1.0.7
+[1m[32m   Compiling[0m arrow-schema v58.4.2
+[1m[32m   Compiling[0m semver v1.0.28
+[1m[32m   Compiling[0m rustc_version v0.4.1
+[1m[32m   Compiling[0m lexical-parse-integer v1.0.6
+[1m[32m   Compiling[0m lexical-write-integer v1.0.6
+[1m[32m   Compiling[0m aho-corasick v1.1.5
+[1m[32m   Compiling[0m regex-syntax v0.8.12
+[1m[32m   Compiling[0m lexical-write-float v1.0.6
+[1m[32m   Compiling[0m lexical-parse-float v1.0.6
+[1m[32m   Compiling[0m flatbuffers v25.12.19
+[1m[32m   Compiling[0m base64 v0.22.1
+[1m[32m   Compiling[0m lexical-core v1.0.6
+[1m[32m   Compiling[0m uuid v1.29.3
+[1m[32m   Compiling[0m atoi v2.0.0
+[1m[32m   Compiling[0m ryu v1.0.23
+[1m[32m   Compiling[0m regex-automata v0.4.19
+[1m[32m   Compiling[0m bitflags v2.13.2
+[1m[32m   Compiling[0m paste v1.0.15
+[1m[32m   Compiling[0m ordered-float v3.9.2
+[1m[32m   Compiling[0m byteorder v1.5.0
+[1m[32m   Compiling[0m equivalent v1.0.3
+[1m[32m   Compiling[0m integer-encoding v3.0.4
+[1m[32m   Compiling[0m indexmap v2.14.2
+[1m[32m   Compiling[0m thrift v0.23.0
+[1m[32m   Compiling[0m twox-hash v2.1.5
+[1m[32m   Compiling[0m seq-macro v0.3.6
+[1m[32m   Compiling[0m regex v1.13.2
+[1m[32m   Compiling[0m half v2.7.1
+[1m[32m   Compiling[0m arrow-buffer v58.4.2
+[1m[32m   Compiling[0m arrow-data v58.4.2
+[1m[32m   Compiling[0m arrow-array v58.4.2
+[1m[32m   Compiling[0m arrow-select v58.4.2
+[1m[32m   Compiling[0m arrow-arith v58.4.2
+[1m[32m   Compiling[0m arrow-row v58.4.2
+[1m[32m   Compiling[0m arrow-ord v58.4.2
+[1m[32m   Compiling[0m arrow-string v58.4.2
+[1m[32m   Compiling[0m arrow-ipc v58.4.2
+[1m[32m   Compiling[0m arrow-cast v58.4.2
+[1m[32m   Compiling[0m parquet v58.4.2
+[1m[32m   Compiling[0m arrow v58.4.2
+[1m[32m   Compiling[0m parquet-variant v58.4.2
+[1m[32m   Compiling[0m s12-lake-probe v0.0.0 (/fixture/probe)
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 31.49s
+MSRV_BUILD_EXIT=0
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 0.11s
+[1m[32m     Running[0m `/tmp/review-build/debug/s12-lake-probe '/D:/MoSurge/OntoBase/target/s12-fixtures/linux-generated/cold'`
+snapshot=101 rows=[[11,"lake",0,1],[12,-42,1,1]]
+snapshot=202 rows=[[11,"lake",0,1],[12,-42,1,1],[21,null,2,2],[22,true,3,2]]
+rust_readback=ok avro_codec=null inherited_lineage=true statistics_blobs=1
+FIXTURE_IO_EXIT=0
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 0.11s
+[1m[32m     Running[0m `/tmp/review-build/debug/s12-lake-probe --verify '/D:/MoSurge/OntoBase/target/s12-fixtures/linux-generated/cold'`
+snapshot=101 rows=[[11,"lake",0,1],[12,-42,1,1]]
+snapshot=202 rows=[[11,"lake",0,1],[12,-42,1,1],[21,null,2,2],[22,true,3,2]]
+rust_readback=ok avro_codec=null inherited_lineage=true statistics_blobs=1
+COLD_REOPEN_EXIT=0
+[1m[32m    Finished[0m `dev` profile [unoptimized] target(s) in 0.11s
+[1m[32m     Running[0m `/tmp/review-build/debug/s12-lake-probe '/D:/MoSurge/OntoBase/target/s12-fixtures/linux-generated/cold-canonical' 'file:///ontobase-fixture/objects'`
+snapshot=101 rows=[[11,"lake",0,1],[12,-42,1,1]]
+snapshot=202 rows=[[11,"lake",0,1],[12,-42,1,1],[21,null,2,2],[22,true,3,2]]
+rust_readback=ok avro_codec=null inherited_lineage=true statistics_blobs=1
+data/101.parquet: OK
+data/202.parquet: OK
+data/unlisted.parquet: OK
+metadata/101-m0.avro: OK
+metadata/202-m0.avro: OK
+metadata/202.puffin: OK
+metadata/snap-101.avro: OK
+metadata/snap-202.avro: OK
+metadata/v1.metadata.json: OK
+metadata/v2.metadata.json: OK
+metadata/version-hint.text: OK
+CROSS_PLATFORM_FILE_BYTES_EXIT=0
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+Name: GLIBC_2.28
+	linux-vdso.so.1 (0x00007ffea6144000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f06f360e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f06f402b000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f06f348b000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f06f346a000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f06f3450000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f06f344b000)
+[0m[1m[38;5;9merror[duplicate][0m[1m: found 2 duplicate entries for crate 'ordered-float'[0m
+    [0m[36m┌─[0m /fixture/Cargo.lock:247:1
+    [0m[36m│[0m  
+[0m[36m247[0m [0m[36m│[0m [0m[31m╭[0m [0m[31mordered-float 3.9.2 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m248[0m [0m[36m│[0m [0m[31m│[0m [0m[31mordered-float 5.5.1 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[31m╰[0m[0m[31m─────────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m ordered-float v3.9.2
+      └── thrift v0.23.0
+          └── parquet v58.4.2
+              └── s12-lake-probe v0.0.0
+    [0m[36m├[0m ordered-float v5.5.1
+      ├── egglog v3.0.0
+      │   └── ontobase-query v0.1.0
+      │       ├── ontobase-cli-sdk v0.1.0
+      │       │   └── ontobase-python v0.1.0
+      │       └── ontobase-runtime v0.1.0
+      │           ├── ontobase-cli-sdk v0.1.0 (*)
+      │           ├── (dev) ontobase-query v0.1.0 (*)
+      │           └── (dev) ontobase-reasoner v0.1.0
+      │               ├── ontobase-cli-sdk v0.1.0 (*)
+      │               ├── (dev) ontobase-query v0.1.0 (*)
+      │               └── (dev) ontobase-runtime v0.1.0 (*)
+      ├── egglog-ast v3.0.0
+      │   └── egglog v3.0.0 (*)
+      ├── egglog-bridge v3.0.0
+      │   └── egglog v3.0.0 (*)
+      ├── egraph-serialize v0.3.0
+      │   └── egglog v3.0.0 (*)
+      └── tantivy-query-grammar v0.27.0
+          └── tantivy v0.27.0
+              └── ontobase-segment v0.1.0
+                  ├── ontobase-cli-sdk v0.1.0 (*)
+                  ├── ontobase-kbox v0.1.0
+                  │   ├── ontobase-cli-sdk v0.1.0 (*)
+                  │   └── (dev) ontobase-runtime v0.1.0 (*)
+                  ├── ontobase-query v0.1.0 (*)
+                  ├── ontobase-runtime v0.1.0 (*)
+                  └── ontobase-storage-local v0.1.0
+                      ├── ontobase-cli-sdk v0.1.0 (*)
+                      ├── (dev) ontobase-kbox v0.1.0 (*)
+                      ├── (dev) ontobase-query v0.1.0 (*)
+                      ├── (dev) ontobase-reasoner v0.1.0 (*)
+                      └── (dev) ontobase-runtime v0.1.0 (*)
+
+advisories [32mok[0m, bans [31mFAILED[0m, licenses [32mok[0m, sources [32mok[0m
+STRICT_DENY_EXIT=2
+RESULT_EXIT=2
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./metadata/version-hint.text
+c302ccecda15f9bb8559f07b138ee41ce31e36fdadb1ce556f63edbe258c7e7a  ./metadata/v2.metadata.json
+fd500cc7c8eb66aff74238b962f45e8888c619749a6b49cff6a138fb557f5a9b  ./metadata/202.puffin
+b4ba9800f1407e76b52a68091ac324a7000d55a5784e81862c5f2d46742d2490  ./metadata/snap-202.avro
+7a8074156ee07df0ce8e95b11f09d2ef839fa0d607f0d1a90a2c2130ce5ac157  ./metadata/202-m0.avro
+f99c33476b399ff85265d0f5f4f63e3121ea0ae444e68f918c8003218918b47a  ./metadata/v1.metadata.json
+b211c3fe882aa8c293a002535f1d467fee26923cbdd584717abaaf7fd07522dc  ./metadata/snap-101.avro
+a5e0dd89e78fa111fe50a3b10702134a5c0a7f16497e0db27aa25101cc43d97e  ./metadata/101-m0.avro
+ef74eb6c7ac1b1c989b473cf72ef58d313f8c129665b055f7f1ba3673ff442e1  ./data/unlisted.parquet
+48f33177df57c5d0210dd242cc70ea3926cdf2cba81b6d0f1ecf5aa8d76fdd86  ./data/202.parquet
+ea050903e439ceb67fae7a199e31d9caf9e76ab82fc0fd75639d605af1a06546  ./data/101.parquet
+exported_fixture_archive_sha256=33d0f8b0ca5dddb41192c811d5db2aa560dbaf2a4a7adf170f195dc39e7a0cdf
+END_S12_REVIEW_cold
+[   44.233104] sysrq: Power Off
+[   44.237386] reboot: Power down

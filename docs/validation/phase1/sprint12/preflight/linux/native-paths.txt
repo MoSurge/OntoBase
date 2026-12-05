@@ -1,0 +1,84 @@
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i custom-labels
+custom-labels v0.4.6
+└── vortex-io v0.69.0
+    ├── vortex v0.69.0
+    │   └── s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\phase1\sprint12\linux-guest\probe-combined\probe)
+    ├── vortex-file v0.69.0
+    │   └── vortex v0.69.0 (*)
+    └── vortex-layout v0.69.0
+        ├── vortex v0.69.0 (*)
+        └── vortex-file v0.69.0 (*)
+
+exit=0
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i bindgen
+bindgen v0.72.1
+[build-dependencies]
+└── custom-labels v0.4.6
+    └── vortex-io v0.69.0
+        ├── vortex v0.69.0
+        │   └── s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\phase1\sprint12\linux-guest\probe-combined\probe)
+        ├── vortex-file v0.69.0
+        │   └── vortex v0.69.0 (*)
+        └── vortex-layout v0.69.0
+            ├── vortex v0.69.0 (*)
+            └── vortex-file v0.69.0 (*)
+
+exit=0
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i openssl-sys
+error: package ID specification `openssl-sys` did not match any packages
+
+exit=101
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i zstd-sys
+zstd-sys v2.2.0+zstd.1.6.0
+└── zstd-safe v7.4.2
+    └── zstd v0.13.6
+        ├── apache-avro v0.21.0
+        │   └── iceberg v0.8.0
+        │       └── s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\phase1\sprint12\linux-guest\probe-combined\probe)
+        ├── iceberg v0.8.0 (*)
+        └── parquet v57.3.3
+            └── iceberg v0.8.0 (*)
+
+exit=0
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i lz4-sys
+error: package ID specification `lz4-sys` did not match any packages
+
+help: a package with a similar name exists: `js-sys`
+
+exit=101
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i blake3
+error: package ID specification `blake3` did not match any packages
+
+help: a package with a similar name exists: `flate2`
+
+exit=101
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i ring
+ring v0.17.14
+├── rustls v0.23.48
+│   ├── hyper-rustls v0.27.10
+│   │   └── reqwest v0.12.28
+│   │       ├── iceberg v0.8.0
+│   │       │   └── s12-lake-probe v0.0.0 (D:\MoSurge\OntoBase\target\phase1\sprint12\linux-guest\probe-combined\probe)
+│   │       └── opendal v0.55.0
+│   │           └── iceberg v0.8.0 (*)
+│   ├── reqwest v0.12.28 (*)
+│   └── tokio-rustls v0.26.6
+│       ├── hyper-rustls v0.27.10 (*)
+│       └── reqwest v0.12.28 (*)
+└── rustls-webpki v0.103.17
+    └── rustls v0.23.48 (*)
+
+exit=0
+
+$ cargo +1.90.0 tree --offline --locked --target x86_64-unknown-linux-gnu -e normal,build -p s12-lake-probe --format {p} -i cmake
+error: package ID specification `cmake` did not match any packages
+
+help: a package with a similar name exists: `moka`
+
+exit=101

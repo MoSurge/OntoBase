@@ -1,0 +1,21 @@
+cargo test --release -p ontobase-runtime --test week14 non_replacing_observations -- --nocapture
+   Compiling ontobase-traits v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-memory v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling ontobase-reasoner v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 27s
+     Running tests\week14.rs (target\release\build\ontobase-runtime/bb78b3aef03ed0bf\out\week14-bb78b3aef03ed0bf.exe)
+
+running 1 test
+non_replacing_observations stack=Local public_independent_witnesses=2 privileged_pairs=5 historical_permission_expiry=5 managed_overwrites=0 hidden_leaks=0
+non_replacing_observations stack=Memory public_independent_witnesses=2 privileged_pairs=5 historical_permission_expiry=5 managed_overwrites=0 hidden_leaks=0
+test observation_sprint11::non_replacing_observations_require_two_authorized_witnesses_on_the_same_slice ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 1.44s
+
+exit_code=0

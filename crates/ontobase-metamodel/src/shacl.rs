@@ -83,7 +83,7 @@ pub enum Literal {
 }
 
 impl Literal {
-    fn check(&self) -> Result<(), String> {
+    pub(crate) fn check(&self) -> Result<(), String> {
         match self {
             Self::Node(id) => NodeId::from_be_bytes(id.to_be_bytes())
                 .map(|_| ())

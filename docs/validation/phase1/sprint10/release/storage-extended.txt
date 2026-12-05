@@ -1,0 +1,17 @@
+archived CLI SHA256=DA41EC6BC6C99F917148A587D5DD21D47DC895B8FE6F9FF3015828934198FD4B
+cargo +1.90.0 test --locked --offline --release -p ontobase-storage-local --test extended_media -- --include-ignored --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 2m 49s
+     Running tests\extended_media.rs (target\phase1\sprint9\build\release\deps\extended_media-ad8577e041872c91.exe)
+
+running 3 tests
+frozen CLI before upgrade=exit code: 0 after upgrade=exit code: 1 current reader at epoch=1
+test prior_release_accepts_old_database_and_refuses_upgraded_database ... ok
+test extended_media_atomic_upgrade_fork_and_precise_slot_retraction ... ok
+test imported_projection_survives_hot_writes_fork_and_reseal ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s
+
+exit=0

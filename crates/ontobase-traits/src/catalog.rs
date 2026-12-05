@@ -87,8 +87,151 @@ pub struct BranchMeta {
     pub head: CommitEpoch,
 }
 
+/// Identity of a tenant-qualified branch and a specific published transaction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BranchVersion {
+    pub branch: BranchName,
+    pub generation: u64,
+    pub head: CommitEpoch,
+    pub schema: SchemaEpoch,
+}
+
+#[derive(Debug, Clone)]
+pub struct WarmupHint {
+    pub view: BranchVersion,
+    pub max_segments: usize,
+    pub max_bytes: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum CatalogPermission {
+    ListBranches,
+    ReadRules,
+    DeleteBranch,
+    PublishSchema,
+    PublishLake,
+}
+
+/// Schema-defined inference/constraint clauses in canonical, stable order.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
+pub enum RuleClause {
+    TypePredicate(PredId),
+    Subclass(ConceptId, ConceptId),
+    EquivalentClasses(ConceptId, ConceptId),
+    DisjointClasses(ConceptId, ConceptId),
+    Subproperty(PredId, PredId),
+    EquivalentProperties(PredId, PredId),
+    Inverse(PredId, PredId),
+    Transitive(PredId),
+    Symmetric(PredId),
+    Functional(PredId),
+    SameAs(PredId),
+    Domain(PredId, ConceptId),
+    Range(PredId, ConceptId),
+    Chain { head: PredId, body: Vec<PredId> },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleDiff {
+    pub removed: Vec<RuleClause>,
+    pub added: Vec<RuleClause>,
+}
+
+/// The fingerprint is the exact scheduler program published at this epoch.
+#[derive(Debug, Clone)]
+pub struct DiffSnapshot {
+    pub version: BranchVersion,
+    pub rules: [u8; 32],
+}
+
 #[async_trait]
 pub trait CatalogControlPlane: Send + Sync {
+    /// Open only the files in one published authorization domain under explicit resource bounds.
+    async fn open_lake_files(
+        &self,
+        _source: &BranchVersion,
+        _domain: [u8; 32],
+        _layout: crate::LakeLayout,
+        _limits: crate::BundleLimits,
+    ) -> Result<Arc<dyn crate::LakeReader>> {
+        Err(crate::Error::Unsupported {
+            operation: "scoped lake files",
+        })
+    }
+    /// Trusted writer receiving a complete authorized source projection. Publish all references by CAS.
+    async fn publish_lake(
+        &self,
+        _projection: crate::LakeProjection,
+    ) -> Result<crate::LakePublication> {
+        Err(crate::Error::Unsupported {
+            operation: "atomic lake publication",
+        })
+    }
+    async fn inspect_lake(
+        &self,
+        _source: &BranchVersion,
+        _domain: [u8; 32],
+    ) -> Result<crate::LakePublication> {
+        Err(crate::Error::Unsupported {
+            operation: "scoped lake publication",
+        })
+    }
+    /// Trusted catalog boundary. Hosts authorize each operation before exposing its metadata.
+    async fn branch_version(&self, _branch: &BranchName) -> Result<BranchVersion> {
+        Err(crate::Error::Unsupported {
+            operation: "branch identity",
+        })
+    }
+    async fn list_branches(
+        &self,
+        _tenant: TenantId,
+        _after: Option<&str>,
+        _limit: usize,
+    ) -> Result<Vec<BranchVersion>> {
+        Err(crate::Error::Unsupported {
+            operation: "list branches",
+        })
+    }
+    async fn delete_branch(&self, _expected: &BranchVersion) -> Result<()> {
+        Err(crate::Error::Unsupported {
+            operation: "delete branch",
+        })
+    }
+    async fn publish_schema(
+        &self,
+        _expected: &BranchVersion,
+        _ontology: crate::Bytes,
+    ) -> Result<SemanticSnapshot> {
+        Err(crate::Error::Unsupported {
+            operation: "atomic schema publication",
+        })
+    }
+    async fn diff_rules(
+        &self,
+        _left: &DiffSnapshot,
+        _right: &DiffSnapshot,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<RuleDiff> {
+        Err(crate::Error::Unsupported {
+            operation: "catalog rule diff",
+        })
+    }
+    /// A best-effort read-only hint. Ignoring it is always safe.
+    async fn warmup(&self, _hint: &WarmupHint) -> Result<()> {
+        Ok(())
+    }
+    /// Bounded metadata fetch for a pinned catalog operation. Check size before loading the model.
+    async fn read_ontology_bounded(
+        &self,
+        _source: &BranchVersion,
+        _limit: usize,
+    ) -> Result<Option<crate::Bytes>> {
+        Err(crate::Error::Unsupported {
+            operation: "bounded catalog model",
+        })
+    }
     /// Immutable six-part model in its versioned wire format. Older TBox-only epochs have no model.
     async fn read_ontology(
         &self,

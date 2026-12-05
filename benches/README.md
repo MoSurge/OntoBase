@@ -50,3 +50,13 @@ or case files and metrics under its own directory. A missing case, failed
 subprocess or failed threshold returns a nonzero process status. See the
 [published v0.1 run](../docs/validation/sprint8/week16/) for the archived
 measurements.
+## Phase 1 workloads
+
+`--suite all` runs the original four suites and the multimodal, memory and archive suites. Use `--suite v0.1` to reproduce the original four together. Provide the frozen Sprint 10 corpus and exact truth with `--vector-inputs`. The CI profile selects the 2,000-document synthetic panel. [Input preparation and model hashes](sprint10/README.md)
+
+```shell
+python benches/run.py --suite all --profile release --seed 42 --vector-inputs target/s10 --output results/v0.2
+python benches/run.py --suite archive --profile ci --seed 42 --output results/v0.2-archive-ci
+```
+
+The archive suite checks the official Vortex reader and Apache Iceberg Java reader in separate processes. Prepare JDK 21 and the pinned reader jars before starting an offline run. Each workload retains its native exit status and a log under its output directory. [Iceberg reader setup](../docs/validation/phase1/sprint12/fixture-review/table-reader) · [Vortex reader](../docs/validation/phase1/sprint12/implementation/warm/README.md)

@@ -1,0 +1,14 @@
+{
+  "scope": "Full Cargo.lock including target alternatives, build and test dependencies",
+  "registry_packages": 421,
+  "workspace_packages": 12,
+  "registry_archive_checksums_verified_against_lock": 421,
+  "distinct_bundled_notice_texts_verified": 209,
+  "reviewed_policy": "fbc18916a97410e63ed8acccc022670dea66965c",
+  "policy_sha256_lf": "772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94",
+  "file_sha256": {
+    "sbom.cdx.json": "74060f753175af214185d83ebe958e46111806ee21f0b7a717ba7b2753e61f14",
+    "THIRD-PARTY-NOTICES.txt": "100b7e74154abf0e95e798072970c6ef207d6294fabcb54a9b2ac73ce52da90c",
+    "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60"
+  }
+}

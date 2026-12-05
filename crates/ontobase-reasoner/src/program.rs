@@ -91,6 +91,7 @@ pub struct Program {
     identity_joins: bool,
     ontology_hash: blake3::Hash,
     default_ontology: bool,
+    catalog_rules_only: bool,
     unweighted_fingerprint: [u8; 32],
     fingerprint: [u8; 32],
     weights: BTreeMap<usize, RuleWeight>,
@@ -108,6 +109,7 @@ impl Program {
     ) -> Result<Self, ProgramError> {
         let mut fuel = Fuel(budget.max_work);
         let model = ontology.definition();
+        let catalog_rules_only = rules.is_empty();
         let l1 = l1::Rewrites::build(ontology, budget.max_nodes, &mut fuel)?;
         if let Some(identity) = model.rbox.same_as
             && l1
@@ -280,6 +282,7 @@ impl Program {
             }),
             ontology_hash: blake3::hash(&model_bytes),
             default_ontology,
+            catalog_rules_only,
             unweighted_fingerprint: fingerprint,
             fingerprint,
             weights: BTreeMap::new(),
@@ -382,6 +385,9 @@ impl Program {
     }
     pub(crate) fn observes(&self, p: PredId) -> bool {
         self.joins_identity(p) || !self.subscriptions(p).is_empty()
+    }
+    pub(crate) fn catalog_program(&self) -> bool {
+        self.catalog_rules_only && self.weights.is_empty() && self.policies.is_empty()
     }
     pub fn fingerprint(&self) -> [u8; 32] {
         self.fingerprint

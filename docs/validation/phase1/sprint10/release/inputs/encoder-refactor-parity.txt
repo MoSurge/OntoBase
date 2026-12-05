@@ -1,0 +1,22 @@
+colbert model.onnx bfe81fa313c4c2a12319ec9ef0cdf1c995daad051e9c5a1fcabcb90feb3c8286
+colbert tokenizer.json 5fd1c882abbd30517dced455a2c9768945ec726b96727927e4959348d9de550b
+colbert vocab.txt 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+colbert config.json cbdcc01dc7772fd0e5e1d85d5de695faf8c4935ae3c7ea3fdb6c24397b284f3c
+colbert special_tokens_map.json 303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3
+colbert tokenizer_config.json a16a31c8d474339d7a46afe7eb8583b24f8b74806af6e25294506523f9d0acfb
+colbert-ir/colbertv2.0 c1e84128e85ef755c096a95bdb06b47793b13acf fp32 onnxruntime 1.24.1 numpy 2.2.6 threads 6 inputs [('input_ids', ['batch', 'batch']), ('attention_mask', ['batch', 'batch'])] outputs [('contextual', ['batch', 'batch', 128])]
+multi-query 16 / 160 2.2 s
+multi-query idx 1288 229b9b27e30e7b40f9fc8495a2022ecfd707a1cb37b9d9bef72eaa784146b4ee
+multi-query f32 2621440 b595c22522f83fe96efbdd2451d93f82d426055fcc504387254d21cb5ccc5dcd
+colbert 160 frozen query embeddings byte-identical after refactor
+nomic onnx/model.onnx 3046cea194c3e309904fc9df6539890df6eefdd200f4ef4deccce8d82aa7acb8
+nomic tokenizer.json d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
+nomic vocab.txt 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+nomic config.json 5b9a18bac1e0df08e736e84054b5aa59959a8e3f2972e4ea8abe7da2cbc3410f
+nomic special_tokens_map.json 5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a
+nomic tokenizer_config.json d7e0000bcc80134debd2222220427e6bf5fa20a669f40a0d0d1409cc18e0a9bc
+nomic-ai/nomic-embed-text-v1.5 cf11296044913bcb5232c8cf0a30f1b95132f37c fp32 onnxruntime 1.24.1 numpy 2.2.6 threads 6 inputs [('input_ids', ['batch_size', 'sequence_length']), ('token_type_ids', ['batch_size', 'sequence_length']), ('attention_mask', ['batch_size', 'sequence_length'])] outputs [('last_hidden_state', ['batch_size', 'sequence_length', 768])]
+mrl-query 16 / 160 1.2 s
+mrl-query idx 1288 a50bb33f109160854c0c228244ae1a99fafcefd99cc09f53c32bd8b5af85260b
+mrl-query f32 491520 94332d1b38b923404b90a1c0cf56cac609865f411871c65bd1bf7cf6b729a9d6
+nomic 160 frozen query embeddings byte-identical after refactor

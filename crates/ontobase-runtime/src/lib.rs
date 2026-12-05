@@ -2,6 +2,13 @@
 #![forbid(unsafe_code)]
 
 mod action_context;
+pub mod catalog_ops;
+pub mod extraction;
+pub mod grounding;
+mod lake;
+pub use lake::LakeFiles;
+pub mod memory;
+pub mod memory_stream;
 pub use action_context::ActionContext;
 
 use std::sync::Arc;
@@ -28,7 +35,9 @@ pub struct OntoBaseBuilder {
 }
 
 impl OntoBaseBuilder {
-    pub fn build(self) -> OntoBase {
+    pub fn build(mut self) -> OntoBase {
+        self.security =
+            extraction::source_security(self.storage.clone(), self.catalog.clone(), self.security);
         OntoBase { plugins: self }
     }
 }
@@ -142,6 +151,19 @@ impl OntoBase {
 
     pub fn federation(&self) -> &dyn FederationProvider {
         self.plugins.federation.as_ref()
+    }
+
+    /// Only a trusted host adapter possessing the configured issuer can supply the decision.
+    pub async fn resume_approved(
+        &self,
+        decision: &ontobase_traits::TrustedApproval,
+        ctx: &AuthContext,
+        control: ontobase_traits::ActionControl,
+    ) -> Result<ActionOutcome> {
+        self.plugins
+            .action_runtime
+            .resume_approved(decision, ctx, control)
+            .await
     }
 
     /// Evaluate the plugin policy and the mandatory taint floor before dispatch.

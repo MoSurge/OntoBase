@@ -21,11 +21,11 @@ ontobase-id.workspace = true
 ontobase-traits.workspace = true
 ontobase-metamodel.workspace = true
 ontobase-segment.workspace = true
-ontobase-runtime = { version = "0.1.0", path = "../ontobase-runtime" }
-ontobase-storage-local = { version = "0.1.0", path = "../ontobase-storage-local" }
-ontobase-query = { version = "0.1.0", path = "../ontobase-query" }
-ontobase-reasoner = { version = "0.1.0", path = "../ontobase-reasoner" }
-ontobase-kbox = { version = "0.1.0", path = "../ontobase-kbox" }
+ontobase-runtime = { version = "0.2.0", path = "../ontobase-runtime" }
+ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
+ontobase-query = { version = "0.2.0", path = "../ontobase-query" }
+ontobase-reasoner = { version = "0.2.0", path = "../ontobase-reasoner" }
+ontobase-kbox = { version = "0.2.0", path = "../ontobase-kbox" }
 arrow = { version = "=58.4.2", default-features = false }
 futures-util.workspace = true
 thiserror.workspace = true
@@ -33,7 +33,6 @@ blake3.workspace = true
 base64 = "=0.22.1"
 getrandom = "=0.4.3"
 
-[dev-dependencies]
 tempfile.workspace = true
 [[bin]]
 name = "ontobase"

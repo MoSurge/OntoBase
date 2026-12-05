@@ -179,20 +179,20 @@ impl<'a> Walk<'a> {
     }
     /// Apply the complete snapshot mask before evaluating any vector distance.
     fn offer(&mut self, row: u32) -> SegmentResult<()> {
+        self.offer_scored(row).map(|_| ())
+    }
+    fn offer_scored(&mut self, row: u32) -> SegmentResult<Option<f64>> {
+        if row as usize >= self.field.rows() {
+            return Err(Invalid("navigation row outside slot"));
+        }
         if self.scored >= self.budget.max_scores
             || !self.seen.insert(row)
             || !self.allowed.contains(row)
         {
-            return Ok(());
+            return Ok(None);
         }
         let rec = self.field.record(row)?;
-        let cost = self.query.estimate(
-            self.field.code(row),
-            self.field.spec.bit_width,
-            f64::from_be_bytes(fixed(rec, 16)?),
-            f64::from_be_bytes(fixed(rec, 24)?),
-            true,
-        );
+        let cost = self.field.cost(&self.query, row, rec)?;
         if !cost.is_finite() {
             return Err(Invalid("vector distance factors"));
         }
@@ -207,6 +207,75 @@ impl<'a> Walk<'a> {
             hit,
             self.ef.saturating_mul(2).min(self.budget.max_rerank),
         );
+        Ok(Some(cost))
+    }
+
+    /// A 64-dimensional routing centroid can lose directions in a high-dimensional
+    /// FDE. Probe stratified, visible representatives in each posting cell with
+    /// the full quantized query, then seed the beam from its most promising cells.
+    /// Keep both score and link headroom for the subsequent ACORN/navigation walk.
+    fn probe_cells(&mut self) -> SegmentResult<()> {
+        let field = self.field;
+        let Some(router) = &field.routing else {
+            return Ok(());
+        };
+        let budget = self.budget.max_scores.saturating_sub(self.scored);
+        if budget < 128 || router.cells() == 0 {
+            return Ok(());
+        }
+        let cells = router.cells().min(budget / 16).max(1);
+        let samples = (budget / (cells * 4)).clamp(1, 12);
+        let depth = self.links + (self.budget.max_links - self.links) / 2;
+        let mut quality = Vec::with_capacity(cells);
+        for step in 0..cells {
+            let cell = step * router.cells() / cells;
+            let ids = router.members(cell)?;
+            let mut best = f64::INFINITY;
+            let mut next = f64::INFINITY;
+            for i in 0..samples.min(ids.len()) {
+                let start = i * ids.len() / samples.min(ids.len());
+                let end = (i + 1) * ids.len() / samples.min(ids.len());
+                for id in &ids[start..end] {
+                    if self.links >= depth {
+                        break;
+                    }
+                    self.links += 1;
+                    if let Some(score) = self.offer_scored(super::navigation::target(*id))? {
+                        if score < best {
+                            next = best;
+                            best = score;
+                        } else if score < next {
+                            next = score;
+                        }
+                        break;
+                    }
+                }
+            }
+            if best.is_finite() {
+                quality.push((
+                    if next.is_finite() {
+                        (best + next) * 0.5
+                    } else {
+                        best
+                    },
+                    cell,
+                ));
+            }
+            if self.links >= depth {
+                break;
+            }
+        }
+        quality.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let limit = self.budget.max_scores.saturating_sub(budget / 4);
+        for (_, cell) in quality {
+            for id in router.members(cell)? {
+                if self.scored >= limit || self.links >= depth {
+                    return Ok(());
+                }
+                self.links += 1;
+                self.offer(super::navigation::target(*id))?;
+            }
+        }
         Ok(())
     }
     fn seed(&mut self, routed: Vec<u32>, minimum: usize) -> SegmentResult<()> {
@@ -269,6 +338,20 @@ impl<'a> Walk<'a> {
 }
 
 impl DenseField {
+    fn cost(&self, query: &quant::Query, row: u32, rec: &[u8]) -> SegmentResult<f64> {
+        let factor = f64::from_be_bytes(fixed(rec, 24)?);
+        Ok(if self.inner_product {
+            -query.dot(self.code(row), self.spec.bit_width, factor, true)
+        } else {
+            query.estimate(
+                self.code(row),
+                self.spec.bit_width,
+                f64::from_be_bytes(fixed(rec, 16)?),
+                factor,
+                true,
+            )
+        })
+    }
     pub(super) fn routed_starters(
         &self,
         rotated: &[f64],
@@ -370,66 +453,10 @@ impl DenseField {
             }
             let mut rotated = Vec::new();
             quant::Rotation::new(query.len(), self.spec.seed()).apply(query, &mut rotated);
-            let ef = ef_search.min(count);
-            // Keep room for actual candidates and the graph walk under small
-            // caller budgets. A prototype is charged as one scored vector.
-            let min_starters = count.min(k.max(16)).min(budget.max_scores);
-            let routed = self.routed_starters(&rotated, eligible, ef, min_starters, budget)?;
-            result.routing_scores = routed.centers;
-            let minimum = if routed.rows.is_empty() {
-                min_starters
-            } else {
-                k.min(count)
-            };
-            let mut walk = Walk::start(
-                self,
-                eligible,
-                quant::Query::new(&rotated),
-                budget,
-                ef,
-                routed,
-                minimum,
-            )?;
-            if route == SearchRoute::MaskedWalk && result.routing_scores != 0 {
-                // Spatially ordered postings can seed only one side of a mixed
-                // cell. Give the one-hop walk independent visible entry points
-                // before beam convergence. Leave half the remaining scores
-                // for graph expansion even under a tight caller budget.
-                let strata = ef.min(64).min((budget.max_scores - walk.scored) / 2);
-                for i in 0..strata {
-                    let rank = (2 * i + 1) as u64 * count as u64 / (2 * strata) as u64;
-                    if let Some(row) = eligible.select(rank as u32) {
-                        walk.offer(row)?;
-                    }
-                }
-            }
-            let mut restarts = 0;
-            const MAX_RESTARTS: usize = 4;
-            while walk.scored < budget.max_scores && walk.links < budget.max_links {
-                if let Some(Reverse(entry)) = walk.frontier.pop() {
-                    if walk.beam.len() == ef && walk.beam.peek().is_some_and(|worst| entry > *worst)
-                    {
-                        break;
-                    }
-                    walk.expand(entry.row, route)?;
-                } else if walk.beam.len() < ef && restarts < MAX_RESTARTS {
-                    // Sample extra entry points only when disconnects prevented
-                    // filling the beam. Never enumerate unseen visible rows.
-                    let rank = (count as u64 * (2 * restarts + 1) as u64
-                        / (2 * MAX_RESTARTS) as u64) as u32;
-                    restarts += 1;
-                    if let Some(row) = eligible.select(rank) {
-                        walk.offer(row)?;
-                    }
-                } else {
-                    break;
-                }
-            }
-            result.links = walk.links;
-            result.scored = walk.scored;
-            result.reranked = walk.best.len();
-            for hit in walk.best {
-                let row = hit.row;
+            let candidates =
+                self.walk_candidates(&rotated, eligible, k, ef_search, budget, &mut result)?;
+            result.reranked = candidates.len();
+            for (row, _) in candidates {
                 keep(
                     &mut top,
                     Candidate {
@@ -446,6 +473,175 @@ impl DenseField {
             .map(|h| (h.row, h.cost))
             .collect();
         Ok(result)
+    }
+    pub(super) fn walk_candidates(
+        &self,
+        rotated: &[f64],
+        eligible: &RoaringBitmap,
+        k: usize,
+        ef_search: usize,
+        budget: SearchBudget,
+        result: &mut SearchResult,
+    ) -> SegmentResult<Vec<(u32, f64)>> {
+        let count = eligible.len() as usize;
+        let ef = ef_search.min(count);
+        let route = result.route;
+        // Keep room for actual candidates and the graph walk under small
+        // caller budgets. A prototype is charged as one scored vector.
+        let min_starters = count.min(k.max(16)).min(budget.max_scores);
+        let micro = self
+            .routing
+            .as_ref()
+            .and_then(|r| r.micro.as_ref().map(|micro| (r, micro)))
+            .filter(|(_, m)| {
+                m.len() <= budget.max_scores / 4 && budget.max_scores - m.len() >= min_starters
+            });
+        let routed = if micro.is_some() {
+            super::routing::Entries::default()
+        } else {
+            self.routed_starters(rotated, eligible, ef, min_starters, budget)?
+        };
+        result.routing_scores = routed.centers;
+        let minimum = if micro.is_some() {
+            0
+        } else if routed.rows.is_empty() {
+            min_starters
+        } else {
+            k.min(count)
+        };
+        let mut walk = Walk::start(
+            self,
+            eligible,
+            quant::Query::new(rotated),
+            budget,
+            ef,
+            routed,
+            minimum,
+        )?;
+        if let Some((router, micro)) = micro {
+            let mut order = Vec::with_capacity(micro.len());
+            for i in 0..micro.len() {
+                order.push((micro.score(i, rotated)?, i));
+            }
+            result.routing_scores += order.len();
+            walk.scored += order.len();
+            order.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+            // Visit high-scoring groups first, keeping some work for graph
+            // neighbors near the strongest entries. The two stages share seen.
+            let reserve = (budget.max_scores / 32)
+                .min(128)
+                .min((budget.max_scores - walk.scored - min_starters) / 2);
+            let stop = budget.max_scores - reserve;
+            'groups: for (_, i) in order {
+                for id in router.posting_range(micro.range(i)?)? {
+                    if walk.scored >= stop || walk.links >= budget.max_links {
+                        break 'groups;
+                    }
+                    walk.links += 1;
+                    walk.offer(super::navigation::target(*id))?;
+                }
+            }
+            if walk.best.len() < k {
+                // A restrictive mask can exhaust the posting-link allowance.
+                // Seed from visible row IDs while honoring the same score limit.
+                walk.seed(Vec::new(), k)?;
+            }
+        } else if self.inner_product && self.spec.dim >= 256 {
+            walk.probe_cells()?;
+        }
+        if route == SearchRoute::MaskedWalk && result.routing_scores != 0 {
+            // Spatially ordered postings can seed only one side of a mixed
+            // cell. Give the one-hop walk independent visible entry points
+            // before beam convergence. Leave half the remaining scores
+            // for graph expansion even under a tight caller budget.
+            let strata = ef.min(64).min((budget.max_scores - walk.scored) / 2);
+            for i in 0..strata {
+                let rank = (2 * i + 1) as u64 * count as u64 / (2 * strata) as u64;
+                if let Some(row) = eligible.select(rank as u32) {
+                    walk.offer(row)?;
+                }
+            }
+        }
+        let mut restarts = 0;
+        const MAX_RESTARTS: usize = 4;
+        while walk.scored < budget.max_scores && walk.links < budget.max_links {
+            if let Some(Reverse(entry)) = walk.frontier.pop() {
+                if walk.beam.len() == ef && walk.beam.peek().is_some_and(|worst| entry > *worst) {
+                    break;
+                }
+                walk.expand(entry.row, route)?;
+            } else if walk.beam.len() < ef && restarts < MAX_RESTARTS {
+                // Sample extra entry points only when disconnects prevented
+                // filling the beam. Never enumerate unseen visible rows.
+                let rank =
+                    (count as u64 * (2 * restarts + 1) as u64 / (2 * MAX_RESTARTS) as u64) as u32;
+                restarts += 1;
+                if let Some(row) = eligible.select(rank) {
+                    walk.offer(row)?;
+                }
+            } else {
+                break;
+            }
+        }
+        result.links = walk.links;
+        result.scored = walk.scored;
+        Ok(walk
+            .best
+            .into_sorted_vec()
+            .into_iter()
+            .map(|hit| (hit.row, hit.cost))
+            .collect())
+    }
+    pub(super) fn quantized_candidates(
+        &self,
+        query: &quant::Query,
+        eligible: &RoaringBitmap,
+        count: usize,
+    ) -> SegmentResult<Vec<(u32, f64)>> {
+        const BATCH: usize = 32;
+        let mut best = BinaryHeap::with_capacity(count.min(eligible.len() as usize));
+        let mut rows = [0; BATCH];
+        let mut codes: [&[u8]; BATCH] = [&[]; BATCH];
+        let mut factors = [0.; BATCH];
+        let mut norms = [0.; BATCH];
+        let mut dots = [0.; BATCH];
+        let mut visible = eligible.iter();
+        loop {
+            let mut len = 0;
+            for row in visible.by_ref().take(BATCH) {
+                let record = self.record(row)?;
+                rows[len] = row;
+                codes[len] = self.code(row);
+                factors[len] = f64::from_be_bytes(fixed(record, 24)?);
+                if !self.inner_product {
+                    norms[len] = f64::from_be_bytes(fixed(record, 16)?);
+                }
+                len += 1;
+            }
+            if len == 0 {
+                break;
+            }
+            query.dots(
+                &codes[..len],
+                self.spec.bit_width,
+                &factors[..len],
+                &mut dots[..len],
+                true,
+            );
+            for i in 0..len {
+                let cost = if self.inner_product {
+                    -dots[i]
+                } else {
+                    query.squared_distance_from_dot(norms[i], dots[i])
+                };
+                keep(&mut best, Candidate { row: rows[i], cost }, count);
+            }
+        }
+        Ok(best
+            .into_sorted_vec()
+            .into_iter()
+            .map(|hit| (hit.row, hit.cost))
+            .collect())
     }
 }
 

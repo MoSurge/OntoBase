@@ -1,0 +1,27 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-storage-local --lib lake:: -- --nocapture
+   Compiling ontobase-storage-local v0.1.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 54.95s
+     Running unittests src\lib.rs (target\release\deps\ontobase_storage_local-5343aa1154f12907.exe)
+
+running 5 tests
+puffin positives=1000 false_negatives=0 absent=10000 false_positives=6
+test lake::bloom::tests::all_present_and_ten_thousand_absent ... ok
+
+running 1 test
+concurrent_publishers=4 committed_receipts=1 cancelled_before_publication=1
+test lake::tests::concurrent_publishers_and_cancellation ... ok
+test lake::tests::parquet_rejects_double_occupancy_and_keeps_null_distinct ... ok
+test lake::tests::subprocess_writer ... ok
+crash=between-tables child_exit=86 restored_whole_generation=1 relocated_sets=1 corrupt_sidecar_rejected=1
+
+running 1 test
+crash=before-cas child_exit=86 restored_whole_generation=1 relocated_sets=1 corrupt_sidecar_rejected=1
+
+running 1 test
+crash=after-cas child_exit=86 restored_whole_generation=1 relocated_sets=1 corrupt_sidecar_rejected=1
+test lake::tests::interrupted_publication_restores_exactly_one_set ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 6.49s
+
+elapsed_seconds=63.071037
+exit=0

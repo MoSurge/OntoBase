@@ -1,0 +1,2 @@
+advisories ok, bans ok, licenses ok, sources ok
+cargo deny check --deny warnings | exit 0

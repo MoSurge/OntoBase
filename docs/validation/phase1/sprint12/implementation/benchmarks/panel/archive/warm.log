@@ -1,0 +1,7 @@
+["C:\\Python313\\python.exe", "D:\\MoSurge\\OntoBase\\docs\\validation\\phase1\\sprint12\\implementation\\warm\\run.py", "--profile", "release", "--output", "D:\\MoSurge\\OntoBase\\target\\s12-fixtures\\v02-review-release\\archive\\warm"]
+build-product.jsonl exit=0
+build-reader.txt exit=0
+product-release.txt exit=0 peak_rss_bytes=22171648
+official-reader.txt exit=0 peak_rss_bytes=23519232
+
+exit=0

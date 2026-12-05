@@ -1,0 +1,15 @@
+[workspace]
+[package]
+name = "official-vortex-reader"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+license = "Apache-2.0"
+[dependencies]
+vortex = { version = "=0.69.0", default-features = false, features = ["files", "tokio"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread"] }
+arrow-ipc = "=58.4.2"
+arrow-array = "=58.4.2"
+arrow-schema = "=58.4.2"
+parquet-variant = { version = "=58.4.2", default-features = false }

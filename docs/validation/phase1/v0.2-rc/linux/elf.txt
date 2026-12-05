@@ -1,0 +1,42 @@
+--- /deliver/_native.abi3.so
+  Class:                             ELF64
+  Type:                              DYN (Shared object file)
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [librt.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+	linux-vdso.so.1 (0x00007ffe23de8000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f7d40b0d000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f7d40b03000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f7d40ae2000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f7d4095f000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f7d4095a000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7d4079a000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f7d43632000)
+Name: GLIBC_2.28
+--- /deliver/ontobase-x86_64-unknown-linux-gnu
+  Class:                             ELF64
+  Type:                              DYN (Shared object file)
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [librt.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+	linux-vdso.so.1 (0x00007ffcf0df6000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f4a962aa000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f4a962a0000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f4a9627f000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f4a960fc000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f4a960f7000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f4a95f37000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f4a98f61000)
+Name: GLIBC_2.28
+ontobase 0.2.0
+ELF_EXIT=0
