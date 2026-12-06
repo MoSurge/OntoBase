@@ -30,9 +30,9 @@ use tokio::{
     sync::Notify,
 };
 
-#[path = "../../ontobase-runtime/tests/week14/adapters.rs"]
+#[path = "week14/adapters.rs"]
 mod adapters;
-#[path = "../../ontobase-runtime/tests/week14/memory.rs"]
+#[path = "week14/memory.rs"]
 mod memory;
 
 #[path = "mcp_contract/archive.rs"]

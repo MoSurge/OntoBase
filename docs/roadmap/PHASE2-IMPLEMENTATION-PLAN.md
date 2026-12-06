@@ -10,7 +10,7 @@ Phase 2 的首项交付是让外部开发者能安装带类型提示的 Python S
 
 ## Sprint 13 · 两个本地评审点
 
-1. **第一次评审。** 从 `8df9d59` 建 `feat/sprint13-release-automation-examples`，提交本路线图、ADR-021 及预检证据。按成员清点 12 个 Cargo 包的发布元数据、路径依赖、文件列表与实际打包结果；将基线退出码和缺口归档，并运行下列五项门禁。停在本地 DCO 提交，待审定选项后开始实现。[ADR-021 提案](../adr/ADR-021-Release-Automation-and-SDK-Packaging.md) · [预检证据](../validation/phase2/sprint13/preflight/)
+1. **第一次评审。** 从 `8df9d59` 建 `feat/sprint13-release-automation-examples`，提交本路线图、ADR-021 及预检证据。按成员清点 12 个 Cargo 包的发布元数据、路径依赖、文件列表与实际打包结果；将基线退出码和缺口归档，并运行下列五项门禁。停在本地 DCO 提交，待审定选项后开始实现。[ADR-021 决议](../adr/ADR-021-Release-Automation-and-SDK-Packaging.md) · [预检证据](../validation/phase2/sprint13/preflight/)
 2. **第二次评审。** 在相同产品依赖基线上完成下表交付。归档实际命令、工具版本、提交 SHA、逐项分母、断言和退出码。合计 421 个产品注册表包，新增 0，`deny.toml` 差异为零。双语首页和发布指南在示例可以运行后链接到双语示例索引，逐项标出真实服务与确定性离线运行方法。提交本地 DCO 后停审。[工作区工程规约](../../AGENTS.md) · [现有发布规约](../../release/README.md)
 
 | 交付 | 可复跑的验收 |
@@ -30,7 +30,7 @@ cargo test --workspace
 cargo +1.90.0 build --workspace
 ```
 
-**第一次托管演练需要维护者裁决。** GitHub 要求含 `workflow_dispatch` 的工作流先存在于默认分支，之后才可用指定特性分支的 ref 运行。首次引入时，建议通过受保护的小 PR 登记同路径、只读、无发布能力的手动入口；二审后在正式仓指定特性分支，运行完整的只读演练，取得 Windows/Linux run ID 后再提功能 PR。若选用隔离仓预演，应单列其日志，并在正式仓完成登记后补跑同一 SHA 的验证。任何登记、推送及触发均须按二审决定执行。[GitHub 手动工作流条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+**首次托管演练已确定采用默认分支只读入口。** 二审通过后，先由独立受审 PR 在默认分支登记同路径的手动入口，再在正式仓指定特性分支运行只读 dry-run。双平台演练通过后才创建功能 PR。[GitHub 手动工作流条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
 ## 第 26 周 · 示例的观察点
 

@@ -94,6 +94,10 @@ python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/rele
 
 [中文 Quickstart](quickstart/README.zh-CN.md) · [发布制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.2.zh-CN.md)
 
+### Agent 接入示例
+
+通过 MCP 连接 Claude Desktop 或 Cursor，运行受约束抽取，按业务时间审计 Agent 记忆，或把异步 SDK 接入工具循环。每组示例均可离线连接真实引擎运行。[示例与客户端兼容表](examples/README.zh-CN.md) · [发布自动化与 wheel 验证](release/README.md#release-automation)
+
 ### 从源码构建与测试
 
 前置要求：Rust `1.90+`（Edition 2024）：

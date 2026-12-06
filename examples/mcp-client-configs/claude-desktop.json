@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ontobase": {
+      "command": "python",
+      "args": ["<checkout>/examples/mcp-client-configs/bridge.py", "--url", "http://127.0.0.1:8467/mcp"]
+    }
+  }
+}

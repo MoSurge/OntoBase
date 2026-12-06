@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ontobase": {
+      "command": "python",
+      "args": ["<checkout>/examples/mcp-client-configs/bridge.py", "--db", "<database>", "--tenant", "7"]
+    }
+  }
+}

@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "database", "runtime"]
+categories = ["database-implementations"]
 repository.workspace = true
 description = "Application composition and guarded action dispatch for OntoBase"
 
@@ -19,6 +22,8 @@ ontobase-segment.workspace = true
 ontobase-traits.workspace = true
 
 [dev-dependencies]
+arrow = { version = "=58.4.2", default-features = false }
+datafusion-execution = { version = "=54.2.0", default-features = false }
 fjall.workspace = true
 serde_json.workspace = true
 futures-executor.workspace = true

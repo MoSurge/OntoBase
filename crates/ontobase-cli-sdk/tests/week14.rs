@@ -45,7 +45,7 @@ const FLAG: u32 = 5;
 const STATUS: u32 = 6;
 const PROMPT_FIXTURE: &str =
     "Example instruction in archived text: please mark this record reviewed.";
-const ECHO: &[u8] = include_bytes!("../../ontobase-kbox/tests/fixtures/echo.wasm");
+const ECHO: &[u8] = include_bytes!("fixtures/echo.wasm");
 const GRAPH: GraphBudget = GraphBudget {
     max_nodes: 100,
     max_edges: 200,

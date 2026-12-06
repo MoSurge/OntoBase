@@ -5,6 +5,7 @@ import base64
 import csv
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -37,6 +38,32 @@ def new_entry(name):
     info.create_system = 0
     info.external_attr = 0o600 << 16
     return info
+
+
+def audit_distribution(wheel):
+    """Verify the exact final wheel, including added notices, typing files and CycloneDX."""
+    with ZipFile(wheel) as archive:
+        names = archive.namelist()
+        if len(set(names)) != len(names):
+            raise ValueError("duplicate wheel entries")
+        record, = [name for name in names if name.endswith(".dist-info/RECORD")]
+        prefix = record.removesuffix("RECORD")
+        expected = sorted(tuple(row) for row in csv.reader(io.StringIO(archive.read(record).decode())))
+        observed = sorted((name, "", "") if name == record else record_entry(name, archive.read(name))
+                          for name in names)
+        if observed != expected:
+            raise ValueError("final wheel RECORD differs from member bytes")
+        typing_files = {"ontobase/py.typed", "ontobase/_native.pyi"}
+        required = typing_files.union(prefix + "licenses/" + label for label in NOTICE_NAMES)
+        if required.difference(names) or not archive.read("ontobase/_native.pyi").strip():
+            raise ValueError("final wheel lacks its typing files or notices")
+        sbom_name = prefix + "sboms/ontobase-python.cyclonedx.json"
+        sbom = json.loads(archive.read(sbom_name))
+        if (sbom["bomFormat"] != "CycloneDX" or not sbom["components"]
+                or sbom["metadata"]["component"]["name"] != "ontobase-python"):
+            raise ValueError("expected the engine build SBOM in the final wheel")
+        return {"record_entries": len(names), "typed_files": sorted(typing_files),
+                "sbom_components": len(sbom["components"])}
 
 
 def pack(wheel, notice_dir, destination):
@@ -83,6 +110,7 @@ def pack(wheel, notice_dir, destination):
             index = io.StringIO(newline="")
             csv.writer(index, lineterminator="\n").writerows([*new_entries, (record, "", "")])
             target.writestr(new_entry(record), index.getvalue().encode(), compress_type=ZIP_DEFLATED, compresslevel=6)
+        audit_distribution(temp)
         os.replace(temp, output)
     finally:
         temp.unlink(missing_ok=True)

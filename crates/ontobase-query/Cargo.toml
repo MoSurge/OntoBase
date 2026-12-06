@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "query", "retrieval"]
+categories = ["algorithms", "database-implementations"]
 repository.workspace = true
 description = "Snapshot-scoped graph query planning and execution"
 
@@ -28,10 +31,6 @@ datafusion-physical-expr = { version = "=54.2.0", default-features = false }
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
 
 [dev-dependencies]
-ontobase-runtime = { version = "0.2.0", path = "../ontobase-runtime" }
-async-trait.workspace = true
 futures-executor.workspace = true
 ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
-ontobase-reasoner = { version = "0.2.0", path = "../ontobase-reasoner" }
-ontobase-metamodel.workspace = true
 tempfile.workspace = true

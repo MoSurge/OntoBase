@@ -24,7 +24,7 @@ def multimodal(profile, output, env, source):
 
 
 def memory(profile, output, env):
-    binary = executable("ontobase-runtime", ["--test", "week14"], output)
+    binary = executable("ontobase-cli-sdk", ["--test", "week14"], output)
     cases = (("sprint11::chk03_release", "stream_sprint11::telemetry_100hz_release")
              if profile == "release" else
              ("sprint11::managed_recursive_memory_smoke", "stream_sprint11::raw_failure_replay_and_lost_response"))

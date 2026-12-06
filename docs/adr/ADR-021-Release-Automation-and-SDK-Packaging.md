@@ -1,13 +1,13 @@
 # ADR-021 · 发布自动化、SDK 打包与 Agent 示例
 
-**状态：提案，Sprint 13 第一次评审。** 基线为 `origin/develop` 的 `8df9d59`。本决策沿用 v0.2 的两种平台、九件发布资产和六插件边界。Sprint 13 只涉及交付工具、包元数据、类型信息和示例。产品锁保持 421 个注册表包、Edition 2024、resolver 3、Rust 1.90.0 和原许可证策略。五项门禁与打包基线见[预检记录](../validation/phase2/sprint13/preflight/README.md)。
+**状态：已接受。Sprint 13 首审提交 `5c1a5a6`。** 基线为 `origin/develop` 的 `8df9d59`。本决策沿用 v0.2 的两种平台、九件发布资产和六插件边界。Sprint 13 只涉及交付工具、包元数据、类型信息和示例。产品锁保持 421 个注册表包、Edition 2024、resolver 3、Rust 1.90.0 和原许可证策略。五项门禁与打包基线见[预检记录](../validation/phase2/sprint13/preflight/README.md)。
 
 ## 发布入口与权限
 
 | 入口 / 作业 | 允许的效果 | 放行条件 |
 | --- | --- | --- |
 | `workflow_dispatch` | 在选定 ref 构建、验证并上传限期保留的 Workflow Artifact 与日志 | 布尔输入 `dry_run` 默认 true。显式传 false 时在预检拒绝。任何 dispatch 均无发布作业、OIDC、仓库写权限或 registry 凭据 |
-| `push.tags: ['v*.*.*']` | 构建并运行与手动模式相同的门禁 | glob 后再做严格版本校验。建议本期仅接受稳定 `vMAJOR.MINOR.PATCH`，去掉 v 后必须等于 Cargo 工作区版本、PyPI 版本和 CHANGELOG 节。剥离附注标签，校验 commit 已进入受保护 main，检出该 commit 并绑定整条流水线 |
+| `push.tags: ['v*.*.*']` | 构建并运行与手动模式相同的门禁 | glob 后再做严格版本校验。本期仅接受稳定 `vMAJOR.MINOR.PATCH`，去掉 v 后必须等于 Cargo 工作区版本、PyPI 版本和 CHANGELOG 节。剥离附注标签，校验 commit 已进入受保护 main，检出该 commit 并绑定整条流水线 |
 | GitHub Release | 按标签创建草稿，校验全部资产后转正 | 依赖全部构建、测试与清单作业成功。独立作业仅获 `contents: write`，无需 OIDC |
 | PyPI 或 TestPyPI | 上传已验的两件全引擎 wheel | 独立 Linux 发布作业仅获 `id-token: write`（下载所需读权限按需限定）。仓库级受控选项在两个预定义 Environment 与索引组合中选择，拒绝任意 URL。Environment 限制发布标签并要求维护者审批。按仓库、`release.yml` 及环境分别登记 Trusted Publisher |
 
@@ -15,7 +15,7 @@
 
 同版本运行串行化。组装作业只消费同一次运行、同一 commit 的不可变 artifact ID，验证来源、允许的文件名/数量、字节数与 SHA-256。正式作业只读制品，避免在写权限/OIDC 环境构建或运行包内代码。Release notes 取对应 CHANGELOG 节。重试先比对 tag、commit、文件名和摘要，仅续传缺件，任何同名异字节或标签漂移都停止。PyPI 独立核验既有 filename 与 SHA-256 后再补齐。两个服务的状态分别记录，一方失败只补做该方，保留第一次验证过的字节。重构建得到不同字节须重新评审。
 
-**首次手动触发有一个部署前提。** GitHub 要求默认分支已登记同路径的 `workflow_dispatch` 文件，之后才能指定特性分支 ref。本仓默认分支为 main，目前仅有 `ci.yml`。建议二审通过后经单独批准的最小 PR 在默认分支登记只读、无发布能力的手动入口，然后在本仓特性分支上运行完整 dry-run，再发实现 PR。若要求默认分支在此前零变动，可在维护者控制的隔离仓库先登记并实跑，再于主仓入口可用时补跑并分别标记来源。本地检出和语法检查不足以证明分支 dispatch 已通过。[GitHub 手动触发前提](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+**首次手动触发有一个部署前提。** GitHub 要求默认分支已登记同路径的 `workflow_dispatch` 文件，之后才能指定特性分支 ref。本仓默认分支为 main，目前仅有 `ci.yml`。二审通过后经独立受审的最小 PR 在默认分支登记只读、无发布能力的手动入口，然后在本仓特性分支上运行完整 dry-run，再发实现 PR。本地检出和语法检查不足以证明分支 dispatch 已通过。[GitHub 手动触发前提](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
 ## 同一批字节的构建与验证
 
@@ -29,7 +29,7 @@
 
 ## Python 与 Rust 注册表就绪
 
-Python 包保留 `requires-python = ">=3.11"`、SPDX `Apache-2.0`、现有包名/模块名和 abi3。补维护团队 authors（由维护者核对署名）、项目/文档/问题/源码 URL、可检索关键词、准确的 3.11–3.15 与 Rust 分类以及使用说明。对最终 wheel 的 METADATA、Content-Type 与正文执行 `twine check --strict` 并检查 PyPI README 的链接/图片可远程解析。2026-12-06 只读查询 PyPI 和 TestPyPI 的 `/pypi/ontobase/json` 均返回 HTTP 404。首发需维护者核实名称资格、账户与项目管理权限，分别绑定待创建项目的 Publisher；pending 配置本身不占用名称。[PyPI 首发 OIDC](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+Python 包保留 `requires-python = ">=3.11"`、SPDX `Apache-2.0`、现有包名/模块名和 abi3。维护团队 authors 为 OntoBase Maintainers、项目/文档/问题/源码 URL、可检索关键词、准确的 3.11–3.15 与 Rust 分类以及使用说明。对最终 wheel 的 METADATA、Content-Type 与正文执行 `twine check --strict` 并检查 PyPI README 的链接/图片可远程解析。2026-12-06 只读查询 PyPI 和 TestPyPI 的 `/pypi/ontobase/json` 均返回 HTTP 404。首发需维护者核实名称资格、账户与项目管理权限，分别绑定待创建项目的 Publisher；pending 配置本身不占用名称。[PyPI 首发 OIDC](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
 
 - 发布包内带 `ontobase/py.typed` 与 `ontobase/_native.pyi`，为 `sdk.py` 的公开同步、异步及上下文管理器和 `__init__.py` 显式导出的四个符号提供 PEP 484 注解。保留调用参数名、位置要求、关键字、默认值、异常、异步可等待结果与现有 JSON wire 表示。类型检查工具属于开发环境，运行时保持原依赖。[Python 类型信息分发规范](https://typing.python.org/en/latest/spec/distributing.html)
 - 对两种最终 wheel 校验 RECORD 中的标记与桩及其文件摘要。对已安装扩展的 `Database`、`Cancellation`、`Origin` 及公开构造器、类/实例方法与桩双向比较导出集合、参数顺序、kind、是否可省略、默认值；使用 AST 与 `inspect.signature`/`__text_signature__`。验证 `Origin` 只可由宿主取得；PyO3 隐式 `Python<'_>` 不计入 Python 签名。缺失签名时增加专门的有效/无效调用测试并明确记录，不能静默略过。以隔离的静态类型检查器运行同步/异步消费者、负例和一处故意更改的签名，后者须触发失败。保留无 Python 的默认 workspace 门禁。
@@ -49,9 +49,9 @@ Python 包保留 `requires-python = ">=3.11"`、SPDX `Apache-2.0`、现有包名
 
 接口和客户端配置依据 [ADR-016](ADR-016-Protocol-and-Embedded-SDK.md)、[ADR-017](ADR-017-Plugin-Evolution-and-Extraction-Gate.md)、[LLGuidance 实测](../validation/phase1/sprint9/llguidance.md)、[Claude 本地与远程连接说明](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) 和 [Cursor MCP 文档](https://cursor.com/docs/context/mcp)。
 
-## 首审需裁决
+## 首审决议
 
-1. **首次 dispatch**：采用默认分支只读手动入口的单独受审 PR，或采用隔离仓库预演后补主仓验证。分支 dry-run 与二审后批准推送的顺序保留。
-2. **首发通道**：建议先在受保护的 TestPyPI 环境验证，再于未来经批准的稳定标签切至 PyPI。两个账户和 Publisher 分别配置。明确版本标签策略、项目控制权与批准人。
-3. **示例兼容**：建议采用现有四工具 wire 名、Claude 的本机 stdio→HTTP 桥、真实模型端能力探测、已有受信宿主审批入口；真实客户端/框架版本与网络实测范围在二审列出。
-4. **打包**：建议首版按 11 个 crates.io 候选、1 个仅随 Python wheel 分发的开源 Cargo 成员处理，允许重组测试专用依赖和外置夹具以通过解包验证，保留同等覆盖与产品图。crates.io 的实际上传与任何标签签发均需独立授权。
+1. **首次 dispatch**：采用默认分支只读手动入口的独立受审 PR，再用特性分支在正式仓演练。分支 dry-run 与二审后批准推送的顺序保留。
+2. **首发通道**：先在受保护的 TestPyPI 环境验证，再于未来经批准的稳定标签切至 PyPI。两个账户和 Publisher 分别配置。明确版本标签策略、项目控制权与批准人。
+3. **示例兼容**：采用现有四工具 wire 名、Claude 的本机 stdio→HTTP 桥、真实模型端能力探测、已有受信宿主审批入口；真实客户端/框架版本与网络实测范围在二审列出。
+4. **打包**：首版按 11 个 crates.io 候选、1 个仅随 Python wheel 分发的开源 Cargo 成员处理，允许重组测试专用依赖和外置夹具以通过解包验证，保留同等覆盖与产品图。crates.io 的实际上传与任何标签签发均需独立授权。
