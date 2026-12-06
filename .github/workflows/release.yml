@@ -1,0 +1,22 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run the read-only registration check
+        type: boolean
+        default: true
+        required: true
+
+permissions: { contents: read }
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify read-only dispatch
+        env:
+          DRY_RUN: ${{ toJSON(inputs.dry_run) }}
+        run: |
+          test "$DRY_RUN" = true
+          echo "Release workflow dispatch is registered."
