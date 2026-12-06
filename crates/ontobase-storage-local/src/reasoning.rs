@@ -153,6 +153,25 @@ impl LocalStorage {
         after: Option<CommitEpoch>,
         through: CommitEpoch,
     ) -> Result<Option<StatedCommit>> {
+        self.read_rdf_stated_commit(name, after, through)?
+            .map(|source| {
+                if !source.members.is_empty() {
+                    Err(Error::Unsupported {
+                        operation: "RDF-aware source journal required",
+                    })
+                } else {
+                    Ok(source.native)
+                }
+            })
+            .transpose()
+    }
+
+    pub(crate) fn read_rdf_stated_commit(
+        &self,
+        name: &BranchName,
+        after: Option<CommitEpoch>,
+        through: CommitEpoch,
+    ) -> Result<Option<RdfStatedCommit>> {
         let (branch, _) = self.pin(name, through)?;
         if after.is_some_and(|e| e > through) {
             return Err(invalid("source cursor", "beyond requested snapshot"));
@@ -187,7 +206,7 @@ impl LocalStorage {
         };
         let mut cursor = Cursor(&journal);
         let format = cursor.array::<1>()?;
-        if !matches!(format, [1] | [2] | [3]) || (format == [3] && !cursor.0.is_empty()) {
+        if !matches!(format, [1..=4]) || (matches!(format, [3] | [4]) && !cursor.0.is_empty()) {
             return Err(corrupt(
                 "invalid source journal version or compaction payload",
             ));
@@ -219,10 +238,23 @@ impl LocalStorage {
                 changes.push(change);
             }
         }
-        Ok(Some(StatedCommit {
-            epoch,
-            schema: state.schema,
-            changes,
+        let members = if format == [4] {
+            let raw = self
+                .rdf_journal
+                .get(&key)
+                .map_err(|e| backend("read RDF source", e))?
+                .ok_or_else(|| corrupt("missing RDF source journal"))?;
+            crate::rdf::decode_journal(name.tenant, &raw)?
+        } else {
+            Vec::new()
+        };
+        Ok(Some(RdfStatedCommit {
+            native: StatedCommit {
+                epoch,
+                schema: state.schema,
+                changes,
+            },
+            members,
         }))
     }
 
@@ -318,10 +350,10 @@ impl LocalStorage {
         let mut cursor = expected;
         loop {
             let source = self
-                .read_stated_commit(name, cursor, checkpoint.epoch)?
+                .read_rdf_stated_commit(name, cursor, checkpoint.epoch)?
                 .ok_or_else(|| invalid("source epoch", "not an unpublished branch commit"))?;
-            if source.epoch == checkpoint.epoch {
-                if source.schema != checkpoint.schema {
+            if source.native.epoch == checkpoint.epoch {
+                if source.native.schema != checkpoint.schema {
                     return Err(invalid(
                         "reasoning program",
                         "schema does not match source manifest",
@@ -332,7 +364,7 @@ impl LocalStorage {
             if expected.is_some() {
                 return Err(invalid("source epoch", "cannot skip a branch commit"));
             }
-            cursor = Some(source.epoch);
+            cursor = Some(source.native.epoch);
         }
         let _guard = self.writer()?;
         branch.ensure_live()?;

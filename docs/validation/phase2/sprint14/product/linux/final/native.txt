@@ -1,0 +1,21 @@
+   Compiling ontobase-id v0.2.0 (/job/s14/final/crates/ontobase-id)
+   Compiling ontobase-traits v0.2.0 (/job/s14/final/crates/ontobase-traits)
+   Compiling ontobase-segment v0.2.0 (/job/s14/final/crates/ontobase-segment)
+   Compiling ontobase-metamodel v0.2.0 (/job/s14/final/crates/ontobase-metamodel)
+   Compiling ontobase-memory v0.2.0 (/job/s14/final/crates/ontobase-memory)
+   Compiling ontobase-reasoner v0.2.0 (/job/s14/final/crates/ontobase-reasoner)
+   Compiling ontobase-query v0.2.0 (/job/s14/final/crates/ontobase-query)
+   Compiling ontobase-runtime v0.2.0 (/job/s14/final/crates/ontobase-runtime)
+   Compiling ontobase-storage-local v0.2.0 (/job/s14/final/crates/ontobase-storage-local)
+   Compiling ontobase-kbox v0.2.0 (/job/s14/final/crates/ontobase-kbox)
+   Compiling ontobase-cli-sdk v0.2.0 (/job/s14/final/crates/ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 2m 40s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.13 at /job/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling ontobase-python v0.2.0 (/job/s14/final/crates/ontobase-python)
+    Finished `release` profile [optimized] target(s) in 25.84s
+📦 Built wheel for abi3 Python ≥ 3.10 to /tmp/tmp1hjqn6d_/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+/job/s14/final-artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+exit=0

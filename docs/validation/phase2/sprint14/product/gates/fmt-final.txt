@@ -1,0 +1,4 @@
+utc=2026-12-06T11:51:06.848346+00:00
+source_files_sha256=b0b6c3383aec6402336574c7087704d1bb0fb74a5fbf40d627a90a510653e9f5
+$ cargo fmt --all -- --check
+exit=0 elapsed_seconds=2.627

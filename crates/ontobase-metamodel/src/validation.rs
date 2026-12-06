@@ -81,6 +81,7 @@ impl Row {
 }
 
 struct Graph<'a> {
+    rdf_edits: bool,
     storage: &'a dyn StorageBackend,
     texts: Option<&'a BTreeMap<u64, String>>,
     reader: Option<(&'a ontobase_traits::AuthContext, Visibility<'a>)>,
@@ -200,8 +201,32 @@ impl<'a> Graph<'a> {
                     Scan::Out(_) => fact.object,
                     Scan::In(_) => EncodedValue::node(fact.subject),
                 };
+                let member = if kind == FactKind::Stated && self.edits.contains_key(&scan) {
+                    match self
+                        .storage
+                        .rdf_members(&self.view, &[fact.handle.id])
+                        .await
+                    {
+                        Ok(rows) if rows.len() == 1 => {
+                            rows[0].as_ref().map(|m| m.change.fact.handle.id)
+                        }
+                        Err(Error::Unsupported {
+                            operation: "RDF member lookup",
+                        }) if !self.rdf_edits => None,
+                        Err(e) => return Err(e.into()),
+                        Ok(_) => return Err(Error::PermissionDenied.into()),
+                    }
+                } else {
+                    Some(fact.handle.id)
+                };
                 versions.insert(
-                    (kind as u8, fact.predicate.get(), other, fact.valid.start()),
+                    (
+                        kind as u8,
+                        fact.predicate.get(),
+                        other,
+                        fact.valid.start(),
+                        member,
+                    ),
                     Intervals {
                         before: Some(fact.valid),
                         after: Some(fact.valid),
@@ -221,12 +246,13 @@ impl<'a> Graph<'a> {
                     fact.predicate.get(),
                     other,
                     fact.valid.start(),
+                    self.rdf_edits.then_some(fact.handle.id),
                 ))
                 .or_default();
             interval.after = (edit.kind == ChangeKind::Insert).then_some(fact.valid);
         }
         let mut rows = Vec::with_capacity(versions.len());
-        for ((_, predicate, other, _), intervals) in versions {
+        for ((_, predicate, other, _, _), intervals) in versions {
             if self.all_times {
                 for interval in [intervals.before, intervals.after].into_iter().flatten() {
                     self.times.insert(interval.start());
@@ -721,6 +747,7 @@ pub async fn check_action_preconditions(
         shapes.push(shape);
     }
     let mut graph = Graph {
+        rdf_edits: false,
         storage,
         texts: None,
         reader: Some((ctx, Visibility::Evidence(evidence))),
@@ -794,7 +821,7 @@ pub async fn validate_batch(
     writes: &WriteBatch,
     budget: ValidationBudget,
 ) -> Result<Vec<Violation>> {
-    validate(model, storage, view, writes, budget, None, None)
+    validate(model, storage, view, writes, budget, None, (None, false))
         .await
         .map(|(report, _, _)| report)
 }
@@ -808,7 +835,22 @@ pub async fn validate_batch_with_texts(
     budget: ValidationBudget,
     texts: Option<&BTreeMap<u64, String>>,
 ) -> Result<Vec<Violation>> {
-    validate(model, storage, view, writes, budget, None, texts)
+    validate(model, storage, view, writes, budget, None, (texts, false))
+        .await
+        .map(|(report, _, _)| report)
+}
+
+/// Validate edits to independent source members. Each member can be withdrawn
+/// without removing a different source at the same typed slot.
+pub async fn validate_rdf_members(
+    model: &CompiledOntology,
+    storage: &dyn StorageBackend,
+    view: &SnapshotView,
+    writes: &WriteBatch,
+    budget: ValidationBudget,
+    texts: Option<&BTreeMap<u64, String>>,
+) -> Result<Vec<Violation>> {
+    validate(model, storage, view, writes, budget, None, (texts, true))
         .await
         .map(|(report, _, _)| report)
 }
@@ -855,7 +897,7 @@ pub async fn validate_stated_with_texts(
         writes,
         budget,
         Some((ctx, security)),
-        Some(texts),
+        (Some(texts), false),
     )
     .await
 }
@@ -870,7 +912,7 @@ async fn validate(
         &ontobase_traits::AuthContext,
         &dyn ontobase_traits::SecurityEvaluator,
     )>,
-    texts: Option<&BTreeMap<u64, String>>,
+    (texts, rdf_edits): (Option<&BTreeMap<u64, String>>, bool),
 ) -> Result<(Vec<Violation>, usize, ontobase_traits::TrustTier)> {
     let shapes = &model.definition().cbox.shapes;
     if shapes.is_empty() || writes.changes.is_empty() {
@@ -889,6 +931,7 @@ async fn validate(
         }
     }
     let mut graph = Graph {
+        rdf_edits,
         storage,
         texts,
         reader: reader.map(|(ctx, policy)| (ctx, Visibility::Policy(policy))),

@@ -1,0 +1,26 @@
+{
+  "baseline": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+  "candidate_parent": "ad4d5721e0906cd26096facd7d92bfe4b525c7c7",
+  "tool": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "registry_packages": 421,
+  "targets": {
+    "x86_64-pc-windows-msvc": {
+      "sha256": {
+        "baseline": "437176513e66b3428a18440aeb66ca2573cf85d92eb1edaec3f63138811daf47",
+        "candidate": "437176513e66b3428a18440aeb66ca2573cf85d92eb1edaec3f63138811daf47"
+      },
+      "equal": true,
+      "lines": 2860
+    },
+    "x86_64-unknown-linux-gnu": {
+      "sha256": {
+        "baseline": "e71fad6f041c7f17ab59ef3d36a397571e62aeb8e890ea7da51dec349df39ac4",
+        "candidate": "e71fad6f041c7f17ab59ef3d36a397571e62aeb8e890ea7da51dec349df39ac4"
+      },
+      "equal": true,
+      "lines": 2764
+    }
+  },
+  "Cargo.lock_unchanged": true,
+  "deny.toml_unchanged": true
+}

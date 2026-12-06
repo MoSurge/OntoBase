@@ -46,7 +46,7 @@ fn object(f: &FactRecord) -> Result<NodeId> {
         _ => Err(invalid("CSR", "edge target must be a node")),
     }
 }
-type Identity = (u8, NodeId, PredId, NodeId, TimestampNs);
+type Identity = (u8, NodeId, PredId, NodeId, TimestampNs, Option<FactId>);
 fn identity(f: &FactRecord, target: NodeId) -> Identity {
     (
         f.handle.kind as u8,
@@ -54,6 +54,7 @@ fn identity(f: &FactRecord, target: NodeId) -> Identity {
         f.predicate,
         target,
         f.valid.start(),
+        None,
     )
 }
 fn active(interval: ValidInterval, at: Option<TimestampNs>) -> bool {
@@ -66,6 +67,7 @@ pub struct SnapshotGraph {
     segments: Vec<Arc<UnifiedSegment>>,
     degrees: Vec<DegreeSynopsis>,
     overlay: Arc<DeltaAdjacencyView>,
+    native_edges: usize,
     outgoing: BTreeMap<NodeId, Vec<usize>>,
     incoming: BTreeMap<NodeId, Vec<usize>>,
     budget: GraphBudget,
@@ -116,6 +118,25 @@ impl SnapshotGraph {
             return Err(invalid("L0", "overlay belongs to a different snapshot"));
         }
         limit(overlay.changes.len(), budget.max_edges)?;
+        let native_edges = overlay.changes.len();
+        let overlay = match storage
+            .rdf_graph_edges(&snapshot, budget.max_edges - native_edges)
+            .await
+        {
+            Ok(members) if !members.is_empty() => {
+                limit(native_edges.saturating_add(members.len()), budget.max_edges)?;
+                let changes = overlay.changes.iter().cloned().chain(members).collect();
+                Arc::new(DeltaAdjacencyView {
+                    snapshot: snapshot.clone(),
+                    changes,
+                })
+            }
+            Ok(_)
+            | Err(Error::Unsupported {
+                operation: "independent RDF adjacency",
+            }) => overlay,
+            Err(e) => return Err(e),
+        };
         let mut outgoing = BTreeMap::<_, Vec<_>>::new();
         let mut incoming = BTreeMap::<_, Vec<_>>::new();
         for (i, edge) in overlay.changes.iter().enumerate() {
@@ -131,6 +152,7 @@ impl SnapshotGraph {
         limit(node_liveness.len(), budget.max_nodes)?;
         Ok(Self {
             degrees,
+            native_edges,
             outgoing,
             incoming,
             node_liveness,
@@ -316,10 +338,10 @@ impl SnapshotGraph {
             }
         }
         for operation in [ChangeKind::Retract, ChangeKind::Insert] {
-            for d in deltas
+            for (i, d) in deltas
                 .iter()
-                .map(|&i| &self.overlay.changes[i])
-                .filter(|d| d.kind == operation)
+                .map(|&i| (i, &self.overlay.changes[i]))
+                .filter(|(_, d)| d.kind == operation)
             {
                 if d.handle.tenant != self.snapshot.branch.tenant {
                     return Err(Error::PermissionDenied);
@@ -337,6 +359,7 @@ impl SnapshotGraph {
                     d.predicate,
                     d.object,
                     d.valid.start(),
+                    (i >= self.native_edges).then_some(d.handle.id),
                 );
                 if operation == ChangeKind::Retract {
                     rows.remove(&key);
@@ -690,6 +713,17 @@ pub async fn seal_graph(
         let f = row?.fact;
         if f.handle.tenant != branch.tenant {
             return Err(Error::PermissionDenied);
+        }
+        // The v1 CSR slot has native replacement semantics. Independent members
+        // retain their own version chains and participate through their overlay.
+        match storage.rdf_members(&view, &[f.handle.id]).await {
+            Ok(rows) if matches!(rows.as_slice(), [Some(_)]) => continue,
+            Ok(rows) if matches!(rows.as_slice(), [None]) => {}
+            Err(Error::Unsupported {
+                operation: "RDF member lookup",
+            }) => {}
+            Err(e) => return Err(e),
+            Ok(_) => return Err(invalid("RDF lookup", "unexpected cardinality")),
         }
         nodes.entry(f.subject).or_insert(true);
         if let Ok(Value::Node(target)) = f.object.decode(None) {

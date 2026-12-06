@@ -1,0 +1,4 @@
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 35.63s
+exit_code=0

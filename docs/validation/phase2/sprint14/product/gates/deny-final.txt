@@ -1,0 +1,5 @@
+utc=2026-12-06T11:51:11.467400+00:00
+source_files_sha256=b0b6c3383aec6402336574c7087704d1bb0fb74a5fbf40d627a90a510653e9f5
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0 elapsed_seconds=3.018

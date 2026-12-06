@@ -126,7 +126,18 @@ pub(super) fn metadata_error(msg: &Value) -> Option<Value> {
     }
     None
 }
-pub(super) async fn dispatch(
+/// Keep the complete protocol state machine out of each transport's task frame.
+/// In debug MSVC builds, moving a large inline worker when spawning from the CLI
+/// entry thread can exhaust that thread's 1 MiB stack before reading a request.
+pub(super) fn dispatch<'a>(
+    service: &'a DecisionService,
+    caller: &'a Caller,
+    msg: &'a Value,
+    cancel: &'a CallCancel,
+) -> std::pin::Pin<Box<dyn Future<Output = Value> + Send + 'a>> {
+    Box::pin(handle(service, caller, msg, cancel))
+}
+async fn handle(
     service: &DecisionService,
     caller: &Caller,
     msg: &Value,
@@ -154,7 +165,33 @@ pub(super) async fn dispatch(
                 discovery["capabilities"]["experimental"]["io.ontobase/memory-v1"] =
                     json!({"method":"ontobase/memory"});
             }
+            if service
+                .w3c
+                .as_ref()
+                .is_some_and(|s| s.db.branch().tenant == caller.tenant)
+            {
+                discovery["capabilities"]["experimental"]["io.ontobase/w3c-v1"] = json!({"method":"ontobase/w3c","operations":["sparql","export_rdf","read_chunk"],"decision_binding":"context_id","import":"host-issued artifact via onto_invoke_action","max_chunk_bytes":262144});
+            }
             discovery
+        }
+        Some("ontobase/w3c") => {
+            let Some(access) = service
+                .w3c
+                .as_ref()
+                .filter(|s| s.db.branch().tenant == caller.tenant)
+            else {
+                return error(id, -32601, "unavailable method");
+            };
+            let Ok(params) = serde_json::from_value(msg["params"].clone()) else {
+                return error(id, -32602, "invalid W3C request");
+            };
+            if !Arc::ptr_eq(&service.host, &access.db.host()) {
+                return error(id, -32002, "unavailable handle");
+            }
+            match Box::pin(service.w3c_result(caller, params, cancel)).await {
+                Ok(v) => json!({"resultType":"complete","structuredContent":v}),
+                Err(e) => domain(e, false),
+            }
         }
         Some("ontobase/memory") => {
             #[derive(serde::Deserialize)]

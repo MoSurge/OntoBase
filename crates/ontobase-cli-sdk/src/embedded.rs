@@ -1,7 +1,7 @@
 use crate::{invalid, language, mcp::CallCancel};
 use ontobase_kbox::{ActionDecision, KBox};
 use ontobase_metamodel::{HierarchyBudget, OntologyDefinition};
-use ontobase_query::{QueryEngine, QuerySession};
+use ontobase_query::{GovernanceView, QueryEngine, QuerySession};
 use ontobase_reasoner::{ReasoningSession, program::Program};
 use ontobase_runtime::{OntoBase, OntoBaseBuilder};
 use ontobase_segment::graph::GraphBudget;
@@ -45,6 +45,13 @@ impl NamespacePolicy {
 }
 #[async_trait]
 impl SecurityEvaluator for NamespacePolicy {
+    async fn authorize_rdf_scope(&self, ctx: &AuthContext) -> Result<()> {
+        if ctx.snapshot.branch == self.branch {
+            Ok(())
+        } else {
+            Err(Error::PermissionDenied)
+        }
+    }
     async fn disclose_lake_core_schema(&self, ctx: &AuthContext) -> Result<bool> {
         Ok(ctx.snapshot.branch == self.branch
             && (ctx.principal.as_ref() == "operator" || ctx.policy_tags.contains("schema-reader")))
@@ -298,6 +305,52 @@ fn module_path(dir: &Path, hash: [u8; 32]) -> PathBuf {
     dir.join(format!("{}.wasm", blake3::Hash::from_bytes(hash).to_hex()))
 }
 
+async fn restore_modules(dir: PathBuf, hashes: Vec<[u8; 32]>, kbox: Arc<KBox>) -> Result<()> {
+    if hashes.is_empty() {
+        return Ok(());
+    }
+    // Cranelift compilation is synchronous deployment work. Isolate it from
+    // the caller's async polling stack, including embedders without Tokio.
+    let load = move || {
+        for hash in hashes {
+            let mut bytes = Vec::new();
+            match fs::File::open(module_path(&dir, hash)) {
+                Ok(file) => file
+                    .take(MODULE_LIMIT as u64 + 1)
+                    .read_to_end(&mut bytes)
+                    .map_err(io)?,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(e) => return Err(io(e)),
+            };
+            if bytes.len() > MODULE_LIMIT || blake3::hash(&bytes).as_bytes() != &hash {
+                return Err(invalid("module", "corrupt registered module"));
+            }
+            kbox.install_module(&bytes)?;
+        }
+        Ok(())
+    };
+    if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+        return runtime
+            .spawn_blocking(load)
+            .await
+            .map_err(|e| Error::Backend {
+                operation: "restore registered Wasm modules",
+                source: Box::new(e),
+            })?;
+    }
+    let (send, receive) = tokio::sync::oneshot::channel();
+    std::thread::Builder::new()
+        .name("ontobase-module-loader".into())
+        .spawn(move || {
+            let _ = send.send(load());
+        })
+        .map_err(io)?;
+    receive.await.map_err(|e| Error::Backend {
+        operation: "restore registered Wasm modules",
+        source: Box::new(e),
+    })?
+}
+
 /// Trusted local composition root. Protocol handlers and language execution accept injected hosts.
 pub struct Embedded {
     store: Arc<LocalStorage>,
@@ -309,6 +362,10 @@ pub struct Embedded {
     writes: Mutex<()>,
 }
 impl Embedded {
+    #[cfg(test)]
+    pub(crate) fn action_counters(&self) -> (u64, u64) {
+        (self.kbox.guest_calls(), self.kbox.commit_attempts())
+    }
     /// Trusted embedding boundary; never exported as a CLI, MCP or Python RPC.
     pub fn approval_authority(&self) -> ApprovalAuthority {
         self.kbox.approval_authority()
@@ -345,21 +402,12 @@ impl Embedded {
         if let Some(model) = store.read_ontology(tenant, snap.schema).await? {
             let model = OntologyDefinition::from_bytes(&model)
                 .map_err(|e| invalid("ontology", e.to_string()))?;
-            for hash in model.actions.iter().filter_map(|a| a.module_digest) {
-                let mut bytes = Vec::new();
-                match fs::File::open(module_path(&modules, hash)) {
-                    Ok(file) => file
-                        .take(MODULE_LIMIT as u64 + 1)
-                        .read_to_end(&mut bytes)
-                        .map_err(io)?,
-                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
-                    Err(e) => return Err(io(e)),
-                };
-                if bytes.len() > MODULE_LIMIT || blake3::hash(&bytes).as_bytes() != &hash {
-                    return Err(invalid("module", "corrupt registered module"));
-                }
-                kbox.install_module(&bytes)?;
-            }
+            let hashes = model
+                .actions
+                .iter()
+                .filter_map(|a| a.module_digest)
+                .collect();
+            restore_modules(modules.clone(), hashes, kbox.clone()).await?;
         }
         let sessions = assemble(&store, &name, &policy, &kbox).await?;
         if snap.schema.0 != 0 {
@@ -579,9 +627,41 @@ impl Embedded {
         self.host().reasoner().wait_entailed(epoch, timeout).await
     }
     pub async fn session(&self, ctx: AuthContext) -> Result<QuerySession> {
+        self.session_with_view(ctx, GovernanceView::Global).await
+    }
+    pub async fn session_with_view(
+        &self,
+        ctx: AuthContext,
+        view: GovernanceView,
+    ) -> Result<QuerySession> {
         self.sessions()
             .query
-            .open(ctx, EntailmentRead::ReadMyWrites, GRAPH, Default::default())
+            .open_with_view(
+                ctx,
+                EntailmentRead::ReadMyWrites,
+                GRAPH,
+                Default::default(),
+                view,
+            )
+            .await
+    }
+    pub(crate) async fn rdf_session(
+        &self,
+        ctx: AuthContext,
+        budget: ReasoningBudget,
+    ) -> Result<ontobase_query::RdfQuerySession> {
+        self.rdf_session_with_view(ctx, budget, GovernanceView::Global)
+            .await
+    }
+    pub(crate) async fn rdf_session_with_view(
+        &self,
+        ctx: AuthContext,
+        budget: ReasoningBudget,
+        view: GovernanceView,
+    ) -> Result<ontobase_query::RdfQuerySession> {
+        self.sessions()
+            .query
+            .open_rdf_with_view(ctx, budget, view)
             .await
     }
     pub async fn query(
@@ -591,11 +671,28 @@ impl Embedded {
         text: &str,
         params: &BTreeMap<String, Value>,
     ) -> std::result::Result<language::QueryResult, QueryFailure> {
+        self.query_with_view(ctx, dialect, text, params, GovernanceView::Global)
+            .await
+    }
+    pub async fn query_with_view(
+        &self,
+        ctx: AuthContext,
+        dialect: language::Dialect,
+        text: &str,
+        params: &BTreeMap<String, Value>,
+        view: GovernanceView,
+    ) -> std::result::Result<language::QueryResult, QueryFailure> {
         let query = language::parse(dialect, text)?;
         let sessions = self.sessions();
         let session = sessions
             .query
-            .open(ctx, EntailmentRead::ReadMyWrites, GRAPH, Default::default())
+            .open_with_view(
+                ctx,
+                EntailmentRead::ReadMyWrites,
+                GRAPH,
+                Default::default(),
+                view,
+            )
             .await?;
         Ok(
             language::execute_parsed(&sessions.host, &session, query, params, Default::default())
@@ -616,6 +713,37 @@ impl Embedded {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reloading_registered_wasm_preserves_digest_checks_with_and_without_tokio() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let db = rt
+            .block_on(Embedded::open(dir.path(), TenantId(7), "main"))
+            .unwrap();
+        let module = include_bytes!("../tests/fixtures/receipt.wasm");
+        let digest = *blake3::hash(module).as_bytes();
+        let file = module_path(dir.path(), digest);
+        let load = || restore_modules(dir.path().to_path_buf(), vec![digest], db.kbox.clone());
+        rt.block_on(load()).unwrap();
+        fs::write(&file, b"bad-digest").unwrap();
+        for err in [rt.block_on(load()), futures_executor::block_on(load())] {
+            assert!(matches!(
+                err,
+                Err(Error::InvalidInput {
+                    field: "module",
+                    ..
+                })
+            ));
+        }
+        fs::write(&file, module).unwrap();
+        rt.block_on(load()).unwrap();
+        futures_executor::block_on(load()).unwrap();
+        assert_eq!(db.kbox.guest_calls(), 0);
+    }
 
     #[test]
     fn cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged() {

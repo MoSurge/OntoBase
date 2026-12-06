@@ -1,0 +1,57 @@
+[
+  {
+    "file": "ontobase-id-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "3aefd722b0d36168b446ccf003c31f9bb26ca4240d80ebd1446c1249834898a5"
+  },
+  {
+    "file": "ontobase-traits-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "b9dbb5473219d9c4ad85ef32669e0c6b8e0b66f467fed11e8cc05fa8436a815f"
+  },
+  {
+    "file": "ontobase-memory-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "fd9511e7358255ed167b64b311570ece8dafc9c0baeb29a211da0cde630fe838"
+  },
+  {
+    "file": "ontobase-metamodel-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "418ff0690beb824bee515b95f04efe9d7020e3ff22522f07d5207c31b68939e6"
+  },
+  {
+    "file": "ontobase-segment-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "db465a91277556263b2b247565464ffd74deb0650952b1f8308905d2f842bc4f"
+  },
+  {
+    "file": "ontobase-storage-local-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "0a284a965e4f5ca06c70be4e19917d1fe70522502cafbeb0558f975933ad36ba"
+  },
+  {
+    "file": "ontobase-kbox-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "ca80c8be546531530c98e60cda55681ce5286ef0043515c534830dc910c31f00"
+  },
+  {
+    "file": "ontobase-query-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "dac26b0057b3b313141922f8dd5c26dd3f2dd7f05ac4aa13a11697325750c96f"
+  },
+  {
+    "file": "ontobase-reasoner-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "fb93fd2cf2dcc7986d94c57c5b790a86c3f056be98525bb847a9b308a6ca1829"
+  },
+  {
+    "file": "ontobase-runtime-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "21d5baa8526ca7e3bb91eae56cde23d8d282605d9d657b5ae7a0889a979b4a36"
+  },
+  {
+    "file": "ontobase-cli-sdk-0.2.0.crate",
+    "source_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+    "sha256": "1fcb341d87b60f8d0312cd77aec6834cc6743679fba222d0dc02d0053e849afb"
+  }
+]

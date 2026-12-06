@@ -7,7 +7,7 @@ from contextlib import contextmanager
 import json
 from os import PathLike
 import threading
-from typing import Any, Generic, Self, TypedDict, TypeVar, Unpack, cast
+from typing import Any, Generic, Literal, Self, TypedDict, TypeVar, Unpack, cast
 
 from . import _native
 
@@ -15,6 +15,7 @@ from . import _native
 # Property values, diagnostics and tool payloads depend on the caller's ontology.
 _JsonObject = dict[str, Any]
 _Path = str | PathLike[str]
+ConsistencyView = Literal["global", "authorized_domain"]
 _WireBytes = bytes | bytearray | list[int]
 _Result = TypeVar("_Result")
 _Explanation = TypeVar("_Explanation")
@@ -43,6 +44,10 @@ _IMPORT_BUNDLE = _Operation[_JsonObject]("import_bundle")
 _EXTRACT = _Operation[_JsonObject]("extract")
 _GRAMMAR = _Operation[_JsonObject]("grammar")
 _QUERY = _Operation[_JsonObject]("query")
+_QUERY_VIEW = _Operation[_JsonObject]("query_view")
+_IMPORT_RDF = _Operation[_JsonObject]("import_rdf")
+_EXPORT_RDF = _Operation[_JsonObject]("export_rdf")
+_SPARQL = _Operation[_JsonObject]("sparql")
 _EXPLAIN = _Operation[_JsonObject | None]("explain")
 _TOOL = _Operation[_JsonObject]("tool")
 _DECISION = _Operation[str]("decision")
@@ -147,8 +152,15 @@ class OntoBase:
         cancel = cancel or _native.Cancellation()
         with self._admit(cancel):
             try:
-                message = json.dumps({"op": operation, **arguments}, allow_nan=False, separators=(",", ":"))
-                result = json.loads(self._native.execute(message, origin or self._default, cancel))
+                args = {"op": operation, **arguments}
+                if operation in (_IMPORT_RDF, _EXPORT_RDF, _SPARQL, _QUERY_VIEW):
+                    commit, valid_at = args.pop("commit"), args.pop("valid_at")
+                    document = args.pop("document", b"")
+                    message = json.dumps(args, allow_nan=False, separators=(",", ":"))
+                    result = json.loads(self._native.w3c(commit, valid_at, message, document, cancel))
+                else:
+                    message = json.dumps(args, allow_nan=False, separators=(",", ":"))
+                    result = json.loads(self._native.execute(message, origin or self._default, cancel))
             except (TypeError, ValueError) as error:
                 raise OntoBaseError({"code": "InvalidInput", "message": str(error)}) from error
         if "error" in result:
@@ -195,6 +207,17 @@ class OntoBase:
 # Sync calls return decoded values and async calls return coroutines. Keep the
 # existing subclass relationship while exposing the correct types to callers.
 class Snapshot(Generic[_Result, _Explanation, _Decision]):
+    def import_rdf(self, document: bytes, *, format: str, key: str, base: str | None = None) -> _Result:
+        """Import one bounded, UTF-8 RDF document at this source commit."""
+        return self._object(_IMPORT_RDF, {**self._scope(), "document": document, "format": format, "base": base, "key": key})
+
+    def export_rdf(self, *, format: str, inferred: bool = False, consistency_view: ConsistencyView = "global") -> _Result:
+        """Return the authorized UTF-8 document and its format."""
+        return self._object(_EXPORT_RDF, {**self._scope(), "format": format, "inferred": inferred, "consistency_view": consistency_view})
+
+    def sparql(self, source: str, *, consistency_view: ConsistencyView = "global") -> _Result:
+        return self._object(_SPARQL, {**self._scope(), "source": source, "consistency_view": consistency_view})
+
     def _object(self, op: _Operation[_JsonObject], arguments: _JsonObject) -> _Result:
         return cast(_Result, self._db._execute(op, arguments))
 
@@ -250,8 +273,11 @@ class Snapshot(Generic[_Result, _Explanation, _Decision]):
     def _scope(self) -> dict[str, int | None]:
         return {"commit": self.commit, "valid_at": self.valid_at}
 
-    def query(self, dialect: str, text: str, params: _JsonObject | None = None) -> _Result:
-        return self._object(_QUERY, dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
+    def query(self, dialect: str, text: str, params: _JsonObject | None = None, *, consistency_view: ConsistencyView = "global") -> _Result:
+        args = dict(**self._scope(), dialect=dialect, text=text, params=params or {})
+        if consistency_view == "global":
+            return self._object(_QUERY, args)
+        return self._object(_QUERY_VIEW, {**args, "consistency_view": consistency_view})
 
     def explain(self, subject: str, predicate: str, object: _JsonObject, *, top_k: int = 8) -> _Explanation:
         args = dict(**self._scope(), subject=subject, predicate=predicate, object=object, top_k=top_k)
@@ -426,6 +452,15 @@ class AsyncSnapshot(Snapshot[
     Coroutine[Any, Any, _JsonObject | None],
     Coroutine[Any, Any, "AsyncDecision"],
 ]):
+    async def import_rdf(self, document: bytes, *, format: str, key: str, base: str | None = None) -> _JsonObject:
+        return await _run(self._db, _IMPORT_RDF, {**self._scope(), "document": document, "format": format, "base": base, "key": key}, write=True)
+
+    async def export_rdf(self, *, format: str, inferred: bool = False, consistency_view: ConsistencyView = "global") -> _JsonObject:
+        return await _run(self._db, _EXPORT_RDF, {**self._scope(), "format": format, "inferred": inferred, "consistency_view": consistency_view})
+
+    async def sparql(self, source: str, *, consistency_view: ConsistencyView = "global") -> _JsonObject:
+        return await _run(self._db, _SPARQL, {**self._scope(), "source": source, "consistency_view": consistency_view})
+
     async def lake_files(self, directory: _Path) -> _JsonObject:
         return await _run(self._db, _LAKE_FILES, {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
 
@@ -465,8 +500,11 @@ class AsyncSnapshot(Snapshot[
     async def grammar(self, class_id: str, dialect: str = "llguidance") -> _JsonObject:
         return await _run(self._db, _GRAMMAR, {**self._scope(), "class": class_id, "dialect": dialect})
 
-    async def query(self, dialect: str, text: str, params: _JsonObject | None = None) -> _JsonObject:
-        return await _run(self._db, _QUERY, dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
+    async def query(self, dialect: str, text: str, params: _JsonObject | None = None, *, consistency_view: ConsistencyView = "global") -> _JsonObject:
+        args = dict(**self._scope(), dialect=dialect, text=text, params=params or {})
+        if consistency_view == "global":
+            return await _run(self._db, _QUERY, args)
+        return await _run(self._db, _QUERY_VIEW, {**args, "consistency_view": consistency_view})
 
     async def explain(
         self,

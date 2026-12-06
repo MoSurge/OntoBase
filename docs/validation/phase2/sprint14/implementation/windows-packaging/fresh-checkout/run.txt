@@ -1,0 +1,12 @@
+platform=Windows x64 MSVC
+head=0f6d3e51f9d76af1dda15a0ffa586d4aff8d33e2
+core.autocrlf=true
+pre_run_git_status=clean
+initial_cargo_target_entries=0
+cargo_home=../cargo-home (copied only registry/index and registry/cache with ordinary file copies, no build artifacts)
+TMP=TEMP=TMPDIR=../tmp
+CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_NET_OFFLINE=true
+$ python release/package_check.py --offline --target-dir ../cargo-target --output ../logs
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+11 archives built, extracted and compiled with all targets. ontobase-python: publish=false
+exit=0 elapsed_seconds=562.459

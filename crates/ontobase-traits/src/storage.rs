@@ -282,6 +282,70 @@ pub struct CompactionReport {
 
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Trusted executor input, after SecurityEvaluator::authorize_rdf_scope.
+    /// Produces namespace/tag-scoped Stated rows lazily at the pinned commit.
+    async fn rdf_scope_candidates(&self, _ctx: &crate::AuthContext) -> Result<FactStream> {
+        Err(crate::Error::Unsupported {
+            operation: "RDF scoped roots",
+        })
+    }
+    /// Look up a caller-scoped, RDF-only write receipt after authenticating the caller.
+    async fn lookup_rdf_receipt(
+        &self,
+        _key: &crate::ActionReceiptKey,
+        _hash: [u8; 32],
+    ) -> Result<Option<crate::ActionReceipt>> {
+        Err(Error::Unsupported {
+            operation: "RDF assertion receipt",
+        })
+    }
+    /// Trusted producer. Publish assertion members, vocabulary, journal, format gate and receipt atomically.
+    async fn commit_rdf(&self, _request: crate::RdfCommit) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic RDF members",
+        })
+    }
+    /// Independent member edges stay journal-backed across native graph compactions.
+    /// A backend supporting assertion writes must implement this bounded snapshot read.
+    async fn rdf_graph_edges(
+        &self,
+        _view: &SnapshotView,
+        _max_rows: usize,
+    ) -> Result<Vec<EdgeDelta>> {
+        Err(Error::Unsupported {
+            operation: "independent RDF adjacency",
+        })
+    }
+    async fn rdf_node_liveness(
+        &self,
+        _view: &SnapshotView,
+        _after: CommitEpoch,
+        _nodes: &[NodeId],
+    ) -> Result<std::collections::BTreeMap<NodeId, bool>> {
+        Err(Error::Unsupported {
+            operation: "scoped node liveness",
+        })
+    }
+    /// Trusted internal lookup. Authorize each member at this snapshot before disclosure.
+    async fn rdf_members(
+        &self,
+        _view: &SnapshotView,
+        _ids: &[crate::FactId],
+    ) -> Result<Vec<Option<crate::RdfMemberChange>>> {
+        Err(Error::Unsupported {
+            operation: "RDF member lookup",
+        })
+    }
+    async fn next_rdf_stated_commit(
+        &self,
+        _branch: &BranchName,
+        _after: Option<CommitEpoch>,
+        _through: CommitEpoch,
+    ) -> Result<Option<crate::RdfStatedCommit>> {
+        Err(Error::Unsupported {
+            operation: "RDF source journal",
+        })
+    }
     /// Retain the immutable, already acknowledged producer sample separately
     /// from ABox state. Only a host-bound input adapter uses this interface.
     async fn retain_stream_input(

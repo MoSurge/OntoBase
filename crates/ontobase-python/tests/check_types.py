@@ -18,6 +18,10 @@ def sync(db_path: Path) -> None:
         s = db.snapshot(commit=epoch, valid_at=0)
         assert_type(s.commit, int)
         assert_type(s.query("gql", "MATCH (a) RETURN a"), dict[str, Any])
+        assert_type(s.import_rdf(b"", format="nt", key="demo"), dict[str, Any])
+        assert_type(s.export_rdf(format="turtle"), dict[str, Any])
+        assert_type(s.sparql("ASK {}", consistency_view="authorized_domain"), dict[str, Any])
+        assert_type(s.query("gql", "query", consistency_view="global"), dict[str, Any])
         assert_type(s.explain("a", "p", {"node": "b"}), dict[str, Any] | None)
         with s.decision(host_event=db.independent_host_event()) as d:
             assert_type(d.ground({"text": "text"}), dict[str, Any])
@@ -30,6 +34,9 @@ async def async_case() -> None:
         epoch = assert_type(await db.write([]), int)
         view = await db.snapshot(commit=epoch, valid_at=1)
         assert_type(await view.query("pgq", "query"), dict[str, Any])
+        assert_type(await view.import_rdf(b"", format="nt", key="demo"), dict[str, Any])
+        assert_type(await view.export_rdf(format="jsonld", consistency_view="authorized_domain"), dict[str, Any])
+        assert_type(await view.sparql("ASK {}"), dict[str, Any])
         assert_type(await view.explain("a", "p", {"node": "b"}), dict[str, Any] | None)
         async with await view.decision() as d:
             assert_type(await d.ground({"text": "text"}), dict[str, Any])
@@ -39,10 +46,14 @@ db = OntoBase.open("db", tenant="wrong")
 db.wait_entailed("bad epoch")
 db.snapshot(valid_at=0).query("gql", 42)
 AsyncOntoBase.open("db", not_an_option=True)
+db.snapshot().import_rdf("not bytes", format="nt", key="k")
+db.snapshot().export_rdf(format=42)
+db.snapshot().sparql(b"text")
+db.snapshot().sparql("ASK {}", consistency_view="invalid")
 _native.Origin()
 """
 # A failure on an unrelated import or an untyped library cannot satisfy these rows.
-EXPECTED = {2: "arg-type", 3: "arg-type", 4: "arg-type", 5: "call-arg", 6: "call-arg"}
+EXPECTED = {2: "arg-type", 3: "arg-type", 4: "arg-type", 5: "call-arg", 6: "arg-type", 7: "arg-type", 8: "arg-type", 9: "arg-type", 10: "call-arg"}
 
 
 def verify(python, expected_prefix):
@@ -77,7 +88,7 @@ def verify(python, expected_prefix):
                             for line in errors if line.startswith("negative.py:")}
                 if result.returncode != 1 or len(errors) != len(EXPECTED) or observed != EXPECTED:
                     raise AssertionError(f"negative diagnostics: {observed}")
-    print("static consumer accepted; expected diagnostics 5/5")
+    print(f"static consumer accepted; expected diagnostics {len(EXPECTED)}/{len(EXPECTED)}")
 
 
 if __name__ == "__main__":

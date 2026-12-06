@@ -1,0 +1,7 @@
+commit=8dc0cbf567568b59427e2073b794df9aa98e91a2
+started_utc=2026-12-06T08:32:39.831724+00:00
+CARGO_TARGET_DIR=<repo>\target\s14-preflight\stable
+CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0 elapsed_seconds=31.014

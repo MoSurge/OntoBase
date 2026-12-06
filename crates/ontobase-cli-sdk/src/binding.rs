@@ -6,6 +6,7 @@ use crate::{
     wire,
 };
 use ontobase_metamodel::Datatype;
+use ontobase_query::GovernanceView;
 use ontobase_traits::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -24,6 +25,66 @@ pub struct Binding {
     tools: RwLock<Arc<DecisionService>>,
     principal: String,
     namespace: String,
+}
+
+/// The W3C interface has its own request type; older embedded clients retain
+/// their exhaustively matched request enum and wire contract.
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+pub enum W3cRequest {
+    ImportRdf {
+        format: String,
+        base: Option<String>,
+        key: String,
+    },
+    ExportRdf {
+        format: String,
+        #[serde(default)]
+        inferred: bool,
+        #[serde(default = "global", deserialize_with = "decode_view")]
+        consistency_view: GovernanceView,
+    },
+    Sparql {
+        source: String,
+        #[serde(default = "global", deserialize_with = "decode_view")]
+        consistency_view: GovernanceView,
+    },
+    QueryView {
+        dialect: String,
+        text: String,
+        params: BTreeMap<String, Value>,
+        #[serde(default = "global", deserialize_with = "decode_view")]
+        consistency_view: GovernanceView,
+    },
+}
+
+pub fn consistency_view(s: &str) -> std::result::Result<GovernanceView, &'static str> {
+    match s {
+        "global" => Ok(GovernanceView::Global),
+        "authorized_domain" => Ok(GovernanceView::AuthorizedDomain),
+        _ => Err("expected global or authorized_domain"),
+    }
+}
+pub(crate) fn global() -> GovernanceView {
+    GovernanceView::Global
+}
+pub(crate) fn decode_view<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<GovernanceView, D::Error> {
+    consistency_view(&String::deserialize(d)?).map_err(serde::de::Error::custom)
+}
+
+pub fn w3c_error(err: crate::interop::InteropError) -> Value {
+    match err {
+        crate::interop::InteropError::Engine(e) => diagnostic(&e),
+        crate::interop::InteropError::Rdf(e) => json!(e),
+        crate::interop::InteropError::Sparql(e) => json!(e),
+    }
+}
+
+pub fn rdf_receipt(receipt: ActionReceipt) -> Value {
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+    json!({"commit": receipt.commit.0.to_string(), "output": URL_SAFE_NO_PAD.encode(receipt.output)})
 }
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -178,6 +239,94 @@ fn proof_tree(p: &ProofNode) -> Value {
         "valid_start_ns":p.valid.start().0.to_string(),"valid_end_ns":p.valid.end().map(|t|t.0.to_string()),"premises":children})
 }
 impl Binding {
+    pub async fn execute_w3c(
+        &self,
+        commit: u64,
+        valid_at: Option<i64>,
+        request: W3cRequest,
+        input: &[u8],
+        cancel: &CallCancel,
+    ) -> std::result::Result<Value, Value> {
+        let ctx = self
+            .ctx(Some(commit), valid_at)
+            .await
+            .map_err(|e| diagnostic(&e))?;
+        let format = |name: &str| {
+            name.parse()
+                .map_err(|e: &'static str| diagnostic(&invalid("format", e)))
+        };
+        if let W3cRequest::ImportRdf {
+            format: name,
+            base,
+            key,
+        } = request
+        {
+            return crate::interop::import_rdf(
+                &self.db,
+                &ctx,
+                format(&name)?,
+                input,
+                base.as_deref(),
+                &key,
+                cancel,
+            )
+            .await
+            .map(rdf_receipt)
+            .map_err(w3c_error);
+        }
+        if !input.is_empty() {
+            return Err(diagnostic(&invalid("document", "unexpected query input")));
+        }
+        cancel_read(
+            async {
+                match request {
+                    W3cRequest::ExportRdf {
+                        format: name,
+                        inferred,
+                        consistency_view,
+                    } => {
+                        let bytes = crate::interop::export_rdf_with_view(
+                            &self.db,
+                            ctx,
+                            format(&name)?,
+                            inferred,
+                            consistency_view,
+                        )
+                        .await
+                        .map_err(w3c_error)?;
+                        let text = String::from_utf8(bytes)
+                            .map_err(|_| diagnostic(&invalid("RDF output", "invalid UTF-8")))?;
+                        Ok(json!({"format":name,"document":text}))
+                    }
+                    W3cRequest::Sparql {
+                        source,
+                        consistency_view,
+                    } => crate::interop::sparql_with_view(&self.db, ctx, &source, consistency_view)
+                        .await
+                        .map_err(w3c_error),
+                    W3cRequest::QueryView {
+                        dialect,
+                        text,
+                        params,
+                        consistency_view,
+                    } => {
+                        let dialect = Dialect::parse(&dialect).map_err(|e| json!(e))?;
+                        let rows = self
+                            .db
+                            .query_with_view(ctx, dialect, &text, &params, consistency_view)
+                            .await
+                            .map_err(failure)?;
+                        Ok(json!(rows))
+                    }
+                    W3cRequest::ImportRdf { .. } => {
+                        Err(diagnostic(&invalid("RDF", "unexpected write operation")))
+                    }
+                }
+            },
+            cancel,
+        )
+        .await
+    }
     pub async fn open(
         path: &Path,
         tenant: u16,

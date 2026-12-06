@@ -1,0 +1,13 @@
+   Compiling ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Finished `test` profile [unoptimized] target(s) in 30.55s
+     Running tests\query_session.rs (target\s14-product\build\debug\deps\query_session-1d3737109c05d3aa.exe)
+
+running 1 test
+epochs=7 time_cuts=2 auth_contexts=2 stores=3 checked_projections=84 fork_and_restored_transcript_differences=0
+test rdf_mixed_history::mixed_proof_scores_and_terms_survive_fork_then_offline_restoration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 5.08s
+
+exit_code=0

@@ -1144,7 +1144,8 @@
               "action": {
                 "enum": [
                   "export_lake",
-                  "import_bundle"
+                  "import_bundle",
+                  "import_rdf"
                 ]
               },
               "idempotency_key": {

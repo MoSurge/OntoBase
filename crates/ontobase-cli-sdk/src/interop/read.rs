@@ -1,0 +1,628 @@
+use super::*;
+use crate::language::{
+    Witness,
+    sparql::{self as language, Visible},
+};
+use crate::rdf::profile::{Assertion, encode};
+use ontobase_id::Value;
+use std::{collections::BTreeSet, time::Instant};
+
+fn witness(id: FactId) -> Witness {
+    Witness {
+        fact_id: format!("{:016x}", u64::from_be_bytes(id.to_be_bytes())),
+        kind: "stated",
+    }
+}
+fn new_id(id: FactId, valid: ValidInterval, variant: usize) -> Term {
+    Term::Blank(format!(
+        "a{:016x}_{:016x}_{variant}",
+        u64::from_be_bytes(id.to_be_bytes()),
+        valid.start().0 as u64
+    ))
+}
+struct Names {
+    named: BTreeMap<NodeId, Vec<(Term, ValidInterval)>>,
+    stored: BTreeMap<FactId, Stored>,
+    physical: BTreeMap<FactId, ReasoningTriple>,
+}
+type Sources = BTreeMap<FactId, Vec<(ValidInterval, Term)>>;
+impl Names {
+    fn new(rows: &ontobase_query::RdfQueryRows) -> Result<Self> {
+        let mut names = Self {
+            stored: BTreeMap::new(),
+            named: BTreeMap::new(),
+            physical: BTreeMap::new(),
+        };
+        for (id, raw) in &rows.terms {
+            names.stored.insert(*id, Stored::load(raw)?);
+        }
+        for f in &rows.stated {
+            names.physical.insert(
+                f.handle.id,
+                ReasoningTriple {
+                    subject: f.subject,
+                    predicate: f.predicate,
+                    object: f.object,
+                },
+            );
+            if let Some(stored) = names.stored.get(&f.handle.id) {
+                names
+                    .named
+                    .entry(f.subject)
+                    .or_default()
+                    .push((stored.triple.subject.clone(), f.valid));
+                if let Ok(Value::Node(obj)) = f.object.decode(None) {
+                    names
+                        .named
+                        .entry(obj)
+                        .or_default()
+                        .push((stored.triple.object.clone(), f.valid));
+                }
+            }
+        }
+        for entries in names.named.values_mut() {
+            let mut by_term = BTreeMap::<Term, Vec<ValidInterval>>::new();
+            for (term, valid) in std::mem::take(entries) {
+                by_term.entry(term).or_default().push(valid);
+            }
+            for (term, ranges) in by_term {
+                entries.extend(
+                    ValidInterval::union(ranges)
+                        .into_iter()
+                        .map(|valid| (term.clone(), valid)),
+                );
+            }
+        }
+        Ok(names)
+    }
+
+    // A native node can have an authorized external spelling during only part
+    // of its lifetime. Slice there, and at exported premise boundaries, so a
+    // historical projection at t uses the same name and proof as a point read.
+    fn slices(
+        &self,
+        f: &FactRecord,
+        leaves: &[FactId],
+        sources: &Sources,
+    ) -> Result<Vec<ValidInterval>> {
+        let mut cuts = BTreeSet::from([f.valid.start()]);
+        let mut cut = |valid: ValidInterval| {
+            if f.valid.contains(valid.start()) {
+                cuts.insert(valid.start());
+            }
+            if let Some(t) = valid.end()
+                && f.valid.contains(t)
+            {
+                cuts.insert(t);
+            }
+        };
+        if !self.stored.contains_key(&f.handle.id)
+            || self
+                .physical
+                .get(&f.handle.id)
+                .is_none_or(|root| root.subject != f.subject || root.object != f.object)
+        {
+            let obj = if let Ok(Value::Node(n)) = f.object.decode(None) {
+                Some(n)
+            } else {
+                None
+            };
+            for n in std::iter::once(f.subject).chain(obj) {
+                if let Some(entries) = self.named.get(&n) {
+                    for (_, v) in entries {
+                        cut(*v);
+                    }
+                }
+            }
+        }
+        for leaf in leaves {
+            let ranges = sources
+                .get(leaf)
+                .ok_or_else(|| bind_err(ORIGIN, "missing authorized premise"))?;
+            for (v, _) in ranges {
+                cut(*v);
+            }
+        }
+        let mut cuts = cuts.into_iter().peekable();
+        let mut out = Vec::new();
+        while let Some(t) = cuts.next() {
+            out.push(ValidInterval::new(
+                t,
+                cuts.peek().copied().or(f.valid.end()),
+            )?);
+        }
+        Ok(out)
+    }
+    fn display_trust(&self, f: &FactRecord) -> TrustTier {
+        if self.stored.contains_key(&f.handle.id) {
+            return TrustTier::ExternalUntrusted;
+        }
+        let obj = if let Ok(Value::Node(n)) = f.object.decode(None) {
+            Some(n)
+        } else {
+            None
+        };
+        let external = std::iter::once(f.subject).chain(obj).any(|n| {
+            matches!(n, NodeId::Entity(_))
+                && self.named.get(&n).is_some_and(|entries| {
+                    entries
+                        .iter()
+                        .any(|(_, v)| v.intersection(f.valid) == Some(f.valid))
+                })
+        });
+        if external {
+            TrustTier::ExternalUntrusted
+        } else {
+            f.handle.trust
+        }
+    }
+    fn name(&self, model: &Model<'_>, n: NodeId, v: ValidInterval) -> Result<Term> {
+        if let NodeId::Concept(c) = n {
+            let name = model
+                .schema
+                .tbox
+                .classes
+                .get(&u64::from_be_bytes(c.to_be_bytes()))
+                .ok_or_else(|| bind_err(ORIGIN, "visible class has no registered IRI"))?;
+            return Ok(Term::Iri(catalog_iri("class", name)));
+        }
+        if let Some(entries) = self.named.get(&n) {
+            let mut ts = entries
+                .iter()
+                .filter(|(_, valid)| valid.intersection(v) == Some(v))
+                .map(|(t, _)| t);
+            if let Some(t) = ts.next() {
+                if ts.any(|other| other != t) {
+                    return Err(bind_err(ORIGIN, "conflicting visible resource names"));
+                }
+                return Ok(t.clone());
+            }
+        }
+        Ok(Term::Blank(format!("n{}", crate::wire::node_hex(n))))
+    }
+    async fn triple(&self, db: &Embedded, model: &Model<'_>, f: &FactRecord) -> Result<Triple> {
+        if let (Some(terms), Some(root)) = (
+            self.stored.get(&f.handle.id),
+            self.physical.get(&f.handle.id),
+        ) && f.object == root.object
+        {
+            let subject = if f.subject == root.subject {
+                terms.triple.subject.clone()
+            } else {
+                self.name(model, f.subject, f.valid)?
+            };
+            return Ok(Triple {
+                subject,
+                predicate: model.property(f.predicate)?.0,
+                object: terms.triple.object.clone(),
+            });
+        }
+        let (iri, ty) = model.property(f.predicate)?;
+        let scale = match ty {
+            Datatype::Decimal128 { scale } => Some(
+                DecimalScale::new(scale)
+                    .map_err(|_| bind_err(ORIGIN, "invalid predicate scale"))?,
+            ),
+            _ => None,
+        };
+        let datatype = |local: &str, value: String| Term::Literal {
+            lexical: value,
+            datatype: format!("{}{local}", rdf::XSD),
+        };
+        let obj = match (
+            ty,
+            f.object
+                .decode(scale)
+                .map_err(|_| bind_err(ORIGIN, "invalid physical value"))?,
+        ) {
+            (Datatype::Node, Value::Node(n)) => self.name(model, n, f.valid)?,
+            (Datatype::Int64, Value::Int64(n)) => datatype("integer", n.to_string()),
+            (Datatype::Bool, Value::Bool(v)) => datatype("boolean", v.to_string()),
+            (Datatype::TimestampNs, Value::TimestampNs(t)) => {
+                datatype("dateTime", rdf::timestamp_lexical(t))
+            }
+            (Datatype::Float64, Value::Float64(v)) => datatype(
+                "double",
+                if v.is_nan() {
+                    "NaN".into()
+                } else if v == f64::INFINITY {
+                    "INF".into()
+                } else if v == f64::NEG_INFINITY {
+                    "-INF".into()
+                } else {
+                    v.to_string()
+                },
+            ),
+            (Datatype::Decimal128 { .. }, Value::Decimal128(d)) => {
+                let n = d.coefficient();
+                let s = usize::from(d.scale().get());
+                let mut v = format!("{:0width$}", n.unsigned_abs(), width = s + 1);
+                if s > 0 {
+                    v.insert(v.len() - s, '.');
+                }
+                if n < 0 {
+                    v.insert(0, '-');
+                }
+                datatype("decimal", v)
+            }
+            (Datatype::Utf8, Value::ShortStr(s)) => datatype("string", s.to_string()),
+            (Datatype::Utf8, Value::DictRef(id)) => datatype(
+                "string",
+                db.host().storage().resolve_text(db.branch(), id).await?,
+            ),
+            _ => {
+                return Err(bind_err(
+                    ORIGIN,
+                    "visible value conflicts with registered datatype",
+                ));
+            }
+        };
+        Ok(Triple {
+            subject: self.name(model, f.subject, f.valid)?,
+            predicate: iri,
+            object: obj,
+        })
+    }
+}
+struct Exchange {
+    graph: Vec<Visible>,
+    assertions: Vec<Assertion>,
+    remaining: ReasoningBudget,
+    epoch: CommitEpoch,
+}
+impl Exchange {
+    fn add(
+        &mut self,
+        assertion: Assertion,
+        valid: ValidInterval,
+        trust: TrustTier,
+        witnesses: Vec<Witness>,
+    ) -> Result<()> {
+        let encoded =
+            serde_json::to_vec(&assertion.triple).map_err(|_| bind_err(ORIGIN, "term encoding"))?;
+        let cost = encoded
+            .len()
+            .saturating_mul(2)
+            .saturating_add(512)
+            .saturating_add(witnesses.len().saturating_mul(128));
+        for (resource, required, left) in [
+            ("RDF projection bytes", cost, &mut self.remaining.max_bytes),
+            ("RDF projection rows", 1, &mut self.remaining.max_candidates),
+        ] {
+            *left = left.checked_sub(required).ok_or(Error::ReasoningBudget {
+                epoch: self.epoch,
+                stratum: None,
+                rule: None,
+                resource,
+                used: required,
+                limit: *left,
+            })?;
+        }
+        self.graph.push(Visible {
+            triple: assertion.triple.clone(),
+            interval: valid,
+            trust,
+            witnesses,
+        });
+        self.assertions.push(assertion);
+        Ok(())
+    }
+}
+fn meta(f: &FactRecord, id: Term, source_epoch: CommitEpoch, stored: Option<&Stored>) -> Metadata {
+    let origin = stored.and_then(|s| s.metadata.as_ref());
+    Metadata {
+        id,
+        kind: f.handle.kind,
+        source_commit: origin.map_or(source_epoch.0, |m| m.source_commit),
+        namespace: f.handle.namespace.to_string(),
+        valid_start: f.valid.start().0,
+        valid_end: f.valid.end().map(|t| t.0),
+        confidence_bits: f.confidence.to_bits(),
+        policy_refs: f.handle.policy_tags.iter().map(|p| policy_iri(p)).collect(),
+        premises: vec![],
+        source: origin.and_then(|m| m.source.clone()),
+        reported_trust: origin.map_or(f.handle.trust, |m| m.reported_trust),
+    }
+}
+
+async fn exchange(
+    db: &Embedded,
+    ctx: AuthContext,
+    inferred: bool,
+    portable: bool,
+    limit: ReasoningBudget,
+    view: ontobase_query::GovernanceView,
+) -> Result<Exchange> {
+    check_ctx(db, &ctx)?;
+    let epoch = ctx.snapshot.commit;
+    let schema = db.model_at(Some(epoch)).await?;
+    let model = Model::new(&schema)?;
+    let mut session = db.rdf_session_with_view(ctx, limit, view).await?;
+    let rows = session.materialize(&BTreeSet::new()).await?;
+    let names = Names::new(&rows)?;
+    let mut out = Exchange {
+        graph: vec![],
+        assertions: vec![],
+        remaining: session.remaining_budget()?,
+        epoch,
+    };
+    let mut roots = Sources::new();
+    for root in &rows.stated {
+        for valid in names.slices(root, &[], &roots)? {
+            let f = &FactRecord {
+                valid,
+                ..root.clone()
+            };
+            if portable && f.props_ref.is_some() {
+                return Err(bind_err(
+                    ORIGIN,
+                    "visible PropsRef lacks a portable field mapping",
+                ));
+            }
+            let id = names
+                .stored
+                .get(&f.handle.id)
+                .and_then(|s| s.metadata.as_ref())
+                .filter(|m| {
+                    m.valid_start == f.valid.start().0 && m.valid_end == f.valid.end().map(|t| t.0)
+                })
+                .map_or_else(|| new_id(f.handle.id, f.valid, 0), |m| m.id.clone());
+            roots
+                .entry(f.handle.id)
+                .or_default()
+                .push((f.valid, id.clone()));
+            let a = Assertion {
+                triple: names.triple(db, &model, f).await?,
+                metadata: Some(meta(f, id, epoch, names.stored.get(&f.handle.id))),
+                span: ORIGIN,
+            };
+            out.add(
+                a,
+                f.valid,
+                names.display_trust(f),
+                vec![witness(f.handle.id)],
+            )?;
+        }
+    }
+    if !inferred {
+        return Ok(out);
+    }
+    let mut proof_number = 0usize;
+    for p in &rows.proofs {
+        if !p.explanation.complete || p.confidence.len() != p.explanation.proofs.len() {
+            return Err(bind_err(ORIGIN, "incomplete authorized proof set"));
+        }
+        for (proof, score) in p.explanation.proofs.iter().zip(p.confidence.iter()) {
+            let extra = rows
+                .closure
+                .iter()
+                .find(|f| {
+                    f.handle.id == p.head
+                        && f.subject == p.triple.subject
+                        && f.predicate == p.triple.predicate
+                        && f.object == p.triple.object
+                        && f.valid.contains(p.valid.start())
+                })
+                .ok_or_else(|| bind_err(ORIGIN, "no visible conclusion"))?;
+            if extra.handle.kind == FactKind::Stated {
+                continue;
+            }
+            let mut f = extra.clone();
+            f.valid = p.valid;
+            f.confidence = *score;
+            f.handle.trust = proof.trust;
+            for valid in names.slices(&f, &proof.leaves, &roots)? {
+                f.valid = valid;
+                let mut m = meta(&f, new_id(p.head, valid, proof_number + 1), epoch, None);
+                m.premises = premise_refs(&proof.leaves, valid, &roots)?;
+                out.add(
+                    Assertion {
+                        triple: names.triple(db, &model, &f).await?,
+                        metadata: Some(m),
+                        span: ORIGIN,
+                    },
+                    valid,
+                    names.display_trust(&f),
+                    proof.leaves.iter().copied().map(witness).collect(),
+                )?;
+                proof_number += 1;
+            }
+        }
+    }
+    for (row, path) in &rows.rewrites {
+        let leaves = std::iter::once(row.handle.id)
+            .chain(path.iter().map(|h| h.id))
+            .collect::<Vec<_>>();
+        for valid in names.slices(row, &leaves, &roots)? {
+            let f = &FactRecord {
+                valid,
+                ..row.clone()
+            };
+            let witnesses = leaves.iter().copied().map(witness).collect();
+            let refs = premise_refs(&leaves, valid, &roots)?;
+            let mut projection = meta(
+                f,
+                new_id(f.handle.id, f.valid, proof_number + 1),
+                epoch,
+                None,
+            );
+            proof_number += 1;
+            projection.kind = FactKind::Inferred;
+            projection.premises = refs;
+            out.add(
+                Assertion {
+                    triple: names.triple(db, &model, f).await?,
+                    metadata: Some(projection),
+                    span: ORIGIN,
+                },
+                f.valid,
+                names.display_trust(f),
+                witnesses,
+            )?;
+        }
+    }
+    Ok(out)
+}
+
+fn premise_refs(ids: &[FactId], valid: ValidInterval, roots: &Sources) -> Result<Vec<Term>> {
+    ids.iter()
+        .map(|id| {
+            roots
+                .get(id)
+                .and_then(|parts| {
+                    parts
+                        .iter()
+                        .find(|(v, _)| v.intersection(valid) == Some(valid))
+                })
+                .map(|(_, name)| name.clone())
+                .ok_or_else(|| bind_err(ORIGIN, "incomplete authorized premise"))
+        })
+        .collect()
+}
+
+pub async fn export_rdf(
+    db: &Embedded,
+    ctx: AuthContext,
+    format: Format,
+    inferred: bool,
+) -> Result<Vec<u8>> {
+    export_rdf_with_view(
+        db,
+        ctx,
+        format,
+        inferred,
+        ontobase_query::GovernanceView::Global,
+    )
+    .await
+}
+pub async fn export_rdf_with_view(
+    db: &Embedded,
+    ctx: AuthContext,
+    format: Format,
+    inferred: bool,
+    view: ontobase_query::GovernanceView,
+) -> Result<Vec<u8>> {
+    export_rdf_bounded_with_view(db, ctx, format, inferred, budget(), view).await
+}
+pub async fn export_rdf_bounded(
+    db: &Embedded,
+    ctx: AuthContext,
+    format: Format,
+    inferred: bool,
+    limit: ReasoningBudget,
+) -> Result<Vec<u8>> {
+    export_rdf_bounded_with_view(
+        db,
+        ctx,
+        format,
+        inferred,
+        limit,
+        ontobase_query::GovernanceView::Global,
+    )
+    .await
+}
+pub async fn export_rdf_bounded_with_view(
+    db: &Embedded,
+    ctx: AuthContext,
+    format: Format,
+    inferred: bool,
+    limit: ReasoningBudget,
+    view: ontobase_query::GovernanceView,
+) -> Result<Vec<u8>> {
+    let started = Instant::now();
+    let graph = exchange(db, ctx, inferred, true, limit, view).await?;
+    let bytes = rdf::serialize(format, &encode(&graph.assertions)?)?;
+    if bytes.len() > graph.remaining.max_bytes {
+        return Err(Error::ReasoningBudget {
+            epoch: graph.epoch,
+            stratum: None,
+            rule: None,
+            resource: "RDF output bytes",
+            used: bytes.len(),
+            limit: graph.remaining.max_bytes,
+        }
+        .into());
+    }
+    if started.elapsed() >= limit.timeout {
+        return Err(Error::Timeout {
+            operation: "RDF export",
+            timeout: limit.timeout,
+        }
+        .into());
+    }
+    Ok(bytes)
+}
+pub async fn sparql(db: &Embedded, ctx: AuthContext, source: &str) -> Result<serde_json::Value> {
+    sparql_with_view(db, ctx, source, ontobase_query::GovernanceView::Global).await
+}
+pub async fn sparql_with_view(
+    db: &Embedded,
+    ctx: AuthContext,
+    source: &str,
+    view: ontobase_query::GovernanceView,
+) -> Result<serde_json::Value> {
+    sparql_bounded_with_view(db, ctx, source, budget(), view).await
+}
+pub async fn sparql_bounded(
+    db: &Embedded,
+    ctx: AuthContext,
+    source: &str,
+    limit: ReasoningBudget,
+) -> Result<serde_json::Value> {
+    sparql_bounded_with_view(
+        db,
+        ctx,
+        source,
+        limit,
+        ontobase_query::GovernanceView::Global,
+    )
+    .await
+}
+pub async fn sparql_bounded_with_view(
+    db: &Embedded,
+    ctx: AuthContext,
+    source: &str,
+    limit: ReasoningBudget,
+    view: ontobase_query::GovernanceView,
+) -> Result<serde_json::Value> {
+    let started = Instant::now();
+    let q = language::parse(source)?;
+    if q.max_path_depth() > limit.max_depth {
+        return Err(Error::ReasoningBudget {
+            epoch: ctx.snapshot.commit,
+            rule: None,
+            stratum: None,
+            resource: "SPARQL path depth",
+            limit: limit.max_depth,
+            used: q.max_path_depth(),
+        }
+        .into());
+    }
+    let point = ctx.snapshot.valid_at;
+    let mut data = exchange(db, ctx, true, false, limit, view).await?;
+    let graph = data
+        .graph
+        .iter()
+        .map(|v| v.triple.clone())
+        .collect::<Vec<_>>();
+    let labels = rdf::canonical_labels(&graph)?;
+    for v in &mut data.graph {
+        for t in [&mut v.triple.subject, &mut v.triple.object] {
+            if let Term::Blank(n) = t {
+                *n = labels
+                    .get(n)
+                    .cloned()
+                    .ok_or_else(|| bind_err(ORIGIN, "missing blank node mapping"))?;
+            }
+        }
+    }
+    let mut options = ontobase_query::join::JoinOptions::default();
+    options.timeout = options
+        .timeout
+        .min(limit.timeout)
+        .saturating_sub(started.elapsed());
+    options.max_visits = options.max_visits.min(data.remaining.max_candidates);
+    options.max_bytes = options.max_bytes.min(data.remaining.max_bytes);
+    options.max_rows = options.max_rows.min(data.remaining.max_derived);
+    Ok(language::evaluate(&q, &data.graph, point, options)?)
+}

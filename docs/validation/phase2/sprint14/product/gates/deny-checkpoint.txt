@@ -1,0 +1,5 @@
+utc=2026-12-06T10:59:31.997213+00:00
+source_files_sha256=0bb8102d21d6f6d2bf868fb0bcc73307a57b7e77fb4dd5c21ba7850a9f3c2a54
+$ cargo deny check --deny warnings
+2026-12-06 10:59:32 [ERROR] failed to acquire advisory database lock: file lock error: failed to obtain lock file 'D:\Tools\rust\.cargo\advisory-dbs\db.lock': attempted to take an exclusive lock on a read-only path
+exit=1 elapsed_seconds=2.956

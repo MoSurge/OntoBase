@@ -621,7 +621,8 @@ fn week12_budget_counts_both_worlds_and_diagnostics_in_one_request() {
         object: None,
     };
     let mut single = Limits::new(CommitEpoch(5), Default::default());
-    let (_, records) = view(&p, goal, rows.clone(), TimestampNs(10), &mut single).unwrap();
+    let terms = BTreeMap::new();
+    let (_, records) = view(&p, goal, rows.clone(), &terms, TimestampNs(10), &mut single).unwrap();
     assert_eq!(records.len(), 1);
     assert!(single.derived > 0);
     for (resource, budget) in [
@@ -648,8 +649,8 @@ fn week12_budget_counts_both_worlds_and_diagnostics_in_one_request() {
         ),
     ] {
         let mut limits = Limits::new(CommitEpoch(5), budget);
-        view(&p, goal, rows.clone(), TimestampNs(10), &mut limits).unwrap();
-        let error = view(&p, goal, rows.clone(), TimestampNs(10), &mut limits).unwrap_err();
+        view(&p, goal, rows.clone(), &terms, TimestampNs(10), &mut limits).unwrap();
+        let error = view(&p, goal, rows.clone(), &terms, TimestampNs(10), &mut limits).unwrap_err();
         assert!(
             matches!(error,Error::ReasoningBudget{resource:actual,..} if actual==resource),
             "{error:?}"

@@ -1,0 +1,60 @@
+{
+  "source": "0f6d3e51f9d76af1dda15a0ffa586d4aff8d33e2",
+  "scope": "Windows license-worktree checkpoint. Sprint 14 product acceptance is pending.",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "tools": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "msrv": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+    "cargo_deny": "cargo-deny 0.22.2"
+  },
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all -- --check",
+      "log": "fmt.txt",
+      "exit": 0,
+      "seconds": 2.833,
+      "sha256": "246896fb9f215474baa6c0929460d1f8e1fb6ce40b51c483e012c15ae9d22775"
+    },
+    "clippy": {
+      "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+      "log": "clippy.txt",
+      "exit": 0,
+      "seconds": 223.553,
+      "sha256": "3d7207de79b13ece771adfab48fadf3577a8c3cfc210cce182c68fe0df8edc5e"
+    },
+    "deny": {
+      "command": "cargo deny check --deny warnings",
+      "log": "deny.txt",
+      "exit": 0,
+      "seconds": 5.09,
+      "sha256": "921b787c3d50f46ce3b7caa6bcead916bfbcc70de876204c2e2e943eca934f43"
+    },
+    "test-no-python": {
+      "command": "cargo test --locked --workspace",
+      "log": "test-no-python.txt",
+      "exit": 0,
+      "seconds": 576.106,
+      "sha256": "e799f1844aa383579d3f21078fdf72302e4f26220a9cd986b4388d81d3bc664a",
+      "tests": {
+        "passed": 310,
+        "failed": 0,
+        "ignored": 17
+      },
+      "suites": 56
+    },
+    "msrv": {
+      "command": "cargo +1.90.0 build --locked --workspace",
+      "log": "msrv.txt",
+      "exit": 0,
+      "seconds": 388.467,
+      "sha256": "e6ebc4ef17bb65628b2ae2c2cd9d090427c312f450a905b12eb10c9361ae5304"
+    }
+  },
+  "failed_attempt": {
+    "command": "cargo deny check --deny warnings",
+    "log": "deny-attempt1.txt",
+    "exit": 1,
+    "seconds": 2.941,
+    "sha256": "e5f13e16315e38f7517ab460073ab8354a4eb05c2b6c65bb45529e23b2df1744"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "@context": {
+    "ex": "urn:example:",
+    "ob": "urn:ontobase:rdf:v1:",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:gauge",
+      "ex:reading": {"@value": "0012.3400", "@type": "xsd:decimal"}
+    },
+    {
+      "@id": "_:measurement",
+      "@type": "rdf:Statement",
+      "rdf:subject": {"@id": "ex:gauge"},
+      "rdf:predicate": {"@id": "ex:reading"},
+      "rdf:object": {"@value": "0012.3400", "@type": "xsd:decimal"},
+      "ob:validStart": {"@value": "1970-01-01T00:00:00.000000001Z", "@type": "xsd:dateTime"},
+      "ob:validEnd": {"@value": "1970-01-01T00:00:00.000000009Z", "@type": "xsd:dateTime"},
+      "ob:confidenceBits": {"@value": "14336", "@type": "xsd:integer"},
+      "ob:kind": {"@id": "ob:Stated"},
+      "ob:reportedTrust": {"@id": "ob:ExternalUntrusted"},
+      "ob:namespace": "public",
+      "ob:source": {"@id": "ex:sensor"},
+      "ob:sourceCommit": {"@value": "42", "@type": "xsd:integer"}
+    }
+  ]
+}

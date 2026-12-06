@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized] target(s) in 8.92s
+     Running tests\query_session.rs (target\s14-product\build\debug\deps\query_session-1d3737109c05d3aa.exe)
+
+running 1 test
+constraint=functionalProperty epoch=2 caller=reader native_rows=1 rdf_rows=1
+constraint=functionalProperty epoch=3 caller=reader native_rows=0 rdf_rows=1
+constraint=functionalProperty epoch=3 caller=reviewer native_rows=0 rdf_rows=0
+constraint=disjointWith epoch=2 caller=reader native_rows=1 rdf_rows=1
+constraint=disjointWith epoch=3 caller=reader native_rows=0 rdf_rows=1
+constraint=disjointWith epoch=3 caller=reviewer native_rows=0 rdf_rows=0
+test rdf_query_scope::rdf_hidden_functional_competitor_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 3.21s
+

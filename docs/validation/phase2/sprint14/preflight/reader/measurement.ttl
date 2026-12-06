@@ -1,0 +1,13 @@
+@prefix ex: <urn:example:> .
+@prefix ob: <urn:ontobase:rdf:v1:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:gauge ex:reading "0012.3400"^^xsd:decimal .
+_:row a rdf:Statement ;
+    rdf:subject ex:gauge ; rdf:predicate ex:reading ; rdf:object "0012.3400"^^xsd:decimal ;
+    ob:validStart "1970-01-01T00:00:00.000000001Z"^^xsd:dateTime ;
+    ob:validEnd "1970-01-01T00:00:00.000000009Z"^^xsd:dateTime ;
+    ob:confidenceBits "14336"^^xsd:integer ; ob:kind ob:Stated ;
+    ob:reportedTrust ob:ExternalUntrusted ; ob:namespace "public" ;
+    ob:source ex:sensor ; ob:sourceCommit "42"^^xsd:integer .

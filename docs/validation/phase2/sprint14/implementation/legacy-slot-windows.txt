@@ -1,0 +1,6 @@
+wheel=ontobase-0.2.0-cp310-abi3-win_amd64.whl sha256=f65ea5d970f9263c73a2481b36e2f6c841b16a3eee3443b75c3deab66d89a263
+Processing d:\mosurge\ontobase\dist\v0.2\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+{"wheel": "0.2.0", "after_reopen": [{"epoch": 2, "values": ["1"], "witnesses": ["0300070000000001", "0300070000000002"]}, {"epoch": 3, "values": [null], "witnesses": ["0300070000000001"]}, {"epoch": 4, "values": [null], "witnesses": ["0300070000000001"]}]}
+exit=0

@@ -1,0 +1,16 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 32.76s
+     Running tests\rdf_rejection.rs (target/s14-product/build\debug\deps\rdf_rejection-c12d8485a873ebb6.exe)
+
+running 1 test
+NTriples positive=4 normal_multirow=ok shacl_exact_limit=ok managed_and_ordinary=ok original_receipt_after_reopen=ok
+NTriples/forged-inferred-after-stated-prefix restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"inferred claim has no matching authorized proof","span":{"column":1,"end":570,"line":6,"start":469}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle positive=4 normal_multirow=ok shacl_exact_limit=ok managed_and_ordinary=ok original_receipt_after_reopen=ok
+Turtle/forged-inferred-after-stated-prefix restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"inferred claim has no matching authorized proof","span":{"column":1,"end":568,"line":6,"start":469}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd positive=4 normal_multirow=ok shacl_exact_limit=ok managed_and_ordinary=ok original_receipt_after_reopen=ok
+JsonLd/forged-inferred-after-stated-prefix restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"inferred claim has no matching authorized proof","span":{"column":598,"end":666,"line":1,"start":597}} leaked_terms=0 extra_facts=0 extra_receipts=0
+test twelve_positive_controls_and_three_forged_inferences ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 10.59s
+

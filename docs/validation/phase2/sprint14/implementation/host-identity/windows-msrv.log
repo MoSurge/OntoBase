@@ -1,0 +1,223 @@
+source ad4d5721e0906cd26096facd7d92bfe4b525c7c7
+command cargo +1.90.0 test --offline --locked -p ontobase-reasoner --test s14_source_members -- --nocapture
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.228
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling zerocopy v0.8.66
+   Compiling memchr v2.8.3
+   Compiling zmij v1.0.23
+   Compiling once_cell v1.21.4
+   Compiling serde_json v1.0.154
+   Compiling windows-link v0.2.1
+   Compiling itoa v1.0.19
+   Compiling getrandom v0.4.3
+   Compiling bytes v1.12.2
+   Compiling foldhash v0.2.0
+   Compiling rustversion v1.0.23
+   Compiling serde v1.0.228
+   Compiling getrandom v0.3.4
+   Compiling hashbrown v0.17.2
+   Compiling version_check v0.9.5
+   Compiling num-traits v0.2.19
+   Compiling ahash v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling regex-syntax v0.8.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling aho-corasick v1.1.5
+   Compiling shlex v2.0.1
+   Compiling rustc-hash v2.1.3
+   Compiling futures-core v0.3.34
+   Compiling find-msvc-tools v0.1.16
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v2.0.18
+   Compiling crunchy v0.2.4
+   Compiling lexical-util v1.0.7
+   Compiling rand_core v0.9.5
+   Compiling slab v0.4.12
+   Compiling pin-project-lite v0.2.19
+   Compiling ident_case v1.0.1
+   Compiling ownedbytes v0.9.0
+   Compiling cc v1.12.0
+   Compiling strsim v0.11.1
+   Compiling num-conv v0.2.2
+   Compiling powerfmt v0.2.1
+   Compiling syn v2.0.119
+   Compiling time-core v0.1.9
+   Compiling constant_time_eq v0.6.2
+   Compiling futures-task v0.3.34
+   Compiling typeid v1.0.3
+   Compiling regex-automata v0.4.19
+   Compiling arrayvec v0.7.9
+   Compiling cpufeatures v0.3.1
+   Compiling log v0.4.35
+   Compiling crossbeam-deque v0.8.8
+   Compiling prettyplease v0.2.37
+   Compiling winapi v0.3.9
+   Compiling either v1.19.0
+   Compiling semver v1.0.28
+   Compiling bitpacking v0.9.3
+   Compiling lexical-write-integer v1.0.6
+   Compiling rustc_version v0.4.1
+   Compiling num-integer v0.1.47
+   Compiling chrono v0.4.45
+   Compiling num-complex v0.4.6
+   Compiling lexical-parse-integer v1.0.6
+   Compiling fsst-rs v0.7.0
+   Compiling windows-sys v0.61.2
+   Compiling equivalent v1.0.3
+   Compiling deranged v0.5.9
+   Compiling uuid v1.29.3
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling num-bigint v0.4.8
+   Compiling fastrand v2.5.0
+   Compiling rayon-core v1.13.0
+   Compiling erased-serde v0.4.11
+   Compiling bytemuck v1.25.2
+   Compiling utf8-ranges v1.0.5
+   Compiling flatbuffers v25.12.19
+   Compiling lock_api v0.4.14
+   Compiling lexical-parse-float v1.0.6
+   Compiling blake3 v1.8.8
+   Compiling roaring v0.11.5
+   Compiling tempfile v3.24.0
+   Compiling arrow-schema v58.4.2
+   Compiling regex v1.13.2
+   Compiling tantivy-fst v0.5.0
+   Compiling lexical-write-float v1.0.6
+   Compiling tantivy-bitpacker v0.27.0
+   Compiling time v0.3.55
+   Compiling itertools v0.14.0
+   Compiling bitflags v2.13.2
+   Compiling minimal-lexical v0.2.1
+   Compiling typetag v0.2.22
+   Compiling murmurhash32 v0.4.0
+   Compiling base64 v0.22.1
+   Compiling crc32fast v1.5.6
+   Compiling darling_core v0.23.0
+   Compiling parking_lot_core v0.9.12
+   Compiling nom v7.1.3
+   Compiling lexical-core v1.0.6
+   Compiling ordered-float v5.5.1
+   Compiling atoi v2.0.0
+   Compiling compare v0.0.6
+   Compiling hashbrown v0.16.1
+   Compiling downcast-rs v2.0.2
+   Compiling fastdivide v0.4.2
+   Compiling ryu v1.0.23
+   Compiling xxhash-rust v0.8.21
+   Compiling paste v1.0.15
+   Compiling byteorder-lite v0.1.0
+   Compiling inventory v0.3.25
+   Compiling fnv v1.0.7
+   Compiling rayon v1.12.0
+   Compiling interval-heap v0.0.5
+   Compiling page_size v0.6.0
+   Compiling spin v0.9.9
+   Compiling ordered-float v3.9.2
+   Compiling sfa v1.0.0
+   Compiling quick_cache v0.6.24
+   Compiling crossbeam-skiplist v0.1.3
+   Compiling measure_time v0.9.0
+   Compiling crossbeam-channel v0.5.17
+   Compiling arc-swap v1.9.5
+   Compiling lru v0.18.5
+   Compiling self_cell v1.3.0
+   Compiling byteview v0.10.2
+   Compiling unwrap-infallible v1.0.0
+   Compiling base64 v0.23.1
+   Compiling hashbrown v0.14.5
+   Compiling varint-rs v2.2.0
+   Compiling zerocopy-derive v0.8.66
+   Compiling serde_derive v1.0.228
+   Compiling async-trait v0.1.89
+   Compiling futures-macro v0.3.33
+   Compiling thiserror-impl v2.0.18
+   Compiling typetag-impl v0.2.22
+   Compiling enum_dispatch v0.3.13
+   Compiling htmlescape v0.3.1
+   Compiling levenshtein_automata v0.2.1
+   Compiling lz4_flex v0.14.2
+   Compiling datasketches v0.5.0
+   Compiling integer-encoding v3.0.4
+   Compiling oneshot v0.1.13
+   Compiling census v0.4.2
+   Compiling dashmap v6.2.1
+   Compiling thrift v0.23.0
+   Compiling flume v0.12.0
+   Compiling indexmap v2.14.2
+   Compiling twox-hash v2.1.5
+   Compiling seq-macro v0.3.6
+   Compiling rand_xorshift v0.4.0
+   Compiling unarray v0.1.4
+   Compiling futures-util v0.3.33
+   Compiling memmap2 v0.9.12
+   Compiling darling_macro v0.23.0
+   Compiling lsm-tree v3.1.10
+   Compiling darling v0.23.0
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\target\s14-host-identity\tmpagkc5gw7\source\crates\ontobase-id)
+   Compiling bon-macros v3.9.3
+   Compiling ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\target\s14-host-identity\tmpagkc5gw7\source\crates\ontobase-traits)
+   Compiling futures-executor v0.3.33
+   Compiling tantivy-common v0.27.0
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling sketches-ddsketch v0.4.2
+   Compiling ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\target\s14-host-identity\tmpagkc5gw7\source\crates\ontobase-metamodel)
+   Compiling tantivy-sstable v0.27.0
+   Compiling tantivy-stacker v0.27.0
+   Compiling fjall v3.1.13
+   Compiling ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\target\s14-host-identity\tmpagkc5gw7\source\crates\ontobase-reasoner)
+   Compiling bon v3.9.3
+   Compiling half v2.7.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling anybytes v0.20.3
+   Compiling rand_chacha v0.9.0
+   Compiling arrow-buffer v58.4.2
+   Compiling rand v0.9.5
+   Compiling tantivy-columnar v0.27.0
+   Compiling proptest v1.11.0
+   Compiling arrow-data v58.4.2
+   Compiling arrow-array v58.4.2
+   Compiling tantivy v0.27.0
+   Compiling arrow-select v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-ipc v58.4.2
+   Compiling parquet v58.4.2
+   Compiling arrow-cast v58.4.2
+   Compiling arrow v58.4.2
+   Compiling parquet-variant v58.4.2
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\target\s14-host-identity\tmpagkc5gw7\source\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\target\s14-host-identity\tmpagkc5gw7\source\crates\ontobase-storage-local)
+    Finished `test` profile [unoptimized] target(s) in 59.19s
+     Running tests\s14_source_members.rs (D:\MoSurge\OntoBase\target\s14-host-identity\artifacts\debug\deps\s14_source_members-31dd30d4ced6d75e.exe)
+
+running 1 test
+SPO after insert [12]; after removing 12 []; reopened old E [12]
+
+thread 'independent_rdf_members_at_same_native_slot' panicked at crates\ontobase-reasoner\tests\s14_source_members.rs:96:5:
+assertion `left == right` failed: independent RDF membership and proof authorization
+  left: ([12], [], [12], 1, false, false)
+ right: ([11, 12], [11], [11, 12], 2, true, true)
+L2 public-only control true; leaves 1; public proof with private added false; after removing private false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test independent_rdf_members_at_same_native_slot ... FAILED
+
+failures:
+
+failures:
+    independent_rdf_members_at_same_native_slot
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+error: test failed, to rerun pass `-p ontobase-reasoner --test s14_source_members`
+cargo exit 101

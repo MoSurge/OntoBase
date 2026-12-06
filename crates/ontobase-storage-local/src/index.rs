@@ -8,14 +8,15 @@ use std::{
 use fjall::{Database, Keyspace, KeyspaceCreateOptions, OwnedWriteBatch, Readable, Snapshot};
 use futures_core::Stream;
 use ontobase_traits::{
-    ChangeKind, CommitEpoch, CommittedFact, EncodedValue, Error, FactChange, FactKind, FactStream,
-    NodeId, OspRange, PosRange, PredId, Result, SnapshotView, SpoKey, SpoRange, TenantId,
-    TimestampNs,
+    ChangeKind, CommitEpoch, CommittedFact, EncodedValue, Error, FactChange, FactId, FactKind,
+    FactStream, NodeId, OspRange, PosRange, PredId, Result, SnapshotView, SpoKey, SpoRange,
+    TenantId, TimestampNs,
 };
 
 use crate::{backend, corrupt, record};
 
 type Scope = [u8; 10];
+mod grants;
 
 #[derive(Clone, Copy)]
 enum Order {
@@ -52,10 +53,14 @@ fn version_key(
     order: Order,
     key: &SpoKey,
     start: TimestampNs,
+    member: Option<FactId>,
     epoch: CommitEpoch,
 ) -> Vec<u8> {
     let mut out = tuple(scope, order, key);
     out.extend_from_slice(&descending_start(start));
+    if let Some(id) = member {
+        out.extend_from_slice(&id.to_be_bytes());
+    }
     out.extend_from_slice(&(!epoch.0).to_be_bytes());
     out
 }
@@ -64,8 +69,10 @@ fn parse_key(
     raw: &[u8],
     scope: &Scope,
     order: Order,
-) -> Result<(SpoKey, TimestampNs, CommitEpoch)> {
-    if !raw.starts_with(scope) || raw.len() < 10 + 1 + 12 + 2 + 16 {
+    members: bool,
+) -> Result<(SpoKey, TimestampNs, Option<FactId>, CommitEpoch)> {
+    let suffix_len = if members { 24 } else { 16 };
+    if !raw.starts_with(scope) || raw.len() < 10 + 1 + 12 + 2 + suffix_len {
         return Err(corrupt("invalid index key or branch prefix"));
     }
     let kind = match raw[10] {
@@ -73,7 +80,7 @@ fn parse_key(
         1 => FactKind::Inferred,
         _ => return Err(corrupt("invalid index fact kind")),
     };
-    let suffix = raw.len() - 16;
+    let suffix = raw.len() - suffix_len;
     let fields = &raw[11..suffix];
     let n = fields.len();
     let (subject, predicate, object) = match order {
@@ -82,7 +89,15 @@ fn parse_key(
         Order::Osp => (&fields[n - 12..n - 4], &fields[n - 4..], &fields[..n - 12]),
     };
     let start = !u64::from_be_bytes(record::fixed(&raw[suffix..suffix + 8])?) ^ (1u64 << 63);
-    let epoch = !u64::from_be_bytes(record::fixed(&raw[suffix + 8..])?);
+    let member = if members {
+        Some(
+            FactId::from_be_bytes(record::fixed(&raw[suffix + 8..suffix + 16])?)
+                .map_err(|e| backend("decode RDF member identity", e))?,
+        )
+    } else {
+        None
+    };
+    let epoch = !u64::from_be_bytes(record::fixed(&raw[raw.len() - 8..])?);
     Ok((
         SpoKey {
             subject: NodeId::from_be_bytes(record::fixed(subject)?)
@@ -92,21 +107,31 @@ fn parse_key(
             kind,
         },
         TimestampNs(start as i64),
+        member,
         CommitEpoch(epoch),
     ))
 }
 
-fn primary_version(scope: &Scope, row: fjall::KvPair) -> Result<(CommitEpoch, FactChange)> {
+fn primary_version(
+    scope: &Scope,
+    row: fjall::KvPair,
+    members: bool,
+) -> Result<(CommitEpoch, FactChange)> {
     let (raw, value) = row;
-    let (key, start, epoch) = parse_key(&raw, scope, Order::Spo)?;
+    let (key, start, member, epoch) = parse_key(&raw, scope, Order::Spo, members)?;
     let posting = record::primary_posting(&value)?;
     let (kind, valid) = record::interval(&posting, start)?;
     let tenant = TenantId(u16::from_be_bytes([scope[0], scope[1]]));
     let fact = record::decode_fact(&value, &posting, tenant, key, valid)?;
+    if member.is_some_and(|id| fact.handle.id != id) {
+        return Err(corrupt("RDF posting/member mismatch"));
+    }
     Ok((epoch, FactChange { kind, fact }))
 }
 
 pub(crate) struct Indexes {
+    grants: Keyspace,
+    members: bool,
     pub(crate) full_spo_scans: AtomicU64,
     spo: Keyspace,
     pos: Keyspace,
@@ -115,16 +140,22 @@ pub(crate) struct Indexes {
 }
 
 impl Indexes {
-    pub(crate) fn open(db: &Database) -> Result<Self> {
+    pub(crate) fn open(db: &Database, members: bool) -> Result<Self> {
         let open = |name| {
             db.keyspace(name, KeyspaceCreateOptions::default)
                 .map_err(|e| backend("open index", e))
         };
         Ok(Self {
             full_spo_scans: AtomicU64::default(),
-            spo: open("CF_SPO")?,
-            pos: open("CF_POS")?,
-            osp: open("CF_OSP")?,
+            grants: open(if members {
+                "rdf-scope-members-v2"
+            } else {
+                "rdf-scope-native-v2"
+            })?,
+            members,
+            spo: open(if members { "RDF_SPO" } else { "CF_SPO" })?,
+            pos: open(if members { "RDF_POS" } else { "CF_POS" })?,
+            osp: open(if members { "RDF_OSP" } else { "CF_OSP" })?,
             db: db.clone(),
         })
     }
@@ -147,7 +178,19 @@ impl Indexes {
             predicate: fact.predicate,
             object: fact.object,
         };
-        let version = |order| version_key(scope, order, &key, fact.valid.start(), epoch);
+        let version = |order| {
+            version_key(
+                scope,
+                order,
+                &key,
+                fact.valid.start(),
+                self.members.then_some(fact.handle.id),
+                epoch,
+            )
+        };
+        if fact.handle.kind == FactKind::Stated && change.kind == ChangeKind::Insert {
+            self.stage_grant(batch, scope, fact, &version(Order::Spo))?;
+        }
         let posting = record::posting(change);
         batch.insert(
             &self.spo,
@@ -171,7 +214,7 @@ impl Indexes {
         if src[..2] != dst[..2] {
             return Err(Error::PermissionDenied);
         }
-        for index in [&self.spo, &self.pos, &self.osp] {
+        for index in [&self.spo, &self.pos, &self.osp, &self.grants] {
             for row in snapshot.prefix(index, src) {
                 let (key, value) = row
                     .into_inner()
@@ -198,6 +241,7 @@ impl Indexes {
                 &scope,
                 row.into_inner()
                     .map_err(|e| backend("recover primary index", e))?,
+                self.members,
             )
         })
     }
@@ -211,15 +255,15 @@ impl Indexes {
         start: TimestampNs,
         at: CommitEpoch,
     ) -> Result<Option<(CommitEpoch, FactChange)>> {
-        let first = version_key(scope, Order::Spo, key, start, at);
-        let last = version_key(scope, Order::Spo, key, start, CommitEpoch(0));
+        let first = version_key(scope, Order::Spo, key, start, None, at);
+        let last = version_key(scope, Order::Spo, key, start, None, CommitEpoch(0));
         snapshot
             .range(&self.spo, first..=last)
             .next()
             .map(fjall::Guard::into_inner)
             .transpose()
             .map_err(|e| backend("load sealed edge baseline", e))?
-            .map(|row| primary_version(scope, row))
+            .map(|row| primary_version(scope, row, false))
             .transpose()
     }
 
@@ -236,7 +280,7 @@ impl Indexes {
         let bounds = bounds(scope, range.start, range.end, |key| {
             tuple(scope, Order::Spo, &key)
         });
-        self.scan(snapshot, scope, Order::Spo, bounds, view)
+        self.scan(snapshot, scope, Order::Spo, bounds, view, usize::MAX)
     }
 
     pub(crate) fn scan_pos(
@@ -261,7 +305,7 @@ impl Indexes {
                 },
             )
         });
-        self.scan(snapshot, scope, Order::Pos, bounds, view)
+        self.scan(snapshot, scope, Order::Pos, bounds, view, usize::MAX)
     }
 
     pub(crate) fn scan_osp(
@@ -286,9 +330,25 @@ impl Indexes {
                 },
             )
         });
-        self.scan(snapshot, scope, Order::Osp, bounds, view)
+        self.scan(snapshot, scope, Order::Osp, bounds, view, usize::MAX)
     }
 
+    pub(super) fn bounded_members(
+        &self,
+        snapshot: &Snapshot,
+        scope: &Scope,
+        view: &SnapshotView,
+        physical_rows: usize,
+    ) -> Result<FactStream> {
+        self.scan(
+            snapshot,
+            scope,
+            Order::Spo,
+            (scope.to_vec(), successor(scope.to_vec())),
+            view,
+            physical_rows,
+        )
+    }
     fn scan(
         &self,
         snapshot: &Snapshot,
@@ -296,6 +356,7 @@ impl Indexes {
         order: Order,
         bounds: (Vec<u8>, Option<Vec<u8>>),
         view: &SnapshotView,
+        physical_rows: usize,
     ) -> Result<FactStream> {
         let partition = match order {
             Order::Spo => &self.spo,
@@ -314,8 +375,10 @@ impl Indexes {
             rows: snapshot.range(partition, (Bound::Included(start), upper)),
             scope: *scope,
             order,
+            members: self.members,
             commit: view.commit,
             valid_at: view.valid_at,
+            physical_rows,
             selected_group: Vec::new(),
             _db: self.db.clone(),
         }))
@@ -341,9 +404,9 @@ fn bounds<T>(
         Bound::Unbounded => scope.to_vec(),
         Bound::Included(key) => encode(key),
         Bound::Excluded(key) => {
-            // No physical key under this tuple exceeds its sixteen-byte temporal suffix.
+            // Skip both legacy temporal suffixes and the extended member suffix.
             let mut key = encode(key);
-            key.extend_from_slice(&[0xff; 16]);
+            key.extend_from_slice(&[0xff; 24]);
             key.push(0);
             key
         }
@@ -362,8 +425,10 @@ struct FactCursor {
     rows: fjall::Iter,
     scope: Scope,
     order: Order,
+    members: bool,
     commit: CommitEpoch,
     valid_at: Option<TimestampNs>,
+    physical_rows: usize,
     selected_group: Vec<u8>,
     // The database owns the directory lock and outlives this stream's iterator.
     _db: Database,
@@ -372,10 +437,14 @@ struct FactCursor {
 impl FactCursor {
     fn next_fact(&mut self) -> Result<Option<CommittedFact>> {
         for row in self.rows.by_ref() {
+            self.physical_rows = self.physical_rows.checked_sub(1).ok_or_else(|| {
+                crate::invalid("graph budget", "RDF member physical row budget exceeded")
+            })?;
             let (raw, value) = row
                 .into_inner()
                 .map_err(|e| backend("scan fact index", e))?;
-            let (key, start, epoch) = parse_key(&raw, &self.scope, self.order)?;
+            let (key, start, member, epoch) =
+                parse_key(&raw, &self.scope, self.order, self.members)?;
             let group = &raw[..raw.len() - 8];
             if epoch > self.commit || self.selected_group == group {
                 continue;
@@ -402,13 +471,16 @@ impl FactCursor {
                     .snapshot
                     .get(
                         &self.primary,
-                        version_key(&self.scope, Order::Spo, &key, start, epoch),
+                        version_key(&self.scope, Order::Spo, &key, start, member, epoch),
                     )
                     .map_err(|e| backend("resolve secondary posting", e))?
                     .ok_or_else(|| corrupt("secondary posting missing its primary fact"))?,
             };
             let tenant = TenantId(u16::from_be_bytes([self.scope[0], self.scope[1]]));
             let fact = record::decode_fact(&primary, &posting, tenant, key, valid)?;
+            if member.is_some_and(|id| fact.handle.id != id) {
+                return Err(corrupt("RDF posting/member mismatch"));
+            }
             return Ok(Some(CommittedFact {
                 fact,
                 committed_at: epoch,

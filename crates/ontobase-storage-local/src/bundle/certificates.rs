@@ -85,14 +85,20 @@ struct Replay {
     identities: BTreeMap<FactId, Triple>,
 }
 impl Replay {
-    fn source(&mut self, source: &StatedCommit) {
+    fn source(&mut self, source: &RdfStatedCommit) {
         let mut h = blake3::Hasher::new();
-        source.visit_recovery_v1(&self.digest, |b| {
+        source.visit_recovery(&self.digest, |b| {
             h.update(b);
         });
         self.digest = *h.finalize().as_bytes();
-        self.explicit
-            .extend(source.changes.iter().map(|c| c.fact.handle.id));
+        self.explicit.extend(
+            source
+                .native
+                .changes
+                .iter()
+                .chain(source.members.iter().map(|m| &m.change))
+                .map(|c| c.fact.handle.id),
+        );
     }
     fn allocate(&mut self, tenant: TenantId, id: FactId, triple: Triple) -> Result<()> {
         if let Some(old) = self.identities.get(&id) {
@@ -278,13 +284,27 @@ pub(super) fn verify(
                 changes.push(c);
             }
         }
+        let members = rows
+            .get(&(RDF_JOURNAL, k.as_slice()))
+            .map(|v| crate::rdf::decode_journal(branch.tenant, v))
+            .transpose()?
+            .unwrap_or_default();
+        for member in &members {
+            if member.change.kind == ChangeKind::Insert {
+                let f = &member.change.fact;
+                facts.insert(f.handle.id, f.subject, e);
+            }
+        }
         if last.is_none_or(|last| e > last) {
             continue;
         }
-        replay.source(&StatedCommit {
-            epoch: e,
-            schema: state.schema,
-            changes,
+        replay.source(&RdfStatedCommit {
+            native: StatedCommit {
+                epoch: e,
+                schema: state.schema,
+                changes,
+            },
+            members,
         });
         if let Some(allocations) = inserts.get(&e) {
             // New IDs decrease with each allocation. Repeated slices of the

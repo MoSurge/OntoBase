@@ -1,0 +1,20 @@
+source=2b9e74807c71a864254350fcd62e2918e5d8905b profile=dev target=x86_64-pc-windows-msvc toolchain=1.90.0
+    Finished `dev` profile [unoptimized] target(s) in 12.99s
+🍹 Building a mixed python/rust project
+🐍 Not using a specific python interpreter (automatically generating windows import library)
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling ontobase-python v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Finished `dev` profile [unoptimized] target(s) in 17.01s
+📦 Built wheel for abi3 Python ≥ 3.10 to D:\MoSurge\OntoBase\target\s14-product\wheels\2b9e748\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+
+Algorithm : SHA256
+Hash      : A97343BB293C0E9A3F16867D07CA889922711826045EBE86883E393971C1F187
+Path      : D:\MoSurge\OntoBase\target\s14-product\wheels\2b9e748\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+
+Algorithm : SHA256
+Hash      : AE1CB6F3ED5B7CE6AA37F3A8EE53F5144442A85A9E53D7701D2E4DD54250A439
+Path      : D:\MoSurge\OntoBase\target\s14-product\wheels\2b9e748\ontobase.exe
+
+
+exit=0

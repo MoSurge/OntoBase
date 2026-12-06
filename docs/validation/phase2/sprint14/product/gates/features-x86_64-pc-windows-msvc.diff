@@ -1,0 +1,38 @@
+--- baseline
++++ candidate
+@@ -506,4 +506,13 @@
+ |-- serde_json feature "default" (*)
+ |-- base64 feature "default" (*)
++|-- regex feature "default"
++|   |-- regex v1.13.2 (*)
++|   |-- regex feature "perf" (*)
++|   |-- regex feature "std" (*)
++|   |-- regex feature "unicode" (*)
++|   `-- regex-syntax feature "default"
++|       |-- regex-syntax v0.8.12
++|       |-- regex-syntax feature "std" (*)
++|       `-- regex-syntax feature "unicode" (*)
+ |-- blake3 feature "default"
+ |   |-- blake3 v1.8.8
+@@ -864,8 +873,5 @@
+ |           |   |               `-- getrandom v0.3.4
+ |           |   |                   `-- cfg-if feature "default" (*)
+-|           |   |-- regex-syntax feature "default"
+-|           |   |   |-- regex-syntax v0.8.12
+-|           |   |   |-- regex-syntax feature "std" (*)
+-|           |   |   `-- regex-syntax feature "unicode" (*)
++|           |   |-- regex-syntax feature "default" (*)
+ |           |   |-- bitflags feature "default" (*)
+ |           |   |-- rand feature "alloc"
+@@ -908,10 +914,5 @@
+ |       |   `-- ontobase-metamodel v0.2.0 (<checkout>\crates\ontobase-metamodel)
+ |       |       |-- serde_json feature "default" (*)
+-|       |       |-- regex feature "default"
+-|       |       |   |-- regex v1.13.2 (*)
+-|       |       |   |-- regex feature "perf" (*)
+-|       |       |   |-- regex feature "std" (*)
+-|       |       |   |-- regex feature "unicode" (*)
+-|       |       |   `-- regex-syntax feature "default" (*)
++|       |       |-- regex feature "default" (*)
+ |       |       |-- serde feature "default" (*)
+ |       |       |-- serde feature "derive" (*)

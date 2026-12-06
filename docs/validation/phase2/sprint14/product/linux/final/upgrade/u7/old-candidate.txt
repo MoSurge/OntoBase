@@ -1,0 +1,44 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.2.0 (/job/s14/final/crates/ontobase-segment)
+   Compiling ontobase-query v0.2.0 (/job/s14/final/crates/ontobase-query)
+   Compiling ontobase-storage-local v0.2.0 (/job/s14/final/crates/ontobase-storage-local)
+   Compiling ontobase-kbox v0.2.0 (/job/s14/final/crates/ontobase-kbox)
+   Compiling ontobase-runtime v0.2.0 (/job/s14/final/crates/ontobase-runtime)
+   Compiling frozen-consumer v0.1.0 (/job/s14/upgrade/final-u7/consumer/crates/runtime)
+    Finished `test` profile [unoptimized] target(s) in 55.04s
+     Running tests/composition.rs (/job/s14/build/debug/deps/composition-15824f592cc0f2aa)
+
+running 6 tests
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/week14.rs (/job/s14/build/debug/deps/week14-0e54f0fa48484f14)
+
+running 17 tests
+test sprint11::chk03_release ... ignored, full 102-snapshot CHK-03 Release acceptance
+test sprint11::committed_source_survives_interrupted_notification ... ok
+test observation_sprint11::non_replacing_observations_require_two_authorized_witnesses_on_the_same_slice ... ok
+test sprint11::competing_replacements_publish_one_complete_timeline ... ok
+test sprint11::three_memory_tiers_across_injected_stacks ... ok
+test sprint11::managed_lifecycle_boundaries_and_independent_recursive_root ... ok
+test stream_sprint11::gap_and_integer_boundaries ... ok
+test stream_sprint11::jitter_never_publishes ... ok
+test same_contract_across_local_and_independent_memory_stacks ... ok
+test sprint11::managed_recursive_memory_smoke ... ok
+test stream_sprint11::sourced_alarm_rechecks_domain_and_closes_original_fact ... ok
+test stream_sprint11::telemetry_100hz_release ... ignored, 100 Hz frozen 120,000-sample Release telemetry and fault/reopen panel
+test stream_sprint11::raw_failure_replay_and_lost_response ... ok
+test stream_sprint11::stale_recovery_cannot_close_a_replaced_activation ... ok
+test stream_sprint11::abrupt_process_exit_recovers_from_durable_raw ... ok
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 32.72s
+
+exit_code=0

@@ -1,0 +1,85 @@
+{
+  "platform": "Windows x64",
+  "base": "ad4d5721e0906cd26096facd7d92bfe4b525c7c7",
+  "actual_core_autocrlf": "true",
+  "attributes": "LICENSE text eol=lf",
+  "clean_materialization": "git -c core.autocrlf=true checkout-index --prefix=<new-empty-dir>/ -- .gitattributes LICENSE <tracked crate LICENSE paths>",
+  "git_ls_files_eol": [
+    "i/lf    w/lf    attr/text eol=lf      \tLICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-cli-sdk/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-id/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-kbox/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-memory/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-metamodel/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-query/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-reasoner/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-runtime/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-segment/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-storage-local/LICENSE",
+    "i/lf    w/lf    attr/text eol=lf      \tcrates/ontobase-traits/LICENSE"
+  ],
+  "checks": [
+    {
+      "path": "LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-cli-sdk/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-id/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-kbox/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-memory/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-metamodel/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-query/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-reasoner/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-runtime/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-segment/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-storage-local/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    },
+    {
+      "path": "crates/ontobase-traits/LICENSE",
+      "workspace_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "default_checkout_sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+    }
+  ],
+  "file_count": 12,
+  "exit": 0
+}

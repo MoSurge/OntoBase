@@ -1,0 +1,20 @@
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 29.74s
+🍹 Building a mixed python/rust project
+🐍 Not using a specific python interpreter (automatically generating windows import library)
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-python v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Finished `dev` profile [unoptimized] target(s) in 25.10s
+📦 Built wheel for abi3 Python ≥ 3.10 to D:\MoSurge\OntoBase\target\s14-product\wheels\review\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+
+Algorithm : SHA256
+Hash      : 2E63D8CD6C5BA2B9AA0B956AEEC72C66F0AD81A558E0751F5EDC54AD1A489FB5
+Path      : D:\MoSurge\OntoBase\target\s14-product\wheels\review\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+
+Algorithm : SHA256
+Hash      : 8A7C56D2C0DBCA7DD2B88FC95FCD679695BB376AD96492908DCF4569A8B2BC2D
+Path      : D:\MoSurge\OntoBase\target\s14-product\wheels\review\ontobase.exe
+
+

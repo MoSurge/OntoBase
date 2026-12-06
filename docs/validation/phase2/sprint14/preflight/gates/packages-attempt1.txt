@@ -1,0 +1,17 @@
+commit=8dc0cbf567568b59427e2073b794df9aa98e91a2
+started_utc=2026-12-06T08:36:35.752383+00:00
+CARGO_TARGET_DIR=<repo>\target\s14-preflight\msrv
+CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ python release/package_check.py --offline --output target/s14-preflight/package-proof --target-dir target/s14-preflight/msrv
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+Traceback (most recent call last):
+  File "<repo>\release\package_check.py", line 160, in <module>
+    main()
+    ~~~~^^
+  File "<repo>\release\package_check.py", line 130, in main
+    records.append(read_archive(path, directory, license_text, version, eligible, locked))
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\release\package_check.py", line 58, in read_archive
+    raise ValueError(f"incorrect Apache license in {prefix}")
+ValueError: incorrect Apache license in ontobase-id-0.2.0
+exit=1 elapsed_seconds=345.148

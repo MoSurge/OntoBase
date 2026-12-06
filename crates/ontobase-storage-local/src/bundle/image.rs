@@ -25,13 +25,20 @@ pub(super) const CONFIG: u8 = 18;
 pub(super) const PUBLICATION: u8 = 19;
 pub(super) const LAKE_TREE: u8 = 20;
 pub(super) const STREAM_INPUT: u8 = 21;
+pub(super) const RDF_JOURNAL: u8 = 22;
+pub(super) const RDF_RECEIPTS: u8 = 23;
 
 pub(super) fn table_group(tag: u8) -> Result<u8> {
     Ok(match tag {
         DICTIONARY => 1,
         PROPERTIES => 2,
         FACT => 3,
-        HISTORY..=MEMORY_DEPENDENTS | PUBLICATION | LAKE_TREE | STREAM_INPUT => 4,
+        HISTORY..=MEMORY_DEPENDENTS
+        | PUBLICATION
+        | LAKE_TREE
+        | STREAM_INPUT
+        | RDF_JOURNAL
+        | RDF_RECEIPTS => 4,
         INFERENCE => 5,
         SCHEMA | MODEL | CONFIG => 6,
         _ => return Err(corrupt("unknown bundle table")),
@@ -45,6 +52,8 @@ impl LocalStorage {
             PROPERTIES => &self.properties,
             HISTORY => &self.history,
             JOURNAL => &self.journal,
+            RDF_JOURNAL => &self.rdf_journal,
+            RDF_RECEIPTS => &self.rdf_receipts,
             MEDIA => &self.media_journal,
             COMPACTION => &self.compaction_index,
             ACTION_RECEIPTS => &self.action_receipts,
@@ -87,6 +96,15 @@ impl LocalStorage {
         drop(_guard);
         let header = coverage(source, rules, snapshot.segment_checkpoint)?;
         let mut writer = ImageWriter::new(&header, limits)?;
+        let mut config = config.to_vec();
+        if config.first() == Some(&3)
+            && instant
+                .prefix(&self.rdf_journal, branch.scope)
+                .next()
+                .is_none()
+        {
+            config[0] = 2;
+        }
         writer.row(CONFIG, b"format-pos", &config)?;
         for (partition, records) in &raw_inputs {
             for (seq, sample) in records.iter().enumerate() {
@@ -107,6 +125,8 @@ impl LocalStorage {
             PROPERTIES,
             HISTORY,
             JOURNAL,
+            RDF_JOURNAL,
+            RDF_RECEIPTS,
             MEDIA,
             COMPACTION,
             ACTION_RECEIPTS,

@@ -1,0 +1,17 @@
+{
+  "archives": {
+    "ontobase-id": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-traits": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-memory": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-metamodel": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-segment": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-storage-local": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-kbox": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-query": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-reasoner": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-runtime": "e62806915c804ed9e50aaf254ddd1014b30fc54b",
+    "ontobase-cli-sdk": "e62806915c804ed9e50aaf254ddd1014b30fc54b"
+  },
+  "checked": 11,
+  "exit_code": 0
+}

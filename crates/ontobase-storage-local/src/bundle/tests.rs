@@ -705,6 +705,11 @@ fn missing_typed_dependencies_fail_even_under_a_new_consistent_content_root() {
                 image::JOURNAL,
                 1u64.to_be_bytes().to_vec(),
             ),
+            (
+                BundleObjectKind::Ontology,
+                image::CONFIG,
+                b"format-pos".to_vec(),
+            ),
         ] {
             let mut forged = m.clone();
             let mut data = objects.clone();
@@ -722,8 +727,17 @@ fn missing_typed_dependencies_fail_even_under_a_new_consistent_content_root() {
                     let row = r.0;
                     let [tag] = r.array().unwrap();
                     let key = r.frame().unwrap();
-                    r.frame().unwrap();
+                    let value = r.frame().unwrap();
                     if obj.kind == kind && tag == drop_table && key == drop_key {
+                        if tag == image::CONFIG {
+                            // A caller can recompute all hashes around a forged
+                            // format marker. Only RDF source history justifies v3.
+                            let mut format = value.to_vec();
+                            format[0] = 3;
+                            raw.push(tag);
+                            frame(&mut raw, key).unwrap();
+                            frame(&mut raw, &format).unwrap();
+                        }
                         dropped = true;
                         continue;
                     }
@@ -804,7 +818,7 @@ fn missing_typed_dependencies_fail_even_under_a_new_consistent_content_root() {
             assert_eq!(dst.branch_version(&name).await.unwrap(), target);
         }
         eprintln!(
-            "internally_rehashed_semantic_omissions=3 accepted=0 changed_heads_after_reopen=0"
+            "internally_rehashed_semantic_omissions=3 forged_format_markers=1 accepted=0 changed_heads_after_reopen=0"
         );
     });
 }

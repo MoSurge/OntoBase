@@ -2,9 +2,7 @@
 use super::{Budget, Engine, EngineError, Source, Work};
 use crate::program::object_node;
 pub use ontobase_traits::AliasFact;
-use ontobase_traits::{
-    FactChange, FactHandle, FactRecord, NodeId, PredId, TimestampNs, ValidInterval,
-};
+use ontobase_traits::{FactHandle, FactRecord, NodeId, PredId, TimestampNs, ValidInterval};
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     sync::Arc,
@@ -41,16 +39,15 @@ impl EquivalenceIndex {
         &mut self,
         predicate: PredId,
         rows: &BTreeMap<Source, Row>,
-        changes: &[FactChange],
+        changes: &[Source],
         work: &mut Work<'_>,
     ) -> Result<(), EngineError> {
         self.predicate = Some(predicate);
-        let topology_changed = changes.iter().any(|c| c.fact.predicate == predicate);
-        for c in changes {
+        let topology_changed = changes.iter().any(|s| s.triple.predicate == predicate);
+        for &source in changes {
             work.visit(1)?;
-            let source = Source::from(&c.fact);
             let row = rows.get(&source);
-            if c.fact.predicate == predicate {
+            if source.triple.predicate == predicate {
                 if let Some(row) = row {
                     if object_node(row.object).is_none() {
                         return Err(EngineError::Invalid("sameAs requires node endpoints"));
@@ -65,7 +62,7 @@ impl EquivalenceIndex {
                 // change only that source's slot in a canonical projection.
                 for s in self.slices.values_mut() {
                     work.visit(1)?;
-                    let Some(&rep) = s.canonical.get(&c.fact.subject) else {
+                    let Some(&rep) = s.canonical.get(&source.triple.subject) else {
                         continue;
                     };
                     if matches!(s.clusters.get(&rep), Some(Cluster::Fused(_))) {
@@ -243,6 +240,7 @@ fn visit_direct(
             )),
         },
         start: i64::MIN,
+        id: 0,
     };
     for (source, row) in rows.range(first..) {
         if source.triple.subject != subject {

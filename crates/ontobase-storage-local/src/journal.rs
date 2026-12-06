@@ -92,7 +92,10 @@ fn decode_legacy_media(bytes: &[u8], tenant: TenantId) -> Result<MediaBatch> {
     Ok(result)
 }
 
-fn decode_nodes(input: &mut Cursor<'_>, mut visit: impl FnMut(NodeId, bool)) -> Result<()> {
+pub(super) fn decode_nodes(
+    input: &mut Cursor<'_>,
+    mut visit: impl FnMut(NodeId, bool),
+) -> Result<()> {
     if !matches!(input.array::<1>()?, [1] | [2]) {
         return Err(corrupt("media journal version"));
     }
@@ -171,7 +174,8 @@ impl LocalStorage {
             };
             let mut input = Cursor(&data);
             let has_media = match input.array()? {
-                [1] | [3] => false,
+                [1] => false,
+                [3] | [4] if input.0.is_empty() => false,
                 [2] => true,
                 _ => return Err(corrupt("unknown change journal version")),
             };

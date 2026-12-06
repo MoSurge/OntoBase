@@ -1,0 +1,18 @@
+{
+  "baseline": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+  "registry_packages": 421,
+  "registry_delta": 0,
+  "deny_toml_sha256_lf": "772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94",
+  "targets": {
+    "x86_64-pc-windows-msvc": {
+      "before_sha256": "0c8d1cf1a8b34d79e4dc286227676769f55cec2d76282905e0a8f6b2c190503d",
+      "after_sha256": "1c75d1a8fdc9fef248c6b2f099cbdf001d54867d9e877318d6431c79d7c4bff7",
+      "diff_lines": 38
+    },
+    "x86_64-unknown-linux-gnu": {
+      "before_sha256": "de94b685dc5d99a1c15f914281e75a4171280e0cf139e6576c6a58e6cbc387d9",
+      "after_sha256": "5f97b61f7a14d5eb1f54a36d5dafe8b05bd0f7592ed03a38f9082c03e1401b8d",
+      "diff_lines": 38
+    }
+  }
+}

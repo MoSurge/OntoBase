@@ -1,0 +1,7 @@
+commit=0f6d3e51f9d76af1dda15a0ffa586d4aff8d33e2
+started_utc=2026-12-06T09:54:19.993183+00:00
+CARGO_TARGET_DIR=<repo>\target\s14-implementation\checkpoint-gates\stable
+CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0 elapsed_seconds=5.090

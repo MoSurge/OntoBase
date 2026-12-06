@@ -1,0 +1,26 @@
+$ cargo +1.90.0 test --offline --locked -p ontobase-cli-sdk --lib language::sparql::tests -- --nocapture
+    Finished `test` profile [unoptimized] target(s) in 1.04s
+     Running unittests src\lib.rs (target\s14-product\build\debug\deps\ontobase_cli_sdk-9978abc78a5c1c65.exe)
+
+running 8 tests
+test language::sparql::tests::unsupported_features_report_original_utf8_columns_and_spans ... ok
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=1 error=BudgetExceeded resource=graph_probes
+probe-limit=3 rows=1 witnesses=left,right interval=[3,4)
+test language::sparql::tests::construct_checks_actual_triple_and_inherits_where_taint ... ok
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+test language::sparql::tests::historical_ask_coalesces_truth_but_keeps_separate_evidence ... ok
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=1 error=BudgetExceeded resource=graph_probes
+probe-limit=3 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+test language::sparql::tests::exact_probe_quota_on_two_consecutive_edges ... ok
+test language::sparql::tests::historical_limit_applies_when_the_winner_and_numeric_type_change ... ok
+test language::sparql::tests::optional_complements_multisets_and_distinct_cover_each_integer_instant ... ok
+test language::sparql::tests::prefix_ask_order_filters_and_paths_observe_authorized_time_slices ... ok
+test language::sparql::tests::budget_and_timeout_fail_before_returning_an_answer ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+
+exit=0 seconds=1.184

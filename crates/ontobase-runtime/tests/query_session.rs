@@ -38,6 +38,10 @@ const DERIVED: u32 = 4;
 
 #[path = "query_session/history.rs"]
 mod history;
+#[path = "query_session/rdf_mixed_history.rs"]
+mod rdf_mixed_history;
+#[path = "query_session/rdf_query_scope.rs"]
+mod rdf_query_scope;
 #[path = "query_session/retrieval.rs"]
 mod retrieval;
 

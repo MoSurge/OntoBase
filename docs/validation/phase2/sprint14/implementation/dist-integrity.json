@@ -1,0 +1,44 @@
+{
+  "reference_release": "74bec2106c424a88a1480461eda89e91329d3431",
+  "binary_matches_manifest": 4,
+  "metadata_matches_tag": 5,
+  "files": {
+    "ontobase-x86_64-pc-windows-msvc.exe": {
+      "sha256": "2196d514b72de00e37da7a53ed9e97c534699deec2130c84fd19fe70d83ffd51",
+      "bytes": 46769152
+    },
+    "ontobase-0.2.0-cp310-abi3-win_amd64.whl": {
+      "sha256": "f65ea5d970f9263c73a2481b36e2f6c841b16a3eee3443b75c3deab66d89a263",
+      "bytes": 14734945
+    },
+    "ontobase-x86_64-unknown-linux-gnu": {
+      "sha256": "6cb61246e8ebabb89bfd746392526d0be68a9d248c2af091bfec0a280879442f",
+      "bytes": 46743528
+    },
+    "ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl": {
+      "sha256": "626e3f59a0a7ef7a111afc77882abf56a787a04b3f956bfe9d4d5c6a9e0062e2",
+      "bytes": 15768002
+    },
+    "manifest.json": {
+      "sha256": "271177dad19c506c09f16981b38f3edbd5f02b9bf712de48e493a2fcbe639c4e",
+      "bytes": 1077
+    },
+    "SHA256SUMS": {
+      "sha256": "580abda79ece41620642400b7afe007ade0635efd98e3ec42ab0fd598fd1fbec",
+      "bytes": 426
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "sha256": "100b7e74154abf0e95e798072970c6ef207d6294fabcb54a9b2ac73ce52da90c",
+      "bytes": 932016
+    },
+    "RUST-STDLIB-NOTICES.html": {
+      "sha256": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+      "bytes": 360726
+    },
+    "sbom.cdx.json": {
+      "sha256": "74060f753175af214185d83ebe958e46111806ee21f0b7a717ba7b2753e61f14",
+      "bytes": 280606
+    }
+  },
+  "exit": 0
+}

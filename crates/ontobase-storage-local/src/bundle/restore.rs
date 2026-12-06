@@ -130,6 +130,20 @@ impl<'a> Image<'a> {
         let mut manifest_epochs = BTreeSet::new();
         let mut declared_lakes = Vec::new();
         let mut refs = BTreeSet::new();
+        let native_ids = img
+            .facts
+            .iter()
+            .map(|(_, c)| c.fact.handle.id)
+            .collect::<BTreeSet<_>>();
+        let inferred_ids = img
+            .rows
+            .keys()
+            .filter_map(|(tag, k)| match (*tag, *k) {
+                (INFERENCE, [b'I', tail @ ..]) if tail.len() == 24 => Some(&tail[..8]),
+                _ => None,
+            })
+            .collect::<BTreeSet<_>>();
+        let mut members = BTreeMap::new();
         for (&(tag, k), &v) in &img.rows {
             match tag {
                 STREAM_INPUT => {
@@ -190,8 +204,11 @@ impl<'a> Image<'a> {
                     journals.insert(e);
                     let mut c = Cursor(v);
                     let [format] = c.array()?;
-                    if !(1..=3).contains(&format) || (format == 3 && !c.0.is_empty()) {
+                    if !(1..=4).contains(&format) || (format >= 3 && !c.0.is_empty()) {
                         return Err(corrupt("bad journal format"));
+                    }
+                    if format == 4 {
+                        get(&img.rows, RDF_JOURNAL, k)?;
                     }
                     if format == 2 {
                         get(&img.rows, MEDIA, k)?;
@@ -201,6 +218,25 @@ impl<'a> Image<'a> {
                         let change = read_fact(&mut c, target.branch.tenant)?;
                         journal_facts.insert((e, digest(&bytes[..bytes.len() - c.0.len()])));
                         check_fact_refs(&img.rows, &change.fact, e)?;
+                    }
+                }
+                RDF_JOURNAL => {
+                    if get(&img.rows, JOURNAL, k)? != [4]
+                        || get(&img.rows, CONFIG, b"format-pos")?.first() != Some(&3)
+                    {
+                        return Err(corrupt("unbound RDF member journal or format"));
+                    }
+                    let epoch = CommitEpoch(int(k)?);
+                    for member in crate::rdf::decode_journal(target.branch.tenant, v)? {
+                        check_fact_refs(&img.rows, &member.change.fact, epoch)?;
+                        let id = member.change.fact.handle.id;
+                        if native_ids.contains(&id)
+                            || inferred_ids.contains(id.to_be_bytes().as_slice())
+                            || !crate::rdf::valid_transition(members.get(&id), &member)
+                        {
+                            return Err(corrupt("invalid or ambiguous RDF member history"));
+                        }
+                        members.insert(id, member);
                     }
                 }
                 MEDIA => {
@@ -300,6 +336,9 @@ impl<'a> Image<'a> {
                 _ => {}
             }
         }
+        if members.is_empty() && get(&img.rows, CONFIG, b"format-pos")?.first() == Some(&3) {
+            return Err(corrupt("RDF format gate disagrees with branch history"));
+        }
         if journals != manifest_epochs
             || !manifest_epochs.contains(&CommitEpoch(0))
             || fact_digests != journal_facts
@@ -378,7 +417,7 @@ impl<'a> Image<'a> {
                         .get(b"format-pos")
                         .map_err(|e| backend("bundle physical format", e))?
                         .ok_or_else(|| corrupt("missing storage format"))?;
-                    if !matches!(v.first(), Some(1 | 2)) || v[1..] != prior[1..] {
+                    if !matches!(v.first(), Some(1..=3)) || v[1..] != prior[1..] {
                         return Err(invalid(
                             "bundle POS",
                             "destination predicate configuration differs",
@@ -410,6 +449,29 @@ impl<'a> Image<'a> {
                         return Err(corrupt("conflicting tenant schema epoch"));
                     }
                     batch.insert(space, key, v);
+                }
+                MEDIA => {
+                    crate::rdf::stage_liveness(
+                        &db.scoped_liveness,
+                        scope,
+                        CommitEpoch(int(k)?),
+                        v,
+                        batch,
+                    )?;
+                    batch.insert(&db.media_journal, [scope.as_slice(), k].concat(), v);
+                }
+                RDF_JOURNAL => {
+                    let epoch = CommitEpoch(int(k)?);
+                    for member in crate::rdf::decode_journal(self.state.branch.tenant, v)? {
+                        db.stage_rdf_member(
+                            batch,
+                            scope,
+                            self.state.branch.tenant,
+                            epoch,
+                            &member,
+                        )?;
+                    }
+                    batch.insert(&db.rdf_journal, [scope.as_slice(), k].concat(), v);
                 }
                 LAKE_TREE | STREAM_INPUT => {}
                 _ => batch.insert(db.table(tag)?, [scope.as_slice(), k].concat(), v),
@@ -533,6 +595,8 @@ impl LocalStorage {
             PROPERTIES,
             COMPACTION,
             ACTION_RECEIPTS,
+            RDF_JOURNAL,
+            RDF_RECEIPTS,
             ORIGINS,
             MEMORY_SLOTS,
             MEMORY_RECEIPTS,

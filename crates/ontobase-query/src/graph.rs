@@ -43,9 +43,6 @@ fn node(value: EncodedValue) -> Option<NodeId> {
 }
 
 impl GraphRelation {
-    pub(crate) fn endpoints_visible(&self, row: &FactRecord) -> Result<bool> {
-        self.visible(row.subject, row.object)
-    }
     fn visible(&self, subject: NodeId, object: EncodedValue) -> Result<bool> {
         if let Some(target) = node(object)
             && !self.graph.endpoint_visible(&self.grants, target)?

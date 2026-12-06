@@ -1,0 +1,57 @@
+$ cargo +1.90.0 package --locked --offline --workspace --exclude ontobase-python
+   Packaging ontobase-id v0.2.0 (<repo>\crates\ontobase-id)
+    Packaged 14 files, 67.6KiB (19.5KiB compressed)
+   Packaging ontobase-traits v0.2.0 (<repo>\crates\ontobase-traits)
+    Packaged 22 files, 121.1KiB (31.7KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (<repo>\crates\ontobase-metamodel)
+    Packaged 18 files, 145.6KiB (37.9KiB compressed)
+   Packaging ontobase-segment v0.2.0 (<repo>\crates\ontobase-segment)
+    Packaged 45 files, 489.2KiB (124.9KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (<repo>\crates\ontobase-storage-local)
+    Packaged 67 files, 829.8KiB (186.4KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (<repo>\crates\ontobase-kbox)
+    Packaged 15 files, 155.8KiB (40.7KiB compressed)
+   Packaging ontobase-memory v0.2.0 (<repo>\crates\ontobase-memory)
+    Packaged 11 files, 38.2KiB (12.2KiB compressed)
+   Packaging ontobase-query v0.2.0 (<repo>\crates\ontobase-query)
+    Packaged 27 files, 299.6KiB (75.4KiB compressed)
+   Packaging ontobase-reasoner v0.2.0 (<repo>\crates\ontobase-reasoner)
+    Packaged 48 files, 584.1KiB (134.1KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (<repo>\crates\ontobase-runtime)
+    Packaged 35 files, 491.1KiB (110.1KiB compressed)
+   Packaging ontobase-cli-sdk v0.2.0 (<repo>\crates\ontobase-cli-sdk)
+    Packaged 59 files, 727.9KiB (164.5KiB compressed)
+   Verifying ontobase-id v0.2.0 (<repo>\crates\ontobase-id)
+   Compiling ontobase-id v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-id-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 3.98s
+   Verifying ontobase-traits v0.2.0 (<repo>\crates\ontobase-traits)
+   Compiling ontobase-traits v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-traits-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 5.35s
+   Verifying ontobase-metamodel v0.2.0 (<repo>\crates\ontobase-metamodel)
+   Compiling ontobase-metamodel v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-metamodel-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 7.83s
+   Verifying ontobase-segment v0.2.0 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-segment v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-segment-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 12.19s
+   Verifying ontobase-storage-local v0.2.0 (<repo>\crates\ontobase-storage-local)
+   Compiling ontobase-storage-local v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-storage-local-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 20.88s
+   Verifying ontobase-kbox v0.2.0 (<repo>\crates\ontobase-kbox)
+   Compiling ontobase-kbox v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-kbox-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 23.64s
+   Verifying ontobase-memory v0.2.0 (<repo>\crates\ontobase-memory)
+   Compiling ontobase-memory v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-memory-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 24.12s
+   Verifying ontobase-query v0.2.0 (<repo>\crates\ontobase-query)
+   Compiling ontobase-query v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-query-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 27.48s
+   Verifying ontobase-reasoner v0.2.0 (<repo>\crates\ontobase-reasoner)
+   Compiling ontobase-reasoner v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-reasoner-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 34.02s
+   Verifying ontobase-runtime v0.2.0 (<repo>\crates\ontobase-runtime)
+   Compiling ontobase-runtime v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-runtime-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 40.31s
+   Verifying ontobase-cli-sdk v0.2.0 (<repo>\crates\ontobase-cli-sdk)
+   Compiling ontobase-cli-sdk v0.2.0 (<repo>\target\s14-preflight\msrv\package\ontobase-cli-sdk-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1m 09s
+exit=0
