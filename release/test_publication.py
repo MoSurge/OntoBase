@@ -13,7 +13,7 @@ from unittest.mock import patch
 import yaml
 
 from check_workflow import WorkflowLoader, validate
-from publication import METADATA, ROOT, check_ref, git, handoff, prepare_pypi
+from publication import METADATA, ROOT, check_ref, compare_tested, git, handoff, platform_digest, prepare_pypi
 
 
 class ReleaseContracts(unittest.TestCase):
@@ -51,6 +51,22 @@ class ReleaseContracts(unittest.TestCase):
         (self.folder / "sbom.cdx.json").write_text("changed bytes")
         with self.assertRaises(ValueError):
             handoff(self.args)
+
+    def test_assembly_rejects_substituted_platform_bytes(self):
+        manifest_file = self.folder / "manifest.json"
+        manifest = json.loads(manifest_file.read_bytes())
+        for item in manifest["artifacts"]:
+            windows = "windows" in item["name"] or "win_amd64" in item["name"]
+            item.update(platform="windows-x86_64" if windows else "linux-x86_64",
+                        kind="wheel" if item["name"].endswith(".whl") else "cli")
+        self.args.windows = platform_digest(manifest["artifacts"], "windows-x86_64")
+        self.args.linux = platform_digest(manifest["artifacts"], "linux-x86_64")
+        manifest_file.write_text(json.dumps(manifest))
+        compare_tested(self.args)
+        manifest["artifacts"][0]["sha256"] = "0" * 64
+        manifest_file.write_text(json.dumps(manifest))
+        with self.assertRaises(ValueError):
+            compare_tested(self.args)
 
     def test_extra_and_missing_assets_rejected(self):
         (self.folder / "extra").write_bytes(b"")

@@ -115,6 +115,7 @@ jobs:
     needs: [preflight, notices]
     runs-on: windows-latest
     outputs:
+      tested: ${{ steps.receipt.outputs.tested }}
       artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -137,8 +138,12 @@ jobs:
           merge-multiple: true
       - run: rustup toolchain install 1.90.0 --profile minimal
       - run: python -m pip install -r release/tool-requirements.txt
+      - run: python release/test_wheel_bytecode.py prepare
       - run: python release/build_platform.py --output target/ship/assets --host-dir target/ship/host --notices target/ship/meta
+      - run: python release/test_wheel_bytecode.py verify target/ship/assets
       - run: python release/platform_checks.py --artifacts target/ship/assets --host-dir target/ship/host --notices target/ship/meta --output target/ship/checks
+      - id: receipt
+        run: python release/publication.py receipt --platform windows-x86_64 --manifest target/ship/checks/manifest.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -155,6 +160,7 @@ jobs:
     needs: [preflight, notices]
     runs-on: ubuntu-latest
     outputs:
+      tested: ${{ steps.receipt.outputs.tested }}
       artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -168,6 +174,8 @@ jobs:
           merge-multiple: true
       - name: Build and exercise all five standard interpreters inside glibc 2.28
         run: docker run --rm --platform=linux/amd64 --volume "$PWD:/io" --workdir /io quay.io/pypa/manylinux_2_28_x86_64@sha256:d325f4e0a9735c2dd2f37e20ebd5e3c062ad21de0f33cdb8b932d094662f0c05 bash release/manylinux.sh
+      - id: receipt
+        run: python3 release/publication.py receipt --platform linux-x86_64 --manifest target/ship/checks/manifest.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -203,12 +211,15 @@ jobs:
           path: target/ship/meta
       - id: audit
         env:
+          WINDOWS_TESTED: ${{ needs.windows.outputs.tested }}
+          LINUX_TESTED: ${{ needs.linux.outputs.tested }}
           COMMIT: ${{ needs.preflight.outputs.commit }}
           STATUS: ${{ needs.preflight.outputs.status }}
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           cp target/ship/meta/{THIRD-PARTY-NOTICES.txt,RUST-STDLIB-NOTICES.html,sbom.cdx.json} target/ship/final/
           python3 release/inventory.py --artifacts target/ship/final --output target/ship/final --notices target/ship/meta --engine-revision "$COMMIT" --status "$STATUS"
+          python3 release/publication.py compare-tested --folder target/ship/final --windows "$WINDOWS_TESTED" --linux "$LINUX_TESTED"
           python3 release/publication.py verify --folder target/ship/final --commit "$COMMIT" --status "$STATUS" --version "$VERSION"
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

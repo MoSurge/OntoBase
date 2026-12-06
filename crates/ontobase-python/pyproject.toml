@@ -34,3 +34,4 @@ Changelog = "https://github.com/MoSurge/OntoBase/blob/develop/CHANGELOG.md"
 features = ["python"]
 module-name = "ontobase._native"
 python-source = "python"
+exclude = ["**/__pycache__/**", "**/*.pyc", "**/*.pyo"]

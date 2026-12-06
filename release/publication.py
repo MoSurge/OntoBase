@@ -89,6 +89,22 @@ def inventory(folder, version, commit, status):
     return all_hashes
 
 
+def platform_digest(items, platform):
+    rows = [item for item in items if item["platform"] == platform]
+    if len(rows) != 2 or {item["kind"] for item in rows} != {"cli", "wheel"}:
+        raise ValueError(f"Invalid tested asset set for {platform}")
+    return hashlib.sha256(json.dumps(sorted(rows, key=lambda row: row["name"]),
+                                     sort_keys=True).encode()).hexdigest()
+
+
+def compare_tested(args):
+    full = json.loads((args.folder / "manifest.json").read_bytes())
+    for platform, expected in (("windows-x86_64", args.windows), ("linux-x86_64", args.linux)):
+        if platform_digest(full["artifacts"], platform) != expected:
+            raise ValueError(f"Assembled assets differ from the tested {platform} bytes")
+    print("4/4 assembled artifact names, byte lengths and SHA-256 match the platform test inventories")
+
+
 def handoff(args):
     values = inventory(args.folder, args.version, args.commit, args.status)
     digest = hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
@@ -190,6 +206,13 @@ if __name__ == "__main__":
     ref_parser = sub.add_parser("ref")
     for opt in ("event", "ref", "sha", "dry", "channel"):
         ref_parser.add_argument("--"+opt, required=True)
+    receipt = sub.add_parser("receipt")
+    receipt.add_argument("--manifest", type=Path, required=True)
+    receipt.add_argument("--platform", choices=["windows-x86_64", "linux-x86_64"], required=True)
+    compare = sub.add_parser("compare-tested")
+    compare.add_argument("--folder", type=Path, required=True)
+    compare.add_argument("--windows", required=True)
+    compare.add_argument("--linux", required=True)
     for name in ("verify", "github", "pypi"):
         p = sub.add_parser(name)
         p.add_argument("--folder", type=Path, required=True)
@@ -202,6 +225,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.action == "ref":
         check_ref(args.event, args.ref, args.dry, args.channel, args.sha)
+    elif args.action == "receipt":
+        output("tested", platform_digest(json.loads(args.manifest.read_bytes())["artifacts"], args.platform))
+    elif args.action == "compare-tested":
+        compare_tested(args)
     elif args.action == "github":
         github(args)
     elif args.action == "pypi":

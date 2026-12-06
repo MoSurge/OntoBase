@@ -20,5 +20,7 @@ rustc -vV
 /opt/python/cp313-cp313/bin/python -m venv /tmp/ontobase-release-tools
 source /tmp/ontobase-release-tools/bin/activate
 python -m pip install --disable-pip-version-check -r release/tool-requirements.txt
+python release/test_wheel_bytecode.py prepare
 python release/build_platform.py --output target/ship/assets --host-dir target/ship/host --notices target/ship/meta
+python release/test_wheel_bytecode.py verify target/ship/assets
 python release/platform_checks.py --artifacts target/ship/assets --host-dir target/ship/host --notices target/ship/meta --output target/ship/checks

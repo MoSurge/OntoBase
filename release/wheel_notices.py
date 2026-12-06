@@ -46,6 +46,9 @@ def audit_distribution(wheel):
         names = archive.namelist()
         if len(set(names)) != len(names):
             raise ValueError("duplicate wheel entries")
+        for name in names:
+            if "__pycache__" in name.lower().split("/") or name.lower().endswith((".pyc", ".pyo")):
+                raise ValueError(f"Python bytecode/cache in the distribution: {name}")
         record, = [name for name in names if name.endswith(".dist-info/RECORD")]
         prefix = record.removesuffix("RECORD")
         expected = sorted(tuple(row) for row in csv.reader(io.StringIO(archive.read(record).decode())))
