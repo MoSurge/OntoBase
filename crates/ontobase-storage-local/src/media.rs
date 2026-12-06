@@ -269,11 +269,7 @@ impl LocalStorage {
             }
         }
         if extended {
-            let mut config = vec![2];
-            for p in &self.pos {
-                config.extend(p.to_be_bytes());
-            }
-            batch.insert(&self.settings, "format-pos", config);
+            self.stage_format(batch, 2)?;
         }
         Ok(())
     }

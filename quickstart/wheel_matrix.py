@@ -70,6 +70,9 @@ def verify(args, log):
             shutil.copyfile(tests / "typing_contract.py", work / "typing_contract.py")
             run([py, "-I", work / "typing_contract.py"])
             run([sys.executable, tests / "check_types.py", "--python", py.relative_to(work), "--expect-prefix", "env"])
+        if args.w3c:
+            shutil.copyfile(ROOT / "examples/rdf-sparql/run.py", work / "w3c.py")
+            run([py, "-I", work / "w3c.py", "--cli", cli])
         # These scripts share fixture builders in their copied, source-free directory.
         run([py, "-E", "-s", work / "wheel_contract.py"])
         run([py, "-E", "-s", work / "published_cancellation.py"])
@@ -83,6 +86,7 @@ if __name__ == "__main__":
     parser.add_argument("--version", default=tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"])
     parser.add_argument("--minor", choices=[f"3.{n}" for n in range(11, 16)])
     parser.add_argument("--typing", action="store_true", help="Check the installed PEP 561 distribution")
+    parser.add_argument("--w3c", action="store_true", help="Compare installed W3C operations across the wheel and CLI")
     parser.add_argument("--python", required=True, help="CPython 3.11–3.15 interpreter")
     parser.add_argument("--wheel", required=True, type=Path)
     parser.add_argument("--cli", required=True, type=Path)

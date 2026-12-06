@@ -2538,6 +2538,7 @@ dependencies = [
  "ontobase-segment",
  "ontobase-storage-local",
  "ontobase-traits",
+ "regex",
  "serde",
  "serde_json",
  "tempfile",

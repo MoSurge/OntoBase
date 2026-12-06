@@ -8,7 +8,9 @@ pub(super) struct Inputs<'a> {
     security: &'a dyn SecurityEvaluator,
     at: TimestampNs,
     base: Rows,
-    edits: BTreeMap<Source, FactChange>,
+    edits: BTreeMap<(Triple, i64), FactChange>,
+    native: BTreeMap<(Triple, i64), Source>,
+    terms: BTreeMap<Source, Bytes>,
     probes: BTreeMap<Demand, BTreeSet<Triple>>,
 }
 impl<'a> Inputs<'a> {
@@ -25,6 +27,8 @@ impl<'a> Inputs<'a> {
             at,
             base: Rows::new(),
             edits: BTreeMap::new(),
+            native: BTreeMap::new(),
+            terms: BTreeMap::new(),
             probes: BTreeMap::new(),
         }
     }
@@ -53,6 +57,38 @@ impl<'a> Inputs<'a> {
             Err(Error::PermissionDenied)
         }
     }
+    async fn member_terms(&self, row: &FactRecord) -> Result<Option<Bytes>> {
+        let mut view = self.ctx.snapshot.clone();
+        view.valid_at = None;
+        match self.storage.rdf_members(&view, &[row.handle.id]).await {
+            Ok(members) => match members.as_slice() {
+                [Some(m)]
+                    if m.change.kind == ChangeKind::Insert
+                        && Source::from(&m.change.fact) == Source::from(row)
+                        && m.change.fact.handle == row.handle =>
+                {
+                    Ok(Some(m.terms.clone()))
+                }
+                [None] => Ok(None),
+                _ => Err(invalid("RDF lookup disagrees with the scanned source")),
+            },
+            Err(Error::Unsupported {
+                operation: "RDF member lookup",
+            }) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+    fn retain(&mut self, row: FactRecord, terms: Option<Bytes>, limits: &mut Limits) -> Result<()> {
+        let source = Source::from(&row);
+        if let Some(terms) = terms {
+            limits.charge(1, terms.len())?;
+            self.terms.insert(source, terms);
+        } else {
+            self.native.insert((source.triple, source.start), source);
+        }
+        self.base.insert(source, row);
+        Ok(())
+    }
     pub(super) async fn prepare(
         &mut self,
         delta: &OverlayDelta,
@@ -61,13 +97,13 @@ impl<'a> Inputs<'a> {
         // Check the persisted slot as well as the proposed handle. Otherwise
         // replacing a private assertion under a public fabricated handle could
         // turn its presence into a caller-visible difference.
-        let mut prior = Rows::new();
+        let mut prior = BTreeMap::new();
         let mut loaded = BTreeSet::new();
         for edit in &delta.changes {
             limits.charge(1, 2 * size_of::<FactChange>() + 192)?;
             self.grant(&edit.fact).await?;
-            let key = Source::from(&edit.fact);
             let t = triple(&edit.fact);
+            let key = (t, edit.fact.valid.start().0);
             if loaded.insert(t) {
                 let mut view = self.ctx.snapshot.clone();
                 view.valid_at = None;
@@ -94,10 +130,13 @@ impl<'a> Inputs<'a> {
                     if triple(&row.fact) != t {
                         return Err(invalid("SPO returned a row outside its bound"));
                     }
-                    if self.active(&row.fact) && self.readable(&row.fact).await? {
-                        self.base.insert(Source::from(&row.fact), row.fact.clone());
+                    let terms = self.member_terms(&row.fact).await?;
+                    if terms.is_none() {
+                        prior.insert((t, row.fact.valid.start().0), row.fact.clone());
                     }
-                    prior.insert(Source::from(&row.fact), row.fact);
+                    if self.active(&row.fact) && self.readable(&row.fact).await? {
+                        self.retain(row.fact, terms, limits)?;
+                    }
                 }
             }
             if let Some(old) = prior.get(&key) {
@@ -189,7 +228,8 @@ impl<'a> Inputs<'a> {
                 {
                     limits.charge(1, size_of::<FactRecord>() + 192)?;
                     candidates.insert(triple(&row.fact));
-                    self.base.insert(Source::from(&row.fact), row.fact);
+                    let terms = self.member_terms(&row.fact).await?;
+                    self.retain(row.fact, terms, limits)?;
                 }
             }
             for edit in self.edits.values() {
@@ -207,7 +247,10 @@ impl<'a> Inputs<'a> {
             .get(&d)
             .ok_or_else(|| invalid("missing completed demand"))
     }
-    pub(super) fn worlds(self, limits: &mut Limits) -> Result<(Rows, Rows)> {
+    pub(super) fn worlds(
+        self,
+        limits: &mut Limits,
+    ) -> Result<(Rows, Rows, BTreeMap<Source, Bytes>)> {
         limits.charge(
             self.base.len(),
             self.base
@@ -216,15 +259,20 @@ impl<'a> Inputs<'a> {
         )?;
         let mut after = self.base.clone();
         for (key, e) in self.edits {
+            if let Some(old) = self.native.get(&key) {
+                after.remove(old);
+            }
             if e.kind == ChangeKind::Insert
                 && e.fact.valid.start() <= self.at
                 && e.fact.valid.end().is_none_or(|end| self.at < end)
             {
-                after.insert(key, e.fact);
-            } else {
-                after.remove(&key);
+                let source = Source::from(&e.fact);
+                if self.terms.contains_key(&source) {
+                    return Err(Error::PermissionDenied);
+                }
+                after.insert(source, e.fact);
             }
         }
-        Ok((self.base, after))
+        Ok((self.base, after, self.terms))
     }
 }

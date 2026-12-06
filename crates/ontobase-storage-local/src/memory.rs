@@ -64,14 +64,18 @@ impl LocalStorage {
             }
             Ok(())
         };
-        for row in self.indexes.versions(&self.db.snapshot(), &branch.scope) {
-            check(&row?.1.fact)?;
+        for indexes in [&self.indexes, &self.rdf_indexes] {
+            for row in indexes.versions(&self.db.snapshot(), &branch.scope) {
+                check(&row?.1.fact)?;
+            }
         }
         self.visit_media_identities(base, &control, check)
     }
     pub(super) fn receipt_space(&self, receipt: &action::PendingReceipt) -> &fjall::Keyspace {
         if receipt.memory.is_some() {
             &self.memory_receipts
+        } else if receipt.rdf.is_some() {
+            &self.rdf_receipts
         } else {
             &self.action_receipts
         }

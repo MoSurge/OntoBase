@@ -21,6 +21,9 @@ mod memory_tests;
 mod ontology;
 mod overlay;
 mod props;
+mod rdf;
+#[cfg(test)]
+mod rdf_tests;
 mod reasoning;
 #[cfg(test)]
 mod reasoning_tests;
@@ -116,6 +119,11 @@ pub struct LocalStorage {
     compaction_index: Keyspace,
     settings: Keyspace,
     indexes: Indexes,
+    rdf_indexes: Indexes,
+    rdf_receipts: Keyspace,
+    rdf_journal: Keyspace,
+    scoped_liveness: Keyspace,
+    rdf_rows: Keyspace,
     properties: Keyspace,
     dictionary: DictionaryStore,
     names: Keyspace,
@@ -183,7 +191,7 @@ impl LocalStorage {
             .map_err(|e| backend("read POS configuration", e))?
         {
             Some(stored)
-                if !matches!(stored.first(), Some(1 | 2)) || stored.get(1..) != config.get(1..) =>
+                if !matches!(stored.first(), Some(1..=3)) || stored.get(1..) != config.get(1..) =>
             {
                 return Err(invalid(
                     "pos_predicates",
@@ -197,7 +205,10 @@ impl LocalStorage {
             }
             _ => {}
         }
-        let indexes = Indexes::open(&db)?;
+        let indexes = Indexes::open(&db, false)?;
+        let rdf_indexes = Indexes::open(&db, true)?;
+        let scoped_liveness = partition("node-versions-by-id")?;
+        let media_journal = partition("media-journal-v1")?;
         let names = partition("branches")?;
         let history = partition("manifests")?;
         let dictionary = DictionaryStore::new(partition("dictionary")?);
@@ -222,6 +233,9 @@ impl LocalStorage {
             let scope = scope(tenant, id);
             let state = manifest::at(&history, &scope, &branch, CommitEpoch(u64::MAX))?;
             dictionary.validate(&scope)?;
+            rdf::backfill_liveness(&db, &scoped_liveness, &media_journal, &scope, state.commit)?;
+            indexes.backfill_scopes(&scope, state.commit)?;
+            rdf_indexes.backfill_scopes(&scope, state.commit)?;
             let overlay = Overlay::recover(
                 &indexes,
                 &db.snapshot(),
@@ -247,7 +261,8 @@ impl LocalStorage {
             lake_publications: partition("lake-publications-v1")?,
             compaction_index: partition("compaction-index-v1")?,
             journal: partition("change-journal-v1")?,
-            media_journal: partition("media-journal-v1")?,
+            media_journal,
+            scoped_liveness,
             inference: partition("inference-v1")?,
             properties: partition("properties")?,
             schemas: partition("schemas")?,
@@ -260,6 +275,10 @@ impl LocalStorage {
             action_receipts: partition("action-receipts")?,
             action_ids: partition("action-fact-identities")?,
             extraction_origins: partition("extraction-origins")?,
+            rdf_indexes,
+            rdf_receipts: partition("rdf-receipts")?,
+            rdf_journal: partition("rdf-member-journal")?,
+            rdf_rows: partition("rdf-member-versions")?,
             memory_slots: partition("memory-slot-v1")?,
             memory_receipts: partition("memory-receipts-v1")?,
             memory_checkpoints: partition("memory-checkpoints-v1")?,
@@ -322,6 +341,8 @@ impl LocalStorage {
             ));
         }
         let value = manifest::encode(state)?;
+        self.indexes.mark_scopes(batch, scope, state.commit);
+        self.rdf_indexes.mark_scopes(batch, scope, state.commit);
         check_value_size("manifest", value.len())?;
         check_value_size("change journal", delta.len())?;
         batch.insert(

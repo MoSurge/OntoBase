@@ -1,5 +1,5 @@
 use ontobase_cli_sdk::{
-    binding::{Binding, Request, diagnostic},
+    binding::{Binding, Request, W3cRequest, diagnostic},
     mcp::{CallCancel, Caller},
 };
 use pyo3::{
@@ -128,6 +128,35 @@ impl Database {
     }
     fn close(&self, py: Python<'_>) {
         py.detach(|| drop(self.state.write().unwrap_or_else(|e| e.into_inner()).take()))
+    }
+    #[pyo3(signature = (commit, valid_at, message, document, cancel))]
+    fn w3c(
+        &self,
+        py: Python<'_>,
+        commit: u64,
+        valid_at: Option<i64>,
+        message: String,
+        document: &[u8],
+        cancel: &Cancellation,
+    ) -> PyResult<String> {
+        if message.len() > 1 << 20 {
+            return Err(PyValueError::new_err("W3C request exceeds byte limit"));
+        }
+        let s = self.state()?;
+        let token = cancel.token.clone();
+        py.detach(move || {
+            let req: W3cRequest =
+                serde_json::from_str(&message).map_err(|e| PyValueError::new_err(e.to_string()))?;
+            let result = s.runtime.block_on(
+                s.engine
+                    .execute_w3c(commit, valid_at, req, document, &token),
+            );
+            Ok(match result {
+                Ok(v) => json!({"result":v}),
+                Err(v) => json!({"error":v}),
+            }
+            .to_string())
+        })
     }
 }
 #[pymodule]

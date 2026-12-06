@@ -240,11 +240,9 @@ impl Core {
             let started = Instant::now();
             let mut reads = 0usize;
             let base = loop {
-                let src = self
-                    .storage
-                    .next_stated_commit(&self.branch, previous, target)
+                let src = Materialization::next(&*self.storage, &self.branch, previous, target)
                     .await?
-                    .ok_or_else(|| invalid("source journal", "schema has no source snapshot"))?;
+                    .native;
                 if previous.is_some_and(|e| src.epoch <= e) || src.epoch > target {
                     return Err(invalid("source journal", "out-of-order commit"));
                 }
@@ -547,6 +545,29 @@ impl ReasoningSession {
 
 #[async_trait]
 impl ReasoningScheduler for ReasoningSession {
+    async fn pin_global_rdf(
+        &self,
+        manifest: &SemanticSnapshot,
+        ctx: &AuthContext,
+        roots: RdfStatedCommit,
+        proposed: &[RdfMemberChange],
+        budget: ReasoningBudget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        self.global_rdf_view(manifest, ctx, roots, proposed, budget)
+            .await
+            .map_err(public_error)
+    }
+    async fn pin_authorized_roots(
+        &self,
+        manifest: &SemanticSnapshot,
+        ctx: &AuthContext,
+        roots: RdfStatedCommit,
+        budget: ReasoningBudget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        self.authorized_view(manifest, ctx, roots, budget)
+            .await
+            .map_err(public_error)
+    }
     async fn pin_query(
         &self,
         manifest: &SemanticSnapshot,

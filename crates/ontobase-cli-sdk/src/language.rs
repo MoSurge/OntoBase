@@ -14,6 +14,7 @@ mod bind;
 mod parser;
 mod run;
 mod scalar;
+pub mod sparql;
 #[cfg(test)]
 mod tests;
 

@@ -14,7 +14,11 @@ use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::sync::Arc;
 
+mod governance;
 mod media_proofs;
+use governance::{Domain, ReadGraph};
+mod rdf;
+pub use rdf::RdfQuerySession;
 mod retrieval;
 
 pub struct QueryEngine {
@@ -47,11 +51,58 @@ impl QueryEngine {
     /// Pin the actual branch transaction before reading any data or grants.
     pub async fn open(
         &self,
-        mut ctx: AuthContext,
+        ctx: AuthContext,
         mode: EntailmentRead,
         graph_budget: GraphBudget,
         budget: ReasoningBudget,
     ) -> Result<QuerySession> {
+        self.open_with_view(ctx, mode, graph_budget, budget, GovernanceView::Global)
+            .await
+    }
+
+    /// Select the population used to evaluate conflict constraints. The
+    /// default v0.2 relation retains its persisted global governance.
+    pub async fn open_with_view(
+        &self,
+        mut ctx: AuthContext,
+        mode: EntailmentRead,
+        graph_budget: GraphBudget,
+        budget: ReasoningBudget,
+        view: GovernanceView,
+    ) -> Result<QuerySession> {
+        if view == GovernanceView::AuthorizedDomain {
+            let rdf = self.open_rdf_with_view(ctx.clone(), budget, view).await?;
+            let (manifest, rows, mut left, pinned) = rdf.native_domain().await?;
+            let graph = ReadGraph::Domain(Box::new(Domain::new(
+                rows,
+                ctx.clone(),
+                graph_budget,
+                &mut left,
+            )?));
+            return Ok(QuerySession {
+                scope: PlanScope {
+                    branch: manifest.branch.clone(),
+                    schema: manifest.schema,
+                    rules: pinned.rules(),
+                },
+                manifest,
+                planner: self.planner.clone(),
+                security: self.security.clone(),
+                federation: self.federation.clone(),
+                reader: Arc::new(SessionRead {
+                    storage: self.storage.clone(),
+                    graph: Arc::new(graph),
+                    view: pinned,
+                    ctx,
+                    budget: left,
+                }),
+            });
+        }
+        if view != GovernanceView::Global {
+            return Err(Error::Unsupported {
+                operation: "query governance view",
+            });
+        }
         let started = std::time::Instant::now();
         let pin = async {
             let mut manifest = self
@@ -129,7 +180,7 @@ impl QueryEngine {
                 schema: manifest.schema,
                 rules: view.rules(),
             };
-            let graph = Arc::new(
+            let graph = Arc::new(ReadGraph::Global(
                 GraphRelation::open(
                     &*self.storage,
                     &manifest,
@@ -138,7 +189,7 @@ impl QueryEngine {
                     graph_budget,
                 )
                 .await?,
-            );
+            ));
             Ok(QuerySession {
                 scope,
                 manifest,
@@ -201,6 +252,9 @@ impl QuerySession {
                 reason: "requires complete authorized history".into(),
             });
         }
+        if let ReadGraph::Domain(domain) = &*read.graph {
+            return Ok(stream::iter(domain.stated().iter().cloned().map(Ok)).boxed());
+        }
         read.storage
             .check_stated_snapshot_readonly(&read.ctx.snapshot)
             .await?;
@@ -247,7 +301,8 @@ impl QuerySession {
                     })
                 })))
             })
-            .try_flatten())
+            .try_flatten()
+            .boxed())
     }
     async fn archive_intervals(&self, row: &FactRecord) -> Result<Vec<ValidInterval>> {
         let read = &self.reader;
@@ -407,7 +462,7 @@ impl QuerySession {
 
 struct SessionRead {
     storage: Arc<dyn StorageBackend>,
-    graph: Arc<GraphRelation>,
+    graph: Arc<ReadGraph>,
     view: Arc<dyn QueryEntailment>,
     ctx: AuthContext,
     budget: ReasoningBudget,
@@ -431,17 +486,21 @@ impl SessionRead {
 #[async_trait]
 impl Relation for SessionRelation {
     fn estimate(&self, probe: Probe) -> Option<usize> {
-        match self.relation {
-            QueryRelation::Graph => self.read.graph.estimate(probe),
-            QueryRelation::Ontology => None,
+        match (&*self.read.graph, self.relation) {
+            (ReadGraph::Global(g), QueryRelation::Graph) => g.estimate(probe),
+            _ => None,
         }
     }
     async fn scan(&self, p: Probe, limits: &JoinContext) -> Result<RowStream> {
         let read = self.read.clone();
         let limits = limits.clone();
+        let graph = match &*read.graph {
+            ReadGraph::Domain(d) => return d.scan(self.relation, p, &limits),
+            ReadGraph::Global(g) => g,
+        };
         match self.relation {
             QueryRelation::Graph => {
-                let input = read.graph.scan(p, &limits).await?;
+                let input = graph.scan(p, &limits).await?;
                 let rows = input
                     .and_then(move |row| {
                         let read = read.clone();

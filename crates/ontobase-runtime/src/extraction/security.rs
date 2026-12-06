@@ -202,6 +202,9 @@ impl SourceSecurity {
 }
 #[async_trait]
 impl SecurityEvaluator for SourceSecurity {
+    async fn authorize_rdf_scope(&self, ctx: &AuthContext) -> Result<()> {
+        self.inner.authorize_rdf_scope(ctx).await
+    }
     async fn disclose_lake_core_schema(&self, ctx: &AuthContext) -> Result<bool> {
         self.inner.disclose_lake_core_schema(ctx).await
     }

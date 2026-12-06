@@ -182,6 +182,7 @@ async fn handle(req: Request<Incoming>, state: Arc<HttpState>) -> Response<Body>
                 | "ontobase/extract"
                 | "ontobase/archive"
                 | "ontobase/memory"
+                | "ontobase/w3c"
         )
     ) {
         return plain(
@@ -192,7 +193,13 @@ async fn handle(req: Request<Incoming>, state: Arc<HttpState>) -> Response<Body>
     let cancel = CallCancel::default();
     if !matches!(
         called,
-        Some("tools/call" | "ontobase/extract" | "ontobase/archive" | "ontobase/memory")
+        Some(
+            "tools/call"
+                | "ontobase/extract"
+                | "ontobase/archive"
+                | "ontobase/memory"
+                | "ontobase/w3c"
+        )
     ) {
         return plain(
             StatusCode::OK,

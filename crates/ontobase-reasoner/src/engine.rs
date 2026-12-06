@@ -10,6 +10,7 @@ pub mod conflicts;
 pub mod equivalence;
 mod explain;
 mod index;
+mod predicates;
 mod proof;
 mod provenance;
 mod slice;
@@ -31,16 +32,19 @@ use crate::{
     semiring::Scores,
 };
 pub(crate) use budget::Work;
-use ontobase_traits::{ChangeKind, FactChange, FactKind, FactRecord};
+use ontobase_traits::{Bytes, ChangeKind, FactChange, FactKind, FactRecord, RdfMemberChange};
+pub(crate) use predicates::PredicateRows;
 use slice::Slice;
 
 pub use ontobase_traits::ReasoningSpan as Span;
 
-/// One physical Stated slot (branch and tenant are bound by the session).
+/// One proof leaf. Its fact identity distinguishes independently authorized
+/// assertions that have the same typed triple and business start.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub(crate) struct Source {
     pub(crate) triple: Triple,
     pub(crate) start: i64,
+    pub(crate) id: u64,
 }
 
 impl From<&FactRecord> for Source {
@@ -52,6 +56,7 @@ impl From<&FactRecord> for Source {
                 object: f.object,
             },
             start: f.valid.start().0,
+            id: u64::from_be_bytes(f.handle.id.to_be_bytes()),
         }
     }
 }
@@ -60,6 +65,14 @@ impl From<&FactRecord> for Source {
 enum Token {
     Source(Source),
     Derived(Triple),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Inputs {
+    Journal,
+    /// Authorization can clip two independently stored intervals to the same
+    /// start. These are simultaneous roots, not successive slot writes.
+    Snapshot,
 }
 
 impl Token {
@@ -79,6 +92,11 @@ pub struct Engine {
     has_constraints: bool,
     equivalence: equivalence::EquivalenceIndex,
     stated: BTreeMap<Source, Arc<FactRecord>>,
+    pub(crate) predicates: PredicateRows<Source>,
+    // Only ordinary mutations address a whole native slot. RDF mutations
+    // address their member, including when there is no current native row.
+    native: BTreeMap<(Triple, i64), Source>,
+    rdf_terms: BTreeMap<Source, Bytes>,
     endpoints: BTreeMap<i64, usize>,
     slices: BTreeMap<i64, Arc<Slice>>,
     coverage: BTreeMap<Triple, BTreeMap<i64, Option<i64>>>,
@@ -96,6 +114,9 @@ impl Engine {
     }
     pub(crate) fn source_for(&self, slot: &Source) -> Option<&FactRecord> {
         self.stated.get(slot).map(Arc::as_ref)
+    }
+    pub(crate) fn member_terms(&self, slot: &Source) -> Option<&Bytes> {
+        self.rdf_terms.get(slot)
     }
     pub(crate) fn change_times(&self, span: Span) -> impl Iterator<Item = i64> + '_ {
         std::iter::once(span.start).chain(
@@ -117,8 +138,30 @@ impl Engine {
         changes: &[FactChange],
         budget: &Budget,
     ) -> Result<Stats, EngineError> {
+        self.apply_members(program, changes, &[], budget)
+    }
+
+    pub(crate) fn apply_members(
+        &mut self,
+        program: &Program,
+        changes: &[FactChange],
+        members: &[RdfMemberChange],
+        budget: &Budget,
+    ) -> Result<Stats, EngineError> {
         let mut work = Work::new(budget);
-        self.apply_with_work(program, changes, &mut work)?;
+        self.apply_with_work(program, changes, members, Inputs::Journal, &mut work)?;
+        Ok(work.finish())
+    }
+
+    pub(crate) fn load_snapshot(
+        &mut self,
+        program: &Program,
+        changes: &[FactChange],
+        members: &[RdfMemberChange],
+        budget: &Budget,
+    ) -> Result<Stats, EngineError> {
+        let mut work = Work::new(budget);
+        self.apply_with_work(program, changes, members, Inputs::Snapshot, &mut work)?;
         Ok(work.finish())
     }
 
@@ -126,6 +169,8 @@ impl Engine {
         &mut self,
         program: &Program,
         changes: &[FactChange],
+        members: &[RdfMemberChange],
+        inputs: Inputs,
         work: &mut Work<'_>,
     ) -> Result<(), EngineError> {
         if self.program.is_some_and(|id| id != program.fingerprint()) {
@@ -155,7 +200,11 @@ impl Engine {
             self.rule_strata = strata.into();
         }
         let mut updates = BTreeMap::new();
-        for change in changes {
+        for (change, terms) in changes
+            .iter()
+            .map(|c| (c, None))
+            .chain(members.iter().map(|m| (&m.change, Some(&m.terms))))
+        {
             work.visit(1)?;
             if change.fact.handle.kind != FactKind::Stated {
                 return Err(EngineError::Invalid("input must contain Stated rows"));
@@ -166,6 +215,56 @@ impl Engine {
             }
             self.tenant = Some(tenant);
             let slot = Source::from(&change.fact);
+            if inputs == Inputs::Snapshot
+                && (change.kind != ChangeKind::Insert || updates.contains_key(&slot))
+            {
+                return Err(EngineError::Invalid(
+                    "snapshot contains a duplicate or retracted root",
+                ));
+            }
+            let native_slot = (slot.triple, slot.start);
+            if let Some(terms) = terms {
+                if self.native.get(&native_slot) == Some(&slot) {
+                    return Err(EngineError::Invalid(
+                        "RDF member shares a native fact identity",
+                    ));
+                }
+                if self.rdf_terms.get(&slot).is_some_and(|old| old != terms) {
+                    return Err(EngineError::Invalid("RDF member terms changed"));
+                }
+                match change.kind {
+                    ChangeKind::Insert => {
+                        work.allocate(size_of::<Source>() + terms.len())?;
+                        self.rdf_terms.insert(slot, terms.clone());
+                    }
+                    ChangeKind::Retract => {
+                        self.rdf_terms.remove(&slot);
+                    }
+                }
+            } else if inputs == Inputs::Journal {
+                // Legacy writes replace the native row even when the caller
+                // supplies a different FactId, without touching RDF siblings.
+                match change.kind {
+                    ChangeKind::Insert => {
+                        if self.rdf_terms.contains_key(&slot) {
+                            return Err(EngineError::Invalid(
+                                "native fact shares an RDF member identity",
+                            ));
+                        }
+                        if let Some(old) = self.native.insert(native_slot, slot)
+                            && old != slot
+                        {
+                            updates.insert(old, None);
+                        }
+                    }
+                    ChangeKind::Retract => {
+                        if let Some(old) = self.native.remove(&native_slot) {
+                            updates.insert(old, None);
+                        }
+                        continue;
+                    }
+                }
+            }
             let value = match change.kind {
                 ChangeKind::Insert => Some(Arc::new(change.fact.clone())),
                 ChangeKind::Retract => None,
@@ -176,8 +275,22 @@ impl Engine {
         let mut additions = Vec::new();
         let mut revisions = Vec::new();
         let mut obsolete = BTreeSet::new();
+        let equality_inputs = if program.same_as().is_some() {
+            work.allocate(updates.len().saturating_mul(size_of::<Source>()))?;
+            Some(updates.keys().copied().collect::<Vec<_>>())
+        } else {
+            None
+        };
         for (slot, next) in updates {
             let old = self.stated.remove(&slot);
+            match (&old, &next) {
+                (None, Some(_)) => {
+                    work.allocate(size_of::<Source>() + 128)?;
+                    self.predicates.insert(slot.triple, slot);
+                }
+                (Some(_), None) => self.predicates.remove(slot.triple, &slot),
+                _ => {}
+            }
             if !program.observes(slot.triple.predicate)
                 && !program.governs(slot.triple.predicate)
                 && !(program.has_constraints() && Some(slot.triple.predicate) == program.same_as())
@@ -296,9 +409,9 @@ impl Engine {
             }
         }
         let mut touched = BTreeSet::new();
-        if let Some(predicate) = program.same_as() {
+        if let Some((predicate, keys)) = program.same_as().zip(equality_inputs) {
             self.equivalence
-                .update(predicate, &self.stated, changes, work)?;
+                .update(predicate, &self.stated, &keys, work)?;
         }
         for (point, delta) in deltas {
             let end = self

@@ -1,0 +1,11 @@
+# RDF exchange and SPARQL
+
+With the candidate wheel installed, run `python examples/rdf-sparql/run.py --cli PATH_TO_ONTOBASE`. The example creates a temporary local database, defines an integer predicate, imports Turtle and reads two terms with the same integer value and different lexical forms. It exercises three exports, a historical query and an independent reader namespace. The optional CLI argument also runs the same query through the binary and restores an N-Triples export into an empty database.
+
+Use `serve --w3c` to enable the read-only MCP extension. Discover `io.ontobase/w3c-v1`, call `ontobase/w3c` with `{"commit":"1","valid_at":null,"operation":{"op":"sparql","source":"ASK { <urn:example:s> <urn:example:count> ?x }"}}` plus normal MCP request metadata, then read the issued handle via `{"op":"read_chunk","handle":"…","offset":0,"length":65536}` at the same scope. Read chunks carry base64url bytes. The embedding can separately stage a document through `DecisionService::offer_rdf_import`. The client uses its returned capability with `onto_invoke_action` and action name `import_rdf`. A trusted officer resumes the approval ticket in-process.
+
+[中文说明](README.zh-CN.md)
+
+When a query or export informs an action, supply its existing server-issued `context_id` to the read. The host binds the disclosed bytes and trust to that decision before issuing the handle. Only a successful positive basic-pattern ASK at a fixed instant can inherit solely the trust of its witnesses. Complete result sets, empty answers and conditions on absent bindings also carry control dependencies and require the external-input approval gate. Remote clients always start with external trust.
+
+The CLI accepts `--consistency-view global` (default) or `--consistency-view authorized_domain` for `query` (GQL and PGQ), `sparql` and `export-rdf`. The Python snapshot methods accept the same values through the keyword-only argument `consistency_view`. Global governance applies the database's existing conflict policy. The authorized-domain view evaluates conflicts over evidence available to the caller at the pinned snapshot. MCP binds the selected `consistency_view` when issuing the SPARQL or RDF result handle. To change it, request a new result.

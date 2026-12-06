@@ -1,10 +1,12 @@
 #![forbid(unsafe_code)]
 use clap::{Parser, Subcommand};
+use ontobase_cli_sdk::binding::consistency_view;
 use ontobase_cli_sdk::{
     Embedded,
     language::Dialect,
     mcp::{Caller, DecisionService, serve_http, serve_stdio},
 };
+use ontobase_query::GovernanceView;
 use ontobase_traits::{CommitEpoch, TenantId, TimestampNs};
 use std::{net::SocketAddr, path::PathBuf, sync::Arc};
 use tokio::{io::BufReader, net::TcpListener};
@@ -31,6 +33,44 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
+    /// Import local UTF-8 RDF under an idempotency key and an authorized source commit.
+    ImportRdf {
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        valid_at_ns: Option<i64>,
+        #[arg(long)]
+        format: String,
+        #[arg(long)]
+        base: Option<String>,
+        #[arg(long)]
+        key: String,
+        input: PathBuf,
+    },
+    /// Atomically write this authorized RDF projection to a local file.
+    ExportRdf {
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        valid_at_ns: Option<i64>,
+        #[arg(long)]
+        format: String,
+        #[arg(long)]
+        inferred: bool,
+        #[arg(long, default_value="global",value_parser=consistency_view)]
+        consistency_view: GovernanceView,
+        output: PathBuf,
+    },
+    /// Query the W3C read-only profile at a fixed source commit.
+    Sparql {
+        #[arg(long, default_value="global",value_parser=consistency_view)]
+        consistency_view: GovernanceView,
+        #[arg(long)]
+        commit: u64,
+        #[arg(long)]
+        valid_at_ns: Option<i64>,
+        statement: String,
+    },
     /// Ground a JSON text or model-slot query at a pinned, authorized snapshot.
     Ground {
         #[arg(long)]
@@ -67,6 +107,9 @@ enum Command {
         /// Enable scoped archive operations for this branch and authenticated caller.
         #[arg(long)]
         archives: bool,
+        /// Enable scoped, read-only W3C query and export handles.
+        #[arg(long)]
+        w3c: bool,
         /// Expose authorized memory reads on the server-bound branch.
         #[arg(long)]
         memory: bool,
@@ -119,6 +162,8 @@ enum Command {
     },
     /// Execute a graph query against the pinned temporal view.
     Query {
+        #[arg(long, default_value="global",value_parser=consistency_view)]
+        consistency_view: GovernanceView,
         #[arg(long)]
         dialect: String,
         #[arg(long)]
@@ -150,7 +195,7 @@ fn main() -> std::process::ExitCode {
         .enable_all()
         .build()
         .map_err(|e| e.to_string())
-        .and_then(|rt| rt.block_on(run(cli)));
+        .and_then(|rt| rt.block_on(Box::pin(run(cli))));
     match result {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
@@ -165,6 +210,110 @@ async fn run(cli: Cli) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?;
     match cli.command {
+        Command::ImportRdf {
+            commit,
+            valid_at_ns,
+            format,
+            base,
+            key,
+            input,
+        } => {
+            use std::io::Read;
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    valid_at_ns.map(TimestampNs),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let mut bytes = Vec::new();
+            std::fs::File::open(input)
+                .and_then(|f| {
+                    // Preserve up to one full UTF-8 scalar at the input budget boundary.
+                    f.take(ontobase_cli_sdk::rdf::MAX_DOCUMENT as u64 + 4)
+                        .read_to_end(&mut bytes)
+                })
+                .map_err(|e| e.to_string())?;
+            let receipt = ontobase_cli_sdk::interop::import_rdf(
+                &database,
+                &ctx,
+                format.parse()?,
+                &bytes,
+                base.as_deref(),
+                &key,
+                &Default::default(),
+            )
+            .await
+            .map_err(|e| ontobase_cli_sdk::binding::w3c_error(e).to_string())?;
+            println!("{}", ontobase_cli_sdk::binding::rdf_receipt(receipt));
+            Ok(())
+        }
+        Command::ExportRdf {
+            consistency_view,
+            commit,
+            valid_at_ns,
+            format,
+            inferred,
+            output,
+        } => {
+            use std::io::Write;
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    valid_at_ns.map(TimestampNs),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let bytes = ontobase_cli_sdk::interop::export_rdf_with_view(
+                &database,
+                ctx,
+                format.parse()?,
+                inferred,
+                consistency_view,
+            )
+            .await
+            .map_err(|e| ontobase_cli_sdk::binding::w3c_error(e).to_string())?;
+            let parent = output
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or(std::path::Path::new("."));
+            let mut file = tempfile::NamedTempFile::new_in(parent).map_err(|e| e.to_string())?;
+            file.write_all(&bytes)
+                .and_then(|_| file.as_file().sync_all())
+                .map_err(|e| e.to_string())?;
+            file.persist(output).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Command::Sparql {
+            consistency_view,
+            commit,
+            valid_at_ns,
+            statement,
+        } => {
+            let ctx = database
+                .context(
+                    &cli.principal,
+                    &cli.namespace,
+                    Some(CommitEpoch(commit)),
+                    valid_at_ns.map(TimestampNs),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            let answer = ontobase_cli_sdk::interop::sparql_with_view(
+                &database,
+                ctx,
+                &statement,
+                consistency_view,
+            )
+            .await
+            .map_err(|e| ontobase_cli_sdk::binding::w3c_error(e).to_string())?;
+            println!("{answer}");
+            Ok(())
+        }
         Command::Ground {
             commit,
             valid_at_ns,
@@ -372,6 +521,7 @@ async fn run(cli: Cli) -> Result<(), String> {
         Command::Serve {
             listen,
             archives,
+            w3c,
             memory,
             memory_writes,
             stream_config,
@@ -413,6 +563,11 @@ async fn run(cli: Cli) -> Result<(), String> {
                 }
                 service = service.with_memory(database.branch().clone(), operations);
             }
+            if w3c {
+                service = service
+                    .with_w3c(Arc::new(database))
+                    .map_err(|e| e.to_string())?;
+            }
             let service = Arc::new(service);
             let caller = Caller::external(tenant, cli.principal, cli.namespace, tags);
             if let Some(address) = listen {
@@ -443,6 +598,7 @@ async fn run(cli: Cli) -> Result<(), String> {
             }
         }
         Command::Query {
+            consistency_view,
             dialect,
             valid_at_ns,
             commit,
@@ -461,7 +617,7 @@ async fn run(cli: Cli) -> Result<(), String> {
             let dialect = Dialect::parse(&dialect).map_err(|e| serde_json::json!(e).to_string())?;
             let params=serde_json::from_str(&params).map_err(|_|serde_json::json!({"code":"InvalidInput","field":"params","message":"expected a JSON object of query parameters"}).to_string())?;
             let result = database
-                .query(context, dialect, &statement, &params)
+                .query_with_view(context, dialect, &statement, &params, consistency_view)
                 .await
                 .map_err(|e| ontobase_cli_sdk::binding::failure(e).to_string())?;
             println!(

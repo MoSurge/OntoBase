@@ -43,6 +43,8 @@ mod bound_memory;
 mod extracted_sources;
 #[path = "mcp_contract/vector_slots.rs"]
 mod vector_slots;
+#[path = "mcp_contract/w3c.rs"]
+mod w3c;
 
 const TENANT: TenantId = TenantId(7);
 const SECRET: &str = "sprint8-test-only-local-credential";

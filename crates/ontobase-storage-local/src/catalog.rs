@@ -353,6 +353,8 @@ impl CatalogControlPlane for LocalStorage {
         let mut batch = self.batch();
         self.indexes
             .clone_branch(instant, &mut batch, &source.scope, &dest)?;
+        self.rdf_indexes
+            .clone_branch(instant, &mut batch, &source.scope, &dest)?;
         for partition in [
             &self.properties,
             &self.action_ids,
@@ -361,6 +363,9 @@ impl CatalogControlPlane for LocalStorage {
             &self.memory_dependents,
             self.dictionary.space(),
             &self.journal,
+            &self.rdf_journal,
+            &self.rdf_rows,
+            &self.scoped_liveness,
             &self.media_journal,
             &self.compaction_index,
             &self.inference,

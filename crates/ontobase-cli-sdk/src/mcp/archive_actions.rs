@@ -16,6 +16,7 @@ use tokio::sync::Mutex as AsyncMutex;
 
 #[derive(Clone, PartialEq, Eq)]
 enum Command {
+    Rdf(super::RdfImport),
     Export,
     Restore {
         handle: String,
@@ -28,6 +29,7 @@ impl Command {
         ActionSpec {
             name: match self {
                 Self::Export => "export_lake",
+                Self::Rdf(_) => "import_rdf",
                 Self::Restore { .. } => "import_bundle",
             }
             .into(),
@@ -36,6 +38,11 @@ impl Command {
     }
     async fn authorize(&self, host: &OntoBase, ctx: &AuthContext) -> Result<()> {
         match self {
+            Self::Rdf(_) => {
+                host.security()
+                    .authorize_action_effects(ctx, &self.spec(), &[], &[])
+                    .await
+            }
             Self::Export => {
                 host.security()
                     .authorize_catalog(ctx, &ctx.snapshot.branch, CatalogPermission::PublishLake)
@@ -48,14 +55,19 @@ impl Command {
             }
         }
     }
-    fn operation(&self) -> Operation {
-        match self {
+    fn operation(&self) -> Result<Operation> {
+        Ok(match self {
+            Self::Rdf(_) => {
+                return Err(Error::Unsupported {
+                    operation: "RDF is a distinct action",
+                });
+            }
             Self::Export => Operation::ExportLake {},
             Self::Restore { handle, key, .. } => Operation::ImportBundle {
                 handle: handle.clone(),
                 key: key.clone(),
             },
-        }
+        })
     }
     fn gate(&self, host: &OntoBase) -> Result<()> {
         let spec = self.spec();
@@ -103,7 +115,7 @@ pub(super) struct AdminActions {
     issuer: ApprovalAuthority,
     entries: Mutex<Entries>,
 }
-fn random_id() -> Result<String> {
+pub(super) fn random_id() -> Result<String> {
     let mut b = [0; 32];
     getrandom::fill(&mut b).map_err(|_| invalid("archive action", "host entropy unavailable"))?;
     Ok(blake3::Hash::from_bytes(b).to_hex().to_string())
@@ -141,6 +153,32 @@ impl AdminActions {
                 ));
             }
         };
+        self.register(host, caller, ctx, command).await
+    }
+    pub(super) async fn issue_rdf(
+        &self,
+        host: &OntoBase,
+        caller: &Caller,
+        ctx: &AuthContext,
+        input: super::RdfImport,
+    ) -> Result<Value> {
+        input.validate()?;
+        self.register(host, caller, ctx, Command::Rdf(input)).await
+    }
+    async fn register(
+        &self,
+        host: &OntoBase,
+        caller: &Caller,
+        ctx: &AuthContext,
+        command: Command,
+    ) -> Result<Value> {
+        if caller.tenant != ctx.snapshot.branch.tenant
+            || caller.principal != ctx.principal
+            || caller.namespace != ctx.namespace
+            || caller.policy_tags != ctx.policy_tags
+        {
+            return Err(Error::PermissionDenied);
+        }
         command.authorize(host, ctx).await?;
         command.gate(host)?;
         let version = host.catalog().branch_version(&ctx.snapshot.branch).await?;
@@ -150,15 +188,29 @@ impl AdminActions {
         let now = Instant::now();
         let mut entries = self.entries.lock().map_err(|_| Error::Fenced)?;
         entries.expire(now);
-        if let Some((handle, _)) = entries
-            .handles
-            .iter()
-            .find(|(_, r)| r.caller == *caller && r.version == version && r.command == command)
-        {
+        if let Some((handle, _)) = entries.handles.iter().find(|(_, r)| {
+            r.caller == *caller
+                && r.ctx.snapshot.valid_at == ctx.snapshot.valid_at
+                && r.version == version
+                && r.command == command
+        }) {
             return Ok(json!({"artifact_handle":handle}));
         }
         if entries.handles.len() >= 256 {
             return Err(invalid("archive action", "request capacity exhausted"));
+        }
+        if let Command::Rdf(input) = &command {
+            let retained = entries
+                .handles
+                .values()
+                .filter_map(|r| match &r.command {
+                    Command::Rdf(i) => Some(i.bytes.len()),
+                    _ => None,
+                })
+                .sum::<usize>();
+            if retained.saturating_add(input.bytes.len()) > 32 << 20 {
+                return Err(invalid("RDF action", "staged byte budget exhausted"));
+            }
         }
         let id = random_id()?;
         if entries.handles.contains_key(&id) {
@@ -200,6 +252,7 @@ impl AdminActions {
             .cloned()
             .ok_or(Error::PermissionDenied)?;
         if action != r.command.spec().name.as_ref()
+            || matches!(&r.command,Command::Rdf(input) if input.key != key)
             || matches!(&r.command,Command::Restore{key:original,..} if original!=key)
         {
             return Err(Error::PermissionDenied);
@@ -261,13 +314,14 @@ impl AdminActions {
             }
         };
         result["ticket"] = json!({"id":id,"impact":"not_simulated","branch":r.version.branch.name.as_ref(),"branch_identity":r.version.generation.to_string(),
-            "commit":r.version.head.0.to_string(),"schema":r.version.schema.0.to_string(),"valid_at_ns":null});
+            "commit":r.version.head.0.to_string(),"schema":r.version.schema.0.to_string(),"valid_at_ns":r.ctx.snapshot.valid_at.map(|v|v.0.to_string())});
         Ok(result)
     }
     pub(super) async fn resume(
         &self,
         host: &OntoBase,
         archives: &Archives,
+        db: Option<&crate::Embedded>,
         trusted: &TrustedApproval,
         control: &ActionControl,
     ) -> Result<Value> {
@@ -310,6 +364,31 @@ impl AdminActions {
         r.command.authorize(host, &actor).await?;
         r.command.gate(host)?;
         bounded.check()?;
+        if let Command::Rdf(input) = &r.command {
+            let db = db
+                .filter(|db| std::ptr::eq(host, db.host().as_ref()))
+                .ok_or(Error::Fenced)?;
+            if now != r.version && !exec.started {
+                return Err(Error::Fenced);
+            }
+            let cancel = CallCancel {
+                control: bounded.clone(),
+                signal: tokio::sync::watch::channel(false).0,
+            };
+            exec.started = true;
+            let receipt = crate::interop::import_rdf(
+                db,
+                &r.ctx,
+                input.format,
+                &input.bytes,
+                input.base.as_deref(),
+                &input.key,
+                &cancel,
+            )
+            .await
+            .map_err(super::w3c::domain_error)?;
+            return Ok(crate::binding::rdf_receipt(receipt));
+        }
         if let Some(value) = &exec.receipt {
             if matches!(r.command, Command::Export) {
                 let current = bound_receipt(host.inspect_lake(&r.ctx).await?, &r.version)?;
@@ -320,7 +399,7 @@ impl AdminActions {
             }
             return Ok(value.clone());
         }
-        let mut op = r.command.operation();
+        let mut op = r.command.operation()?;
         if now != r.version {
             if !exec.started {
                 return Err(Error::Fenced);

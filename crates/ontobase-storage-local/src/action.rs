@@ -41,6 +41,7 @@ impl crate::LocalStorage {
         scope: &[u8; 10],
         writes: &WriteBatch,
         control: &ActionControl,
+        independent_members: bool,
     ) -> Result<()> {
         let view = SnapshotView {
             branch: state.branch.clone(),
@@ -99,10 +100,9 @@ impl crate::LocalStorage {
         // read-only so a rejected action never advances upgrade or source state.
         let check = |row: &FactRecord| {
             control.check()?;
-            if requested
-                .get(&row.handle.id)
-                .is_some_and(|triple| *triple != spo(row) || row.handle.kind != FactKind::Stated)
-            {
+            if requested.get(&row.handle.id).is_some_and(|triple| {
+                independent_members || *triple != spo(row) || row.handle.kind != FactKind::Stated
+            }) {
                 return Err(Error::PermissionDenied);
             }
             Ok(())
@@ -167,6 +167,7 @@ pub(crate) fn lookup(
 }
 
 pub(crate) struct PendingReceipt {
+    pub rdf: Option<crate::rdf::Effects>,
     pub memory: Option<crate::memory::MemoryEffects>,
     pub texts: BTreeMap<u64, String>,
     pub origins: BTreeMap<FactId, ExtractionSupport>,
