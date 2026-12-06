@@ -114,6 +114,9 @@ def pack(wheel, notice_dir, destination):
             csv.writer(index, lineterminator="\n").writerows([*new_entries, (record, "", "")])
             target.writestr(new_entry(record), index.getvalue().encode(), compress_type=ZIP_DEFLATED, compresslevel=6)
         audit_distribution(temp)
+        if os.name == "posix":
+            # The host artifact uploader reads wheels built by a separate container user.
+            temp.chmod(0o644)
         os.replace(temp, output)
     finally:
         temp.unlink(missing_ok=True)

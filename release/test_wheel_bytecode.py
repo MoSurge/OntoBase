@@ -3,7 +3,9 @@
 import argparse
 import csv
 import io
+import os
 import py_compile
+import stat
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile
@@ -24,6 +26,11 @@ def prepare():
 def verify(wheel):
     if wheel.is_dir():
         wheel, = wheel.glob("*.whl")
+    if os.name == "posix":
+        mode = stat.S_IMODE(wheel.stat().st_mode)
+        if mode != 0o644:
+            raise AssertionError(f"expected final wheel mode 0644, got {mode:04o}: {wheel.name}")
+        print(f"final wheel POSIX mode={mode:04o}")
     cached = list((SOURCE / "__pycache__").glob("*.pyc"))
     if not cached:
         raise AssertionError("bytecode regression requires a populated source cache")
