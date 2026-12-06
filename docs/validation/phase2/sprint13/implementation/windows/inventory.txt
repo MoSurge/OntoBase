@@ -1,0 +1,2 @@
+D:\MoSurge\OntoBase\target\s13-implementation\win\tools\publisher\Scripts\python.exe D:\MoSurge\OntoBase\release\inventory.py --platform windows-x86_64 --artifacts D:\MoSurge\OntoBase\target\s13-implementation\win\from-1952a6e\artifacts --notices D:\MoSurge\OntoBase\target\s13-implementation\notice-generation --output D:\MoSurge\OntoBase\target\s13-implementation\win\from-1952a6e\captured --engine-revision 1952a6ef282af802f2958d77f31407019adf0301
+exit=0

@@ -1,0 +1,2 @@
+/job/tools/bin/python /job/src/release/inventory.py --platform linux-x86_64 --artifacts /job/artifacts --notices /job/notices --output /job/logs --engine-revision HEAD
+exit=0

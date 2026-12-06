@@ -1,0 +1,36 @@
+{
+  "source_revision": "1952a6ef282af802f2958d77f31407019adf0301",
+  "oci_source": "quay.io/pypa/manylinux_2_28_x86_64",
+  "oci_manifest": "sha256:d325f4e0a9735c2dd2f37e20ebd5e3c062ad21de0f33cdb8b932d094662f0c05",
+  "oci_config": "sha256:c60dd39fa3ab189fa669c20544da95d9287f41238b2fa98d0ba794d24a0047fd",
+  "oci_arch": "amd64",
+  "oci_created": "2026-12-05T09:28:48.394279934Z",
+  "layers": 25,
+  "registry_sha256_verified_against_Cargo_lock": 421,
+  "network_during_cargo_and_pip": "offline, locked registry cache and binary tool wheels",
+  "host_os": "Windows-11-10.0.26300-SP0",
+  "guest_boot_runtime": "QEMU emulator version 11.1.93 (v11.2.0-rc3-12135-g148a6f05c2)",
+  "guest_cpu_ram": "WHPX, 6 vCPU, 9216 MiB",
+  "containerd": "2.1.5",
+  "guest_image": "nocloud_alpine-3.22.4-x86_64-bios-cloudinit-r0.qcow2",
+  "guest_image_sha512": "d0ddf1faae4d44aee3ad6621f166bd414c2f99b6974fb455408612d59cbb31a5390ca259800ac0c6b60505493880ed6de8beb986f6d0883b26c8e84ce75a266c",
+  "host_emulator_asset_sha512": "75a3f5a47f5194d18f76843bf58b988054e111b2a5139d862d1b9554d1291333813c00186e80d5aa25121e3d9465cd79790e55a7e6eeada766d6cdaaaa1e2cf2",
+  "rust_toolchain": "https://static.rust-lang.org/dist/channel-rust-1.90.0.toml",
+  "rust_components": [
+    "9853db03d68578a30972e2755c89c66aec035fec641cf8f3a7117c81eec2578d  cargo-1.90.0-x86_64-unknown-linux-gnu.tar.xz",
+    "48c2a42de9e92fcae8c24568f5fe40d5734696a6f80e83cc6d46eef1a78f13c9  rustc-1.90.0-x86_64-unknown-linux-gnu.tar.xz",
+    "663f4ab7945b392d5e5294dec1b050a66820a20e86f084ec37eeb0f2f7ff5569  rust-std-1.90.0-x86_64-unknown-linux-gnu.tar.xz"
+  ],
+  "sdl_runtime_source": "release=https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22 asset_sha256=274a51d063f1e66dc4a529af80e52e5f9de382be3f045b84f0560d76b277f417 SDL3_dll_sha256=6cffcf8abea2d0368ac7685e1e9bdf02a4f8d02bc33f623801f5898de70c9aa1 machine=AMD64",
+  "component_digests": {
+    "OCI manifest": "sha256:d325f4e0a9735c2dd2f37e20ebd5e3c062ad21de0f33cdb8b932d094662f0c05",
+    "Rust toolchain": "5a9449253e3c969e9ba1e8ab27ee8c645f5861a7f94621d7ebdcb7ebf7e70ec6"
+  },
+  "container_execution": "ctr on x86_64 Linux with rootfs from verified OCI layers",
+  "container_checks": [
+    "python release/test_wheel_bytecode.py prepare",
+    "python release/build_platform.py --output /job/artifacts --host-dir /job/host --notices /job/notices",
+    "python release/test_wheel_bytecode.py verify /job/artifacts",
+    "python release/platform_checks.py --artifacts /job/artifacts --host-dir /job/host --notices /job/notices --output /job/logs"
+  ]
+}

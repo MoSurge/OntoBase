@@ -1,0 +1,17 @@
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+mypy target=/tmp/tmp.rvt371Wb0q/env/bin/python prefix=/tmp/tmp.rvt371Wb0q/env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 5/5
+venv_symlink_positive_exit=0
+ValueError: mypy target interpreter uses /opt/_internal/cpython-3.11.18; expected env
+wrong_base_interpreter_rejected_exit=1
+symlink_controls=2/2 exit=0

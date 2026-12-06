@@ -1,0 +1,5 @@
+/tmp/tmpuj32gvl4/env/bin/python -I -m pip --isolated install --no-deps --no-index /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0

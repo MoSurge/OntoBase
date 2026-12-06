@@ -1,0 +1,4 @@
+2026-12-06T05:03:42.574012+00:00 1952a6ef282af802f2958d77f31407019adf0301
+$ C:\Python313\python.exe release/sbom.py --reviewed-revision 8df9d590f2d1e1b9170ee179339b8642404cc002 --output target/s13-implementation/notice-gate-1952a6e
+421 registry packages, 12 workspace members, 209 notice texts
+exit=0

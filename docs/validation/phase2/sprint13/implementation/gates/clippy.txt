@@ -1,0 +1,6 @@
+parent_before_local_implementation_commit 1952a6ef282af802f2958d77f31407019adf0301
+started_utc 2026-12-06T05:03:21.581374+00:00
+$ cargo clippy --locked --workspace --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized] target(s) in 13.67s
+exit=0 wall_seconds=14.061

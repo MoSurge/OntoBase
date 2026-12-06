@@ -1,0 +1,223 @@
+{
+  "baseline": "5c1a5a6276556a5976914c14a0fbb8fadd7c8b0d",
+  "implementation": "1952a6ef282af802f2958d77f31407019adf0301",
+  "source": "Git tree and blob objects at the named commits; working-tree files and target caches are excluded.",
+  "comparison_encoding": "Canonical JSON for SHA-256 uses UTF-8, sorted object keys and comma/colon separators without whitespace. Registry identities and records sort by (name,version,source,checksum). Raw stanza hash concatenates the original Cargo.lock package stanzas in that same order.",
+  "registry": {
+    "baseline_count": 421,
+    "implementation_count": 421,
+    "added": 0,
+    "removed": 0,
+    "changed_complete_lock_records": 0,
+    "changed_byte_for_byte_registry_stanzas": 0,
+    "baseline": {
+      "identity_quads_sha256": "2382b902e3d824dece308605aa382ab5ca0db997953615545b6fdfe331b78f1b",
+      "complete_records_sha256": "ab7637e09b95814c8c5fc984c7fdc2bdd5ae9cce116fcf460f6b05ea4d1d0c22",
+      "raw_stanzas_sha256": "95b78757c11f0d9e1d5f635c7c60a858d19400391c4763aecc5a2da49161f3a6"
+    },
+    "implementation": {
+      "identity_quads_sha256": "2382b902e3d824dece308605aa382ab5ca0db997953615545b6fdfe331b78f1b",
+      "complete_records_sha256": "ab7637e09b95814c8c5fc984c7fdc2bdd5ae9cce116fcf460f6b05ea4d1d0c22",
+      "raw_stanzas_sha256": "95b78757c11f0d9e1d5f635c7c60a858d19400391c4763aecc5a2da49161f3a6"
+    },
+    "local_package_lock_records_changed": [
+      "ontobase-cli-sdk",
+      "ontobase-query",
+      "ontobase-reasoner",
+      "ontobase-runtime"
+    ],
+    "local_package_lock_records_total": 12
+  },
+  "deny_policy": {
+    "baseline_git_blob": "ea7f08190ec6530980f43f98e6d48855cda8eac4",
+    "implementation_git_blob": "ea7f08190ec6530980f43f98e6d48855cda8eac4",
+    "baseline_sha256": "772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94",
+    "implementation_sha256": "772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94",
+    "policy_file_byte_identical": true,
+    "new_bans_skips": 0,
+    "new_license_exceptions": 0,
+    "new_advisory_ignores": 0,
+    "strict_gate": "deny.txt"
+  },
+  "workspace_dependency_declarations": {
+    "members": 12,
+    "member_list_unchanged": true,
+    "workspace_manifest_git_blob": "9402f88d39213aa6d9a1f51404ec78adb98bc7cb",
+    "scope": "All normal/build declarations at package and target.<cfg/triple> scope. Complete TOML specs preserve optional, rename, features, default-features, workspace inheritance, sources, versions and paths. The root manifest (workspace dependency definitions, resolver and members) is byte-identical; all 12 member feature tables are also equal.",
+    "normal_edges": 116,
+    "build_edges": 0,
+    "target_specific_normal_or_build_edges": 0,
+    "optional_normal_or_build_edges": 5,
+    "baseline_declarations_sha256": "8fea9d5880cfaf3f377c11c05dec486024311208eb8c7f45e9abe67ef0550e2d",
+    "implementation_declarations_sha256": "8fea9d5880cfaf3f377c11c05dec486024311208eb8c7f45e9abe67ef0550e2d",
+    "baseline_member_features_sha256": "3f55cfb66ca2bbbf18d894932f48cca840491908ad8f2e9d208f3828b16b093a",
+    "implementation_member_features_sha256": "3f55cfb66ca2bbbf18d894932f48cca840491908ad8f2e9d208f3828b16b093a",
+    "normal_or_build_differences": [],
+    "dev_edges_added": [
+      {
+        "owner": "ontobase-cli-sdk",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "futures-executor",
+        "spec": {
+          "workspace": true
+        }
+      },
+      {
+        "owner": "ontobase-cli-sdk",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "ontobase-memory",
+        "spec": {
+          "version": "0.2.0",
+          "path": "../ontobase-memory"
+        }
+      },
+      {
+        "owner": "ontobase-runtime",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "arrow",
+        "spec": {
+          "version": "=58.4.2",
+          "default-features": false
+        }
+      },
+      {
+        "owner": "ontobase-runtime",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "datafusion-execution",
+        "spec": {
+          "version": "=54.2.0",
+          "default-features": false
+        }
+      }
+    ],
+    "dev_edges_removed": [
+      {
+        "owner": "ontobase-query",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "async-trait",
+        "spec": {
+          "workspace": true
+        }
+      },
+      {
+        "owner": "ontobase-query",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "ontobase-metamodel",
+        "spec": {
+          "workspace": true
+        }
+      },
+      {
+        "owner": "ontobase-query",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "ontobase-reasoner",
+        "spec": {
+          "version": "0.2.0",
+          "path": "../ontobase-reasoner"
+        }
+      },
+      {
+        "owner": "ontobase-query",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "ontobase-runtime",
+        "spec": {
+          "version": "0.2.0",
+          "path": "../ontobase-runtime"
+        }
+      },
+      {
+        "owner": "ontobase-reasoner",
+        "target": "all",
+        "kind": "dev",
+        "dependency": "ontobase-runtime",
+        "spec": {
+          "version": "0.2.0",
+          "path": "../ontobase-runtime"
+        }
+      }
+    ],
+    "dev_edges_changed_in_place": []
+  },
+  "rust_source_scope": {
+    "src_and_build_rs_paths": 215,
+    "scope": "All Rust files below src/ plus each build.rs for all 12 members.",
+    "paths_added": [],
+    "paths_removed": [],
+    "changed_paths": [
+      {
+        "path": "crates/ontobase-storage-local/src/warm/tests.rs",
+        "baseline_blob": "185a9a5dff2632c4a89f834f8605ece1d8a26659",
+        "implementation_blob": "d9cee3ad40f17937cbb130b369eb15e7d95c6bfb",
+        "include_site": "crates/ontobase-storage-local/src/warm/mod.rs #[cfg(test)] mod tests;",
+        "change": "w3_original_flat_files redirects its fixture directory into the published crate. Assertions are unchanged.",
+        "fixture_blobs_same_as_reviewed_sources": {
+          "telemetry.vortex": "e24af122370035184256a114b8c7e4f8a394d71e",
+          "objects.vortex": "14829a4b91f740ee787c65306c3ba9b24ff133e6"
+        }
+      }
+    ],
+    "production_src_or_build_rs_differences": [],
+    "added_production_src_or_build_rs_tokens": {
+      "unsafe_keyword": 0,
+      "unwrap_calls": 0,
+      "expect_calls": 0
+    },
+    "new_runnable_rust_example": {
+      "path": "crates/ontobase-cli-sdk/examples/review_host.rs",
+      "git_blob": "7632d77cbc8414fa804b58dab7c7ffdc5a8a0d5c",
+      "forbid_unsafe_code": true,
+      "counts": {
+        "unsafe_keyword": 0,
+        "unwrap_calls": 0,
+        "expect_calls": 0
+      },
+      "count_method": "Whole-file lexical regex for the unsafe keyword and .unwrap( / .expect( invocations including intervening whitespace."
+    },
+    "unchanged_existing_unsafe_implementation_files": [
+      {
+        "path": "crates/ontobase-segment/src/vector/kernels.rs",
+        "baseline_blob": "ff604e84376702b1137b688d273d0dac686cfe05",
+        "implementation_blob": "ff604e84376702b1137b688d273d0dac686cfe05"
+      },
+      {
+        "path": "crates/ontobase-storage-local/src/segment_files.rs",
+        "baseline_blob": "9e9fa9cc37548b255886e54ddb18efccbe46a45e",
+        "implementation_blob": "9e9fa9cc37548b255886e54ddb18efccbe46a45e"
+      }
+    ],
+    "interpretation": "Zero new unsafe/unwrap/expect in production Rust and the new host. The baseline contains the existing mmap and SIMD unsafe implementations and test-only unwrap/expect calls. This comparison does not claim zero occurrences across the repository."
+  },
+  "raw_git_checks": [
+    "git diff 5c1a5a6 1952a6e -- Cargo.toml Cargo.lock deny.toml ':(glob)crates/*/Cargo.toml'",
+    "git diff --no-renames 5c1a5a6 1952a6e -- ':(glob)crates/*/src/**/*.rs' ':(glob)crates/*/build.rs' ':(glob)crates/*/examples/**/*.rs'",
+    "git grep -n -B1 'mod tests;' 1952a6e -- crates/ontobase-storage-local/src/warm/mod.rs"
+  ],
+  "exit": 0,
+  "final_recheck": {
+    "earlier_implementation": "104a1932d0deb8f9a1d882a8e97af52ffcb52bc0",
+    "final_implementation": "1952a6ef282af802f2958d77f31407019adf0301",
+    "unchanged_scoped_git_paths_from_earlier": 237,
+    "direct_baseline_to_final_registry_stanzas": 421,
+    "direct_baseline_to_final_diff_checked": true,
+    "source_files_changed_after_earlier_implementation": [
+      ".github/workflows/release.yml",
+      "crates/ontobase-python/pyproject.toml",
+      "crates/ontobase-python/tests/check_types.py",
+      "quickstart/wheel_matrix.py",
+      "release/manylinux.sh",
+      "release/publication.py",
+      "release/test_publication.py",
+      "release/test_wheel_bytecode.py",
+      "release/wheel_notices.py"
+    ],
+    "scope": "Cargo manifests and locks, deny policy, crate src and build.rs, trusted Rust example and test fixture blobs. Packaging, workflow and Python verification changes outside this scope are listed."
+  }
+}

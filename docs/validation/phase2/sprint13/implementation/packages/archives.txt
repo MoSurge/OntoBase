@@ -1,0 +1,57 @@
+$ cargo +1.90.0 package --locked --offline --workspace --exclude ontobase-python
+   Packaging ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+    Packaged 14 files, 67.6KiB (19.5KiB compressed)
+   Packaging ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+    Packaged 22 files, 121.1KiB (31.7KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+    Packaged 18 files, 145.2KiB (37.9KiB compressed)
+   Packaging ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Packaged 45 files, 489.1KiB (124.8KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Packaged 67 files, 829.2KiB (186.5KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Packaged 15 files, 155.7KiB (40.7KiB compressed)
+   Packaging ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+    Packaged 11 files, 38.2KiB (12.1KiB compressed)
+   Packaging ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Packaged 27 files, 299.5KiB (75.4KiB compressed)
+   Packaging ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Packaged 48 files, 584.1KiB (134.1KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Packaged 35 files, 490.9KiB (110.2KiB compressed)
+   Packaging ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Packaged 59 files, 724.9KiB (165.3KiB compressed)
+   Verifying ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-id-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 5.88s
+   Verifying ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-traits-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 7.64s
+   Verifying ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-metamodel-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 12.11s
+   Verifying ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-segment-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 23.75s
+   Verifying ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-storage-local-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 39.18s
+   Verifying ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-kbox-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 47.28s
+   Verifying ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-memory-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 47.77s
+   Verifying ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-query v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-query-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1m 00s
+   Verifying ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-reasoner-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1m 05s
+   Verifying ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-runtime-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1m 09s
+   Verifying ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\target\s13-implementation\cargo-package\package\ontobase-cli-sdk-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1m 32s
+exit=0
