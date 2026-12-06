@@ -1,0 +1,6 @@
+$ cargo +1.90.0 check --locked --offline --bin decode --message-format=short
+    Checking s15-plugin-consumer v0.0.0 (<repo>\target\s15-contracts\tmpygvkq6tm)
+src\bin\decode.rs:2:30: error[E0277]: the trait bound `WriteLease: serde::Deserialize<'de>` is not satisfied: the trait `Deserialize<'static>` is not implemented for `WriteLease`
+error: could not compile `s15-plugin-consumer` (bin "decode") due to 1 previous error
+
+exit_code=101

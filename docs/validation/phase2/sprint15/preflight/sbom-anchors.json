@@ -1,0 +1,8 @@
+{
+  "workflow_anchor": "8df9d590f2d1e1b9170ee179339b8642404cc002",
+  "proposed_anchor": "eca77b31858b80e72f190968f5de510be74b5d76",
+  "registry_tuples_compared": 421,
+  "added": 0,
+  "removed": 0,
+  "deny_git_blob_sha256": "772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94"
+}

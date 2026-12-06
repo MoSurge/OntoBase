@@ -1,0 +1,5 @@
+$ cargo +1.90.0 check --locked --offline --bin decode --message-format=short
+    Checking s15-plugin-consumer v0.0.0 (<repo>\target\s15-contracts\tmpygvkq6tm)
+    Finished `dev` profile [unoptimized] target(s) in 2.84s
+
+exit_code=0

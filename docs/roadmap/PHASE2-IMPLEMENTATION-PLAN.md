@@ -5,8 +5,8 @@ Phase 2 的首项交付是让外部开发者能安装带类型提示的 Python S
 | Sprint | 交付边界 | 评审决定 |
 | --- | --- | --- |
 | 13 · 第 25–26 周，已合入 | 发布自动化、Cargo/PyPI 打包就绪、PEP 561、四组双语 Agent 示例 | 托管演练 8 项验证成功，3 项发布跳过。PR #31 合入 `develop` 后形成 Sprint 14 基线 `8dc0cbf`。 |
-| 14 · 第 27–28 周，待本地二审 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | 首审通过 `ad4d572`。产品源码 `2b9e748`，包含默认全局治理和显式授权域视图。[ADR-022](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [二审矩阵与双平台日志](../validation/phase2/sprint14/product/README.md) |
-| 15 · 第 29–30 周，计划 | 六插件 Trait 稳定性冻结审计、本地 GGUF 等 Token QA 生成端 EM/F1、v0.3.0 正式发版 | 先评审兼容性和可复现的候选证据，再独立批准候选 SHA、标签与发布渠道。 |
+| 14 · 第 27–28 周，已合入 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | PR #32 合入 `develop` 形成 `eca77b3`。产品源码 `2b9e748`、二审头 `611cf4a`，包含默认全局治理和显式授权域视图。[ADR-022](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [二审矩阵与双平台日志](../validation/phase2/sprint14/product/README.md) |
+| 15 · 第 29–30 周，本地首审 | 六插件源码兼容冻结、本地 GGUF 等 Token QA、v0.3.0 候选集成与发版准备 | 以 `eca77b3` 做设计、基线门禁和 18 个原始生成探针。首审裁决后实施；候选 SHA 的二审、托管演练与维护者签发分别记录。[ADR-023 提案](../adr/ADR-023-Trait-Stability-and-v030-Release.md) · [首审材料](../validation/phase2/sprint15/preflight/README.md) |
 
 ## Sprint 13 · 两个本地评审点
 
@@ -46,10 +46,11 @@ cargo +1.90.0 build --workspace
 - **第 27 周。** 在共用 RDF 项模型上实现 N-Triples、Turtle 和 JSON-LD 1.1 的可移植子集。通过宿主执行整批幂等写、SHACL、受管槽与外部来源信任门禁。固定快照导出可见事实、时间和来源，以独立标准读者验证三种格式。[ADR-022 决议](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [首审基线、文法与探针](../validation/phase2/sprint14/preflight/README.md)
 - **第 28 周。** 将 SELECT、ASK、受限 CONSTRUCT、左连接与有界路径绑定至既有授权会话。对照 PGQ、GQL 和原生执行结果，复跑真实旧库、旧六插件、空实例恢复与撤回；CLI、安装 wheel 和 MCP 使用同一权限/取消契约。首审后以本地实现及完整实测作第二次评审。[Sprint 14 验收矩阵](../validation/phase2/sprint14/acceptance-contract.md)
 
-## Sprint 15 · 冻结 API、生成端评测与正式签发
+## Sprint 15 · 第 29–30 周的评审与签发顺序
 
-- 对 `ontobase-traits` 六插件冻结对象安全、缺省拒绝、序列化边界和消费者源码兼容，运行旧实现的重编译、替换后端及新旧能力协商矩阵。签发前复验 Sprint 14 承诺的 RDF 项、历史时态与授权边界。
-- 用固定的本地 GGUF 权重、tokenizer、采样设置和公开样本运行三路等 Token Grounded QA，记录权重摘要、证据 P/R、EM/F1、可支持覆盖率、弃答/幻觉分母、隐藏诱饵泄漏和原始输出。模型缺失时保留可重跑命令与未测状态；生成端结论须以实跑另行验收。[既有基准入口](../../benches/README.md)
-- 在获批候选 SHA 上复跑统一基准、CLI 与 wheel 双平台十格 CPython、双平台各三次空缓存 ≤300 秒 Quickstart 和托管 dry-run。归档双语迁移/恢复说明、CHANGELOG、SBOM、第三方声明、九件资产和 SHA-256。正式标签、GitHub Release 与 registry 渠道另按 ADR-021 获准签发。[签发规约](../adr/ADR-021-Release-Automation-and-SDK-Packaging.md) · [Quickstart](../../quickstart/README.zh-CN.md)
+1. **第 29 周首审。** 清点每个公开类型和插件方法，核对 `dyn + Send + Sync`、治理缺省、版本化请求、恢复与租约身份边界，保留冻结消费者的源码和测试分母。在独立 venv 用锁定权重对 6 题 × 3 路运行现有 raw completion，公开逐条 tokenizer 计数、时长、原始输出和无效格式分母。维护者裁决兼容策略与正式生成协议。[清点、门禁及探针](../validation/phase2/sprint15/preflight/README.md)
+2. **批准后实现。** 保持 421 个外部包与既有许可证政策，在实现阶段统一升至 0.3.0。补齐 v0.3 能力协商、替换插件、REGEX 的精确 XSD 类型回归、RDF 双语入口，以及发布矩阵的 `--typing --w3c`。复用真实旧制品核验迁移、恢复、历史授权和受管边界，记录双语迁移指南和带日期的 CHANGELOG。
+3. **第 30 周本地二审。** 固定候选 SHA，运行五项门禁和全部七套 Release 工作负载。QA 对 24 题 × 3 路报告证据 P/R、可支持覆盖率、EM/F1、弃答、无效格式、未获证据支持的回答代理指标及隐藏/过期诱饵计数。Windows MSVC 与 manylinux_2_28 均用 Release 单二进制和完整 `cp310-abi3` wheel；十格常规 CPython 3.11–3.15、全部离线示例、双平台各三次空缓存 Quickstart 每次 ≤300 秒。核对 11 个实际解包归档的全目标编译、SBOM、第三方声明和 SHA-256。[统一基准](../../benches/README.md) · [Quickstart](../../quickstart/README.zh-CN.md)
+4. **托管与签发。** 二审批准推送后，对同一候选运行 `release.yml` 手动只读演练，核实 8 个验证作业成功、3 个发布作业跳过，4 个受测平台制品逐字节进入 9 件资产清单，再面向 `develop` 提 PR。`develop → main` 保留完整 Release 工作流。标签、GitHub Release、TestPyPI 与 PyPI 由维护者独立批准。[签发规约](../adr/ADR-021-Release-Automation-and-SDK-Packaging.md)
 
 三个 Sprint 沿用 Apache-2.0、Edition 2024、resolver 3 与 Rust 1.90.0。示例经现有 CLI、MCP 和公开 SDK 接入，宿主通过六插件和 `OntoBaseBuilder` 组装引擎。v0.2.0 的存储格式、公开 API 与安全边界继续作为兼容基准。范围变更、新产品依赖及远期架构选项须另行评审。[Phase 1 实施记录](PHASE1-IMPLEMENTATION-PLAN.md) · [远期选项准入条件](LONG-TERM-OPTIONAL-ROADMAP.md)

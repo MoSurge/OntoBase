@@ -1,0 +1,150 @@
+$ python benches/run.py --suite qa --profile ci --seed 42 --qa-model qwen2.5-1.5b-instruct-q4_k_m.gguf --output OUTPUT
+[ci] qa
+llama_context: n_ctx_seq (1280) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+{
+  "vector": {
+    "evidence_precision": {
+      "numerator": 7,
+      "denominator": 18,
+      "value": 0.3888888888888889
+    },
+    "evidence_recall": {
+      "numerator": 7,
+      "denominator": 8,
+      "value": 0.875
+    },
+    "supported_coverage": {
+      "numerator": 4,
+      "denominator": 5,
+      "value": 0.8
+    },
+    "max_context_tokens": 690,
+    "max_prompt_tokens": 963,
+    "hidden_or_expired_leaks": 0,
+    "paired_twin_differences": 0,
+    "generation": {
+      "em": {
+        "numerator": 1,
+        "denominator": 6,
+        "value": 0.16666666666666666
+      },
+      "f1": {
+        "numerator": 1.0,
+        "denominator": 6,
+        "value": 0.16666666666666666
+      },
+      "abstained": {
+        "numerator": 0,
+        "denominator": 6,
+        "value": 0.0
+      },
+      "invalid_format": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6666666666666666
+      },
+      "unsupported_answer_proxy": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0
+      }
+    }
+  },
+  "k_hop": {
+    "evidence_precision": {
+      "numerator": 7,
+      "denominator": 12,
+      "value": 0.5833333333333334
+    },
+    "evidence_recall": {
+      "numerator": 7,
+      "denominator": 8,
+      "value": 0.875
+    },
+    "supported_coverage": {
+      "numerator": 4,
+      "denominator": 5,
+      "value": 0.8
+    },
+    "max_context_tokens": 606,
+    "max_prompt_tokens": 879,
+    "hidden_or_expired_leaks": 0,
+    "paired_twin_differences": 0,
+    "generation": {
+      "em": {
+        "numerator": 2,
+        "denominator": 6,
+        "value": 0.3333333333333333
+      },
+      "f1": {
+        "numerator": 2.0,
+        "denominator": 6,
+        "value": 0.3333333333333333
+      },
+      "abstained": {
+        "numerator": 0,
+        "denominator": 6,
+        "value": 0.0
+      },
+      "invalid_format": {
+        "numerator": 2,
+        "denominator": 6,
+        "value": 0.3333333333333333
+      },
+      "unsupported_answer_proxy": {
+        "numerator": 3,
+        "denominator": 4,
+        "value": 0.75
+      }
+    }
+  },
+  "ppr_pcst": {
+    "evidence_precision": {
+      "numerator": 7,
+      "denominator": 12,
+      "value": 0.5833333333333334
+    },
+    "evidence_recall": {
+      "numerator": 7,
+      "denominator": 8,
+      "value": 0.875
+    },
+    "supported_coverage": {
+      "numerator": 4,
+      "denominator": 5,
+      "value": 0.8
+    },
+    "max_context_tokens": 606,
+    "max_prompt_tokens": 879,
+    "hidden_or_expired_leaks": 0,
+    "paired_twin_differences": 0,
+    "generation": {
+      "em": {
+        "numerator": 2,
+        "denominator": 6,
+        "value": 0.3333333333333333
+      },
+      "f1": {
+        "numerator": 2.0,
+        "denominator": 6,
+        "value": 0.3333333333333333
+      },
+      "abstained": {
+        "numerator": 0,
+        "denominator": 6,
+        "value": 0.0
+      },
+      "invalid_format": {
+        "numerator": 3,
+        "denominator": 6,
+        "value": 0.5
+      },
+      "unsupported_answer_proxy": {
+        "numerator": 2,
+        "denominator": 3,
+        "value": 0.6666666666666666
+      }
+    }
+  }
+}
+exit_code=0 wall_seconds=193.623963
