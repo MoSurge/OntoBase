@@ -75,7 +75,7 @@ def verify(args, log):
             run([py, "-I", work / "w3c.py", "--cli", cli])
         # These scripts share fixture builders in their copied, source-free directory.
         run([py, "-E", "-s", work / "wheel_contract.py"])
-        run([py, "-E", "-s", work / "published_cancellation.py"])
+        run([py, "-E", "-s", work / "published_cancellation.py", *(["--rdf"] if args.w3c else [])])
         run([py, "-E", "-s", work / "archive_contract.py", "--cli", cli])
         run([py, "-I", work / "quickstart/phase1.py"])
         record("cell_exit=0")

@@ -1,4 +1,7 @@
 //! Independent interval-bag oracle over scans of the real Native QuerySession.
+#[path = "rdf_differential/contest.rs"]
+mod contest;
+
 use arrow::array::{Array, BinaryArray, Int64Array, UInt64Array};
 use futures_util::TryStreamExt;
 use ontobase_cli_sdk::{

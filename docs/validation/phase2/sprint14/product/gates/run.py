@@ -18,7 +18,7 @@ COMMANDS = {
     "test-no-python": ["cargo", "test", "--locked", "--workspace"],
     "msrv": ["cargo", "+1.90.0", "build", "--locked", "--workspace"],
     "deny": ["cargo", "deny", "check", "--deny", "warnings"],
-    "packages": [sys.executable,"release/package_check.py","--allow-dirty","--offline","--target-dir",str(SCRATCH/"build"),"--output",str(HERE/"windows-packages")],
+    "packages": [sys.executable,"release/package_check.py","--offline","--target-dir",str(SCRATCH/"build"),"--output",str(HERE/"windows-packages")],
 }
 def fingerprint():
     result = hashlib.sha256()
