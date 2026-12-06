@@ -130,9 +130,9 @@ fn diagnose(
     budget: SearchBudget,
 ) {
     let n = original_fdes.len();
-    let mut log = BufWriter::new(fs::File::create(out.join("candidate-ceilings.tsv")).unwrap());
+    let mut log = BufWriter::new(fs::File::create_new(out.join("candidate-ceilings.tsv")).unwrap());
     let mut debug_scores = std::env::var_os("ONTOBASE_S10_DUMP_OSEG").map(|file| {
-        BufWriter::new(fs::File::create(Path::new(&file).with_extension("scores.f64")).unwrap())
+        BufWriter::new(fs::File::create_new(Path::new(&file).with_extension("scores.f64")).unwrap())
     });
     writeln!(
         log,
@@ -227,6 +227,12 @@ fn multimodal_filtered_retrieval() {
     let dir = std::env::var_os("ONTOBASE_S10_DATA")
         .expect("set ONTOBASE_S10_DATA to real or synthetic corpus");
     let dir = Path::new(&dir);
+    let output = fs::canonicalize(
+        std::env::var_os("ONTOBASE_S10_OUTPUT")
+            .expect("set ONTOBASE_S10_OUTPUT to a fresh output directory"),
+    )
+    .unwrap();
+    assert!(!output.starts_with(fs::canonicalize(dir).unwrap()));
     let model = std::env::var("ONTOBASE_S10_MODEL").expect("multi, 256, 512, or 768");
     let multi = model == "multi";
     let ci = std::env::var_os("ONTOBASE_S10_CI").is_some();
@@ -345,8 +351,12 @@ fn multimodal_filtered_retrieval() {
         .map(|b| (b.kind, b.bytes.len()))
         .collect::<Vec<_>>();
     let segment = attach_extensions(&graph, blocks).unwrap();
-    if let Some(output) = std::env::var_os("ONTOBASE_S10_DUMP_OSEG") {
-        fs::write(output, &segment.contents).unwrap();
+    if let Some(dump) = std::env::var_os("ONTOBASE_S10_DUMP_OSEG") {
+        let dump_path = std::path::absolute(dump).unwrap();
+        let parent = fs::canonicalize(dump_path.parent().unwrap()).unwrap();
+        assert!(parent.starts_with(&output));
+        let mut segment_file = fs::File::create_new(dump_path).unwrap();
+        segment_file.write_all(&segment.contents).unwrap();
     }
     let reader = SegmentReader::open(&segment).unwrap();
     let index = SlotIndex::open(&reader).unwrap().unwrap();
@@ -397,7 +407,7 @@ fn multimodal_filtered_retrieval() {
         field.spec.digest()
     );
     if diagnose_candidates {
-        diagnose(field, &fdes, &queries, &masks, &truth, dir, budget);
+        diagnose(field, &fdes, &queries, &masks, &truth, &output, budget);
         return;
     }
     println!(
@@ -420,7 +430,8 @@ fn multimodal_filtered_retrieval() {
     } else {
         "release"
     };
-    let mut log = BufWriter::new(fs::File::create(dir.join(format!("{model}-{run}.tsv"))).unwrap());
+    let mut log =
+        BufWriter::new(fs::File::create_new(output.join(format!("{model}-{run}.tsv"))).unwrap());
     writeln!(log,"model\trate_pm\tq\tround\tvisible\tmatches\tcoarse10\tcoarse_c\tann_us\texact_us\tscored\tlinks\treranked\tann_token_dots\tann_raw_bytes\tbrute_token_dots\troute\thits\tordered_hits\toracle_top10\tcoarse_ids\texact_top10\texact_order_ok\tmax_score_error_ratio\tcandidate_limit\tbrute_raw_bytes").unwrap();
     for rate in RATES {
         let size = n * rate / 1000;

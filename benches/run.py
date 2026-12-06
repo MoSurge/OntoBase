@@ -1,4 +1,4 @@
-"""Run the v0.1 OntoBase evaluations against the local Rust engine."""
+"""Run reproducible OntoBase evaluations against the local Rust engine."""
 
 import argparse
 import csv
@@ -154,10 +154,16 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--qa-model", help="Path to optional local QA model")
+    parser.add_argument("--qa-chat-template", action="store_true",
+                        help="Also run the preregistered Qwen GGUF chat-template comparison")
     args = parser.parse_args()
     if not 0 <= args.seed < 2**64:
         parser.error("--seed must be an unsigned 64-bit integer")
     out = args.output.resolve()
+    if args.qa_chat_template and (not args.qa_model or args.suite not in ("qa", "all", "v0.1")):
+        parser.error("--qa-chat-template requires a QA suite and --qa-model")
+    if args.suite in ("all", "multimodal") and out.is_relative_to(args.vector_inputs.resolve()):
+        parser.error("--output must be outside the frozen Sprint 10 input directory")
     out.mkdir(parents=True, exist_ok=True)
     report = {"profile": args.profile, "seed": args.seed, "suites": {}, "status": "running"}
     save(out / "summary.json", report)
@@ -175,7 +181,17 @@ def main():
             print(f"[{args.profile}] {name}", flush=True)
             dest = out / name
             dest.mkdir(exist_ok=True)
-            if name == "qa":
+            if name == "qa" and args.qa_chat_template:
+                groups = {}
+                for mode in ("raw", "chat-template"):
+                    phase1.command([sys.executable, ROOT / "benches/qa_compare.py", "--mode", mode,
+                                    "--profile", args.profile, "--seed", str(args.seed),
+                                    "--model", Path(args.qa_model).resolve(), "--output", dest / mode],
+                                   dest / f"{mode}.log", env)
+                    groups[mode] = json.loads((dest / mode / "summary.json").read_text(encoding="utf-8"))
+                summary = {"primary": "raw", "groups": groups}
+                save(dest / "summary.json", summary)
+            elif name == "qa":
                 argv = [sys.executable, str(ROOT / "benches" / "grounded_qa.py"), "--profile", args.profile,
                         "--seed", str(args.seed), "--output", str(dest)]
                 if args.qa_model:

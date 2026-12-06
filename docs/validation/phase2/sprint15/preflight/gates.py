@@ -22,6 +22,8 @@ GATES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gate", choices=GATES)
+    parser.add_argument("--output", type=Path, default=HERE / "gates",
+                        help="Directory for this revision's gate transcripts")
     args = parser.parse_args()
     env = dict(os.environ, CARGO_INCREMENTAL="0", CARGO_PROFILE_DEV_DEBUG="0",
                CARGO_PROFILE_TEST_DEBUG="0", CARGO_BUILD_JOBS="4", CARGO_TERM_COLOR="never")
@@ -36,8 +38,8 @@ def main():
                                       if p and not any(shutil.which(n, path=p) for n in executables))
         if any(shutil.which(n, path=env["PATH"]) for n in executables):
             raise RuntimeError("Test subprocess can still resolve a Python interpreter")
-    logs = HERE / "gates"
-    logs.mkdir(exist_ok=True)
+    logs = args.output
+    logs.mkdir(parents=True, exist_ok=True)
     with (logs / f"{args.gate}.log").open("wb") as log:
         def record(line):
             log.write((line + "\n").encode("utf-8"))

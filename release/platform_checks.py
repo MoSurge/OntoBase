@@ -109,7 +109,7 @@ def main():
             selected = {f"3.{minor}": interpreter(minor) for minor in range(11, 16)}
         for v in versions:
             cmd = [py, ROOT / "quickstart/wheel_matrix.py", "--python", selected[v], "--version", version,
-                   "--minor", v, "--typing", "--wheel", wheel, "--cli", cli, "--output", logs / f"cp{v}.txt"]
+                   "--minor", v, "--typing", "--w3c", "--wheel", wheel, "--cli", cli, "--output", logs / f"cp{v}.txt"]
             subprocess.run(cmd, check=True)
     if args.only in ("all", "quickstart"):
         for n in range(1, 4):
@@ -123,6 +123,8 @@ def main():
             capture([consumer, "-I", "-m", "pip", "--isolated", "install", "--no-deps", "--no-index", wheel], logs / "example-install.txt")
             host = host_dir / ("review_host.exe" if os.name == "nt" else "review_host")
             capture([consumer, ROOT / "examples/run.py", "--offline", "--cli", cli, "--host", host], logs / "examples.txt", cwd=temp)
+            capture([consumer, "-I", ROOT / "examples/rdf-sparql/run.py", "--cli", cli],
+                    logs / "example-rdf-sparql.txt", cwd=temp)
     print(f"{args.only} passed: {platform} {version}")
 
 

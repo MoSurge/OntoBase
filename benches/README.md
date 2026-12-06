@@ -60,3 +60,13 @@ python benches/run.py --suite archive --profile ci --seed 42 --output results/v0
 ```
 
 The archive suite checks the official Vortex reader and Apache Iceberg Java reader in separate processes. Prepare JDK 21 and the pinned reader jars before starting an offline run. Each workload retains its native exit status and a log under its output directory. [Iceberg reader setup](../docs/validation/phase1/sprint12/fixture-review/table-reader) · [Vortex reader](../docs/validation/phase1/sprint12/implementation/warm/README.md)
+
+## v0.3 raw and chat-template comparison
+
+Install the pinned Qwen GGUF and CPU backend in an isolated benchmark environment. Use a separate Cargo target directory and fresh results directory. The Sprint 10 corpus and truth files are read-only inputs. The runner saves before/after fingerprints of the four corpus directories and places intermediate measurements under the requested output. [Model, backend and checksums](../docs/validation/phase2/sprint15/preflight/qa/model.json)
+
+```shell
+python benches/run.py --suite all --profile release --seed 42 --vector-inputs target/phase1/sprint10 --qa-model MODEL.gguf --qa-chat-template --output results/v0.3
+```
+
+`qa/raw/` contains the unchanged raw-completion benchmark. A fresh model process uses the frozen GGUF chat template in `qa/chat-template/`, passing each identical full prompt as one user message. Each arm keeps all 72 raw strings and strict scores in `cases.jsonl`, generation timings in `timings.jsonl`, and separate metrics in `summary.json`. The context and full submitted prompt must fit 800 and 1,152 tokens under both the reference UTF-8 byte counter and the model tokenizer, including the chat framing. Malformed completions stay in the denominator. Each arm audits retrieved, submitted and generated text against the hidden and expired baits. [Evaluation protocol](../docs/adr/ADR-023-Trait-Stability-and-v030-Release.md)
