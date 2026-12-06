@@ -280,8 +280,75 @@ pub struct CompactionReport {
     pub migrated: bool,
 }
 
+/// Snapshot-relative evidence required to publish or disclose protected facts
+/// through the v0.3 interfaces. Each reader is mandatory, including on an
+/// empty branch. Absence for a particular ID is meaningful only after lookup.
+#[async_trait]
+pub trait ProtectedEvidenceV1: Send + Sync {
+    async fn lineage(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSupport>>>;
+
+    async fn descriptors(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Option<Bytes>>>;
+
+    async fn witnesses(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<crate::FactRecord>>;
+}
+
+impl dyn ProtectedEvidenceV1 + '_ {
+    /// Empty, snapshot-bound requests exercise each reader before a write or
+    /// scan can expose a row. A partial implementation must propagate refusal.
+    pub async fn check_snapshot(&self, view: &SnapshotView) -> Result<()> {
+        self.check_ids(view, &[]).await
+    }
+    /// Check the same group on the actual IDs prior to durable admission.
+    pub async fn check_ids(&self, view: &SnapshotView, ids: &[crate::FactId]) -> Result<()> {
+        self.checked_lineage(view, ids).await.map(|_| ())
+    }
+
+    /// Read the actual rows through the negotiated providers before treating
+    /// an empty lineage as an ordinary root at this snapshot.
+    pub async fn checked_lineage(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSupport>>> {
+        let rows = self.lineage(view, ids).await?;
+        let meta = self.descriptors(view, ids).await?;
+        let witnesses = self.witnesses(view, ids).await?;
+        let requested: std::collections::BTreeSet<_> = ids.iter().copied().collect();
+        if rows.len() != ids.len()
+            || meta.len() != ids.len()
+            || witnesses.iter().any(|r| {
+                !requested.contains(&r.handle.id)
+                    || r.handle.tenant != view.branch.tenant
+                    || r.handle.kind != FactKind::Stated
+            })
+        {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(rows)
+    }
+}
+
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Negotiate all three protected readers as a group before a v0.3 scan
+    /// or RDF write. Existing v0.2 callers retain their original methods.
+    fn protected_evidence_v1(&self) -> Result<&dyn ProtectedEvidenceV1> {
+        Err(Error::Unsupported {
+            operation: "protected evidence v1",
+        })
+    }
     /// Trusted executor input, after SecurityEvaluator::authorize_rdf_scope.
     /// Produces namespace/tag-scoped Stated rows lazily at the pinned commit.
     async fn rdf_scope_candidates(&self, _ctx: &crate::AuthContext) -> Result<FactStream> {

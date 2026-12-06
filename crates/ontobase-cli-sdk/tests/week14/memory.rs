@@ -257,7 +257,28 @@ impl CatalogControlPlane for Memory {
     }
 }
 #[async_trait]
+impl ProtectedEvidenceV1 for Memory {
+    async fn lineage(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Vec<ExtractionSupport>>> {
+        self.extraction_supports(view, ids).await
+    }
+    async fn descriptors(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<Option<Bytes>>> {
+        self.memory_descriptors(view, ids).await
+    }
+    async fn witnesses(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<FactRecord>> {
+        self.decision_facts(view, ids).await
+    }
+}
+
+#[async_trait]
 impl StorageBackend for Memory {
+    fn protected_evidence_v1(&self) -> Result<&dyn ProtectedEvidenceV1> {
+        Ok(self)
+    }
+
     async fn acquire_write_lease(
         &self,
         branch: &BranchVersion,

@@ -24,6 +24,9 @@ def blob(rev, path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--target-dir", type=Path, default=ROOT/"target/s15-workspace/msrv")
+    p.add_argument("--log", type=Path, default=HERE/"frozen.log",
+                   help="Keep candidate reruns separate from the reviewed preflight log")
+    p.add_argument("--released", action="store_true", help="Use the libraries at the frozen v0.2.0 tag as a positive control")
     args = p.parse_args()
     # Raw Git blobs use LF. The recorded Linux digest is for those exact bytes;
     # the Sprint 14 Windows git-archive files used checkout CRLF conversion.
@@ -36,7 +39,7 @@ def main():
     env = dict(os.environ, CARGO_TARGET_DIR=str(args.target_dir.resolve()), CARGO_INCREMENTAL="0",
                CARGO_BUILD_JOBS="4", CARGO_PROFILE_TEST_DEBUG="0", CARGO_PROFILE_DEV_DEBUG="0",
                CARGO_TERM_COLOR="never")
-    command = ["cargo","+1.90.0","test","--offline","--tests","--","--nocapture"]
+    command = ["cargo","+1.90.0","test","--offline","--no-fail-fast","--tests","--","--nocapture"]
     with tempfile.TemporaryDirectory(dir=scratch) as path:
         root = Path(path)
         harness = root/"crates"/"runtime"
@@ -54,29 +57,37 @@ def main():
             target = root/name
             target.parent.mkdir(exist_ok=True, parents=True)
             target.write_bytes(blob(REV,name))
-        locked = ROOT/"Cargo.lock"
-        (harness/"Cargo.toml").write_text(runpy.run_path(S14/"consumer.py")["manifest"](ROOT),encoding="utf-8")
+        driver = runpy.run_path(S14/"consumer.py")
+        libraries = driver["extract"](root) if args.released else ROOT
+        locked = libraries/"Cargo.lock"
+        (harness/"Cargo.toml").write_text(driver["manifest"](libraries),encoding="utf-8")
         shutil.copyfile(locked, harness/"Cargo.lock")
         built = (tests/"composition.rs").read_bytes() + (
             b'\n#[path="defaults.inc"] mod rdf_defaults;\n#[path="operations.inc"] mod rdf_operations;\n'
         )
-        (tests/"sprint15_rdf_negotiation.rs").write_bytes(built)
-        shutil.copyfile(S14/"new_defaults.rs",tests/"defaults.inc")
-        shutil.copyfile(HERE/"builder.rs",tests/"builder.rs")
-        shutil.copyfile(HERE/"rdf_operations.rs",tests/"operations.inc")
+        if not args.released:
+            (tests/"sprint15_rdf_negotiation.rs").write_bytes(built)
+            shutil.copyfile(S14/"new_defaults.rs",tests/"defaults.inc")
+            shutil.copyfile(HERE/"builder.rs",tests/"builder.rs")
+            shutil.copyfile(HERE/"rdf_operations.rs",tests/"operations.inc")
         report = subprocess.run(command, cwd=harness, env=env, text=True, encoding="utf-8", errors="replace",
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         digest = lambda f: { (pkg["name"],pkg["version"]):pkg["checksum"]
                             for pkg in tomllib.loads(f.read_text(encoding="utf-8"))["package"] if "source" in pkg }
         actual, original = digest(harness/"Cargo.lock"), digest(locked)
         assert all(original.get(k) == v for k,v in actual.items())
-        raw = (f"revision={head}\nfrozen={REV}\nunchanged_test_files={len(model['sha256'])}\n"
+        raw = (f"revision={head}\nlibraries={REV if args.released else head}\nfrozen={REV}\nunchanged_test_files={len(model['sha256'])}\n"
                f"registry_matches_product_lock={len(actual)}\n$ {' '.join(command)}\n"
                + report.stdout + f"\nexit_code={report.returncode}\n")
-        (HERE/"frozen.log").write_text(raw.replace(str(ROOT),"<repo>"),encoding="utf-8",newline="\n")
+        args.log.parent.mkdir(parents=True, exist_ok=True)
+        args.log.write_text(raw.replace(str(ROOT),"<repo>"),encoding="utf-8",newline="\n")
         report.check_returncode()
         for name, checksum in model["sha256"].items():
             assert hashlib.sha256((tests/name).read_bytes()).hexdigest() == checksum
+        if args.released:
+            assert "6 passed; 0 failed" in raw and "15 passed; 0 failed; 2 ignored" in raw
+            print("frozen v0.2 libraries: 6 composition + 15 interchangeable stack passed, 2 marked ignored")
+            return
         for expected in ["builder_required_named_fields=6 builder_and_instance_Send_Sync=2",
                          "6 passed; 0 failed", "15 passed; 0 failed; 2 ignored",
                          "9 passed; 0 failed", "legacy_write_dispatches=0 actions=0",

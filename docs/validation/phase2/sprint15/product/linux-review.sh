@@ -41,5 +41,7 @@ params=(--work "$work/upgrades/db" --frozen "$frozen" --logs "$logs/upgrade" --d
 python "$panel/run.py" prepare "${params[@]}" --host "$work/upgrades/hosts/old/upgrade-fixture-host"
 python "$panel/run.py" candidate "${params[@]}" --host "$work/upgrades/hosts/candidate/upgrade-fixture-host" \
     --cli "$work/assets/ontobase-x86_64-unknown-linux-gnu" --wheel "$work"/assets/*.whl
-python docs/validation/phase2/sprint15/preflight/contracts/frozen.py --target-dir "$work/dev" --log "$logs/upgrade/u7.log"
+frozen_consumer=docs/validation/phase2/sprint15/preflight/contracts/frozen.py
+python "$frozen_consumer" --released --target-dir "$work/dev" --log "$logs/upgrade/u7-old-old.log"
+python "$frozen_consumer" --target-dir "$work/dev" --log "$logs/upgrade/u7-old-candidate.log"
 printf 'revision=%s exit=0\n' "$revision" | tee "$logs/finished.txt"

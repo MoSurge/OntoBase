@@ -16,6 +16,7 @@ use ontobase_metamodel::{
 };
 use ontobase_segment::{graph::GraphBudget, search::SnapshotSearch};
 use ontobase_traits::*;
+pub(crate) use security::protected_source_security;
 pub use security::source_security;
 pub(crate) use security::source_spans;
 use std::{

@@ -1,5 +1,6 @@
 """Rebuild the public API inventory from three immutable git trees using Rust 1.90 and syn."""
 from collections import Counter
+import argparse
 import io
 import json
 import os
@@ -131,7 +132,7 @@ def versions(available):
     return next(tag for tag, exists in available.items() if exists)
 
 
-def emit(data):
+def emit(data, destination):
     by_rev = {tag: main_items(rows) for tag, rows in data.items()}
     items = by_rev["candidate"]
     methods = {tag: {f"{name}.{m['name']}": m for name, row in catalog.items()
@@ -183,11 +184,18 @@ def emit(data):
     for name, content in [("items.md","\n".join(catalog_md)),("methods.md","\n".join(method_md)),
             ("summary.json",json.dumps(summary,indent=2)),
             ("inventory.json", json.dumps({"items":rows,"methods":calls,"reexports_and_implementations":other},indent=2))]:
-        (HERE/name).write_text(content+"\n", encoding="utf-8", newline="\n")
+        (destination/name).write_text(content+"\n", encoding="utf-8", newline="\n")
     print(json.dumps(summary,indent=2))
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", default=REVISIONS["candidate"])
+    parser.add_argument("--output", type=Path, default=HERE)
+    args = parser.parse_args()
+    REVISIONS["candidate"] = output(["git", "rev-parse", "--verify", args.candidate + "^{commit}"],
+                                    ROOT, encoding="utf-8").strip()
+    args.output.mkdir(parents=True, exist_ok=True)
     scratch = ROOT / "target/s15-traits-audit"
     scratch.mkdir(parents=True,exist_ok=True)
     locked = tomllib.loads(output(["git","show",REVISIONS["candidate"]+":Cargo.lock"],ROOT,encoding="utf-8"))
@@ -217,7 +225,7 @@ proc-macro2 = {version="=1.0.107",features=["span-locations"]}
                 raise ValueError(f"non-product registry input: {p['name']}")
         subprocess.run(["cargo","+1.90.0","build","--offline","--locked"],cwd=pack,env=env,check=True)
         tool=scratch/"build/debug"/("s15-api-inventory.exe" if os.name=="nt" else "s15-api-inventory")
-        emit(trees(pack, tool))
+        emit(trees(pack, tool), args.output)
 
 
 if __name__ == "__main__":
