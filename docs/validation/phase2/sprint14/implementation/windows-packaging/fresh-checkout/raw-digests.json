@@ -1,0 +1,34 @@
+[
+  {
+    "file": "run.txt",
+    "local_raw_sha256": "61c6d3a7e0d4234e26c5c722b1db1b663ed90df65f36e41a6f85c1a72bdccfb1"
+  },
+  {
+    "file": "checkout.json",
+    "local_raw_sha256": "cfe3ca39076c99f3d70ff71b23a619a16541c7fcde3ef7d453ee09da2b15ec49"
+  },
+  {
+    "file": "license-eol.txt",
+    "local_raw_sha256": "a8c527f5cfbec93340c6a4bf9b2c388cabf17c0f5c93d13c38f66555af2b8a88"
+  },
+  {
+    "file": "results.json",
+    "local_raw_sha256": "0d5996341cbdfbefd837de52ac5cdd61d481dbd0773f2ac826cb13a80a6cf423"
+  },
+  {
+    "file": "archive-source.json",
+    "local_raw_sha256": "77e4f050e8434f5edc7d13dabd1085d86ff181822d60bbeddf4500f9f48f2125"
+  },
+  {
+    "file": "archives.txt",
+    "local_raw_sha256": "788acd1bdb12cf49119283e67930beceadb21a84d06e152d277b82ca92aee732"
+  },
+  {
+    "file": "unpacked-tests.txt",
+    "local_raw_sha256": "345e7c67c4914ca158f777c9216ffb7df1d847fdb1bdbe57a48c7b9b1e6bc381"
+  },
+  {
+    "file": "file-lists.txt",
+    "local_raw_sha256": "f86dd9a1b4ba1de3032c3e0d9c17eda0b4838982280cbade4b8984fb770b550b"
+  }
+]

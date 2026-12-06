@@ -1,0 +1,12 @@
+i/lf    w/lf    attr/text eol=lf      	LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-cli-sdk/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-id/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-kbox/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-memory/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-metamodel/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-query/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-reasoner/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-runtime/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-segment/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-storage-local/LICENSE
+i/lf    w/lf    attr/text eol=lf      	crates/ontobase-traits/LICENSE

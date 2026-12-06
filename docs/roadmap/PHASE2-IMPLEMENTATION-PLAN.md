@@ -5,7 +5,7 @@ Phase 2 的首项交付是让外部开发者能安装带类型提示的 Python S
 | Sprint | 交付边界 | 评审决定 |
 | --- | --- | --- |
 | 13 · 第 25–26 周，已合入 | 发布自动化、Cargo/PyPI 打包就绪、PEP 561、四组双语 Agent 示例 | 托管演练 8 项验证成功，3 项发布跳过。PR #31 合入 `develop` 后形成 Sprint 14 基线 `8dc0cbf`。 |
-| 14 · 第 27–28 周，首审 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | 首审冻结文法、来源映射、时态授权与对照数据。获批后实现，二审核对独立读者、跨方言、权限与旧实例实测。 |
+| 14 · 第 27–28 周，实施中 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | 首审通过 `ad4d572`。小图纵切发现原生槽覆盖独立来源，混写和历史恢复方案待裁决。[纵切实测](../validation/phase2/sprint14/implementation/README.md) |
 | 15 · 第 29–30 周，计划 | 六插件 Trait 稳定性冻结审计、本地 GGUF 等 Token QA 生成端 EM/F1、v0.3.0 正式发版 | 先评审兼容性和可复现的候选证据，再独立批准候选 SHA、标签与发布渠道。 |
 
 ## Sprint 13 · 两个本地评审点
@@ -43,7 +43,7 @@ cargo +1.90.0 build --workspace
 
 ## Sprint 14 · 标准交换与真实旧消费者
 
-- **第 27 周。** 在共用 RDF 项模型上实现 N-Triples、Turtle 和 JSON-LD 1.1 的可移植子集。通过宿主执行整批幂等写、SHACL、受管槽与外部来源信任门禁。固定快照导出可见事实、时间和来源，以独立标准读者验证三种格式。[ADR-022 提案](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [首审基线、文法与探针](../validation/phase2/sprint14/preflight/README.md)
+- **第 27 周。** 在共用 RDF 项模型上实现 N-Triples、Turtle 和 JSON-LD 1.1 的可移植子集。通过宿主执行整批幂等写、SHACL、受管槽与外部来源信任门禁。固定快照导出可见事实、时间和来源，以独立标准读者验证三种格式。[ADR-022 决议](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [首审基线、文法与探针](../validation/phase2/sprint14/preflight/README.md)
 - **第 28 周。** 将 SELECT、ASK、受限 CONSTRUCT、左连接与有界路径绑定至既有授权会话。对照 PGQ、GQL 和原生执行结果，复跑真实旧库、旧六插件、空实例恢复与撤回；CLI、安装 wheel 和 MCP 使用同一权限/取消契约。首审后以本地实现及完整实测作第二次评审。[Sprint 14 验收矩阵](../validation/phase2/sprint14/acceptance-contract.md)
 
 ## Sprint 15 · 冻结 API、生成端评测与正式签发

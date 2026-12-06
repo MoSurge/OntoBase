@@ -1,0 +1,20 @@
+{
+  "clone_command": "git clone --no-local --no-hardlinks --no-checkout --config core.autocrlf=true -- <repo> <fresh>/checkout",
+  "git_transport": "local disk",
+  "sandbox_probe": "Initial local upload-pack failed before checkout (NtCreateDirectoryObject status 0xC0000022). Retried clone with sandbox permission.",
+  "clone_exit": 0,
+  "checkout_command": "git -C <fresh>/checkout checkout --detach 0f6d3e51f9d76af1dda15a0ffa586d4aff8d33e2",
+  "checkout_head": "0f6d3e51f9d76af1dda15a0ffa586d4aff8d33e2",
+  "checkout_tree": "8411a81a2a7173b99f3385bddd45bccbce2cd2ac",
+  "original_script_blob": "8eadad9a3c3b49d50303350750354bb281a44235",
+  "checkout_script_sha256": "a8396731c4af543f65ed447500d8f5dd5f9d678e52a1d2f45446c4b1c1f45dd7",
+  "git_alternates_exists": false,
+  "cargo_registry_inputs": [
+    "registry/index (ordinary copy)",
+    "registry/cache (ordinary copy)"
+  ],
+  "cargo_home": "<fresh>/cargo-home",
+  "cargo_target": "<fresh>/cargo-target",
+  "temp": "<fresh>/tmp",
+  "offline": true
+}

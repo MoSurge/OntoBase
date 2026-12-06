@@ -1,6 +1,6 @@
 # Sprint 14 · RDF、SPARQL 与 v0.2.0 消费者升级验收契约
 
-**首审提案，基线 `8dc0cbf`。** 下列数字是第 27–28 周候选实现须运行的固定分母和断言。首审实测集中在 [基线预检](preflight/README.md)。执行口径以 [ADR-022](../../../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) 和[语法子集](preflight/grammar.md)为准。首审若改变支持面，先记录新旧用例映射，再运行候选实现。
+**首审已通过，基线 `8dc0cbf`，契约设计提交 `ad4d572`。** 下列数字是第 27–28 周候选实现须运行的固定分母和断言。首审实测集中在 [基线预检](preflight/README.md)。执行口径以 [ADR-022](../../../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) 和[语法子集](preflight/grammar.md)为准。二审另须归档 Windows x64 MSVC 与 Linux x86_64 GNU 各自相对基线的 `cargo tree -e features` 差量，以及 Windows 默认检出的十一份 crate 归档验证。
 
 ### R1 · 独立标准读者与空库往返
 
