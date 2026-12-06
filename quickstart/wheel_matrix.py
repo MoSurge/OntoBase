@@ -50,7 +50,8 @@ def verify(args, log):
         for relative in ("quickstart/phase1.py", "crates/ontobase-runtime/tests/chk08/ontology.json"):
             (work / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, work / relative)
-        run([args.python, "-I", "-m", "venv", work / "env"])
+        symlink_venv = args.typing and os.name == "posix"
+        run([args.python, "-I", "-m", "venv", *(["--symlinks"] if symlink_venv else []), work / "env"])
         py = work / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         run([py, "-I", "-m", "pip", "--isolated", "install", "--no-cache-dir", "--no-index",
              "--no-deps", "--only-binary", ":all:", wheel])
@@ -63,9 +64,12 @@ def verify(args, log):
              "assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); "
              "print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))", args.version, args.minor or ""])
         if args.typing:
+            if symlink_venv and not py.is_symlink():
+                raise AssertionError("expected a symlinked POSIX venv launcher for the typing regression")
+            record(f"typing launcher symlink={py.is_symlink()}")
             shutil.copyfile(tests / "typing_contract.py", work / "typing_contract.py")
             run([py, "-I", work / "typing_contract.py"])
-            run([sys.executable, tests / "check_types.py", "--python", py])
+            run([sys.executable, tests / "check_types.py", "--python", py.relative_to(work), "--expect-prefix", "env"])
         # These scripts share fixture builders in their copied, source-free directory.
         run([py, "-E", "-s", work / "wheel_contract.py"])
         run([py, "-E", "-s", work / "published_cancellation.py"])

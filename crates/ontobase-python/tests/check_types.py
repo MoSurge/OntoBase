@@ -45,16 +45,21 @@ _native.Origin()
 EXPECTED = {2: "arg-type", 3: "arg-type", 4: "arg-type", 5: "call-arg", 6: "call-arg"}
 
 
-def verify(python):
+def verify(python, expected_prefix):
+    # CPython identifies a venv by the launcher path, even when it links to the base binary.
+    python = python.absolute()
     with tempfile.TemporaryDirectory(prefix="ontobase-mypy-") as directory:
         work = Path(directory)
         env = dict(os.environ)
         for key in ("PYTHONPATH", "MYPYPATH"):
             env.pop(key, None)
-        minor = subprocess.check_output(
-            [python, "-I", "-c", "import sys; print('%d.%d' % sys.version_info[:2])"],
+        minor, prefix = subprocess.check_output(
+            [python, "-I", "-c", "import sys; print('%d.%d' % sys.version_info[:2]); print(sys.prefix)"],
             cwd=work, env=env, text=True,
-        ).strip()
+        ).splitlines()
+        if expected_prefix is not None and not Path(prefix).samefile(expected_prefix):
+            raise ValueError(f"mypy target interpreter uses {prefix}; expected {expected_prefix}")
+        print(f"mypy target={python} prefix={prefix}", flush=True)
         for name, source in (("positive", POSITIVE), ("negative", NEGATIVE)):
             script = work / (name + ".py")
             script.write_text(source, encoding="utf-8")
@@ -78,4 +83,6 @@ def verify(python):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", type=Path, required=True, help="Python with the final wheel installed")
-    verify(str(parser.parse_args().python.resolve()))
+    parser.add_argument("--expect-prefix", type=Path, help="Require the target Python to use this environment")
+    options = parser.parse_args()
+    verify(options.python, options.expect_prefix)
