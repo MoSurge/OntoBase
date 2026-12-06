@@ -2,6 +2,15 @@
 
 **首审已通过，基线 `8dc0cbf`，契约设计提交 `ad4d572`。** 下列数字是第 27–28 周候选实现须运行的固定分母和断言。首审实测集中在 [基线预检](preflight/README.md)。执行口径以 [ADR-022](../../../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) 和[语法子集](preflight/grammar.md)为准。二审另须归档 Windows x64 MSVC 与 Linux x86_64 GNU 各自相对基线的 `cargo tree -e features` 差量，以及 Windows 默认检出的十一份 crate 归档验证。
 
+### M · 同槽混写与格式门禁
+
+| 组 | 必测输入与判据 |
+| --- | --- |
+| M1 | 公开原生 A、同槽公开 RDF B 和私有 RDF C，独立撤回 A。在新头和重开后的历史 E 核对低权及特权的各成员、原词形、完整授权证明和分值。 |
+| M2 | 先缩短 C，再撤回 C。逐授权时间片检查 B 的分数和词项，特权只在 C 失效的片上回落。通过 fork 与导出段包后移除源、在空库重启重复检查。 |
+| M3 | 普通写者在同一槽改用新 FactId。分别检查仅有原生 A 与已有 RDF 成员两种库，原生 A 被替换，B/C 各自存活。受管谓词仍仅允许权威时间线，非法混合批持久化为零。 |
+| M4 | 打开旧库和普通写入后，旧发行版仍能读；首次独立成员提交前与持久化后应答前各终止一次真实进程。重开检查格式标记、成员、词典、L2 源差分及回执全无或同属 E。后者用旧版二进制开库须拒绝，同键重放须返回原回执。 |
+
 ### R1 · 独立标准读者与空库往返
 
 1. 公开语料固定为 W3C N-Triples 的 `nt-syntax-uri-01`、`nt-syntax-bnode-01`，Turtle 的 `turtle-syntax-prefix-01`、`turtle-syntax-prefix-02`，JSON-LD toRDF 的 `t0001`、`t0002`。六项均属于冻结子集，二审产品读者须 6/6 成功。按清单中固定提交的 raw URL 获取文件；核对 SHA-256 后以本地字节离线解析，源文档 IRI 作 base。四个语法正例没有官方结果文件；其预期图大小依序为 1、1、0、0，两个零分别对应只含 `@prefix` 与混合大小写 `PReFIX` 声明的合法空图。两个 JSON-LD 正例分别固定官方 N-Quads 路径，须逐项与其默认图同构且没有命名图。首审 CPython 3.13.2 / RDFLib 7.6.0 已核验 8 份输入与期望文件的 Git blob 标识、实读 6/6，并对拍 2/2 官方期望图。语法解析与在指定 schema、权限下入库分别记账。[固定版本、逐文件 SHA-256 与结果](preflight/w3c-corpus.json) · [N-Triples 测试索引](https://www.w3.org/2013/N-TriplesTests/) · [Turtle 测试索引](https://www.w3.org/2013/TurtleTests/) · [JSON-LD toRDF 测试清单](https://w3c.github.io/json-ld-api/tests/toRdf-manifest.html)

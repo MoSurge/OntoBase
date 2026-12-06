@@ -11,6 +11,12 @@
 | OPTIONAL 的方言范围 | 在公共的授权绑定流上实现有界时态左连接，Sprint 14 仅为 SPARQL 开语法入口。PGQ/GQL 保持 ADR-016/020 的语法及带位置的诊断。跨四方言对照覆盖公共表达能力，OPTIONAL 另用独立左连接真值。 |
 | 升级对照广度 | 采用实际发布的双平台 CLI/wheel、由旧版生成的多历史快照和段包、原六插件消费者源码。覆盖基础正例、授权/撤回、审批回执、冷热引用、恢复后继续写；比只对照文件头或最新一次查询成本高，但可发现历史可见性及源 API 破坏。 |
 
+### 同槽物理值的来源身份（实施裁决，基线 `238a86d`）
+
+对普通谓词，原生槽沿用 v0.2 的覆盖与撤回语义，只作用在原生成员。独立 RDF 断言有宿主分配的成员身份、RDF 词形及 datatype、来源、授权域、有效片和分值。物理值相同且起点相同的多个成员可以共存，每个成员独立进入 L2 源差分和可逆计数证明袋。历史恢复、分支复制和自包含段包须恢复同一成员及其原词项。新 Trait 能力对旧插件缺省返回 `Error::Unsupported`。声明了 `@functional_at_time` 的谓词继续使用 ADR-019 单一权威时间线。混合请求若不能共用一次受管原子提交，整批拒绝。
+
+打开旧库与普通原生更新均保留已有格式标记。首次持久化独立 RDF 成员时，由同一耐久事务提交格式升级、成员、词典、L2 源差分与幂等回执，绑定源提交 E。旧版二进制在该次发布后须拒绝打开。源差分的原子发布与 L2 完成水位仍分别遵循 ADR-011。首次发布前后分别终止进程，用真实 v0.2.0 读者和新读者共同核验。[混写四例与恢复验收](../validation/phase2/sprint14/acceptance-contract.md)
+
 ## 可移植 RDF 图
 
 固定一个默认图、租户、分支、源提交 E、schema/规则、有效时刻或历史切片和调用者。三个序列化共享相同 RDF 项模型。N-Triples、Turtle 和本地上下文的 JSON-LD 1.1 支持范围见文法表；支持相对 IRI 的语法在冻结的显式 BASE 下展开，N-Triples 要求绝对 IRI。以展开后的 IRI 字符串比较，不折叠具有不同拼写的 RDF 项。禁用网络文档加载、远程 context、文件解引用及通过前缀推测全库词典。SPARQL 1.2 的参照版是 2026-12-01 Working Draft，可移植交换选择三种读者的共同表示。[N-Triples](https://www.w3.org/TR/n-triples/) · [Turtle](https://www.w3.org/TR/turtle/) · [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) · [RDF 1.2 Concepts](https://www.w3.org/TR/2026/CRD-rdf12-concepts-20261116/) · [SPARQL 1.2 Query](https://www.w3.org/TR/2026/WD-sparql12-query-20261201/)

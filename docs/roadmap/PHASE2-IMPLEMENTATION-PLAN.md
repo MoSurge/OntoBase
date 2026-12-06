@@ -5,7 +5,7 @@ Phase 2 的首项交付是让外部开发者能安装带类型提示的 Python S
 | Sprint | 交付边界 | 评审决定 |
 | --- | --- | --- |
 | 13 · 第 25–26 周，已合入 | 发布自动化、Cargo/PyPI 打包就绪、PEP 561、四组双语 Agent 示例 | 托管演练 8 项验证成功，3 项发布跳过。PR #31 合入 `develop` 后形成 Sprint 14 基线 `8dc0cbf`。 |
-| 14 · 第 27–28 周，实施中 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | 首审通过 `ad4d572`。小图纵切发现原生槽覆盖独立来源，混写和历史恢复方案待裁决。[纵切实测](../validation/phase2/sprint14/implementation/README.md) |
+| 14 · 第 27–28 周，实施中 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | 首审通过 `ad4d572`。独立 RDF 成员与原生槽的混写、恢复和惰性格式门禁已获批。[ADR-022](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) |
 | 15 · 第 29–30 周，计划 | 六插件 Trait 稳定性冻结审计、本地 GGUF 等 Token QA 生成端 EM/F1、v0.3.0 正式发版 | 先评审兼容性和可复现的候选证据，再独立批准候选 SHA、标签与发布渠道。 |
 
 ## Sprint 13 · 两个本地评审点
