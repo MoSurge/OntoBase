@@ -1,0 +1,19 @@
+$ C:\Python313\python.exe -I -m venv --without-pip \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\env
+
+exit_code=0 seconds=0.144
+$ C:\Python313\python.exe -m pip --python \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\env\Scripts\python.exe install --no-deps --no-index --no-cache-dir D:\MoSurge\OntoBase\dist\v0.2\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\dist\v0.2\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=8.564
+$ \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\env\Scripts\python.exe -I \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\workload.py seed --frozen \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\frozen-fixtures --host D:\MoSurge\OntoBase\target\s14-product\upgrade\host\old\upgrade-fixture-host.exe --cli \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\ontobase-x86_64-pc-windows-msvc.exe --root D:\MoSurge\OntoBase\target\s14-product\upgrade\panel4\mounted --out D:\MoSurge\OntoBase\target\s14-product\upgrade\panel4\fixture.json --metadata D:\MoSurge\OntoBase\target\s14-product\upgrade\panel4\fixture.json
+
+exit_code=0 seconds=6.511
+$ \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\env\Scripts\python.exe -I \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\workload.py read --frozen \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\frozen-fixtures --host D:\MoSurge\OntoBase\target\s14-product\upgrade\host\old\upgrade-fixture-host.exe --cli \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\ontobase-x86_64-pc-windows-msvc.exe --root D:\MoSurge\OntoBase\target\s14-product\upgrade\panel4\mounted --out D:\MoSurge\OntoBase\docs\validation\phase2\sprint14\product\upgrade\windows\prepare-read.json --metadata D:\MoSurge\OntoBase\target\s14-product\upgrade\panel4\fixture.json
+
+exit_code=0 seconds=4.966
+$ \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\env\Scripts\python.exe -I \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\workload.py restored --frozen \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\frozen-fixtures --host D:\MoSurge\OntoBase\target\s14-product\upgrade\host\old\upgrade-fixture-host.exe --cli \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\ontobase-x86_64-pc-windows-msvc.exe --root \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{56f2526a-7c97-47bc-bec6-85c8631f2436}\Temp\ulav_pmri\restored --out D:\MoSurge\OntoBase\docs\validation\phase2\sprint14\product\upgrade\windows\prepare-restored.json --metadata D:\MoSurge\OntoBase\target\s14-product\upgrade\panel4\fixture.json
+
+exit_code=0 seconds=10.811
+groups=U1..U6 platform=windows-x86_64 mode=prepare asset_checksums=4 exit=0

@@ -1,0 +1,185 @@
+   Compiling ontobase-cli-sdk v0.2.0 (/job/s14/source/crates/ontobase-cli-sdk)
+error[E0432]: unresolved import `ontobase_query::GovernanceView`
+ --> crates/ontobase-cli-sdk/src/binding.rs:9:5
+  |
+9 | use ontobase_query::GovernanceView;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `GovernanceView` in the root
+
+error[E0432]: unresolved import `ontobase_query::GovernanceView`
+ --> crates/ontobase-cli-sdk/src/embedded.rs:4:22
+  |
+4 | use ontobase_query::{GovernanceView, QueryEngine, QuerySession};
+  |                      ^^^^^^^^^^^^^^ no `GovernanceView` in the root
+
+error[E0432]: unresolved import `ontobase_query::GovernanceView`
+  --> crates/ontobase-cli-sdk/src/mcp/w3c.rs:14:5
+   |
+14 | use ontobase_query::GovernanceView;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `GovernanceView` in the root
+
+error[E0407]: method `authorize_rdf_scope` is not a member of trait `SecurityEvaluator`
+  --> crates/ontobase-cli-sdk/src/embedded.rs:48:5
+   |
+48 | /     async fn authorize_rdf_scope(&self, ctx: &AuthContext) -> Result<()> {
+49 | |         if ctx.snapshot.branch == self.branch {
+50 | |             Ok(())
+51 | |         } else {
+...  |
+54 | |     }
+   | |_____^ not a member of trait `SecurityEvaluator`
+
+error[E0433]: failed to resolve: could not find `GovernanceView` in `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:332:65
+    |
+332 |     export_rdf_with_view(db,ctx,format,inferred,ontobase_query::GovernanceView::Global).await
+    |                                                                 ^^^^^^^^^^^^^^ could not find `GovernanceView` in `ontobase_query`
+
+error[E0433]: failed to resolve: could not find `GovernanceView` in `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:346:84
+    |
+346 |     export_rdf_bounded_with_view(db, ctx, format, inferred, limit, ontobase_query::GovernanceView::Global).await
+    |                                                                                    ^^^^^^^^^^^^^^ could not find `GovernanceView` in `ontobase_query`
+
+error[E0433]: failed to resolve: could not find `GovernanceView` in `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:376:52
+    |
+376 |     sparql_with_view(db,ctx,source,ontobase_query::GovernanceView::Global).await
+    |                                                    ^^^^^^^^^^^^^^ could not find `GovernanceView` in `ontobase_query`
+
+error[E0433]: failed to resolve: could not find `GovernanceView` in `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:387:66
+    |
+387 |     sparql_bounded_with_view(db,ctx,source,limit,ontobase_query::GovernanceView::Global).await
+    |                                                                  ^^^^^^^^^^^^^^ could not find `GovernanceView` in `ontobase_query`
+
+error[E0412]: cannot find type `RdfQuerySession` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/embedded.rs:601:33
+    |
+601 |     ) -> Result<ontobase_query::RdfQuerySession> {
+    |                                 ^^^^^^^^^^^^^^^ help: a struct with a similar name exists: `QuerySession`
+    |
+   ::: /job/src/crates/ontobase-query/src/session.rs:177:1
+    |
+177 | pub struct QuerySession {
+    | ----------------------- similarly named struct `QuerySession` defined here
+
+error[E0412]: cannot find type `RdfQuerySession` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/embedded.rs:606:33
+    |
+606 |     ) -> Result<ontobase_query::RdfQuerySession> {
+    |                                 ^^^^^^^^^^^^^^^ help: a struct with a similar name exists: `QuerySession`
+    |
+   ::: /job/src/crates/ontobase-query/src/session.rs:177:1
+    |
+177 | pub struct QuerySession {
+    | ----------------------- similarly named struct `QuerySession` defined here
+
+error[E0422]: cannot find struct, variant or union type `RdfMemberChange` in this scope
+   --> crates/ontobase-cli-sdk/src/interop/import.rs:370:22
+    |
+370 |         members.push(RdfMemberChange {
+    |                      ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `RdfCommit` in this scope
+   --> crates/ontobase-cli-sdk/src/interop/import.rs:445:18
+    |
+445 |     let commit = RdfCommit {
+    |                  ^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `RdfQueryRows` in crate `ontobase_query`
+  --> crates/ontobase-cli-sdk/src/interop/read.rs:29:35
+   |
+29 |     fn new(rows: &ontobase_query::RdfQueryRows) -> Result<Self> {
+   |                                   ^^^^^^^^^^^^ not found in `ontobase_query`
+
+error[E0412]: cannot find type `GovernanceView` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:221:27
+    |
+221 |     view: ontobase_query::GovernanceView,
+    |                           ^^^^^^^^^^^^^^ not found in `ontobase_query`
+
+error[E0412]: cannot find type `GovernanceView` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:335:92
+    |
+335 |     db: &Embedded, ctx: AuthContext, format: Format, inferred: bool, view: ontobase_query::GovernanceView,
+    |                                                                                            ^^^^^^^^^^^^^^ not found in `ontobase_query`
+
+error[E0412]: cannot find type `GovernanceView` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:350:27
+    |
+350 |     view: ontobase_query::GovernanceView,
+    |                           ^^^^^^^^^^^^^^ not found in `ontobase_query`
+
+error[E0412]: cannot find type `GovernanceView` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:378:100
+    |
+378 | ...Context, source: &str, view: ontobase_query::GovernanceView) -> Result<serde_json::Value> {
+    |                                                 ^^^^^^^^^^^^^^ not found in `ontobase_query`
+
+error[E0412]: cannot find type `GovernanceView` in crate `ontobase_query`
+   --> crates/ontobase-cli-sdk/src/interop/read.rs:390:94
+    |
+390 |     db:&Embedded, ctx: AuthContext, source:&str, limit:ReasoningBudget, view:ontobase_query::GovernanceView,
+    |                                                                                              ^^^^^^^^^^^^^^ not found in `ontobase_query`
+
+error[E0599]: no method named `open_with_view` found for struct `QueryEngine` in the current scope
+   --> crates/ontobase-cli-sdk/src/embedded.rs:594:14
+    |
+592 | /         self.sessions()
+593 | |             .query
+594 | |             .open_with_view(ctx, EntailmentRead::ReadMyWrites, GRAPH, Default::default(), view)
+    | |             -^^^^^^^^^^^^^^ method not found in `QueryEngine`
+    | |_____________|
+    |
+
+error[E0599]: no method named `open_rdf_with_view` found for struct `QueryEngine` in the current scope
+   --> crates/ontobase-cli-sdk/src/embedded.rs:607:31
+    |
+607 |         self.sessions().query.open_rdf_with_view(ctx, budget, view).await
+    |                               ^^^^^^^^^^^^^^^^^^ method not found in `QueryEngine`
+
+error[E0599]: no method named `open_with_view` found for struct `QueryEngine` in the current scope
+   --> crates/ontobase-cli-sdk/src/embedded.rs:626:14
+    |
+624 |           let session = sessions
+    |  _______________________-
+625 | |             .query
+626 | |             .open_with_view(ctx, EntailmentRead::ReadMyWrites, GRAPH, Default::default(), view)
+    | |             -^^^^^^^^^^^^^^ method not found in `QueryEngine`
+    | |_____________|
+    |
+
+error[E0599]: no method named `lookup_rdf_receipt` found for reference `&dyn ontobase_traits::StorageBackend` in the current scope
+   --> crates/ontobase-cli-sdk/src/interop/import.rs:293:43
+    |
+293 |     if let Some(receipt) = host.storage().lookup_rdf_receipt(&request, digest).await? {
+    |                                           ^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `lookup_action_receipt` with a similar name
+    |
+293 -     if let Some(receipt) = host.storage().lookup_rdf_receipt(&request, digest).await? {
+293 +     if let Some(receipt) = host.storage().lookup_action_receipt(&request, digest).await? {
+    |
+
+error[E0599]: no method named `commit_rdf` found for reference `&dyn ontobase_traits::StorageBackend` in the current scope
+   --> crates/ontobase-cli-sdk/src/interop/import.rs:459:34
+    |
+459 |     let receipt = host.storage().commit_rdf(commit).await?;
+    |                                  ^^^^^^^^^^ method not found in `&dyn ontobase_traits::StorageBackend`
+
+Some errors have detailed explanations: E0407, E0412, E0422, E0432, E0433, E0599.
+For more information about an error, try `rustc --explain E0407`.
+error: could not compile `ontobase-cli-sdk` (lib) due to 23 previous errors
+Traceback (most recent call last):
+  File "/job/s14/source/release/build_platform.py", line 56, in <module>
+    build(args.output.resolve(), args.host_dir.resolve(), args.notices.resolve())
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/job/s14/source/release/build_platform.py", line 32, in build
+    subprocess.run(["cargo", "build", "--locked", "--release", "-p", "ontobase-cli-sdk",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "--bin", "ontobase", "--example", "review_host"], check=True, cwd=ROOT, env=env)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/cp313-cp313/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--release', '-p', 'ontobase-cli-sdk', '--bin', 'ontobase', '--example', 'review_host']' returned non-zero exit status 101.

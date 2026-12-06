@@ -1,0 +1,15 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 34.37s
+     Running unittests src\lib.rs (target/s14-product/build\debug\deps\ontobase_cli_sdk-9978abc78a5c1c65.exe)
+
+running 1 test
+route=direct status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=inferred status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=alias status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=construct status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=native-control status="completed" wasm_calls_and_commit_attempts=(1, 1) before=3 after=4
+test mcp::w3c::tests::query_evidence_controls_real_wasm_on_the_same_host_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 1.79s
+

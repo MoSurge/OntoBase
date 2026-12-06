@@ -1,0 +1,77 @@
+{
+  "U1": {
+    "fork_and_tenant_controls": 2,
+    "modalities": 2,
+    "point_and_history_dialect_pairs": 18
+  },
+  "U2": {
+    "authority_time_cells_before_after_seal": 8,
+    "cycle_cuts": 4,
+    "root_withdrawal_copies": 2
+  },
+  "U3": {
+    "checkpoint_replays": 1,
+    "event_samples": 18,
+    "memory_tiers": 3,
+    "source_transitions": [
+      "enter",
+      "recover",
+      "enter"
+    ]
+  },
+  "U4": {
+    "authorized_tables": {
+      "facts_inferred": {
+        "rows": 5,
+        "snapshot": 36
+      },
+      "facts_stated": {
+        "rows": 8,
+        "snapshot": 35
+      },
+      "objects_shredded": {
+        "rows": 5,
+        "snapshot": 34
+      }
+    },
+    "portable_digests": 22,
+    "variant_rows": {
+      "facts_inferred": 5,
+      "facts_stated": 8
+    }
+  },
+  "U5": {
+    "different_args": "IdempotencyConflict",
+    "public_resume": "rejected",
+    "replay": {
+      "receipt_b64": "b2s=",
+      "status": "completed"
+    },
+    "restarted_authority": {
+      "head": 3,
+      "trusted_resume": "PermissionDenied"
+    },
+    "untrusted_approval": "hitl_approval_required"
+  },
+  "U6": {
+    "action_stale_cas": "Fenced",
+    "damaged": "BackendError",
+    "data_stale_cas": "Fenced",
+    "missing": "InvalidInput"
+  },
+  "candidate_cli_sha256": "ae1cb6f3ed5b7ce6aa37f3a8ee53f5144442a85a9e53d7701d2e4dd54250a439",
+  "candidate_wheel_sha256": "a97343bb293c0e9a3f16867d07ca889922711826045ebe86883e393971c1f187",
+  "compared_observables": {
+    "read": 16,
+    "restored": 14
+  },
+  "exit_code": 0,
+  "old_candidate_differences": {
+    "read": 0,
+    "restored": 0
+  },
+  "old_database_files": 272,
+  "platform": "windows-x86_64",
+  "release_artifacts": 4,
+  "remote_source_git": "74bec2106c424a88a1480461eda89e91329d3431"
+}

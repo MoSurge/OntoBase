@@ -1,0 +1,44 @@
+{
+  "action0": 2,
+  "action1": 3,
+  "action_bundle": {
+    "objects": 7,
+    "root": "c18f14cd71383a23b93668a66809932b04804e7ea8ef40681197fc2f778037f3"
+  },
+  "bundle": {
+    "objects": 28,
+    "root": "2e319fbfb26a2f0f311dd36f606b269d033f1fab7ef2a16c892b51d14326826e"
+  },
+  "compact": 5,
+  "event": {
+    "at_ns": "27",
+    "op": "telemetry_submit",
+    "partition": "meter",
+    "seq": "17",
+    "value": "9"
+  },
+  "first": 2,
+  "fork_epoch": 4,
+  "head": 11,
+  "lake": {
+    "commit": "11",
+    "facts_inferred": "36",
+    "facts_stated": "35",
+    "objects_shredded": "34",
+    "root": "e2a1424cf7cc01e61a14cfba9abe5a2e573221a59ae6472a4ee943c05be1d6db"
+  },
+  "recall": {
+    "fact_ids": [
+      "030007a37a6782bd",
+      "0300071548f15bf4",
+      "030007c651fccfa4"
+    ],
+    "op": "memory_recall"
+  },
+  "root_epoch": 3,
+  "transitions": [
+    "enter",
+    "recover",
+    "enter"
+  ]
+}

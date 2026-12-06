@@ -1,0 +1,15 @@
+utc=2026-12-06T11:30:15.318699+00:00
+source_files_sha256=856336d0bdfde8ebaee55fe2fe228c0d8f79f66cc17f5c9342322a7279639e0d
+$ cargo clippy --locked --workspace --all-targets -- -D warnings
+    Checking ontobase-storage-local v0.2.0 (<repo>\crates\ontobase-storage-local)
+    Checking ontobase-segment v0.2.0 (<repo>\crates\ontobase-segment)
+    Checking ontobase-metamodel v0.2.0 (<repo>\crates\ontobase-metamodel)
+    Checking ontobase-memory v0.2.0 (<repo>\crates\ontobase-memory)
+    Checking ontobase-traits v0.2.0 (<repo>\crates\ontobase-traits)
+    Checking ontobase-cli-sdk v0.2.0 (<repo>\crates\ontobase-cli-sdk)
+    Checking ontobase-runtime v0.2.0 (<repo>\crates\ontobase-runtime)
+    Checking ontobase-query v0.2.0 (<repo>\crates\ontobase-query)
+    Checking ontobase-reasoner v0.2.0 (<repo>\crates\ontobase-reasoner)
+    Checking ontobase-kbox v0.2.0 (<repo>\crates\ontobase-kbox)
+    Finished `dev` profile [unoptimized] target(s) in 30.36s
+exit=0 elapsed_seconds=31.147

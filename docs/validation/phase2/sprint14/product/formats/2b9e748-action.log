@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 49.05s
+     Running unittests src\lib.rs (target/s14-product/build\debug\deps\ontobase_cli_sdk-9978abc78a5c1c65.exe)
+
+running 2 tests
+test mcp::w3c::tests::expired_or_cross_caller_handle_fails_before_rendering ... ok
+route=direct status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=inferred status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=alias status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=construct status="hitl_approval_required" wasm_calls_and_commit_attempts=(0, 0) before=3 after=3
+route=native-control status="completed" wasm_calls_and_commit_attempts=(1, 1) before=3 after=4
+test mcp::w3c::tests::query_evidence_controls_real_wasm_on_the_same_host_decision ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 2.06s
+
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 1m 11s
+     Running tests\mcp_contract.rs (target/s14-product/build\debug\deps\mcp_contract-29fa2409379ea92a.exe)
+
+running 1 test
+test w3c::scope_bound_w3c_and_approved_import_on_both_transports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 2.04s
+
+exit=0

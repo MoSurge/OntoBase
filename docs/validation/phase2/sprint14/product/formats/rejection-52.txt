@@ -1,0 +1,59 @@
+
+running 1 test
+NTriples/truncated restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"expected absolute IRI reference","span":{"column":8,"end":87,"line":2,"start":87}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/unicode restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"invalid Unicode scalar","span":{"column":22,"end":102,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/datatype restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"unsupported RDF datatype","span":{"column":22,"end":154,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/integer restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"integer outside i64 range","span":{"column":22,"end":166,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/decimal-scale restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"decimal scaling would discard precision","span":{"column":1,"end":153,"line":2,"start":80}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/calendar restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"invalid timezone-qualified nanosecond dateTime","span":{"column":22,"end":168,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/document-bytes restored_epoch=2 rejected=InvalidInput diagnostic={"code":"InvalidInput","message":"invalid import-rdf: request bounds"} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/term-size restored_epoch=2 rejected=BudgetExceeded diagnostic={"code":"BudgetExceeded","message":"literal bytes","span":{"column":21,"end":101,"line":2,"start":100}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/privilege restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/tenant restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/branch restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/shacl restored_epoch=2 rejected=SHACLViolation diagnostic={"code":"SHACLViolation","message":"write violates shapes","violations":[{"constraint":"maxCount","focus_node":"020007a19dbe6a95","message":"Too many distinct values on this path","path":["3"],"shape_id":"SingleNumber"}]} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/managed restored_epoch=2 rejected=Unsupported diagnostic={"code":"Unsupported","message":"backend does not support independent RDF members of managed slots"} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/forged-proof restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"inferred claim has no matching authorized proof","span":{"column":1,"end":570,"line":6,"start":469}} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/key restored_epoch=2 rejected=IdempotencyConflict diagnostic={"code":"IdempotencyConflict","message":"idempotency key is bound to different action parameters"} leaked_terms=0 extra_facts=0 extra_receipts=0
+NTriples/stale-head restored_epoch=2 rejected=Conflict diagnostic={"actual":"2","code":"Conflict","expected":"1","message":"source commit changed"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/truncated restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"expected a name","span":{"column":8,"end":87,"line":2,"start":87}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/unicode restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"invalid Unicode scalar","span":{"column":22,"end":102,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/datatype restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"unsupported RDF datatype","span":{"column":22,"end":154,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/integer restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"integer outside i64 range","span":{"column":22,"end":166,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/decimal-scale restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"decimal scaling would discard precision","span":{"column":1,"end":151,"line":2,"start":80}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/calendar restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"invalid timezone-qualified nanosecond dateTime","span":{"column":22,"end":168,"line":2,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/document-bytes restored_epoch=2 rejected=InvalidInput diagnostic={"code":"InvalidInput","message":"invalid import-rdf: request bounds"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/term-size restored_epoch=2 rejected=BudgetExceeded diagnostic={"code":"BudgetExceeded","message":"literal bytes","span":{"column":21,"end":101,"line":2,"start":100}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/privilege restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/tenant restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/branch restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/shacl restored_epoch=2 rejected=SHACLViolation diagnostic={"code":"SHACLViolation","message":"write violates shapes","violations":[{"constraint":"maxCount","focus_node":"020007a19dbe6a95","message":"Too many distinct values on this path","path":["3"],"shape_id":"SingleNumber"}]} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/managed restored_epoch=2 rejected=Unsupported diagnostic={"code":"Unsupported","message":"backend does not support independent RDF members of managed slots"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/forged-proof restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"inferred claim has no matching authorized proof","span":{"column":1,"end":568,"line":6,"start":469}} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/key restored_epoch=2 rejected=IdempotencyConflict diagnostic={"code":"IdempotencyConflict","message":"idempotency key is bound to different action parameters"} leaked_terms=0 extra_facts=0 extra_receipts=0
+Turtle/stale-head restored_epoch=2 rejected=Conflict diagnostic={"actual":"2","code":"Conflict","expected":"1","message":"source commit changed"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/truncated restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"JSON string required","span":{"column":88,"end":88,"line":1,"start":87}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/unicode restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"invalid JSON string escape","span":{"column":114,"end":114,"line":1,"start":113}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/datatype restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"unsupported RDF datatype","span":{"column":115,"end":185,"line":1,"start":114}} leaked_terms=0 extra_facts=0 extra_receipts=0
+test fixed_52_rejections_leave_no_persisted_facts_or_staged_dictionary_entries has been running for over 60 seconds
+JsonLd/integer restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"integer outside i64 range","span":{"column":115,"end":197,"line":1,"start":114}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/decimal-scale restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"decimal scaling would discard precision","span":{"column":114,"end":182,"line":1,"start":113}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/calendar restored_epoch=2 rejected=InvalidLiteral diagnostic={"code":"InvalidLiteral","message":"invalid timezone-qualified nanosecond dateTime","span":{"column":115,"end":199,"line":1,"start":114}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/document-bytes restored_epoch=2 rejected=InvalidInput diagnostic={"code":"InvalidInput","message":"invalid import-rdf: request bounds"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/term-size restored_epoch=2 rejected=BudgetExceeded diagnostic={"code":"BudgetExceeded","message":"JSON string bytes","span":{"column":114,"end":114,"line":1,"start":113}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/privilege restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/tenant restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/branch restored_epoch=2 rejected=PermissionDenied diagnostic={"code":"PermissionDenied","message":"permission denied"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/shacl restored_epoch=2 rejected=SHACLViolation diagnostic={"code":"SHACLViolation","message":"write violates shapes","violations":[{"constraint":"maxCount","focus_node":"020007a19dbe6a95","message":"Too many distinct values on this path","path":["3"],"shape_id":"SingleNumber"}]} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/managed restored_epoch=2 rejected=Unsupported diagnostic={"code":"Unsupported","message":"backend does not support independent RDF members of managed slots"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/forged-proof restored_epoch=2 rejected=BindingError diagnostic={"code":"BindingError","message":"inferred claim has no matching authorized proof","span":{"column":598,"end":666,"line":1,"start":597}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/key restored_epoch=2 rejected=IdempotencyConflict diagnostic={"code":"IdempotencyConflict","message":"idempotency key is bound to different action parameters"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/stale-head restored_epoch=2 rejected=Conflict diagnostic={"actual":"2","code":"Conflict","expected":"1","message":"source commit changed"} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/remote restored_epoch=2 rejected=UnsupportedFeature diagnostic={"code":"UnsupportedFeature","message":"remote or composite JSON-LD context","span":{"column":99,"end":131,"line":1,"start":98}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/duplicate restored_epoch=2 rejected=SyntaxError diagnostic={"code":"SyntaxError","message":"duplicate JSON key","span":{"column":102,"end":111,"line":1,"start":101}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/depth restored_epoch=2 rejected=BudgetExceeded diagnostic={"code":"BudgetExceeded","message":"JSON nesting depth","span":{"column":118,"end":118,"line":1,"start":117}} leaked_terms=0 extra_facts=0 extra_receipts=0
+JsonLd/keyword restored_epoch=2 rejected=UnsupportedFeature diagnostic={"code":"UnsupportedFeature","message":"JSON-LD node keyword","span":{"column":88,"end":88,"line":1,"start":87}} leaked_terms=0 extra_facts=0 extra_receipts=0
+test fixed_52_rejections_leave_no_persisted_facts_or_staged_dictionary_entries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 87.00s
+

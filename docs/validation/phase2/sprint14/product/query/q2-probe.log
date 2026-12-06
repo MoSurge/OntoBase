@@ -1,0 +1,30 @@
+source_revision=2b9e74807c71a864254350fcd62e2918e5d8905b
+$ cargo +1.90.0 test --offline --locked -p ontobase-cli-sdk --lib language::sparql::tests::exact_probe_quota_on_two_consecutive_edges -- --exact --nocapture
+   Compiling ontobase-id v0.2.0 (<source>\crates\ontobase-id)
+   Compiling ontobase-traits v0.2.0 (<source>\crates\ontobase-traits)
+   Compiling ontobase-segment v0.2.0 (<source>\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.2.0 (<source>\crates\ontobase-metamodel)
+   Compiling ontobase-memory v0.2.0 (<source>\crates\ontobase-memory)
+   Compiling ontobase-reasoner v0.2.0 (<source>\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.2.0 (<source>\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.2.0 (<source>\crates\ontobase-storage-local)
+   Compiling ontobase-kbox v0.2.0 (<source>\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.2.0 (<source>\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.2.0 (<source>\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 37.92s
+     Running unittests src\lib.rs (D:\MoSurge\OntoBase\target\s14-product\build\debug\deps\ontobase_cli_sdk-9978abc78a5c1c65.exe)
+
+running 1 test
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=1 error=BudgetExceeded resource=graph_probes
+probe-limit=3 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=1 error=BudgetExceeded resource=graph_probes
+probe-limit=3 rows=1 witnesses=left,right interval=[3,4)
+probe-limit=2 rows=1 witnesses=left,right interval=[3,4)
+test language::sparql::tests::exact_probe_quota_on_two_consecutive_edges ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+
+exit=0

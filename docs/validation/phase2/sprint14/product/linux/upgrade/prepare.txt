@@ -1,0 +1,15 @@
+$ /job/tools/bin/python -I -m venv --without-pip /tmp/uow6f8uie/env
+
+exit_code=0 seconds=0.076
+$ /job/tools/bin/python -m pip --python /tmp/uow6f8uie/env/bin/python install --no-deps --no-index --no-cache-dir /job/s14/dist/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/s14/dist/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=1.180
+$ /tmp/uow6f8uie/env/bin/python -I /tmp/uow6f8uie/workload.py read --frozen /tmp/uow6f8uie/frozen-fixtures --host /job/s14/upgrade/hosts/old/upgrade-fixture-host --cli /tmp/uow6f8uie/ontobase-x86_64-unknown-linux-gnu --root /job/s14/upgrade/databases/mounted --out /job/s14/logs/upgrade/prepare-read.json --metadata /job/s14/upgrade/databases/fixture.json
+
+exit_code=0 seconds=1.101
+$ /tmp/uow6f8uie/env/bin/python -I /tmp/uow6f8uie/workload.py restored --frozen /tmp/uow6f8uie/frozen-fixtures --host /job/s14/upgrade/hosts/old/upgrade-fixture-host --cli /tmp/uow6f8uie/ontobase-x86_64-unknown-linux-gnu --root /tmp/uow6f8uie/restored --out /job/s14/logs/upgrade/prepare-restored.json --metadata /job/s14/upgrade/databases/fixture.json
+
+exit_code=0 seconds=4.888

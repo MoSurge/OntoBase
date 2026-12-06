@@ -1,0 +1,65 @@
+{
+  "windows_gates": {
+    "fmt": 0,
+    "clippy": 0,
+    "deny": 0,
+    "msrv": 0,
+    "test-no-python": 0
+  },
+  "gate_input_sha256": "b0b6c3383aec6402336574c7087704d1bb0fb74a5fbf40d627a90a510653e9f5",
+  "workspace_tests": {
+    "passed": 356,
+    "failed": 0,
+    "ignored": 17
+  },
+  "registry_packages": 421,
+  "platforms": {
+    "windows": {
+      "unpacked_archives": 11,
+      "python_publish": false,
+      "wheel_matrix": [
+        "3.11.9",
+        "3.12.10",
+        "3.13.2",
+        "3.14.10",
+        "3.15.2"
+      ],
+      "source": "2b9e74807c71a864254350fcd62e2918e5d8905b",
+      "sha256": {
+        "ontobase.exe": "ae1cb6f3ed5b7ce6aa37f3a8ee53f5144442a85a9e53d7701d2e4dd54250a439",
+        "ontobase-0.2.0-cp310-abi3-win_amd64.whl": "a97343bb293c0e9a3f16867d07ca889922711826045ebe86883e393971c1f187"
+      },
+      "upgrade_groups": 7
+    },
+    "linux": {
+      "unpacked_archives": 11,
+      "python_publish": false,
+      "wheel_matrix": [
+        "3.11.18",
+        "3.12.16",
+        "3.13.18",
+        "3.14.10",
+        "3.15.2"
+      ],
+      "source": "2b9e74807c71a864254350fcd62e2918e5d8905b",
+      "sha256": {
+        "ontobase-x86_64-unknown-linux-gnu": "615255f62c131d0f580d2f9f28f04e9bc46362ca4fa1fcf23e6b5aec4641d23b",
+        "ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl": "35aa7a7bede5b77aa965a330cd4fef6decb63812da3637dc31d1a11abe32e1aa"
+      },
+      "upgrade_groups": 7
+    }
+  },
+  "q1_executions": 3072,
+  "rdf": {
+    "independent_exports": 36,
+    "reopened_imports": 36,
+    "contract_rejections": 52,
+    "additional_forged_inferences": 3,
+    "positive_cases": 12
+  },
+  "mixed_history_projections": 84,
+  "q2_point_and_history": 34,
+  "q4_positioned_rejections": 14,
+  "q5_pairs": 288,
+  "construct_scope_time_groups": 10
+}

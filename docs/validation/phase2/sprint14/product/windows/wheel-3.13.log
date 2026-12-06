@@ -1,0 +1,93 @@
+ontobase-0.2.0-cp310-abi3-win_amd64.whl sha256=b862bc5f1aff303c6ea23f788e5d196145a4d898731bf850a089bcae10d405b0
+ontobase.exe sha256=79e4cb90551ee5465cae678bef38a925852e1d319fa49d652089ce502fd64dc8
+$ C:\Python313\python.exe -I -m venv C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env
+
+exit=0 seconds=12.089
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: D:\MoSurge\OntoBase\target\s14-product\wheels\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\target\s14-product\wheels\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=3.655
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.13
+3.13.2 (tags/v3.13.2:4f8bb39, Feb  4 2025, 15:23:48) [MSC v.1942 64 bit (AMD64)] win-amd64 C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Lib\site-packages\ontobase\_native.pyd 0.2.0
+exit=0 seconds=0.575
+typing launcher symlink=False
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -I C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\typing_contract.py
+native exports=3 constructors_and_methods=10 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.462
+$ D:\MoSurge\OntoBase\target\s13-implementation\win\tools\publisher\Scripts\python.exe D:\MoSurge\OntoBase\crates\ontobase-python\tests\check_types.py --python env\Scripts\python.exe --expect-prefix env
+mypy target=C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe prefix=C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Argument 1 to "import_rdf" of "Snapshot" has incompatible type "str"; expected "bytes"  [arg-type]
+negative.py:7: error: Argument "format" to "export_rdf" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:8: error: Argument 1 to "sparql" of "Snapshot" has incompatible type "bytes"; expected "str"  [arg-type]
+negative.py:9: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 8/8
+exit=0 seconds=2.254
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -I C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\w3c.py --cli D:\MoSurge\OntoBase\target\s14-product\build\debug\ontobase.exe
+RDF lexical variants=2 formats=3, old/new snapshots, sync/async and two authorization domains passed
+exit=0 seconds=4.903
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\wheel_contract.py
+3.13.2 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=2.543
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=8.358
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\archive_contract.py --cli D:\MoSurge\OntoBase\target\s14-product\build\debug\ontobase.exe
+Traceback (most recent call last):
+  File "C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\archive_contract.py", line 79, in <module>
+    asyncio.run(verify(args.cli.resolve(), Path(directory)))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python313\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\archive_contract.py", line 50, in verify
+    shutil.rmtree(source)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Python313\Lib\shutil.py", line 621, in _rmtree_unsafe
+    onexc(os.rmdir, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\shutil.py", line 617, in _rmtree_unsafe
+    os.rmdir(fullname)
+    ~~~~~~~~^^^^^^^^^^
+OSError: [WinError 145] 目录不是空的。: 'C:\\Users\\james\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\\Temp\\onto-abi3-d8bx52wq\\tmpask2qic4\\source\\lake\\47f2e6bfc27ad30df56b02e58cc96d84018129253a5073ec19a72c85647b307d\\files\\facts_inferred\\data'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\Temp\onto-abi3-d8bx52wq\archive_contract.py", line 78, in <module>
+    with TemporaryDirectory() as directory:
+         ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python313\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Python313\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Python313\Lib\shutil.py", line 621, in _rmtree_unsafe
+    onexc(os.rmdir, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\shutil.py", line 617, in _rmtree_unsafe
+    os.rmdir(fullname)
+    ~~~~~~~~^^^^^^^^^^
+OSError: [WinError 145] 目录不是空的。: 'C:\\Users\\james\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{429f6790-7cd5-48a6-8b2d-ddd84c98502f}\\Temp\\onto-abi3-d8bx52wq\\tmpask2qic4\\source\\lake\\47f2e6bfc27ad30df56b02e58cc96d84018129253a5073ec19a72c85647b307d\\files\\facts_inferred\\data'
+exit=1 seconds=3.281

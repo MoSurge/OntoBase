@@ -1,0 +1,74 @@
+   Compiling serde_core v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling foldhash v0.2.0
+   Compiling serde v1.0.228
+   Compiling hashbrown v0.17.2
+   Compiling cc v1.12.0
+   Compiling futures-util v0.3.33
+   Compiling windows-sys v0.61.2
+   Compiling smallvec v1.16.6
+   Compiling num-integer v0.1.47
+   Compiling half v2.7.1
+   Compiling num-complex v0.4.6
+   Compiling chrono v0.4.45
+   Compiling atoi v2.0.0
+   Compiling ordered-float v5.5.1
+   Compiling hashbrown v0.16.1
+   Compiling parking_lot_core v0.9.12
+   Compiling ordered-float v3.9.2
+   Compiling lru v0.18.5
+   Compiling indexmap v2.14.2
+   Compiling twox-hash v2.1.5
+   Compiling num-bigint v0.4.8
+   Compiling tempfile v3.24.0
+   Compiling dashmap v6.2.1
+   Compiling anybytes v0.20.3
+   Compiling quick_cache v0.6.24
+   Compiling blake3 v1.8.8
+   Compiling serde_json v1.0.154
+   Compiling deranged v0.5.9
+   Compiling uuid v1.29.3
+   Compiling erased-serde v0.4.11
+   Compiling lsm-tree v3.1.10
+   Compiling futures-executor v0.3.33
+   Compiling thrift v0.23.0
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling typetag v0.2.22
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling sketches-ddsketch v0.4.2
+   Compiling arrow-buffer v58.4.2
+   Compiling arrow-schema v58.4.2
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling time v0.3.55
+   Compiling ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling arrow-data v58.4.2
+   Compiling ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling arrow-array v58.4.2
+   Compiling fjall v3.1.13
+   Compiling tantivy-common v0.27.0
+   Compiling tantivy-stacker v0.27.0
+   Compiling tantivy-sstable v0.27.0
+   Compiling tantivy-columnar v0.27.0
+   Compiling arrow-select v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling tantivy v0.27.0
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-ipc v58.4.2
+   Compiling parquet v58.4.2
+   Compiling arrow-cast v58.4.2
+   Compiling arrow v58.4.2
+   Compiling parquet-variant v58.4.2
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `test` profile [unoptimized] target(s) in 1m 37s
+     Running unittests src\lib.rs (target\s14-product\build\debug\deps\ontobase_storage_local-0df4ff11497f61e8.exe)
+
+running 1 test
+test rdf_tests::empty_rdf_graph_persists_only_the_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 1.87s
+
+exit_code=0

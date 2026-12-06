@@ -1,0 +1,6 @@
+utc=2026-12-06T11:51:06.755582+00:00
+source_files_sha256=b0b6c3383aec6402336574c7087704d1bb0fb74a5fbf40d627a90a510653e9f5
+$ cargo clippy --locked --workspace --all-targets -- -D warnings
+    Checking ontobase-cli-sdk v0.2.0 (<repo>\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 3.12s
+exit=0 elapsed_seconds=3.655

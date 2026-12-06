@@ -1,0 +1,88 @@
+   Compiling smallvec v1.16.6
+   Compiling tokio v1.54.1
+   Compiling ontobase-id v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-id)
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer v2.4.0
+   Compiling ontobase-traits v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-traits)
+   Compiling parking_lot v0.12.5
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling dashmap v6.2.1
+   Compiling regalloc2 v0.12.2
+   Compiling egglog-concurrency v3.0.0
+   Compiling url v2.5.9
+   Compiling egglog-union-find v3.0.0
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling object_store v0.13.2
+   Compiling tantivy v0.27.0
+   Compiling egglog-core-relations v3.0.0
+   Compiling cranelift-codegen v0.123.24
+   Compiling datafusion-common v54.2.0
+   Compiling ontobase-metamodel v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-metamodel)
+   Compiling datafusion-expr-common v54.2.0
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling ontobase-segment v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-segment)
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling egglog-bridge v3.0.0
+   Compiling datafusion-expr v54.2.0
+   Compiling cranelift-frontend v0.123.24
+   Compiling cranelift-native v0.123.24
+   Compiling wasmtime-environ v36.0.24
+   Compiling datafusion-execution v54.2.0
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling datafusion-functions v54.2.0
+   Compiling wasmtime-internal-cranelift v36.0.24
+   Compiling wasmtime-internal-unwinder v36.0.24
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling egglog v3.0.0
+   Compiling wasmtime v36.0.24
+   Compiling datafusion-session v54.2.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling datafusion-catalog v54.2.0
+   Compiling fjall v3.1.13
+   Compiling ontobase-memory v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-memory)
+   Compiling ontobase-storage-local v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-storage-local)
+   Compiling ontobase-kbox v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-kbox)
+   Compiling ontobase-reasoner v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-reasoner)
+   Compiling ontobase-query v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-query)
+   Compiling ontobase-runtime v0.2.0 (/job/s14/upgrade/consumer-final/frozen-74bec21/crates/ontobase-runtime)
+   Compiling frozen-consumer v0.1.0 (/job/s14/upgrade/consumer-final/consumer/crates/runtime)
+    Finished `test` profile [unoptimized] target(s) in 2m 19s
+     Running tests/composition.rs (/job/s14/build/debug/deps/composition-77bd41eb83613645)
+
+running 6 tests
+test six_injected_plugins_serve_the_public_runtime ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... ok
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/week14.rs (/job/s14/build/debug/deps/week14-4847035c5f6924f0)
+
+running 17 tests
+test sprint11::chk03_release ... ignored, full 102-snapshot CHK-03 Release acceptance
+test sprint11::committed_source_survives_interrupted_notification ... ok
+test sprint11::competing_replacements_publish_one_complete_timeline ... ok
+test same_contract_across_local_and_independent_memory_stacks ... ok
+test observation_sprint11::non_replacing_observations_require_two_authorized_witnesses_on_the_same_slice ... ok
+test sprint11::three_memory_tiers_across_injected_stacks ... ok
+test stream_sprint11::gap_and_integer_boundaries ... ok
+test stream_sprint11::jitter_never_publishes ... ok
+test sprint11::managed_lifecycle_boundaries_and_independent_recursive_root ... ok
+test sprint11::managed_recursive_memory_smoke ... ok
+test stream_sprint11::abrupt_process_exit_recovers_from_durable_raw ... ok
+test stream_sprint11::telemetry_100hz_release ... ignored, 100 Hz frozen 120,000-sample Release telemetry and fault/reopen panel
+test stream_sprint11::stale_recovery_cannot_close_a_replaced_activation ... ok
+test stream_sprint11::sourced_alarm_rechecks_domain_and_closes_original_fact ... ok
+test stream_sprint11::raw_failure_replay_and_lost_response ... ok
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 21.22s
+
+exit_code=0

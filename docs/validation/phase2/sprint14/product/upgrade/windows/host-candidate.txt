@@ -1,0 +1,10 @@
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling upgrade-fixture-host v0.1.0 (D:\MoSurge\OntoBase\target\s14-product\upgrade\host\candidate)
+    Finished `dev` profile [unoptimized] target(s) in 31.95s
+exit_code=0

@@ -1,0 +1,22 @@
+   Compiling ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `test` profile [unoptimized] target(s) in 20.11s
+     Running unittests src\lib.rs (target\s14-product\storage\debug\deps\ontobase_storage_local-0df4ff11497f61e8.exe)
+
+running 6 tests
+test rdf_tests::managed_and_native_identity_collisions_are_atomic ... ok
+test rdf_tests::independent_edges_remain_in_both_directions_across_native_compaction_and_revoke ... ok
+test rdf_tests::scoped_liveness_is_snapshot_and_checkpoint_bounded_across_reopen ... ok
+test rdf_tests::shacl_validates_combined_member_candidate_before_wal ... ok
+baseline=v0.2.0 native-only=true reader_exit=Some(0)
+cut=before child_exit=71 member_dictionary_receipt_source_marker_atomic=true
+baseline=v0.2.0 native-only=false reader_exit=Some(1)
+cut=after child_exit=72 member_dictionary_receipt_source_marker_atomic=true
+test rdf_tests::first_member_crash_fences_format_terms_dictionary_journal_and_receipt ... ok
+test rdf_tests::mixed_native_and_independent_members_survive_fork_and_bundle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 3.59s
+
+exit_code=0

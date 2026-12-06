@@ -1,0 +1,22 @@
+{
+  "algebra": {
+    "exit": 0,
+    "seconds": 1.184
+  },
+  "exchange": {
+    "exit": 0,
+    "seconds": 20.249
+  },
+  "names-and-policies": {
+    "exit": 0,
+    "seconds": 27.409
+  },
+  "q5": {
+    "exit": 0,
+    "seconds": 19.697
+  },
+  "public-contract": {
+    "exit": 0,
+    "seconds": 97.838
+  }
+}

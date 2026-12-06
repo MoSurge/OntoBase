@@ -1,0 +1,6 @@
+utc=2026-12-06T11:52:13.981453+00:00
+source_files_sha256=b0b6c3383aec6402336574c7087704d1bb0fb74a5fbf40d627a90a510653e9f5
+$ C:\Python313\python.exe release/package_check.py --offline --target-dir D:\MoSurge\OntoBase\target\s14-product\build --output D:\MoSurge\OntoBase\docs\validation\phase2\sprint14\product\gates\windows-packages
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+11 archives built, extracted and compiled with all targets. ontobase-python: publish=false
+exit=0 elapsed_seconds=214.654

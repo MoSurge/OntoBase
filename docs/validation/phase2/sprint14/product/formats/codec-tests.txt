@@ -1,0 +1,48 @@
+
+running 9 tests
+test rdf::tests::date_time_is_exact_and_checked_over_entire_i64_domain ... ok
+test rdf::tests::numeric_values_and_rdf_terms_have_independent_equality ... ok
+test rdf::tests::no_network_no_partial_parse_and_precise_utf8_offsets ... ok
+test rdf::tests::resolve_base_preserves_term_spelling_and_reference_components ... ok
+test rdf::profile_tests::malformed_or_dangling_profile_rejects_entire_graph ... ok
+test rdf::tests::three_encodings_share_grounded_graph_and_canonical_blank_node_names ... ok
+NTriples/truncated SyntaxError at 7..7 1:8
+NTriples/bad escape SyntaxError at 17..18 1:18
+NTriples/datatype InvalidLiteral at 16..68 1:17
+NTriples/integer overflow InvalidLiteral at 16..81 1:17
+NTriples/decimal scale InvalidLiteral at 16..103 1:17
+NTriples/date InvalidLiteral at 16..83 1:17
+NTriples/document size BudgetExceeded at 0..0 1:1
+test rdf::profile_tests::distinct_members_and_lexicals_roundtrip_all_fields ... ok
+NTriples/literal size BudgetExceeded at 16..17 1:17
+Turtle/truncated SyntaxError at 7..7 1:8
+Turtle/bad escape SyntaxError at 17..18 1:18
+Turtle/datatype InvalidLiteral at 16..68 1:17
+Turtle/integer overflow InvalidLiteral at 16..81 1:17
+Turtle/decimal scale InvalidLiteral at 16..103 1:17
+Turtle/date InvalidLiteral at 16..83 1:17
+Turtle/document size BudgetExceeded at 0..0 1:1
+Turtle/literal size BudgetExceeded at 16..17 1:17
+JsonLd/truncated SyntaxError at 1..2 1:2
+JsonLd/bad escape SyntaxError at 23..24 1:24
+JsonLd/datatype InvalidLiteral at 23..93 1:24
+JsonLd/integer overflow InvalidLiteral at 23..106 1:24
+JsonLd/decimal scale InvalidLiteral at 23..128 1:24
+JsonLd/date InvalidLiteral at 23..108 1:24
+JsonLd/document size BudgetExceeded at 0..0 1:1
+JsonLd/literal size BudgetExceeded at 83..84 1:84
+test rdf::tests::rejects_fixed_malformed_corpus_with_locations ... ok
+test rdf::tests::quotas_charge_duplicate_and_expanded_graph_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

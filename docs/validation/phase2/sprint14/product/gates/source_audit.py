@@ -118,7 +118,10 @@ syn = {version="=2.0.119",features=["full","visit"]}
                   "baseline_source_files": before["classes"], "candidate_source_files": after["classes"],
                   "production_targets": after["roots"],
                   "baseline_tokens": totals(before["sites"]), "candidate_tokens": totals(after["sites"]),
+                  "exit_code": int(bool(violations)),
                   "added_tokens": totals(delta), "production_violations": violations,
+                  "baseline_expect_files": sorted({p for (p,_,k,w) in before["sites"]
+                                                   if k=="expect" and w=="production"}),
                   "baseline_unsafe_files": sorted({p for (p,_,k,w) in before["sites"]
                                                    if k=="unsafe" and w=="production"})}
         (HERE/"source-audit.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8", newline="\n")

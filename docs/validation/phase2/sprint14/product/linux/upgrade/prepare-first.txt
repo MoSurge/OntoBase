@@ -1,0 +1,29 @@
+$ /job/tools/bin/python -I -m venv --without-pip /tmp/u4mogdfdp/env
+
+exit_code=0 seconds=0.159
+$ /job/tools/bin/python -m pip --python /tmp/u4mogdfdp/env/bin/python install --no-deps --no-index --no-cache-dir /job/s14/dist/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/s14/dist/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=1.585
+$ /tmp/u4mogdfdp/env/bin/python -I /tmp/u4mogdfdp/workload.py seed --frozen /tmp/u4mogdfdp/frozen-fixtures --host /job/s14/upgrade/hosts/old/upgrade-fixture-host --cli /tmp/u4mogdfdp/ontobase-x86_64-unknown-linux-gnu --root /job/s14/upgrade/databases/mounted --out /job/s14/upgrade/databases/fixture.json --metadata /job/s14/upgrade/databases/fixture.json
+
+exit_code=0 seconds=1.834
+$ /tmp/u4mogdfdp/env/bin/python -I /tmp/u4mogdfdp/workload.py read --frozen /tmp/u4mogdfdp/frozen-fixtures --host /job/s14/upgrade/hosts/old/upgrade-fixture-host --cli /tmp/u4mogdfdp/ontobase-x86_64-unknown-linux-gnu --root /job/s14/upgrade/databases/mounted --out /job/s14/logs/upgrade/prepare-read.json --metadata /job/s14/upgrade/databases/fixture.json
+
+exit_code=0 seconds=0.766
+$ /tmp/u4mogdfdp/env/bin/python -I /tmp/u4mogdfdp/workload.py restored --frozen /tmp/u4mogdfdp/frozen-fixtures --host /job/s14/upgrade/hosts/old/upgrade-fixture-host --cli /tmp/u4mogdfdp/ontobase-x86_64-unknown-linux-gnu --root /tmp/u4mogdfdp/restored --out /job/s14/logs/upgrade/prepare-restored.json --metadata /job/s14/upgrade/databases/fixture.json
+Traceback (most recent call last):
+  File "/tmp/u4mogdfdp/workload.py", line 274, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/u4mogdfdp/workload.py", line 257, in main
+    bad=restore(a,meta) if a.mode=="restored" else {}
+        ~~~~~~~^^^^^^^^
+  File "/tmp/u4mogdfdp/workload.py", line 227, in restore
+    assert operation_error(lambda:v.import_bundle(folder,key="stale-cas")) in {"Conflict","InvalidInput"}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+exit_code=1 seconds=1.688

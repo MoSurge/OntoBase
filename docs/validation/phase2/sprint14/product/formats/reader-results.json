@@ -1,0 +1,445 @@
+{
+  "python": "3.13.2",
+  "reader": "7.6.0",
+  "manual_cases": 12,
+  "manual_format_reads": 36,
+  "w3c_inputs": 6,
+  "w3c_results": 2,
+  "ontobase_importable": false,
+  "network": "denied",
+  "records": [
+    {
+      "case": "manual-01",
+      "format": "nt",
+      "triples": 1,
+      "sha256": "be1fb7ca45633cae19de7114a4bafe2beb973bfe5bef039eeb2cfd5d254cc288",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "manual-01",
+      "format": "ttl",
+      "triples": 1,
+      "sha256": "be1fb7ca45633cae19de7114a4bafe2beb973bfe5bef039eeb2cfd5d254cc288",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "manual-01",
+      "format": "jsonld",
+      "triples": 1,
+      "sha256": "8fd1577a9cdb8d55c672ab88c132f6e9a6a56c6b15ebea611a002f2b64a124a3",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "manual-02",
+      "format": "nt",
+      "triples": 2,
+      "sha256": "675d859295133a05a1bc825675ed17b13d4d99f9c6a8fa60edfff5447e323ce3",
+      "product": "statements=2 assertions=2 graph=2",
+      "differences": 0
+    },
+    {
+      "case": "manual-02",
+      "format": "ttl",
+      "triples": 2,
+      "sha256": "675d859295133a05a1bc825675ed17b13d4d99f9c6a8fa60edfff5447e323ce3",
+      "product": "statements=2 assertions=2 graph=2",
+      "differences": 0
+    },
+    {
+      "case": "manual-02",
+      "format": "jsonld",
+      "triples": 2,
+      "sha256": "620c8f440f5d1a35df9390291c52ce82d48500ea0c90e981c468fd36b37bb953",
+      "product": "statements=2 assertions=2 graph=2",
+      "differences": 0
+    },
+    {
+      "case": "manual-03",
+      "format": "nt",
+      "triples": 3,
+      "sha256": "3c8f8930475359c973398f8e4c23b49e0f32642cc8572510f23e7e9813933b89",
+      "product": "statements=3 assertions=3 graph=3",
+      "differences": 0
+    },
+    {
+      "case": "manual-03",
+      "format": "ttl",
+      "triples": 3,
+      "sha256": "3c8f8930475359c973398f8e4c23b49e0f32642cc8572510f23e7e9813933b89",
+      "product": "statements=3 assertions=3 graph=3",
+      "differences": 0
+    },
+    {
+      "case": "manual-03",
+      "format": "jsonld",
+      "triples": 3,
+      "sha256": "a67c3c2431259aada1b2e7b75df2e4ad44dea9c226f04057db6c5c26c6078773",
+      "product": "statements=3 assertions=3 graph=3",
+      "differences": 0
+    },
+    {
+      "case": "manual-04",
+      "format": "nt",
+      "triples": 4,
+      "sha256": "28b24e10d06ce213ec596827dc42ddaa209acc62d52a0d413a4479b37a68a087",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-04",
+      "format": "ttl",
+      "triples": 4,
+      "sha256": "28b24e10d06ce213ec596827dc42ddaa209acc62d52a0d413a4479b37a68a087",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-04",
+      "format": "jsonld",
+      "triples": 4,
+      "sha256": "850510d445183495b64cba842cd29ad0eb2b681559e975ff28de16ca5ecb7555",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-05",
+      "format": "nt",
+      "triples": 7,
+      "sha256": "318accbb73115bfc3b6f4d0bcf501ce051dc5aa1b016a17712a9372604b189d7",
+      "product": "statements=7 assertions=7 graph=7",
+      "differences": 0
+    },
+    {
+      "case": "manual-05",
+      "format": "ttl",
+      "triples": 7,
+      "sha256": "318accbb73115bfc3b6f4d0bcf501ce051dc5aa1b016a17712a9372604b189d7",
+      "product": "statements=7 assertions=7 graph=7",
+      "differences": 0
+    },
+    {
+      "case": "manual-05",
+      "format": "jsonld",
+      "triples": 7,
+      "sha256": "5d3261d37ab126d1b0540031fa6921908bd0cf50e08647e35da734bc52609a4f",
+      "product": "statements=7 assertions=7 graph=7",
+      "differences": 0
+    },
+    {
+      "case": "manual-06",
+      "format": "nt",
+      "triples": 4,
+      "sha256": "b4664ae1ad42ebbda96b3c95e8c984480459254141a266daccda959044b78b1f",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-06",
+      "format": "ttl",
+      "triples": 4,
+      "sha256": "b4664ae1ad42ebbda96b3c95e8c984480459254141a266daccda959044b78b1f",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-06",
+      "format": "jsonld",
+      "triples": 4,
+      "sha256": "181b4b426a982dfac7382a3ba30d701a3e0c9e1181f440cc87cad517a33f6010",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-07",
+      "format": "nt",
+      "triples": 3,
+      "sha256": "8e5541f6df309a0edc4896f4ec7129edd99b46320f2f053fd2236a69ca465946",
+      "product": "statements=3 assertions=3 graph=3",
+      "differences": 0
+    },
+    {
+      "case": "manual-07",
+      "format": "ttl",
+      "triples": 3,
+      "sha256": "8e5541f6df309a0edc4896f4ec7129edd99b46320f2f053fd2236a69ca465946",
+      "product": "statements=3 assertions=3 graph=3",
+      "differences": 0
+    },
+    {
+      "case": "manual-07",
+      "format": "jsonld",
+      "triples": 3,
+      "sha256": "9f79fae7a962854a860e4dbe6a6dc8ceaa0fe3fb17c8953a2e9cfcdbc7f850da",
+      "product": "statements=3 assertions=3 graph=3",
+      "differences": 0
+    },
+    {
+      "case": "manual-08",
+      "format": "nt",
+      "triples": 4,
+      "sha256": "3e48610656d2fc16d376a8f2589e8780ec5bcec44790fc9015bcce282e8fec8f",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-08",
+      "format": "ttl",
+      "triples": 4,
+      "sha256": "3e48610656d2fc16d376a8f2589e8780ec5bcec44790fc9015bcce282e8fec8f",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-08",
+      "format": "jsonld",
+      "triples": 4,
+      "sha256": "0127e1b26aec39b89160792794a1c549cc4b3710925a804402b1f9a6d64e9b55",
+      "product": "statements=4 assertions=4 graph=4",
+      "differences": 0
+    },
+    {
+      "case": "manual-09",
+      "format": "nt",
+      "triples": 26,
+      "sha256": "12c8b99090279b33aba690f46b3d85912f856a6371fe2f6d6770f399267f8f0d",
+      "product": "statements=26 assertions=2 graph=26",
+      "differences": 0
+    },
+    {
+      "case": "manual-09",
+      "format": "ttl",
+      "triples": 26,
+      "sha256": "12c8b99090279b33aba690f46b3d85912f856a6371fe2f6d6770f399267f8f0d",
+      "product": "statements=26 assertions=2 graph=26",
+      "differences": 0
+    },
+    {
+      "case": "manual-09",
+      "format": "jsonld",
+      "triples": 26,
+      "sha256": "99d363d4b3712552cc1e750402b8e0be35425a2a4a847ccaaa6729c1139eb2fc",
+      "product": "statements=26 assertions=2 graph=26",
+      "differences": 0
+    },
+    {
+      "case": "manual-10",
+      "format": "nt",
+      "triples": 25,
+      "sha256": "174610cac73af56fd7de0d3a15faaf331532f501cbc3559176060af69a3b009d",
+      "product": "statements=25 assertions=2 graph=25",
+      "differences": 0
+    },
+    {
+      "case": "manual-10",
+      "format": "ttl",
+      "triples": 25,
+      "sha256": "174610cac73af56fd7de0d3a15faaf331532f501cbc3559176060af69a3b009d",
+      "product": "statements=25 assertions=2 graph=25",
+      "differences": 0
+    },
+    {
+      "case": "manual-10",
+      "format": "jsonld",
+      "triples": 25,
+      "sha256": "b724f7d8b0c772f174cc12e37101184e7cafaa9c40ac2255ab44310a3911d621",
+      "product": "statements=25 assertions=2 graph=25",
+      "differences": 0
+    },
+    {
+      "case": "manual-11",
+      "format": "nt",
+      "triples": 15,
+      "sha256": "a3d7dc92408c74665da793f4254ea29b2bfe5ad37b8431033a6eae381cc1a49d",
+      "product": "statements=15 assertions=3 graph=15",
+      "differences": 0
+    },
+    {
+      "case": "manual-11",
+      "format": "ttl",
+      "triples": 15,
+      "sha256": "a3d7dc92408c74665da793f4254ea29b2bfe5ad37b8431033a6eae381cc1a49d",
+      "product": "statements=15 assertions=3 graph=15",
+      "differences": 0
+    },
+    {
+      "case": "manual-11",
+      "format": "jsonld",
+      "triples": 15,
+      "sha256": "4da76bff5eb30c3a98bd2cd4ca77604004d433c2c81fe921b080bcba031771ac",
+      "product": "statements=15 assertions=3 graph=15",
+      "differences": 0
+    },
+    {
+      "case": "manual-12",
+      "format": "nt",
+      "triples": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "manual-12",
+      "format": "ttl",
+      "triples": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "manual-12",
+      "format": "jsonld",
+      "triples": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-nt-syntax-uri-01",
+      "format": "nt",
+      "triples": 1,
+      "sha256": "f033b5c657944fc3d258e3698a2ba6c7d149b4213449b2bdf6977ce584e81775",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-nt-syntax-uri-01",
+      "format": "ttl",
+      "triples": 1,
+      "sha256": "f033b5c657944fc3d258e3698a2ba6c7d149b4213449b2bdf6977ce584e81775",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-nt-syntax-uri-01",
+      "format": "jsonld",
+      "triples": 1,
+      "sha256": "1e7384e170b64fa305c672363e7937a35423b2ee1c36027a605b2f3e8686db7c",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-nt-syntax-bnode-01",
+      "format": "nt",
+      "triples": 1,
+      "sha256": "9beb474cdcfea46a5f3ff1222dad2ee928c064c25e094688f2d0db2b6ac2481c",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-nt-syntax-bnode-01",
+      "format": "ttl",
+      "triples": 1,
+      "sha256": "9beb474cdcfea46a5f3ff1222dad2ee928c064c25e094688f2d0db2b6ac2481c",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-nt-syntax-bnode-01",
+      "format": "jsonld",
+      "triples": 1,
+      "sha256": "ba495d8f1e0bfe1a704a5bd0dc90df830ddf9ebe68612c09902d0617615f4607",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-turtle-syntax-prefix-01",
+      "format": "nt",
+      "triples": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-turtle-syntax-prefix-01",
+      "format": "ttl",
+      "triples": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-turtle-syntax-prefix-01",
+      "format": "jsonld",
+      "triples": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-turtle-syntax-prefix-02",
+      "format": "nt",
+      "triples": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-turtle-syntax-prefix-02",
+      "format": "ttl",
+      "triples": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-turtle-syntax-prefix-02",
+      "format": "jsonld",
+      "triples": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "product": "statements=0 assertions=0 graph=0",
+      "differences": 0
+    },
+    {
+      "case": "w3c-0001-in",
+      "format": "nt",
+      "triples": 1,
+      "sha256": "f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-0001-in",
+      "format": "ttl",
+      "triples": 1,
+      "sha256": "f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-0001-in",
+      "format": "jsonld",
+      "triples": 1,
+      "sha256": "9b364ff5ddf8e4b18c90ffd0701d3a68ab3cca15a7a6e2f7dcc53bae8ca078b8",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-0002-in",
+      "format": "nt",
+      "triples": 1,
+      "sha256": "f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-0002-in",
+      "format": "ttl",
+      "triples": 1,
+      "sha256": "f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    },
+    {
+      "case": "w3c-0002-in",
+      "format": "jsonld",
+      "triples": 1,
+      "sha256": "9b364ff5ddf8e4b18c90ffd0701d3a68ab3cca15a7a6e2f7dcc53bae8ca078b8",
+      "product": "statements=1 assertions=1 graph=1",
+      "differences": 0
+    }
+  ],
+  "exit_code": 0
+}

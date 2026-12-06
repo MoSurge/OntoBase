@@ -1,0 +1,22 @@
+   Compiling ontobase-s14-construct-consumer v0.0.0 (D:\MoSurge\OntoBase\target\s14-product\construct-consumer)
+    Finished `test` profile [unoptimized] target(s) in 6.99s
+     Running authority.rs (D:\MoSurge\OntoBase/target/s14-product/build\debug\deps\authority-bb8d7db1653ad45d.exe)
+
+running 1 test
+view=Global valid_at=None low_A=0 low_B=0 staff_A=0 staff_B=3 exact_witness_pairs=3 trust_and_intersection_checked=true
+view=Global valid_at=Some(3) low_A=0 low_B=0 staff_A=0 staff_B=0 exact_witness_pairs=0 trust_and_intersection_checked=true
+view=Global exact_budget=12 one_below=11 authorized_answers=3 error={"code":"BudgetExceeded","column":1,"dialect":"sparql","end":0,"feature":"intermediate rows","line":1,"start":0} no_partial_result=true low_twins_equal=true public_where=3 public_other_subject_targets=3 mixed_templates_public=3 mixed_templates_staff=6 absent_output=0
+view=Global valid_at=Some(4) low_A=0 low_B=0 staff_A=0 staff_B=3 exact_witness_pairs=3 trust_and_intersection_checked=true
+view=Global valid_at=Some(5) low_A=0 low_B=0 staff_A=0 staff_B=3 exact_witness_pairs=3 trust_and_intersection_checked=true
+view=Global valid_at=Some(6) low_A=0 low_B=0 staff_A=0 staff_B=0 exact_witness_pairs=0 trust_and_intersection_checked=true
+view=AuthorizedDomain valid_at=None low_A=0 low_B=0 staff_A=0 staff_B=3 exact_witness_pairs=3 trust_and_intersection_checked=true
+view=AuthorizedDomain valid_at=Some(3) low_A=0 low_B=0 staff_A=0 staff_B=0 exact_witness_pairs=0 trust_and_intersection_checked=true
+view=AuthorizedDomain exact_budget=12 one_below=11 authorized_answers=3 error={"code":"BudgetExceeded","column":1,"dialect":"sparql","end":0,"feature":"intermediate rows","line":1,"start":0} no_partial_result=true low_twins_equal=true public_where=3 public_other_subject_targets=3 mixed_templates_public=3 mixed_templates_staff=6 absent_output=0
+view=AuthorizedDomain valid_at=Some(4) low_A=0 low_B=0 staff_A=0 staff_B=3 exact_witness_pairs=3 trust_and_intersection_checked=true
+view=AuthorizedDomain valid_at=Some(5) low_A=0 low_B=0 staff_A=0 staff_B=3 exact_witness_pairs=3 trust_and_intersection_checked=true
+view=AuthorizedDomain valid_at=Some(6) low_A=0 low_B=0 staff_A=0 staff_B=0 exact_witness_pairs=0 trust_and_intersection_checked=true
+test construct_reauthorizes_the_exact_template_on_both_stores ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s
+
+exit=0

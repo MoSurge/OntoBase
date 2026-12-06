@@ -1,0 +1,49 @@
+case=1 source=2 three independent destinations committed, closed and reopened
+case=2 source=2 three independent destinations committed, closed and reopened
+case=3 source=2 three independent destinations committed, closed and reopened
+case=4 source=2 three independent destinations committed, closed and reopened
+case=5 source=2 three independent destinations committed, closed and reopened
+case=6 source=2 three independent destinations committed, closed and reopened
+case=7 source=2 three independent destinations committed, closed and reopened
+case=8 source=2 three independent destinations committed, closed and reopened
+case=9 source=2 three independent destinations committed, closed and reopened
+case=10 source=2 three independent destinations committed, closed and reopened
+case=11 source=2 three independent destinations committed, closed and reopened
+case=12 source=1 three independent destinations committed, closed and reopened
+case-01/nt triples=12 host_graph_delta=0 reopened_graph_delta=0
+case-01/ttl triples=12 host_graph_delta=0 reopened_graph_delta=0
+case-01/jsonld triples=12 host_graph_delta=0 reopened_graph_delta=0
+case-02/nt triples=24 host_graph_delta=0 reopened_graph_delta=0
+case-02/ttl triples=24 host_graph_delta=0 reopened_graph_delta=0
+case-02/jsonld triples=24 host_graph_delta=0 reopened_graph_delta=0
+case-03/nt triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-03/ttl triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-03/jsonld triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-04/nt triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-04/ttl triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-04/jsonld triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-05/nt triples=84 host_graph_delta=0 reopened_graph_delta=0
+case-05/ttl triples=84 host_graph_delta=0 reopened_graph_delta=0
+case-05/jsonld triples=84 host_graph_delta=0 reopened_graph_delta=0
+case-06/nt triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-06/ttl triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-06/jsonld triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-07/nt triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-07/ttl triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-07/jsonld triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-08/nt triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-08/ttl triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-08/jsonld triples=48 host_graph_delta=0 reopened_graph_delta=0
+case-09/nt triples=24 host_graph_delta=0 reopened_graph_delta=0
+case-09/ttl triples=24 host_graph_delta=0 reopened_graph_delta=0
+case-09/jsonld triples=24 host_graph_delta=0 reopened_graph_delta=0
+case-10/nt triples=23 host_graph_delta=0 reopened_graph_delta=0
+case-10/ttl triples=23 host_graph_delta=0 reopened_graph_delta=0
+case-10/jsonld triples=23 host_graph_delta=0 reopened_graph_delta=0
+case-11/nt triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-11/ttl triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-11/jsonld triples=36 host_graph_delta=0 reopened_graph_delta=0
+case-12/nt triples=0 host_graph_delta=0 reopened_graph_delta=0
+case-12/ttl triples=0 host_graph_delta=0 reopened_graph_delta=0
+case-12/jsonld triples=0 host_graph_delta=0 reopened_graph_delta=0
+CPython 3.13.2 RDFLib 7.6.0 host_export=36/36 restored=36/36

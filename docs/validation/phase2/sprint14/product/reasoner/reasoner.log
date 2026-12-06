@@ -1,0 +1,102 @@
+   Compiling ontobase-traits v0.2.0 (<repo>\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.2.0 (<repo>\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.2.0 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-reasoner v0.2.0 (<repo>\crates\ontobase-reasoner)
+   Compiling ontobase-storage-local v0.2.0 (<repo>\crates\ontobase-storage-local)
+    Finished `test` profile [unoptimized] target(s) in 39.87s
+     Running unittests src\lib.rs (target\s14-product\reasoner\debug\deps\ontobase_reasoner-c5b49e93e78f7f46.exe)
+
+running 49 tests
+test engine::equivalence::tests::week12_identity_definitions_require_an_existing_equivalence_path ... ok
+test engine::equivalence::tests::week12_fused_member_replacement_retraction_and_historical_view ... ok
+test engine::equivalence::tests::week12_same_batch_bridge_and_retracted_derived_anchor_never_ground_a_join ... ok
+test engine::tests::acyclic_join_counts_simultaneous_deltas_and_alternate_intermediates ... ok
+test engine::tests::conflict_cases::conflict_disjoint_l1_and_derived_claim_suppresses_only_its_witness ... ok
+test engine::equivalence::tests::week12_single_atom_constants_and_repeated_variables_require_the_actual_bridge ... ok
+test engine::equivalence::tests::week12_same_as_threshold_bridge_temporal_split_and_redundancy ... ok
+test engine::tests::a_and_a_times_b_are_distinct_counted_monomials ... ok
+test engine::equivalence::tests::week12_cross_entity_rule_witness_requires_authorized_bridges_and_retracts ... ok
+test engine::tests::conflict_cases::conflict_confidence_diagnostics_compare_only_authorized_groundings ... ok
+test engine::tests::conflict_cases::conflict_aliased_subjects_require_the_connecting_path_in_diagnostics ... ok
+test engine::equivalence::tests::week12_same_as_authorized_alternate_paths_taint_and_hidden_member_in_both_tiers ... ok
+test engine::tests::conflict_cases::conflict_diagnostics_hidden_same_as_is_observationally_invisible ... ok
+test engine::arrangement::tests::path_copy_matches_ordered_map_including_rotations_and_removals ... ok
+test engine::tests::conflict_cases::conflict_functional_temporal_same_as_and_namespace_preference_ties ... ok
+test engine::tests::conflict_cases::conflict_quarantine_restores_exact_bags_after_shorten_and_retract ... ok
+test engine::tests::ql_alone_never_allocates_materialized_alias_rows ... ok
+test engine::tests::exact_temporal_witnesses_survive_metadata_replacement_without_absorption ... ok
+test engine::tests::rdf_members::coincident_clipped_native_intervals_remain_independent_in_snapshot ... ok
+test program::tests::compiler_rejects_unbound_head_unknown_predicate_and_budget_exhaustion ... ok
+test engine::tests::rule_factors_keep_identity_program_compatible_and_cost_independent_of_confidence ... ok
+test engine::tests::rdf_members::native_replacement_and_private_member_retraction_preserve_the_public_proof ... ok
+test program::tests::inferred_subproperty_dependency_closes_the_mutual_scc_before_its_consumer ... ok
+test engine::tests::strong_and_weak_roots_are_reversible_without_loop_carried_scores ... ok
+test program::tests::class_ordinals_domain_range_and_inverse_projection_are_lossless ... ok
+test program::tests::rewrite_stops_before_the_next_candidate_on_budget_exhaustion ... ok
+test program::tests::subclass_subproperty_and_inverse_deltas_drive_recursive_rules_and_retract ... ok
+test sandbox::tests::week12_bound_join_reaches_alias_only_through_authorized_bridge ... ok
+test sandbox::tests::week12_budget_counts_both_worlds_and_diagnostics_in_one_request ... ok
+test sandbox::tests::week12_disjoint_classes_follow_hypothetical_subject_bridge_in_both_directions ... ok
+test sandbox::tests::week12_conflict_delta_follows_equality_targets_and_moved_rule_head ... ok
+test sandbox::tests::week12_recursive_magic_opposite_overlays_only_visit_bound_component ... ok
+test engine::tests::disconnected_work_is_independent_of_unrelated_rule_component ... ok
+test sandbox::tests::week12_shacl_forged_handle_timeout_and_cancel_drop_request_without_persistence ... ok
+test semiring::tests::rdf_binary16_exchange_rounds_midpoints_to_even_including_subnormals ... ok
+test semiring::tests::wire_words_and_order_cover_wide_integers ... ok
+test wmc::tests::depth_budget_applies_to_the_compiled_diagram_and_128_factors_stay_exact ... ok
+test sandbox::tests::week12_sandbox_outcome_and_navigation_ignore_hidden_competitor_and_bridge ... ok
+test semiring::tests::binary16_chains_are_exact_at_depth_128 ... ok
+test semiring::tests::compare_and_add_match_independent_u128_alignment ... ok
+test semiring::tests::all_three_semirings_distribute_and_reassociate ... ok
+test wmc::tests::compiled_lineage_agrees_with_enumeration_for_every_boolean_world ... ok
+test wmc::tests::shared_events_are_counted_once_even_when_proofs_repeat ... ok
+test engine::equivalence::tests::week12_same_as_temporal_components_match_independent_transitive_closure ... ok
+test engine::tests::conflict_cases::conflict_cyclic_alternatives_match_independent_temporal_oracle ... ok
+test program::tests::l1_reads_a_schema_zero_branch_without_a_registered_ontology ... ok
+test program::tests::l1_query_reads_pos_and_spo_at_pinned_epoch_without_materialising ... ok
+test session::materialization::tests::explicit_ids_displace_inference_atomically_and_replay_preserves_historical_ids ... ok
+test session::materialization::tests::rdf_recovery::rdf_member_and_lexical_digest_survive_publication_reopen_and_fork ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
+
+     Running tests\differential.rs (target\s14-product\reasoner\debug\deps\differential-a32e08c0816fec76.exe)
+
+running 3 tests
+test differential_100k_edits ... ignored, release acceptance: 100,000 verified non-no-op temporal edits
+test cross_ownership ... ok
+test high_cycle_density ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.55s
+
+     Running tests\explanation_limits.rs (target\s14-product\reasoner\debug\deps\explanation_limits-c7a2053a0f7862c5.exe)
+
+running 1 test
+test public_explain_exactly_handles_depth_128_and_rejects_129_on_a_two_mib_stack ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\l1_recursive_session.rs (target\s14-product\reasoner\debug\deps\l1_recursive_session-a790689c3ea7201c.exe)
+
+running 2 tests
+test memory::retry_after_first_publication_failure_reconstructs_the_complete_batch ... ok
+test physical_subclass_subproperty_and_inverse_changes_activate_and_retract_a_recursive_scc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+
+     Running tests\provenance_differential.rs (target\s14-product\reasoner\debug\deps\provenance_differential-b0de8d3ca5c668cb.exe)
+
+running 5 tests
+test provenance_100k_edits ... ignored, release: 100,000 real edits, all exact confidence scores, policy bags & visible proofs
+test provenance_ci_edits ... ignored, scaled seeded provenance benchmark
+test strong_root_falls_back_at_every_vertex_of_a_240_edge_recursive_component ... ok
+test mutual_ownership_metadata_and_permissions ... ok
+test dense_cycles_metadata_and_permissions ... ok
+
+test result: ok. 3 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 11.70s
+
+   Doc-tests ontobase_reasoner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

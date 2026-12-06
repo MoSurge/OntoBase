@@ -1,0 +1,29 @@
+$ cargo +1.90.0 metadata --offline --format-version 1
+consumer registry packages matching product lock=412
+
+exit=0
+$ cargo +1.90.0 run --offline --locked
+Q3 E=2 public_rights=false public_unbound=[(0, 10)] tick_checks=12 low/high=2 bag/distinct=2 hidden_right_positive=[4,7) checks=ok
+Q3 E=3 public_rights=true public_unbound=[(0, 2), (5, 7), (8, 10)] tick_checks=12 low/high=2 bag/distinct=2 hidden_right_positive=[4,7) checks=ok
+Q4 token="*" dialect=sparql code=UnsupportedFeature feature="property path" bytes=35..36 line=2 column=24 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="+" dialect=sparql code=UnsupportedFeature feature="property path" bytes=35..36 line=2 column=24 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="}" dialect=sparql code=UnsupportedFeature feature="variable or unbounded path" bytes=38..39 line=2 column=27 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="?n" dialect=sparql code=UnsupportedFeature feature="variable or unbounded path" bytes=38..40 line=2 column=27 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="9" dialect=sparql code=UnsupportedFeature feature="path bound exceeds eight" bytes=38..39 line=2 column=27 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="}" dialect=sparql code=SyntaxError feature="descending path bounds" bytes=39..40 line=2 column=28 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="SERVICE" dialect=sparql code=UnsupportedFeature feature="SERVICE" bytes=18..25 line=2 column=9 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="INSERT" dialect=sparql code=UnsupportedFeature feature="INSERT" bytes=12..18 line=2 column=3 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="DELETE" dialect=sparql code=UnsupportedFeature feature="DELETE" bytes=12..18 line=2 column=3 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="LOAD" dialect=sparql code=UnsupportedFeature feature="LOAD" bytes=12..16 line=2 column=3 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="CLEAR" dialect=sparql code=UnsupportedFeature feature="CLEAR" bytes=12..17 line=2 column=3 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="SELECT" dialect=sparql code=UnsupportedFeature feature="SELECT" bytes=20..26 line=2 column=11 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="COUNT" dialect=sparql code=UnsupportedFeature feature="COUNT" bytes=20..25 line=2 column=11 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+Q4 token="'(?=x)'" dialect=sparql code=UnsupportedFeature feature="REGEX pattern" bytes=54..61 line=2 column=45 source_commits=0 checkpoint_changes=0 changed_WAL_bytes=0 service_connections=0
+
+    Blocking waiting for file lock on build directory
+   Compiling s14-public-contract v0.0.0 (<checkout>\target\s14-product\query-consumer)
+    Finished `dev` profile [unoptimized] target(s) in 26.67s
+     Running `<checkout>\target\s14-product\build\debug\s14-public-contract.exe`
+
+exit=0
+elapsed_seconds=97.600

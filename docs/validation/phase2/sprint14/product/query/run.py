@@ -34,6 +34,10 @@ def main():
         )
         results[name] = {"exit": process.returncode, "seconds": seconds}
         print(name, results[name], flush=True)
+    started = time.monotonic()
+    external = subprocess.run([sys.executable, str(HERE / "public_contract.py")], env=env, cwd=ROOT)
+    results["public-contract"] = {"exit": external.returncode,
+                                  "seconds": round(time.monotonic() - started, 3)}
     (HERE / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     return int(any(result["exit"] for result in results.values()))
 
