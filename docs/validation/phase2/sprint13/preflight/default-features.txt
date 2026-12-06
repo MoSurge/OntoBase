@@ -1,0 +1,4 @@
+$ cargo tree --locked --offline --workspace --edges normal,build,dev --prefix none --format {p}
+PYO3_NO_PYTHON=1
+exit=0
+PyO3 package names on default normal/build/dev edges: 0

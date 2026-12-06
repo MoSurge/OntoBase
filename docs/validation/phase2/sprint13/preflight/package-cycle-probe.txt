@@ -1,0 +1,29 @@
+Diagnostic only: disposable baseline source copy; removed query/reasoner dev-dependencies on runtime and exactly those two edges from the copied lock. No product manifest, lock, or source changes.
+$ cargo +1.90.0 package --workspace --exclude ontobase-python --offline --locked --no-verify
+warning: manifest has no documentation, homepage or repository.
+See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
+   Packaging ontobase-id v0.2.0 (<isolated-copy>\crates\ontobase-id)
+    Packaged 11 files, 55.7KiB (15.3KiB compressed)
+   Packaging ontobase-traits v0.2.0 (<isolated-copy>\crates\ontobase-traits)
+    Packaged 19 files, 109.3KiB (27.7KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (<isolated-copy>\crates\ontobase-metamodel)
+    Packaged 13 files, 128.5KiB (31.8KiB compressed)
+   Packaging ontobase-segment v0.2.0 (<isolated-copy>\crates\ontobase-segment)
+    Packaged 42 files, 477.4KiB (120.7KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (<isolated-copy>\crates\ontobase-storage-local)
+    Packaged 62 files, 814.7KiB (181.2KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (<isolated-copy>\crates\ontobase-kbox)
+    Packaged 12 files, 144.0KiB (36.6KiB compressed)
+   Packaging ontobase-reasoner v0.2.0 (<isolated-copy>\crates\ontobase-reasoner)
+    Packaged 49 files, 620.9KiB (138.6KiB compressed)
+   Packaging ontobase-query v0.2.0 (<isolated-copy>\crates\ontobase-query)
+    Packaged 27 files, 339.5KiB (81.5KiB compressed)
+   Packaging ontobase-memory v0.2.0 (<isolated-copy>\crates\ontobase-memory)
+    Packaged 8 files, 26.3KiB (8.0KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (<isolated-copy>\crates\ontobase-runtime)
+    Packaged 31 files, 509.9KiB (114.6KiB compressed)
+warning: manifest has no description, documentation, homepage or repository.
+See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
+   Packaging ontobase-cli-sdk v0.2.0 (<isolated-copy>\crates\ontobase-cli-sdk)
+    Packaged 46 files, 571.3KiB (129.7KiB compressed)
+[exit=0, packaged=11, elapsed_s=30.003]

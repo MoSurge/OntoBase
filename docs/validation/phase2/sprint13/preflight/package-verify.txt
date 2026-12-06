@@ -1,0 +1,157 @@
+
+$ cargo +1.90.0 package --locked -p ontobase-id
+warning: manifest has no documentation, homepage or repository.
+See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
+   Packaging ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+    Updating crates.io index
+    Packaged 12 files, 55.8KiB (15.4KiB compressed)
+   Verifying ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling rustversion v1.0.23
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling constant_time_eq v0.6.2
+   Compiling cc v1.12.0
+   Compiling syn v2.0.119
+   Compiling blake3 v1.8.8
+   Compiling thiserror v2.0.18
+   Compiling thiserror-impl v2.0.18
+   Compiling arrayvec v0.7.9
+   Compiling cpufeatures v0.3.1
+   Compiling cfg-if v1.0.5
+   Compiling rustc-hash v2.1.3
+   Compiling fsst-rs v0.7.0
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\target\s13-package-preflight\package\ontobase-id-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.91s
+[exit=0, elapsed_s=19.967]
+
+$ cargo +1.90.0 package --locked -p ontobase-cli-sdk
+warning: manifest has no description, documentation, homepage or repository.
+See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
+   Packaging ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)`
+[exit=101, elapsed_s=2.567]
+
+$ cargo +1.90.0 package --locked -p ontobase-kbox
+    Blocking waiting for file lock on package cache
+   Packaging ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)`
+[exit=101, elapsed_s=121.459]
+
+$ cargo +1.90.0 package --locked -p ontobase-memory
+    Blocking waiting for file lock on package cache
+   Packaging ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)`
+[exit=101, elapsed_s=7.456]
+
+$ cargo +1.90.0 package --locked -p ontobase-metamodel
+   Packaging ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)`
+[exit=101, elapsed_s=3.684]
+
+$ cargo +1.90.0 package --locked -p ontobase-python
+warning: manifest has no description, documentation, homepage or repository.
+See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
+   Packaging ontobase-python v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-cli-sdk` found
+  location searched: crates.io index
+  required by package `ontobase-python v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-python)`
+[exit=101, elapsed_s=3.093]
+
+$ cargo +1.90.0 package --locked -p ontobase-query
+   Packaging ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)`
+[exit=101, elapsed_s=3.414]
+
+$ cargo +1.90.0 package --locked -p ontobase-reasoner
+   Packaging ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)`
+[exit=101, elapsed_s=3.318]
+
+$ cargo +1.90.0 package --locked -p ontobase-runtime
+   Packaging ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)`
+[exit=101, elapsed_s=4.271]
+
+$ cargo +1.90.0 package --locked -p ontobase-segment
+   Packaging ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)`
+[exit=101, elapsed_s=3.228]
+
+$ cargo +1.90.0 package --locked -p ontobase-storage-local
+   Packaging ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)`
+[exit=101, elapsed_s=10.981]
+
+$ cargo +1.90.0 package --locked -p ontobase-traits
+   Packaging ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+    Updating crates.io index
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-id` found
+  location searched: crates.io index
+  required by package `ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)`
+[exit=101, elapsed_s=5.17]

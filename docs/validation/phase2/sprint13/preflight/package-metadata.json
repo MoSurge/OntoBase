@@ -1,0 +1,457 @@
+{
+  "ontobase-cli-sdk": {
+    "categories": [],
+    "description": null,
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-kbox",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-metamodel",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-query",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-reasoner",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-runtime",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-segment",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-storage-local",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": "README.md",
+    "repository": null,
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-id": {
+    "categories": [],
+    "description": "OntoBase identifiers, ordered physical keys and string dictionary",
+    "edition": "2024",
+    "internal_dependencies": [],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": null,
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-kbox": {
+    "categories": [],
+    "description": "Deterministic WebAssembly action execution for OntoBase",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-metamodel",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-segment",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-storage-local",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-memory": {
+    "categories": [],
+    "description": "Bitemporal memory policies, authoritative timelines and event-time state transitions",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-metamodel": {
+    "categories": [],
+    "description": "Versioned ontology definitions, SHACL validation and extraction grammars",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-python": {
+    "categories": [],
+    "description": null,
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-cli-sdk",
+        "optional": true,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": true,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": "README.md",
+    "repository": null,
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-query": {
+    "categories": [],
+    "description": "Snapshot-scoped graph query planning and execution",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-segment",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-metamodel",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-reasoner",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-runtime",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-storage-local",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-reasoner": {
+    "categories": [],
+    "description": "Snapshot-scoped incremental ontology reasoning",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-metamodel",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-runtime",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-storage-local",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-runtime": {
+    "categories": [],
+    "description": "Application composition and guarded action dispatch for OntoBase",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-memory",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-metamodel",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-query",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-segment",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-kbox",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-reasoner",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "dev",
+        "name": "ontobase-storage-local",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-segment": {
+    "categories": [],
+    "description": "Immutable OSEG graph encoding and snapshot-pinned adjacency",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-storage-local": {
+    "categories": [],
+    "description": "Local bitemporal storage backend for OntoBase",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-metamodel",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-segment",
+        "optional": false,
+        "requirement": "^0.2.0"
+      },
+      {
+        "kind": "normal",
+        "name": "ontobase-traits",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  },
+  "ontobase-traits": {
+    "categories": [],
+    "description": "Shared plugin contracts for the OntoBase engine",
+    "edition": "2024",
+    "internal_dependencies": [
+      {
+        "kind": "normal",
+        "name": "ontobase-id",
+        "optional": false,
+        "requirement": "^0.2.0"
+      }
+    ],
+    "keywords": [],
+    "license": "Apache-2.0",
+    "publish": null,
+    "readme": null,
+    "repository": "https://github.com/MoSurge/OntoBase",
+    "rust_version": "1.90",
+    "version": "0.2.0"
+  }
+}
