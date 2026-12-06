@@ -1,0 +1,84 @@
+{
+  "platform": "windows-x86_64",
+  "system": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.2",
+  "acquisition": "local RC mirror copy",
+  "cold": "new HOME, venv, install directories, pip cache and database",
+  "limit_seconds": 300,
+  "stages_seconds": {
+    "acquire_and_verify": 0.151,
+    "install_wheel_and_cli": 6.021,
+    "graph_mcp_action_memory_lake_restore": 11.906
+  },
+  "assets": {
+    "ontobase-x86_64-pc-windows-msvc.exe": "a672a9de5d54e51c7ca478efef60c25764057879d562c9b36ce4786d22b86ffe",
+    "ontobase-0.3.0-cp310-abi3-win_amd64.whl": "881c84035848747b51959e5ed8f02409614910f2a6550360e66b56e00a79ee59"
+  },
+  "cli_version": "ontobase 0.3.0",
+  "wheel_version": "0.3.0",
+  "checks": {
+    "phase1": {
+      "extraction": "created",
+      "grammar": "llguidance",
+      "model_slot_hits": 1,
+      "memory_tiers": [
+        "episodic",
+        "procedural",
+        "semantic"
+      ],
+      "telemetry_samples": 12,
+      "transitions": [
+        "enter",
+        "recover"
+      ],
+      "replayed_sample": "duplicate",
+      "lake_files": 22,
+      "iceberg_v3": {
+        "objects_shredded": {
+          "snapshot": 28,
+          "rows": 5
+        },
+        "facts_stated": {
+          "snapshot": 29,
+          "rows": 11
+        },
+        "facts_inferred": {
+          "snapshot": 30,
+          "rows": 1
+        }
+      },
+      "bundle_root": "bd28045d7edd79ee696bd1226819e8e752efa895ed2742746af75bd3d7b2a6d9",
+      "removed_source": true,
+      "compared_commits": [
+        2,
+        9
+      ],
+      "bounded_path_rows": [
+        1,
+        2
+      ]
+    },
+    "installed_notices_sha256": {
+      "LICENSE": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f",
+      "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+      "THIRD-PARTY-NOTICES.txt": "6c9ad3da9810edf05ab0cd7dde9ae3eeab194d1289e0657ca864132d33e511cd"
+    },
+    "schema_shacl_rejection": true,
+    "cycle_authorized_proof": true,
+    "private_proof_hidden": true,
+    "pgq_equals_gql": true,
+    "tools": 4,
+    "context_tokens": 830,
+    "token_limit": 8192,
+    "solver": "Optimal",
+    "what_if_removed": 2,
+    "journals_unchanged": 1,
+    "external_action": "hitl_approval_required",
+    "source_commit": 2,
+    "effect_commit": 3,
+    "idempotent_restart_receipt": true,
+    "historical_rows_unchanged": true
+  },
+  "elapsed_seconds": 18.079,
+  "status": "passed"
+}

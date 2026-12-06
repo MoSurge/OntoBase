@@ -1,0 +1,4128 @@
+{
+  "U1_cli": {
+    "columns": [
+      "source",
+      "target"
+    ],
+    "rows": [
+      {
+        "trust": "user_direct",
+        "valid_end_ns": null,
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000001",
+          "0200070000000002"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "0300070000000003",
+            "kind": "Stated"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": null,
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000001",
+          "0200070000000003"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "030007ffffffffff",
+            "kind": "Inferred"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": null,
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000002",
+          "0200070000000003"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "0300070000000005",
+            "kind": "Stated"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": "9",
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000046",
+          "0200070000000002"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "030007fffffffffe",
+            "kind": "Inferred"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": "9",
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000046",
+          "0200070000000003"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "030007fffffffffd",
+            "kind": "Inferred"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": "9",
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000046",
+          "0200070000000047"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "0300070000000050",
+            "kind": "Stated"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": "9",
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000047",
+          "0200070000000002"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "0300070000000051",
+            "kind": "Stated"
+          }
+        ]
+      },
+      {
+        "trust": "user_direct",
+        "valid_end_ns": "9",
+        "valid_start_ns": "0",
+        "values": [
+          "0200070000000047",
+          "0200070000000003"
+        ],
+        "witnesses": [
+          {
+            "fact_id": "030007fffffffffc",
+            "kind": "Inferred"
+          }
+        ]
+      }
+    ]
+  },
+  "U1_public_temporal": [
+    [
+      "operator",
+      2,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      2,
+      0,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      2,
+      9,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      3,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      3,
+      0,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      3,
+      9,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      5,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      5,
+      0,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "operator",
+      5,
+      9,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      2,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      2,
+      0,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      2,
+      9,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      3,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      3,
+      0,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      3,
+      9,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      5,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": null,
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "9",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      5,
+      0,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "reader",
+      5,
+      9,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "U1_slots_operator": [
+    {
+      "concepts": [
+        "0100070000000002"
+      ],
+      "entity": "0200070000000001",
+      "evidence": [
+        {
+          "fact_id": "0300070000000001",
+          "kind": "Stated",
+          "trust": "user_direct"
+        },
+        {
+          "fact_id": "0300070000000004",
+          "kind": "Stated",
+          "trust": "external_untrusted"
+        }
+      ],
+      "score": 0.01639344262295082
+    }
+  ],
+  "U1_slots_reader": [
+    {
+      "concepts": [
+        "0100070000000002"
+      ],
+      "entity": "0200070000000001",
+      "evidence": [
+        {
+          "fact_id": "0300070000000001",
+          "kind": "Stated",
+          "trust": "user_direct"
+        },
+        {
+          "fact_id": "0300070000000004",
+          "kind": "Stated",
+          "trust": "external_untrusted"
+        }
+      ],
+      "score": 0.01639344262295082
+    }
+  ],
+  "U1_text_operator": [
+    {
+      "concepts": [
+        "0100070000000002"
+      ],
+      "entity": "0200070000000001",
+      "evidence": [
+        {
+          "fact_id": "0300070000000001",
+          "kind": "Stated",
+          "trust": "user_direct"
+        },
+        {
+          "fact_id": "0300070000000002",
+          "kind": "Stated",
+          "trust": "external_untrusted"
+        }
+      ],
+      "score": 0.01639344262295082
+    }
+  ],
+  "U1_text_reader": [
+    {
+      "concepts": [
+        "0100070000000002"
+      ],
+      "entity": "0200070000000001",
+      "evidence": [
+        {
+          "fact_id": "0300070000000001",
+          "kind": "Stated",
+          "trust": "user_direct"
+        },
+        {
+          "fact_id": "0300070000000002",
+          "kind": "Stated",
+          "trust": "external_untrusted"
+        }
+      ],
+      "score": 0.01639344262295082
+    }
+  ],
+  "U2": [
+    {
+      "aliases": [
+        "AliasFact { fact: FactRecord { handle: FactHandle { id: FactId(216180478695178321), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }, subject: Entity(EntityId(144122884657250375)), predicate: PredId(31), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 }, valid: ValidInterval { start: TimestampNs(1), end: Some(TimestampNs(2)) }, confidence: Confidence(15360), props_ref: None }, path: [FactHandle { id: FactId(216180478695178323), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }], trust: UserDirect }"
+      ],
+      "at": 1,
+      "conflicts": "[ConflictRecord { kind: FunctionalProperty, left: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, right: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, valid: ReasoningSpan { start: 0, end: Some(9) }, policy: QuarantineBoth, quarantined: [true, true], left_evidence: [FactId(216180478695178324)], right_evidence: [FactId(216180478695178325)] }]",
+      "neighbor_ids": [
+        216180478695178320
+      ],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      },
+      "private": false,
+      "proof_leaves": [
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ],
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ]
+      ],
+      "score": [
+        [
+          1
+        ],
+        1
+      ],
+      "watermark": 11
+    },
+    {
+      "aliases": [
+        "AliasFact { fact: FactRecord { handle: FactHandle { id: FactId(216180478695178321), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }, subject: Entity(EntityId(144122884657250375)), predicate: PredId(31), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 }, valid: ValidInterval { start: TimestampNs(1), end: Some(TimestampNs(2)) }, confidence: Confidence(15360), props_ref: None }, path: [FactHandle { id: FactId(216180478695178323), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }], trust: UserDirect }"
+      ],
+      "at": 1,
+      "conflicts": "[ConflictRecord { kind: FunctionalProperty, left: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, right: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, valid: ReasoningSpan { start: 0, end: Some(9) }, policy: QuarantineBoth, quarantined: [true, true], left_evidence: [FactId(216180478695178324)], right_evidence: [FactId(216180478695178325)] }]",
+      "neighbor_ids": [
+        216180478695178322,
+        216180478695178320
+      ],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000052",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      },
+      "private": true,
+      "proof_leaves": [
+        [
+          216180478695178245,
+          216180478695178322
+        ],
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ],
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ]
+      ],
+      "score": [
+        [
+          1
+        ],
+        0
+      ],
+      "watermark": 11
+    },
+    {
+      "aliases": [],
+      "at": 9,
+      "conflicts": "[]",
+      "neighbor_ids": [],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      },
+      "private": false,
+      "proof_leaves": null,
+      "score": null,
+      "watermark": 11
+    },
+    {
+      "aliases": [],
+      "at": 9,
+      "conflicts": "[]",
+      "neighbor_ids": [],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      },
+      "private": true,
+      "proof_leaves": null,
+      "score": null,
+      "watermark": 11
+    }
+  ],
+  "U2_cycle": [
+    [
+      0,
+      {
+        "commit": 2,
+        "complete": false,
+        "proofs": [
+          {
+            "scores": {
+              "godel": {
+                "fractional_bits": 0,
+                "numerator_le": [
+                  "1"
+                ]
+              },
+              "tropical": {
+                "fractional_bits": 0,
+                "numerator_le": [
+                  "0"
+                ]
+              },
+              "viterbi": {
+                "fractional_bits": 0,
+                "numerator_le": [
+                  "1"
+                ]
+              }
+            },
+            "tree": {
+              "predicate": "00000002",
+              "premises": [
+                {
+                  "fact_id": "030007000000000a",
+                  "kind": "Stated",
+                  "trust": "UserDirect"
+                },
+                {
+                  "predicate": "00000002",
+                  "premises": [
+                    {
+                      "fact_id": "030007000000000b",
+                      "kind": "Stated",
+                      "trust": "UserDirect"
+                    },
+                    {
+                      "fact_id": "030007000000000c",
+                      "kind": "Stated",
+                      "trust": "UserDirect"
+                    }
+                  ],
+                  "rule": "owl:transitive:2",
+                  "subject": "0200070000000002",
+                  "valid_end_ns": "1",
+                  "valid_start_ns": "0"
+                }
+              ],
+              "rule": "owl:transitive:2",
+              "subject": "0200070000000001",
+              "valid_end_ns": "1",
+              "valid_start_ns": "0"
+            },
+            "trust": "UserDirect"
+          }
+        ],
+        "scores": {
+          "godel": {
+            "fractional_bits": 0,
+            "numerator_le": [
+              "1"
+            ]
+          },
+          "tropical": {
+            "fractional_bits": 0,
+            "numerator_le": [
+              "0"
+            ]
+          },
+          "viterbi": {
+            "fractional_bits": 0,
+            "numerator_le": [
+              "1"
+            ]
+          }
+        }
+      },
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000a",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffb",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffa",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000b",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff9",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000003",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000c",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000003",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff7",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000003",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff6",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "1",
+            "valid_start_ns": "0",
+            "values": [
+              "0200070000000003",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff5",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      4,
+      {
+        "commit": 2,
+        "complete": false,
+        "proofs": [
+          {
+            "scores": {
+              "godel": {
+                "fractional_bits": 0,
+                "numerator_le": [
+                  "1"
+                ]
+              },
+              "tropical": {
+                "fractional_bits": 0,
+                "numerator_le": [
+                  "0"
+                ]
+              },
+              "viterbi": {
+                "fractional_bits": 0,
+                "numerator_le": [
+                  "1"
+                ]
+              }
+            },
+            "tree": {
+              "predicate": "00000002",
+              "premises": [
+                {
+                  "fact_id": "030007000000000a",
+                  "kind": "Stated",
+                  "trust": "UserDirect"
+                },
+                {
+                  "predicate": "00000002",
+                  "premises": [
+                    {
+                      "fact_id": "030007000000000b",
+                      "kind": "Stated",
+                      "trust": "UserDirect"
+                    },
+                    {
+                      "fact_id": "030007000000000c",
+                      "kind": "Stated",
+                      "trust": "UserDirect"
+                    }
+                  ],
+                  "rule": "owl:transitive:2",
+                  "subject": "0200070000000002",
+                  "valid_end_ns": "5",
+                  "valid_start_ns": "4"
+                }
+              ],
+              "rule": "owl:transitive:2",
+              "subject": "0200070000000001",
+              "valid_end_ns": "5",
+              "valid_start_ns": "4"
+            },
+            "trust": "UserDirect"
+          }
+        ],
+        "scores": {
+          "godel": {
+            "fractional_bits": 0,
+            "numerator_le": [
+              "1"
+            ]
+          },
+          "tropical": {
+            "fractional_bits": 0,
+            "numerator_le": [
+              "0"
+            ]
+          },
+          "viterbi": {
+            "fractional_bits": 0,
+            "numerator_le": [
+              "1"
+            ]
+          }
+        }
+      },
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000001",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000a",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000002",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffb",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000002",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffa",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000b",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff9",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000003",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000c",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000003",
+              "0200070000000001"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff7",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000003",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff6",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "5",
+            "valid_start_ns": "4",
+            "values": [
+              "0200070000000003",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffff5",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      5,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "6",
+            "valid_start_ns": "5",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000a",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "6",
+            "valid_start_ns": "5",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "6",
+            "valid_start_ns": "5",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000b",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      10,
+      null,
+      {
+        "columns": [
+          "source",
+          "target"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "11",
+            "valid_start_ns": "10",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000a",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "11",
+            "valid_start_ns": "10",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "11",
+            "valid_start_ns": "10",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007000000000b",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "U2_sealed": [
+    {
+      "aliases": [
+        "AliasFact { fact: FactRecord { handle: FactHandle { id: FactId(216180478695178321), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }, subject: Entity(EntityId(144122884657250375)), predicate: PredId(31), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 }, valid: ValidInterval { start: TimestampNs(1), end: Some(TimestampNs(2)) }, confidence: Confidence(15360), props_ref: None }, path: [FactHandle { id: FactId(216180478695178323), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }], trust: UserDirect }"
+      ],
+      "at": 1,
+      "conflicts": "[ConflictRecord { kind: FunctionalProperty, left: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, right: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, valid: ReasoningSpan { start: 0, end: Some(9) }, policy: QuarantineBoth, quarantined: [true, true], left_evidence: [FactId(216180478695178324)], right_evidence: [FactId(216180478695178325)] }]",
+      "neighbor_ids": [
+        216180478695178320
+      ],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      },
+      "private": false,
+      "proof_leaves": [
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ],
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ]
+      ],
+      "score": [
+        [
+          1
+        ],
+        1
+      ],
+      "watermark": 11
+    },
+    {
+      "aliases": [
+        "AliasFact { fact: FactRecord { handle: FactHandle { id: FactId(216180478695178321), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }, subject: Entity(EntityId(144122884657250375)), predicate: PredId(31), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 }, valid: ValidInterval { start: TimestampNs(1), end: Some(TimestampNs(2)) }, confidence: Confidence(15360), props_ref: None }, path: [FactHandle { id: FactId(216180478695178323), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }], trust: UserDirect }"
+      ],
+      "at": 1,
+      "conflicts": "[ConflictRecord { kind: FunctionalProperty, left: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, right: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, valid: ReasoningSpan { start: 0, end: Some(9) }, policy: QuarantineBoth, quarantined: [true, true], left_evidence: [FactId(216180478695178324)], right_evidence: [FactId(216180478695178325)] }]",
+      "neighbor_ids": [
+        216180478695178322,
+        216180478695178320
+      ],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000052",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffe",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffd",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000046",
+              "0200070000000047"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000050",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000051",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "2",
+            "valid_start_ns": "1",
+            "values": [
+              "0200070000000047",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007fffffffffc",
+                "kind": "Inferred"
+              }
+            ]
+          }
+        ]
+      },
+      "private": true,
+      "proof_leaves": [
+        [
+          216180478695178245,
+          216180478695178322
+        ],
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ],
+        [
+          216180478695178245,
+          216180478695178320,
+          216180478695178321
+        ]
+      ],
+      "score": [
+        [
+          1
+        ],
+        0
+      ],
+      "watermark": 11
+    },
+    {
+      "aliases": [],
+      "at": 9,
+      "conflicts": "[]",
+      "neighbor_ids": [],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      },
+      "private": false,
+      "proof_leaves": null,
+      "score": null,
+      "watermark": 11
+    },
+    {
+      "aliases": [],
+      "at": 9,
+      "conflicts": "[]",
+      "neighbor_ids": [],
+      "pgq_gql": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000002"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000003",
+                "kind": "Stated"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000001",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "030007ffffffffff",
+                "kind": "Inferred"
+              }
+            ]
+          },
+          {
+            "trust": "user_direct",
+            "valid_end_ns": "10",
+            "valid_start_ns": "9",
+            "values": [
+              "0200070000000002",
+              "0200070000000003"
+            ],
+            "witnesses": [
+              {
+                "fact_id": "0300070000000005",
+                "kind": "Stated"
+              }
+            ]
+          }
+        ]
+      },
+      "private": true,
+      "proof_leaves": null,
+      "score": null,
+      "watermark": 11
+    }
+  ],
+  "U2_strong_root_withdrawn": {
+    "historical_unchanged": true,
+    "new": [
+      {
+        "aliases": [
+          "AliasFact { fact: FactRecord { handle: FactHandle { id: FactId(216180478695178321), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }, subject: Entity(EntityId(144122884657250375)), predicate: PredId(31), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 }, valid: ValidInterval { start: TimestampNs(1), end: Some(TimestampNs(2)) }, confidence: Confidence(15360), props_ref: None }, path: [FactHandle { id: FactId(216180478695178323), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }], trust: UserDirect }"
+        ],
+        "at": 1,
+        "conflicts": "[ConflictRecord { kind: FunctionalProperty, left: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, right: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, valid: ReasoningSpan { start: 0, end: Some(9) }, policy: QuarantineBoth, quarantined: [true, true], left_evidence: [FactId(216180478695178324)], right_evidence: [FactId(216180478695178325)] }]",
+        "neighbor_ids": [
+          216180478695178320
+        ],
+        "pgq_gql": {
+          "columns": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000001",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000003",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000001",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007ffffffffff",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000002",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000005",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000046",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007fffffffffe",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000046",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007fffffffffd",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000046",
+                "0200070000000047"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000050",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000047",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000051",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000047",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007fffffffffc",
+                  "kind": "Inferred"
+                }
+              ]
+            }
+          ]
+        },
+        "private": false,
+        "proof_leaves": [
+          [
+            216180478695178245,
+            216180478695178320,
+            216180478695178321
+          ],
+          [
+            216180478695178245,
+            216180478695178320,
+            216180478695178321
+          ]
+        ],
+        "score": [
+          [
+            1
+          ],
+          1
+        ],
+        "watermark": 12
+      },
+      {
+        "aliases": [
+          "AliasFact { fact: FactRecord { handle: FactHandle { id: FactId(216180478695178321), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }, subject: Entity(EntityId(144122884657250375)), predicate: PredId(31), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 }, valid: ValidInterval { start: TimestampNs(1), end: Some(TimestampNs(2)) }, confidence: Confidence(15360), props_ref: None }, path: [FactHandle { id: FactId(216180478695178323), tenant: TenantId(7), namespace: \"default\", kind: Stated, trust: UserDirect, policy_tags: {} }], trust: UserDirect }"
+        ],
+        "at": 1,
+        "conflicts": "[ConflictRecord { kind: FunctionalProperty, left: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, right: ReasoningTriple { subject: Entity(EntityId(144122884657250377)), predicate: PredId(35), object: EncodedValue { bytes: [2, 0, 7, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 8 } }, valid: ReasoningSpan { start: 0, end: Some(9) }, policy: QuarantineBoth, quarantined: [true, true], left_evidence: [FactId(216180478695178324)], right_evidence: [FactId(216180478695178325)] }]",
+        "neighbor_ids": [
+          216180478695178320
+        ],
+        "pgq_gql": {
+          "columns": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000001",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000003",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000001",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007ffffffffff",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000002",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000005",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000046",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007fffffffffe",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000046",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007fffffffffd",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000046",
+                "0200070000000047"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000050",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000047",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000051",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "2",
+              "valid_start_ns": "1",
+              "values": [
+                "0200070000000047",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007fffffffffc",
+                  "kind": "Inferred"
+                }
+              ]
+            }
+          ]
+        },
+        "private": true,
+        "proof_leaves": [
+          [
+            216180478695178245,
+            216180478695178320,
+            216180478695178321
+          ],
+          [
+            216180478695178245,
+            216180478695178320,
+            216180478695178321
+          ]
+        ],
+        "score": [
+          [
+            1
+          ],
+          1
+        ],
+        "watermark": 12
+      },
+      {
+        "aliases": [],
+        "at": 9,
+        "conflicts": "[]",
+        "neighbor_ids": [],
+        "pgq_gql": {
+          "columns": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "10",
+              "valid_start_ns": "9",
+              "values": [
+                "0200070000000001",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000003",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "10",
+              "valid_start_ns": "9",
+              "values": [
+                "0200070000000001",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007ffffffffff",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "10",
+              "valid_start_ns": "9",
+              "values": [
+                "0200070000000002",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000005",
+                  "kind": "Stated"
+                }
+              ]
+            }
+          ]
+        },
+        "private": false,
+        "proof_leaves": null,
+        "score": null,
+        "watermark": 12
+      },
+      {
+        "aliases": [],
+        "at": 9,
+        "conflicts": "[]",
+        "neighbor_ids": [],
+        "pgq_gql": {
+          "columns": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "10",
+              "valid_start_ns": "9",
+              "values": [
+                "0200070000000001",
+                "0200070000000002"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000003",
+                  "kind": "Stated"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "10",
+              "valid_start_ns": "9",
+              "values": [
+                "0200070000000001",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "030007ffffffffff",
+                  "kind": "Inferred"
+                }
+              ]
+            },
+            {
+              "trust": "user_direct",
+              "valid_end_ns": "10",
+              "valid_start_ns": "9",
+              "values": [
+                "0200070000000002",
+                "0200070000000003"
+              ],
+              "witnesses": [
+                {
+                  "fact_id": "0300070000000005",
+                  "kind": "Stated"
+                }
+              ]
+            }
+          ]
+        },
+        "private": true,
+        "proof_leaves": null,
+        "score": null,
+        "watermark": 12
+      }
+    ]
+  },
+  "U3": {
+    "cursor": {
+      "confirmed": "15",
+      "outcome": null,
+      "processed": "17"
+    },
+    "managed": [
+      [],
+      [
+        {
+          "end": null,
+          "id": 216181456778539598,
+          "start": 25
+        },
+        {
+          "end": 19,
+          "id": 216180612419959780,
+          "start": 13
+        }
+      ]
+    ],
+    "operator": [
+      [],
+      [
+        {
+          "fact_id": "0300071548f15bf4",
+          "policy_version": "1",
+          "predicate": "00000005",
+          "proofs": [
+            {
+              "body": "030007a37a6782bd",
+              "evidence": [],
+              "passage": "0200076e24d01e3b"
+            }
+          ],
+          "subject": "020007000000003c",
+          "tier": {
+            "type": "semantic"
+          },
+          "trust": "ExternalUntrusted",
+          "valid_end_ns": null,
+          "valid_start_ns": "0",
+          "value_hex": "30d2e6d5f594877e4a",
+          "weight": 0.7
+        },
+        {
+          "fact_id": "030007c651fccfa4",
+          "policy_version": "1",
+          "predicate": "00000009",
+          "proofs": [
+            {
+              "body": "030007a37a6782bd",
+              "evidence": [],
+              "passage": "0200076e24d01e3b"
+            }
+          ],
+          "subject": "020007000000003c",
+          "tier": {
+            "catalog_object": "Paper",
+            "type": "procedural",
+            "version": "1"
+          },
+          "trust": "ExternalUntrusted",
+          "valid_end_ns": null,
+          "valid_start_ns": "0",
+          "value_hex": "2064726166740000",
+          "weight": 0.7
+        },
+        {
+          "fact_id": "030007a37a6782bd",
+          "policy_version": "1",
+          "predicate": "00000004",
+          "proofs": [],
+          "subject": "0200076e24d01e3b",
+          "tier": {
+            "model_id": 1,
+            "type": "episodic"
+          },
+          "trust": "ExternalUntrusted",
+          "valid_end_ns": null,
+          "valid_start_ns": "0",
+          "value_hex": "303b9d0acadb373cac",
+          "weight": 0.6
+        }
+      ]
+    ],
+    "reader": [
+      [],
+      []
+    ]
+  },
+  "U4": {
+    "decoded_variants": {
+      "facts_inferred": [
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 03)"
+        },
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 03)"
+        },
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 02)"
+        },
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 03)"
+        },
+        {
+          "end": null,
+          "start": 9,
+          "value": "Binary(02 00 07 00 00 00 00 03)"
+        }
+      ],
+      "facts_stated": [
+        {
+          "end": null,
+          "start": 0,
+          "value": "Binary(01 00 07 00 00 00 00 02)"
+        },
+        {
+          "end": null,
+          "start": 0,
+          "value": "ShortString(ShortString(\"Public sensor maintenance notes.\"))"
+        },
+        {
+          "end": null,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 02)"
+        },
+        {
+          "end": null,
+          "start": 0,
+          "value": "Int64(1)"
+        },
+        {
+          "end": null,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 03)"
+        },
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 47)"
+        },
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 02)"
+        },
+        {
+          "end": 9,
+          "start": 0,
+          "value": "Binary(02 00 07 00 00 00 00 47)"
+        }
+      ]
+    },
+    "files": {
+      "aligned.sql": "3d18adbd2361a50d7966c909710fb99f651ee6888f39c80bac9708e5d8e667bc",
+      "alignment.json": "bb2e56466e1285daab666fb8e8fe15953b45f536b5eaf5a74fda0cddfa577414",
+      "archive.json": "07a3fb84c9ec49135d58eb49166ad8e916919746285e08103a7692ebb0c619c8",
+      "facts_inferred/data/36.parquet": "91f80453e25470228761327a03e5a70f246ae61133bd22ec5ed2170d13b681bf",
+      "facts_inferred/metadata/36-m0.avro": "c1643ade121d0e620982914ccf3e6c34843d0030151e6ca24fc82bd605552bf8",
+      "facts_inferred/metadata/36.puffin": "656b6c6d71dffb2d30be900ef5f386d74dd778fd4d08346722ddc817891ab17a",
+      "facts_inferred/metadata/snap-36.avro": "da3ba8178cbf3a083c35c06bfef79c7673d2d0d46d28a4d7a01d1331c76b8db5",
+      "facts_inferred/metadata/v1.metadata.json": "e517f8675e2871ad2fe76e64d47a6dc7dbbc9142bed0398813293fe488dbb369",
+      "facts_inferred/metadata/version-hint.text": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "facts_stated/data/35.parquet": "753dc2f80b277b9aa854253297acb6ef3fc0fd35741d7637df53a31dbc2f5887",
+      "facts_stated/metadata/35-m0.avro": "11b3b592c69a079dc2edb3747f16403afabe85c3dc05a4f4fa9858d144d2b955",
+      "facts_stated/metadata/35.puffin": "fb36bc4e943cb226fd62dadf4073dfbac5590d390f8cdc2d9408bfb38e9f6a30",
+      "facts_stated/metadata/snap-35.avro": "4a1a0d769225a0fb71d8182aa2a66ca6322afa91dc40278829de961a5a74bd2e",
+      "facts_stated/metadata/v1.metadata.json": "6b57ddf3f168f0c749aaca299271dda8de97ad28680c3c2ca58081a582e204f2",
+      "facts_stated/metadata/version-hint.text": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "objects_shredded/data/34.parquet": "4c634a0fd7228e320e2351742737c72f3d6911ace2ab931c964565a363f9cdfb",
+      "objects_shredded/metadata/34-m0.avro": "37b8ef4184ea102ad9df64ee6b0dd10da58a126483e56d836bf7be2300e98475",
+      "objects_shredded/metadata/34.puffin": "9e131399fc64f269db7e0a6fbe4f0aad549b16f7c33eff650cde246a7bba5297",
+      "objects_shredded/metadata/snap-34.avro": "d40ff917faefc214fc967d5de55d2786b65ca4057952cf6665c52052e1654df0",
+      "objects_shredded/metadata/v1.metadata.json": "a39e2c4f0e1762724a2e4b1354654d69cf6c339fef335f86dcfd78783c2d88b1",
+      "objects_shredded/metadata/version-hint.text": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "warm/e11-0.vortex": "fc5766a90a1ea181e7d19361a7b2c1da5b10d796cc626f4265ca843518e96548"
+    },
+    "low": {
+      "rejected": "PermissionDenied"
+    },
+    "publication": {
+      "commit": "11",
+      "facts_inferred": "36",
+      "facts_stated": "35",
+      "objects_shredded": "34",
+      "root": "bc8e32041d6e53f11fe7c8fb97ce418713617aea2a4d8119fe9761d456262f53"
+    },
+    "tables": {
+      "facts_inferred": {
+        "rows": 5,
+        "snapshot": 36
+      },
+      "facts_stated": {
+        "rows": 8,
+        "snapshot": 35
+      },
+      "objects_shredded": {
+        "rows": 5,
+        "snapshot": 34
+      }
+    }
+  },
+  "U5": {
+    "different_args": "IdempotencyConflict",
+    "public_resume": "rejected",
+    "replay": {
+      "receipt_b64": "b2s=",
+      "status": "completed"
+    },
+    "restarted_authority": {
+      "head": 3,
+      "trusted_resume": "PermissionDenied"
+    },
+    "untrusted_approval": "hitl_approval_required"
+  },
+  "U6_bad": {
+    "action_stale_cas": "Fenced",
+    "damaged": "BackendError",
+    "data_stale_cas": "Fenced",
+    "missing": "InvalidInput"
+  }
+}

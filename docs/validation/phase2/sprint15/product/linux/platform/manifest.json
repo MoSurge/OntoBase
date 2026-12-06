@@ -1,0 +1,21 @@
+{
+  "version": "0.3.0",
+  "status": "release-candidate",
+  "engine_revision": "d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309",
+  "artifacts": [
+    {
+      "platform": "linux-x86_64",
+      "kind": "cli",
+      "name": "ontobase-x86_64-unknown-linux-gnu",
+      "bytes": 63427656,
+      "sha256": "0481cfd5733ee4fce5d5d7aa6c5161e0b8efce21131b76de61bbad6e2805e375"
+    },
+    {
+      "platform": "linux-x86_64",
+      "kind": "wheel",
+      "name": "ontobase-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl",
+      "bytes": 16666226,
+      "sha256": "872591aed2c406a94572b619ea7ea5ba454649aadb65a6a6258ae3134491c3a1"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+Suite all / release / seed 42 / raw + official GGUF chat template
+git_head=d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309
+[release] reasoner
+[release] ann
+[release] recovery
+[release] qa
+[release] multimodal
+[release] memory
+[release] archive
+exit_code=0

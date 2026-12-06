@@ -1,0 +1,5 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-storage-local --test multimodal
+   Compiling ontobase-storage-local v0.3.0 (<workspace>\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 7.68s
+
+exit=0

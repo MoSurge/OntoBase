@@ -1,0 +1,3 @@
+C:\Users\james\AppData\Local\Temp\tmpvp768nls\env\Scripts\python.exe -I D:\MoSurge\OntoBase\examples\rdf-sparql\run.py --cli D:\MoSurge\OntoBase\dist\v0.3\ontobase-x86_64-pc-windows-msvc.exe
+RDF lexical variants=2 formats=3, old/new snapshots, sync/async and two authorization domains passed
+exit=0

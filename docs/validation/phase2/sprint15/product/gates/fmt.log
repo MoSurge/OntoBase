@@ -1,0 +1,6 @@
+started_utc=2026-12-06T16:23:45.512629+00:00
+source=d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309
+platform=Windows-11-10.0.26300-SP0
+CARGO_TARGET_DIR=<repo>/target/s15-workspace/stable
+$ cargo fmt --all -- --check
+exit=0 elapsed_seconds=2.413

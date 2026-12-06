@@ -1,0 +1,2 @@
+/job/tools/bin/python /job/repo/release/inventory.py --platform linux-x86_64 --artifacts /job/s15/assets --notices /job/repo/release/v0.3 --output /job/s15/logs/platform --engine-revision d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309
+exit=0

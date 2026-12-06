@@ -1,0 +1,73 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-reasoner --test provenance_differential
+   Compiling serde_core v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling serde v1.0.228
+   Compiling cc v1.12.0
+   Compiling num-integer v0.1.47
+   Compiling num-bigint v0.4.8
+   Compiling serde_json v1.0.154
+   Compiling half v2.7.1
+   Compiling arrow-buffer v58.4.2
+   Compiling arrow-schema v58.4.2
+   Compiling arrow-data v58.4.2
+   Compiling num-complex v0.4.6
+   Compiling chrono v0.4.45
+   Compiling arrow-array v58.4.2
+   Compiling blake3 v1.8.8
+   Compiling deranged v0.5.9
+   Compiling futures-util v0.3.33
+   Compiling arrow-select v58.4.2
+   Compiling time v0.3.55
+   Compiling tantivy-common v0.27.0
+   Compiling uuid v1.29.3
+   Compiling windows-sys v0.61.2
+   Compiling smallvec v1.16.6
+   Compiling tempfile v3.24.0
+   Compiling ontobase-id v0.3.0 (<workspace>\crates\ontobase-id)
+   Compiling tantivy-stacker v0.27.0
+   Compiling tantivy-sstable v0.27.0
+   Compiling erased-serde v0.4.11
+   Compiling ontobase-traits v0.3.0 (<workspace>\crates\ontobase-traits)
+   Compiling arrow-ord v58.4.2
+   Compiling atoi v2.0.0
+   Compiling ordered-float v5.5.1
+   Compiling hashbrown v0.16.1
+   Compiling arrow-cast v58.4.2
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling quick_cache v0.6.24
+   Compiling tantivy-columnar v0.27.0
+   Compiling typetag v0.2.22
+   Compiling parking_lot_core v0.9.12
+   Compiling arrow-string v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling sketches-ddsketch v0.4.2
+   Compiling ordered-float v3.9.2
+   Compiling lru v0.18.5
+   Compiling tantivy v0.27.0
+   Compiling lsm-tree v3.1.10
+   Compiling dashmap v6.2.1
+   Compiling thrift v0.23.0
+   Compiling arrow v58.4.2
+   Compiling anybytes v0.20.3
+   Compiling arrow-ipc v58.4.2
+   Compiling ontobase-metamodel v0.3.0 (<workspace>\crates\ontobase-metamodel)
+   Compiling indexmap v2.14.2
+   Compiling twox-hash v2.1.5
+   Compiling parquet v58.4.2
+   Compiling parquet-variant v58.4.2
+   Compiling ontobase-segment v0.3.0 (<workspace>\crates\ontobase-segment)
+   Compiling fjall v3.1.13
+   Compiling futures-executor v0.3.33
+   Compiling rand_xorshift v0.4.0
+   Compiling unarray v0.1.4
+   Compiling proptest v1.11.0
+   Compiling ontobase-storage-local v0.3.0 (<workspace>\crates\ontobase-storage-local)
+   Compiling ontobase-reasoner v0.3.0 (<workspace>\crates\ontobase-reasoner)
+    Finished `release` profile [optimized] target(s) in 10m 15s
+
+exit=0

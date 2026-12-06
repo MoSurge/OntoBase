@@ -1,0 +1,42 @@
+{
+  "revision": "d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309",
+  "host": "Windows-11-10.0.26300-SP0",
+  "virtualization": "Windows Hypervisor Platform, QEMU x86_64, 4 vCPUs, 8192 MiB",
+  "emulator": "QEMU emulator version 11.1.93 (v11.2.0-rc3-12135-g148a6f05c2)",
+  "qemu_package_sha512": "75a3f5a47f5194d18f76843bf58b988054e111b2a5139d862d1b9554d1291333813c00186e80d5aa25121e3d9465cd79790e55a7e6eeada766d6cdaaaa1e2cf2",
+  "qemu_dll_sha256": {
+    "SDL3.dll": "6cffcf8abea2d0368ac7685e1e9bdf02a4f8d02bc33f623801f5898de70c9aa1",
+    "libcrypto-3-x64.dll": "86bcbe5074f0bf7368d6ba5ec3524c8a1a9c2be66ddacf361f482ecfceb0502f",
+    "libssl-3-x64.dll": "45b6252e6fdd901871402c4ab4e88caa95d6cad54c5a0677b7c0009e70dd1354"
+  },
+  "emulator_dll_source": "SDL release 3.4.22 and the host Git for Windows mingw64 OpenSSL runtimes; temporary host emulator directory",
+  "guest": "Fedora CoreOS 45.20261118.3.1 x86_64",
+  "guest_compressed_image_sha256": "c2c0df9e719fca32bac9884e9d47a45a48bbea47ad8b72cac857e2ee5235e72f",
+  "manylinux": "quay.io/pypa/manylinux_2_28_x86_64@sha256:d325f4e0a9735c2dd2f37e20ebd5e3c062ad21de0f33cdb8b932d094662f0c05",
+  "manylinux_config": "sha256:c60dd39fa3ab189fa669c20544da95d9287f41238b2fa98d0ba794d24a0047fd",
+  "verified_layers": 25,
+  "linux_runtime": [
+    "7.3.4-300.fc45.x86_64 x86_64",
+    "podman version 6.2.0",
+    "c60dd39fa3ab189fa669c20544da95d9287f41238b2fa98d0ba794d24a0047fd",
+    "4",
+    "glibc 2.28",
+    "rustc 1.90.0 (1159e78c4 2025-09-14)",
+    "binary: rustc",
+    "commit-hash: 1159e78c4747b02ef996e55082b704c09b970588",
+    "commit-date: 2025-09-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.90.0",
+    "LLVM version: 20.1.8",
+    "cargo 1.90.0 (840b83a10 2025-07-30)"
+  ],
+  "cargo_packages": 421,
+  "rust1_90_sha256": {
+    "cargo-1.90.0-x86_64-unknown-linux-gnu.tar.xz": "9853db03d68578a30972e2755c89c66aec035fec641cf8f3a7117c81eec2578d",
+    "rust-std-1.90.0-x86_64-unknown-linux-gnu.tar.xz": "663f4ab7945b392d5e5294dec1b050a66820a20e86f084ec37eeb0f2f7ff5569",
+    "rustc-1.90.0-x86_64-unknown-linux-gnu.tar.xz": "48c2a42de9e92fcae8c24568f5fe40d5734696a6f80e83cc6d46eef1a78f13c9"
+  },
+  "rustup_init_sha256": "20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c",
+  "release_tools_wheels": 36,
+  "build_network": "Cargo offline; pip --no-index; Rust distribution served from verified guest-local archive"
+}

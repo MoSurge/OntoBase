@@ -1,0 +1,150 @@
+["D:\\MoSurge\\OntoBase\\target\\s15-qa\\venv\\Scripts\\python.exe", "D:\\MoSurge\\OntoBase\\benches\\qa_compare.py", "--mode", "raw", "--profile", "release", "--seed", "42", "--model", "D:\\MoSurge\\OntoBase\\target\\s15-qa\\pinned\\qwen2.5-1.5b-instruct-q4_k_m.gguf", "--output", "D:\\MoSurge\\OntoBase\\docs\\validation\\phase2\\sprint15\\product\\benchmarks\\qa\\raw"]
+llama_context: n_ctx_seq (1280) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+{
+  "vector": {
+    "evidence_precision": {
+      "numerator": 26,
+      "denominator": 72,
+      "value": 0.3611111111111111
+    },
+    "evidence_recall": {
+      "numerator": 26,
+      "denominator": 32,
+      "value": 0.8125
+    },
+    "supported_coverage": {
+      "numerator": 16,
+      "denominator": 22,
+      "value": 0.7272727272727273
+    },
+    "max_context_tokens": 699,
+    "max_prompt_tokens": 969,
+    "hidden_or_expired_leaks": 0,
+    "paired_twin_differences": 0,
+    "generation": {
+      "em": {
+        "numerator": 7,
+        "denominator": 24,
+        "value": 0.2916666666666667
+      },
+      "f1": {
+        "numerator": 7.0,
+        "denominator": 24,
+        "value": 0.2916666666666667
+      },
+      "abstained": {
+        "numerator": 0,
+        "denominator": 24,
+        "value": 0.0
+      },
+      "invalid_format": {
+        "numerator": 12,
+        "denominator": 24,
+        "value": 0.5
+      },
+      "unsupported_answer_proxy": {
+        "numerator": 12,
+        "denominator": 12,
+        "value": 1.0
+      }
+    }
+  },
+  "k_hop": {
+    "evidence_precision": {
+      "numerator": 25,
+      "denominator": 48,
+      "value": 0.5208333333333334
+    },
+    "evidence_recall": {
+      "numerator": 25,
+      "denominator": 32,
+      "value": 0.78125
+    },
+    "supported_coverage": {
+      "numerator": 15,
+      "denominator": 22,
+      "value": 0.6818181818181818
+    },
+    "max_context_tokens": 655,
+    "max_prompt_tokens": 925,
+    "hidden_or_expired_leaks": 0,
+    "paired_twin_differences": 0,
+    "generation": {
+      "em": {
+        "numerator": 5,
+        "denominator": 24,
+        "value": 0.20833333333333334
+      },
+      "f1": {
+        "numerator": 5.0,
+        "denominator": 24,
+        "value": 0.20833333333333334
+      },
+      "abstained": {
+        "numerator": 0,
+        "denominator": 24,
+        "value": 0.0
+      },
+      "invalid_format": {
+        "numerator": 14,
+        "denominator": 24,
+        "value": 0.5833333333333334
+      },
+      "unsupported_answer_proxy": {
+        "numerator": 9,
+        "denominator": 10,
+        "value": 0.9
+      }
+    }
+  },
+  "ppr_pcst": {
+    "evidence_precision": {
+      "numerator": 24,
+      "denominator": 48,
+      "value": 0.5
+    },
+    "evidence_recall": {
+      "numerator": 24,
+      "denominator": 32,
+      "value": 0.75
+    },
+    "supported_coverage": {
+      "numerator": 14,
+      "denominator": 22,
+      "value": 0.6363636363636364
+    },
+    "max_context_tokens": 616,
+    "max_prompt_tokens": 886,
+    "hidden_or_expired_leaks": 0,
+    "paired_twin_differences": 0,
+    "generation": {
+      "em": {
+        "numerator": 6,
+        "denominator": 24,
+        "value": 0.25
+      },
+      "f1": {
+        "numerator": 6.0,
+        "denominator": 24,
+        "value": 0.25
+      },
+      "abstained": {
+        "numerator": 0,
+        "denominator": 24,
+        "value": 0.0
+      },
+      "invalid_format": {
+        "numerator": 15,
+        "denominator": 24,
+        "value": 0.625
+      },
+      "unsupported_answer_proxy": {
+        "numerator": 8,
+        "denominator": 9,
+        "value": 0.8888888888888888
+      }
+    }
+  }
+}
+
+exit=0

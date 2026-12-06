@@ -1,0 +1,74 @@
+{
+  "baseline": "eca77b31858b80e72f190968f5de510be74b5d76",
+  "candidate_rust_sources_sha256_lf": "3a8813b8a95628db15fbd538748eedca96a7d9e995d8d0da2f7765cc0bad015f",
+  "toolchain": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "coverage": "all authored Rust in crates; token stream scans include macro inputs; test-only AST items, test-only modules and integration targets reported separately",
+  "baseline_source_files": {
+    "test": 104,
+    "production-module": 213
+  },
+  "candidate_source_files": {
+    "test": 104,
+    "production-module": 214
+  },
+  "production_targets": [
+    "crates/ontobase-cli-sdk/src/lib.rs",
+    "crates/ontobase-cli-sdk/src/main.rs",
+    "crates/ontobase-id/src/lib.rs",
+    "crates/ontobase-kbox/src/lib.rs",
+    "crates/ontobase-memory/src/lib.rs",
+    "crates/ontobase-metamodel/src/lib.rs",
+    "crates/ontobase-python/src/lib.rs",
+    "crates/ontobase-query/src/lib.rs",
+    "crates/ontobase-reasoner/src/lib.rs",
+    "crates/ontobase-runtime/src/lib.rs",
+    "crates/ontobase-segment/src/lib.rs",
+    "crates/ontobase-storage-local/src/lib.rs",
+    "crates/ontobase-traits/src/lib.rs"
+  ],
+  "baseline_tokens": {
+    "production": {
+      "unsafe": 18,
+      "unwrap": 0,
+      "expect": 20
+    },
+    "test": {
+      "unsafe": 0,
+      "unwrap": 3808,
+      "expect": 9
+    }
+  },
+  "candidate_tokens": {
+    "production": {
+      "unsafe": 18,
+      "unwrap": 0,
+      "expect": 20
+    },
+    "test": {
+      "unsafe": 0,
+      "unwrap": 3824,
+      "expect": 10
+    }
+  },
+  "exit_code": 0,
+  "added_tokens": {
+    "production": {
+      "unsafe": 0,
+      "unwrap": 0,
+      "expect": 0
+    },
+    "test": {
+      "unsafe": 0,
+      "unwrap": 20,
+      "expect": 1
+    }
+  },
+  "production_violations": [],
+  "baseline_expect_files": [
+    "crates/ontobase-cli-sdk/src/language/parser.rs"
+  ],
+  "baseline_unsafe_files": [
+    "crates/ontobase-segment/src/vector/kernels.rs",
+    "crates/ontobase-storage-local/src/segment_files.rs"
+  ]
+}

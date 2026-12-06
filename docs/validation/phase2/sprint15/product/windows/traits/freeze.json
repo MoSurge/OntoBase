@@ -1,0 +1,14 @@
+{
+  "candidate": "d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309",
+  "unchanged_original_methods": 122,
+  "unchanged_v02_methods": 110,
+  "unchanged_public_shapes": 152,
+  "unchanged_builder_fields": 6,
+  "changed": [],
+  "added": [
+    "ProtectedEvidenceV1.descriptors",
+    "ProtectedEvidenceV1.lineage",
+    "ProtectedEvidenceV1.witnesses",
+    "StorageBackend.protected_evidence_v1"
+  ]
+}

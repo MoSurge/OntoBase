@@ -1,0 +1,28 @@
+["D:\\MoSurge\\OntoBase\\target\\s15-qa\\venv\\Scripts\\python.exe", "D:\\MoSurge\\OntoBase\\benches\\sprint10\\run.py", "--base", "D:\\MoSurge\\OntoBase\\target\\phase1\\sprint10", "--profile", "release", "--output", "D:\\MoSurge\\OntoBase\\docs\\validation\\phase2\\sprint15\\product\\benchmarks\\multimodal"]
+synthetic-multi sigma=0.5% Recall@10=1.00000 P95=1.108ms speedup=1.029x
+synthetic-multi sigma=1% Recall@10=1.00000 P95=2.363ms speedup=0.947x
+synthetic-multi sigma=5% Recall@10=1.00000 P95=3.226ms speedup=3.279x
+synthetic-multi sigma=25% Recall@10=1.00000 P95=14.892ms speedup=3.455x
+synthetic-multi sigma=100% Recall@10=0.97891 P95=32.472ms speedup=6.048x
+real-multi sigma=0.5% Recall@10=1.00000 P95=4.606ms speedup=0.973x
+real-multi sigma=1% Recall@10=1.00000 P95=8.476ms speedup=0.997x
+real-multi sigma=5% Recall@10=0.97656 P95=14.719ms speedup=2.753x
+real-multi sigma=25% Recall@10=0.97266 P95=174.976ms speedup=6.059x
+real-multi sigma=100% Recall@10=0.97031 P95=785.805ms speedup=5.624x
+real-768 sigma=0.5% Recall@10=1.00000 P95=0.385ms speedup=0.982x
+real-768 sigma=1% Recall@10=1.00000 P95=0.660ms speedup=0.980x
+real-768 sigma=5% Recall@10=1.00000 P95=1.518ms speedup=1.976x
+real-768 sigma=25% Recall@10=1.00000 P95=8.638ms speedup=1.917x
+real-768 sigma=100% Recall@10=0.98047 P95=14.331ms speedup=4.277x
+real-256 sigma=0.5% Recall@10=1.00000 P95=0.389ms speedup=0.974x
+real-256 sigma=1% Recall@10=1.00000 P95=0.593ms speedup=0.990x
+real-256 sigma=5% Recall@10=1.00000 P95=1.420ms speedup=2.599x
+real-256 sigma=25% Recall@10=1.00000 P95=6.936ms speedup=2.525x
+real-256 sigma=100% Recall@10=0.98047 P95=8.327ms speedup=7.151x
+real-512 sigma=0.5% Recall@10=1.00000 P95=0.370ms speedup=0.995x
+real-512 sigma=1% Recall@10=1.00000 P95=0.695ms speedup=0.983x
+real-512 sigma=5% Recall@10=1.00000 P95=1.403ms speedup=2.502x
+real-512 sigma=25% Recall@10=1.00000 P95=7.409ms speedup=2.315x
+real-512 sigma=100% Recall@10=0.98984 P95=9.964ms speedup=5.795x
+
+exit=0

@@ -1,0 +1,10 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-query v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-kbox v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling upgrade-fixture-host v0.1.0 (D:\MoSurge\OntoBase\target\s15-windows\upgrade\host\candidate)
+    Finished `dev` profile [unoptimized] target(s) in 1m 01s
+exit_code=0

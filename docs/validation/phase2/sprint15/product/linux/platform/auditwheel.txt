@@ -1,0 +1,19 @@
+auditwheel show /job/s15/assets/ontobase-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl
+
+ontobase-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl is consistent with
+the following platform tag: "manylinux_2_28_x86_64".
+
+The wheel references external versioned symbols in these
+system-provided shared libraries: libgcc_s.so.1 with versions
+{'GCC_3.3', 'GCC_3.0', 'GCC_4.2.0'}, libpthread.so.0 with versions
+{'GLIBC_2.12', 'GLIBC_2.2.5'}, libm.so.6 with versions {'GLIBC_2.27',
+'GLIBC_2.2.5'}, libdl.so.2 with versions {'GLIBC_2.2.5'}, libc.so.6
+with versions {'GLIBC_2.9', 'GLIBC_2.16', 'GLIBC_2.18', 'GLIBC_2.3',
+'GLIBC_2.4', 'GLIBC_2.14', 'GLIBC_2.17', 'GLIBC_2.2.5', 'GLIBC_2.3.2',
+'GLIBC_2.7', 'GLIBC_2.28', 'GLIBC_2.3.4', 'GLIBC_2.25'}
+
+This constrains the platform tag to "manylinux_2_28_x86_64". In order
+to achieve a more compatible tag, you would need to recompile a new
+wheel from source on a system with earlier versions of these
+libraries, such as a recent manylinux image.
+exit=0

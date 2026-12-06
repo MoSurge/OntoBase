@@ -1,0 +1,53 @@
+{
+  "edits": 100000,
+  "seeds": 100,
+  "steps_per_seed": 1000,
+  "differences": 0,
+  "apply_latency_ns": {
+    "p50": 46600,
+    "p95": 141100,
+    "p99": 906000
+  },
+  "families": [
+    {
+      "family": "Dense",
+      "verified_edits": 50000,
+      "inserts": 7201,
+      "retracts": 7250,
+      "confidence": 15573,
+      "policy": 14264,
+      "shorten_or_extend": 5712,
+      "inverse_edits": 6200,
+      "strong_root_downgrades": 50,
+      "strong_root_removals": 50,
+      "authorized_proofs": 3142197,
+      "apply_p50_us": 43,
+      "apply_p95_us": 140,
+      "differences": 0
+    },
+    {
+      "family": "MutualOwnership",
+      "verified_edits": 50000,
+      "inserts": 7049,
+      "retracts": 7090,
+      "confidence": 15801,
+      "policy": 14351,
+      "shorten_or_extend": 5709,
+      "inverse_edits": 6200,
+      "strong_root_downgrades": 50,
+      "strong_root_removals": 50,
+      "authorized_proofs": 3209707,
+      "apply_p50_us": 50,
+      "apply_p95_us": 142,
+      "differences": 0
+    }
+  ],
+  "process": {
+    "test": "provenance_100k_edits",
+    "exit_code": 0,
+    "peak_rss_bytes": 10887168,
+    "elapsed_seconds": 27.237256999993406
+  },
+  "oracle": "Exhaustive vertex-simple authorized proofs from the surviving source graph after every edit, 4 heads x 2 time slices x 3 roles",
+  "cases": "edits.csv.gz"
+}
