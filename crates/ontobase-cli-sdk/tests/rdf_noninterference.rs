@@ -3,7 +3,7 @@ use ontobase_cli_sdk::{
     Embedded,
     interop::{export_rdf_bounded_with_view, import_rdf, sparql_bounded_with_view},
     mcp::CallCancel,
-    rdf::Format,
+    rdf::{self, Format, Span, Term, Triple, profile},
 };
 use ontobase_id::{EntityId, Value};
 use ontobase_metamodel::{Datatype, OntologyDefinition, Property};
@@ -32,6 +32,7 @@ fn schema() -> OntologyDefinition {
         (5, "urn:secret", Datatype::Int64),
         (6, "urn:expired", Datatype::Node),
         (7, "urn:derived", Datatype::Node),
+        (8, "urn:hidden:edge", Datatype::Node),
     ] {
         model.tbox.predicates.insert(
             id,
@@ -97,6 +98,59 @@ async fn write(db: &Embedded, changes: Vec<FactChange>) -> CommitEpoch {
     .await
     .unwrap()
 }
+async fn blank_node_control(db: &Embedded, extra: bool) {
+    let mut ctx = db.context("operator", "public", None, None).await.unwrap();
+    ctx.policy_tags.insert("secret".into());
+    let assertion = profile::Assertion {
+        triple: Triple {
+            subject: Term::Blank("staff_only".into()),
+            predicate: "urn:hidden:edge".into(),
+            object: Term::Iri("urn:hidden:target".into()),
+        },
+        metadata: Some(profile::Metadata {
+            id: Term::Iri("urn:hidden:assertion".into()),
+            valid_start: 0,
+            valid_end: None,
+            confidence_bits: Confidence::ONE.to_bits(),
+            kind: FactKind::Stated,
+            reported_trust: TrustTier::ExternalUntrusted,
+            namespace: "public".into(),
+            source_commit: 1,
+            source: None,
+            policy_refs: vec!["urn:ontobase:policy:tag:736563726574".into()],
+            premises: vec![],
+        }),
+        span: Span {
+            start: 0,
+            end: 0,
+            line: 1,
+            column: 1,
+        },
+    };
+    // Both imports make a source commit. A receipt for an empty document would
+    // leave the control branch at its previous epoch.
+    let mut tick = assertion.clone();
+    tick.triple.subject = Term::Iri("urn:clock:source".into());
+    tick.triple.predicate = "urn:expired".into();
+    tick.triple.object = Term::Iri("urn:clock:target".into());
+    tick.metadata.as_mut().unwrap().id = Term::Iri("urn:clock:tick".into());
+    let mut rows = vec![tick];
+    if extra {
+        rows.push(assertion);
+    }
+    let bytes = rdf::serialize(Format::NTriples, &profile::encode(&rows).unwrap()).unwrap();
+    import_rdf(
+        db,
+        &ctx,
+        Format::NTriples,
+        &bytes,
+        None,
+        "blank-control",
+        &CallCancel::default(),
+    )
+    .await
+    .unwrap();
+}
 async fn seed(path: &Path, extra: bool) -> [CommitEpoch; 3] {
     let db = Embedded::open(path, TENANT, "main").await.unwrap();
     db.define_schema(&schema(), SchemaEpoch(0)).await.unwrap();
@@ -133,6 +187,7 @@ async fn seed(path: &Path, extra: bool) -> [CommitEpoch; 3] {
     };
     let h = NodeId::Entity(EntityId::new(TENANT.0, 91).unwrap());
     let alias = NodeId::Entity(EntityId::new(TENANT.0, 92).unwrap());
+    blank_node_control(&db, extra).await;
     let base = native(100, a, 6, EncodedValue::node(b), false, 0, Some(5));
     let mut delta = vec![base.clone()];
     if extra {
@@ -263,6 +318,7 @@ fn authorized_domain_has_identical_results_across_physical_budget() {
                                 .unwrap();
                         assert!(left == right, "{fmt:?} {e:?} {time:?}");
                         assert!(!String::from_utf8_lossy(&left).contains("urn:secret"));
+                        assert!(!String::from_utf8_lossy(&left).contains("urn:hidden:"));
                         pairs += 1;
                     }
                     for (i, q) in QUERIES.iter().enumerate() {
@@ -292,9 +348,40 @@ fn authorized_domain_has_identical_results_across_physical_budget() {
                 .context("reader", "public", Some(epochs[0]), Some(TimestampNs(2)))
                 .await
                 .unwrap();
+            let hidden = "SELECT ?s WHERE { ?s <urn:hidden:edge> <urn:hidden:target> }";
+            let unknown = "SELECT ?s WHERE { ?s <urn:absent:edge> <urn:absent:target> }";
+            let empty = sparql_bounded_with_view(&a, high.clone(), unknown, budget, view)
+                .await
+                .unwrap();
+            assert!(empty["rows"].as_array().unwrap().is_empty());
+            for db in [&a, &b] {
+                for q in [hidden, unknown] {
+                    assert_eq!(
+                        sparql_bounded_with_view(db, high.clone(), q, budget, view)
+                            .await
+                            .unwrap(),
+                        empty
+                    );
+                }
+                for (epoch, end) in epochs.into_iter().zip([Some(5), Some(4), None]) {
+                    let q = "ASK { <urn:a> <urn:expired> <urn:b> }";
+                    let mut ctx = db.context("reader", "public", Some(epoch), None).await.unwrap();
+                    let history = sparql_bounded_with_view(db, ctx.clone(), q, budget, view).await.unwrap();
+                    let expected = end.into_iter().map(|t: i64| serde_json::json!({
+                        "valid_start_ns":"0", "valid_end_ns":t.to_string()
+                    })).collect::<Vec<_>>();
+                    assert_eq!(history["intervals"], serde_json::json!(expected));
+                    ctx.snapshot.valid_at = Some(TimestampNs(end.unwrap_or(0)));
+                    assert_eq!(sparql_bounded_with_view(db, ctx, q, budget, view).await.unwrap()["value"], false);
+                }
+            }
             high.policy_tags.insert("secret".into());
             for (q, want) in [
                 ("ASK { ?h <urn:secret> 2048 }", true),
+                (
+                    "ASK { ?h <urn:hidden:edge> <urn:hidden:target> FILTER(ISBLANK(?h)) }",
+                    true,
+                ),
                 ("ASK { <urn:b> <urn:equality> ?h }", true),
                 ("ASK { <urn:a> <urn:one> <urn:b> }", false),
                 ("ASK { ?h <urn:derived> ?x }", true),
@@ -319,6 +406,7 @@ fn authorized_domain_has_identical_results_across_physical_budget() {
                 true
             );
             assert_eq!(pairs, 288);
+            println!("hidden_blank_privileged=1 hidden_or_unknown_public_controls=4 expired_history_and_point_controls=12");
             println!(
                 "Q5 pairs={pairs} diff=0 hidden_flood={} request_candidate_limit={CAP}",
                 CAP + 1

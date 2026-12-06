@@ -1,6 +1,6 @@
-"""Exercise both cancellation boundaries of a real durable bundle import."""
-import asyncio
+"""Cancel real bundle and RDF imports on either side of their durable publication."""
 import argparse
+import asyncio
 from pathlib import Path
 import tempfile
 import threading
