@@ -89,8 +89,7 @@ pub fn cases() -> Vec<Case> {
 /// Missing classes are rejected by the format selector before the official
 /// matcher runs. Both classes of rejection are counted separately in the log.
 pub fn official_results(model: &CompiledOntology, cases: &[Case]) -> BTreeMap<String, bool> {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../docs/validation/phase1/sprint9/chk08_matcher.py");
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/chk08/chk08_matcher.py");
     let mut child =
         Command::new(std::env::var_os("ONTOBASE_LLG_PYTHON").unwrap_or_else(|| "python".into()))
             .arg("-I")

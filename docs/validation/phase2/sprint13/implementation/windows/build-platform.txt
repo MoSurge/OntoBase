@@ -1,0 +1,15 @@
+source 1952a6ef282af802f2958d77f31407019adf0301
+$ D:\MoSurge\OntoBase\target\s13-implementation\win\tools\publisher\Scripts\python.exe release/build_platform.py --output D:\MoSurge\OntoBase\target\s13-implementation\win\from-1952a6e\artifacts --host-dir D:\MoSurge\OntoBase\target\s13-implementation\win\from-1952a6e\host --notices D:\MoSurge\OntoBase\target\s13-implementation\notice-generation
+    Finished `release` profile [optimized] target(s) in 27.36s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+🍹 Building a mixed python/rust project
+🐍 Not using a specific python interpreter (automatically generating windows import library)
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 3.00s
+📦 Built wheel for abi3 Python ≥ 3.10 to C:\Users\james\AppData\Local\Temp\tmpt6gpk_z5\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+D:\MoSurge\OntoBase\target\s13-implementation\win\from-1952a6e\artifacts\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+exit=0 wall_seconds=42.502

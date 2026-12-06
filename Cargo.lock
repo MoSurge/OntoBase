@@ -2521,6 +2521,7 @@ dependencies = [
  "blake3",
  "bytes",
  "clap",
+ "futures-executor",
  "futures-util",
  "getrandom 0.4.3",
  "http",
@@ -2529,6 +2530,7 @@ dependencies = [
  "hyper-util",
  "ontobase-id",
  "ontobase-kbox",
+ "ontobase-memory",
  "ontobase-metamodel",
  "ontobase-query",
  "ontobase-reasoner",
@@ -2607,7 +2609,6 @@ name = "ontobase-query"
 version = "0.2.0"
 dependencies = [
  "arrow",
- "async-trait",
  "blake3",
  "datafusion-catalog",
  "datafusion-common",
@@ -2620,9 +2621,6 @@ dependencies = [
  "futures-executor",
  "futures-util",
  "ontobase-id",
- "ontobase-metamodel",
- "ontobase-reasoner",
- "ontobase-runtime",
  "ontobase-segment",
  "ontobase-storage-local",
  "ontobase-traits",
@@ -2641,7 +2639,6 @@ dependencies = [
  "futures-util",
  "ontobase-id",
  "ontobase-metamodel",
- "ontobase-runtime",
  "ontobase-storage-local",
  "ontobase-traits",
  "proptest",
@@ -2653,7 +2650,9 @@ dependencies = [
 name = "ontobase-runtime"
 version = "0.2.0"
 dependencies = [
+ "arrow",
  "blake3",
+ "datafusion-execution",
  "fjall",
  "futures-executor",
  "futures-util",

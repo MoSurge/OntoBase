@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "reasoning", "provenance"]
+categories = ["algorithms", "database-implementations"]
 repository.workspace = true
 description = "Snapshot-scoped incremental ontology reasoning"
 
@@ -17,7 +20,6 @@ ontobase-traits.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-ontobase-runtime = { version = "0.2.0", path = "../ontobase-runtime" }
 ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
 proptest.workspace = true
 tempfile.workspace = true

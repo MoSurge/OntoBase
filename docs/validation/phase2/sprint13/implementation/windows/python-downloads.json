@@ -1,0 +1,22 @@
+[
+  {
+    "version": "3.11.9",
+    "sha256": "9283876d58c017e0e846f95b490da3bca0fc0a6ee1134b2870677cfb7eec3c67",
+    "source": "https://api.nuget.org/v3-flatcontainer/python/3.11.9/python.3.11.9.nupkg"
+  },
+  {
+    "version": "3.12.10",
+    "sha256": "0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8",
+    "source": "https://api.nuget.org/v3-flatcontainer/python/3.12.10/python.3.12.10.nupkg"
+  },
+  {
+    "version": "3.14.10",
+    "sha256": "f54ba67c9951c3d773ea47d2bb095150c037c399f0423a968bcda22809241784",
+    "source": "https://api.nuget.org/v3-flatcontainer/python/3.14.10/python.3.14.10.nupkg"
+  },
+  {
+    "version": "3.15.2",
+    "sha256": "294f5ed7ab97148fcbb57b8c06ba428f6d282c2bbaa266dbe3137284497998f0",
+    "source": "https://api.nuget.org/v3-flatcontainer/python/3.15.2/python.3.15.2.nupkg"
+  }
+]

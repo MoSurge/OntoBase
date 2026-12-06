@@ -1,0 +1,1 @@
+platform_checks_exit=0

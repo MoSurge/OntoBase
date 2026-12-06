@@ -1,0 +1,15 @@
+2026-12-06T05:03:23.881204+00:00 1952a6ef282af802f2958d77f31407019adf0301
+$ D:\MoSurge\OntoBase\target\s13-implementation\workflow-tools\Scripts\python.exe release/publication.py ref --event workflow_dispatch --ref refs/heads/feat/sprint13-release-automation-examples --sha HEAD --channel testpypi --dry true
+commit=1952a6ef282af802f2958d77f31407019adf0301
+version=0.2.0
+status=release-candidate
+exit=0
+$ D:\MoSurge\OntoBase\target\s13-implementation\workflow-tools\Scripts\python.exe release/publication.py ref --event workflow_dispatch --ref refs/heads/feat/sprint13-release-automation-examples --sha HEAD --channel testpypi --dry false
+Traceback (most recent call last):
+  File "D:\MoSurge\OntoBase\release\publication.py", line 227, in <module>
+    check_ref(args.event, args.ref, args.dry, args.channel, args.sha)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\release\publication.py", line 61, in check_ref
+    raise ValueError("Only read-only dry runs and exact stable release tags are accepted")
+ValueError: Only read-only dry runs and exact stable release tags are accepted
+exit=1

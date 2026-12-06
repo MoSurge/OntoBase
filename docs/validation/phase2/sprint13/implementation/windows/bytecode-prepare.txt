@@ -1,0 +1,4 @@
+source 1952a6ef282af802f2958d77f31407019adf0301
+$ D:\MoSurge\OntoBase\target\s13-implementation\win\tools\publisher\Scripts\python.exe release/test_wheel_bytecode.py prepare
+source bytecode present before build: crates\ontobase-python\python\ontobase\__pycache__\sdk.cpython-313.pyc
+exit=0 wall_seconds=0.207

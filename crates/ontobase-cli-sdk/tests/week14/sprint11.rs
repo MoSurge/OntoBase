@@ -751,7 +751,8 @@ fn three_memory_tiers_across_injected_stacks() {
         for stack in [Stack::Local, Stack::Memory] {
             let dir = tempfile::tempdir().unwrap();
             let mut model =
-                OntologyDefinition::from_bytes(include_bytes!("../chk08/ontology.json")).unwrap();
+                OntologyDefinition::from_bytes(include_bytes!("../fixtures/chk08-ontology.json"))
+                    .unwrap();
             model.actions.push(ActionContract {
                 name: "review".into(),
                 input_class: u64::from_be_bytes(class().to_be_bytes()),

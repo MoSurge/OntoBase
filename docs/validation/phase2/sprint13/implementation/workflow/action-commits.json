@@ -1,0 +1,38 @@
+[
+  {
+    "action": "actions/checkout",
+    "commit": "d23441a48e516b6c34aea4fa41551a30e30af803",
+    "tree": "f8632066738fbaeb50e02febf46852ea4f048e40",
+    "source": "https://api.github.com/repos/actions/checkout/git/commits/d23441a48e516b6c34aea4fa41551a30e30af803"
+  },
+  {
+    "action": "actions/download-artifact",
+    "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+    "tree": "d1b5a401d10c29a27d5a21af0265a4e46a5980ac",
+    "source": "https://api.github.com/repos/actions/download-artifact/git/commits/9000827ccba6bdab643e8b6fd33ac0654aef8333"
+  },
+  {
+    "action": "actions/setup-python",
+    "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "tree": "c9ac0883a0aa97310bf0c45c4f4c01d048587fdf",
+    "source": "https://api.github.com/repos/actions/setup-python/git/commits/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+  },
+  {
+    "action": "actions/upload-artifact",
+    "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "tree": "df84027e80651ef90737ddee32cb089085a42a4f",
+    "source": "https://api.github.com/repos/actions/upload-artifact/git/commits/cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  },
+  {
+    "action": "pypa/gh-action-pypi-publish",
+    "commit": "cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+    "tree": "7c509bb15c67386840d570fdde368f6b059ca675",
+    "source": "https://api.github.com/repos/pypa/gh-action-pypi-publish/git/commits/cef221092ed1bacb1cc03d23a2d87d1d172e277b"
+  },
+  {
+    "action": "taiki-e/install-action",
+    "commit": "073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+    "tree": "b3d48da853cc4b71916ab39b6dee2862aa6707db",
+    "source": "https://api.github.com/repos/taiki-e/install-action/git/commits/073e1fd0bc889c9aee68dbaaa927cde1b5653a83"
+  }
+]

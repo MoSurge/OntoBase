@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,18 +50,26 @@ def verify(args, log):
         for relative in ("quickstart/phase1.py", "crates/ontobase-runtime/tests/chk08/ontology.json"):
             (work / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, work / relative)
-        run([args.python, "-I", "-m", "venv", work / "env"])
+        symlink_venv = args.typing and os.name == "posix"
+        run([args.python, "-I", "-m", "venv", *(["--symlinks"] if symlink_venv else []), work / "env"])
         py = work / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         run([py, "-I", "-m", "pip", "--isolated", "install", "--no-cache-dir", "--no-index",
              "--no-deps", "--only-binary", ":all:", wheel])
         run([py, "-I", "-c", "import sys, sysconfig, platform, pathlib, importlib.metadata as m; "
              "from ontobase import _native; "
              "assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; "
-             "assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); "
+             "assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); "
              "assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); "
-             "assert m.version('ontobase') == '0.2.0'; "
+             "assert m.version('ontobase') == sys.argv[1]; "
              "assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); "
-             "print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))"])
+             "print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))", args.version, args.minor or ""])
+        if args.typing:
+            if symlink_venv and not py.is_symlink():
+                raise AssertionError("expected a symlinked POSIX venv launcher for the typing regression")
+            record(f"typing launcher symlink={py.is_symlink()}")
+            shutil.copyfile(tests / "typing_contract.py", work / "typing_contract.py")
+            run([py, "-I", work / "typing_contract.py"])
+            run([sys.executable, tests / "check_types.py", "--python", py.relative_to(work), "--expect-prefix", "env"])
         # These scripts share fixture builders in their copied, source-free directory.
         run([py, "-E", "-s", work / "wheel_contract.py"])
         run([py, "-E", "-s", work / "published_cancellation.py"])
@@ -71,6 +80,9 @@ def verify(args, log):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", default=tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"])
+    parser.add_argument("--minor", choices=[f"3.{n}" for n in range(11, 16)])
+    parser.add_argument("--typing", action="store_true", help="Check the installed PEP 561 distribution")
     parser.add_argument("--python", required=True, help="CPython 3.11–3.15 interpreter")
     parser.add_argument("--wheel", required=True, type=Path)
     parser.add_argument("--cli", required=True, type=Path)

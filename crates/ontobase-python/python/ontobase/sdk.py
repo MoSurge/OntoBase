@@ -1,25 +1,75 @@
 """In-process SDK. The native runtime owns snapshots, authorization and effects."""
+from __future__ import annotations
+
 import asyncio
+from collections.abc import Coroutine, Generator, Iterator, Sequence
 from contextlib import contextmanager
 import json
+from os import PathLike
 import threading
+from typing import Any, Generic, Self, TypedDict, TypeVar, Unpack, cast
 
 from . import _native
 
 
+# Property values, diagnostics and tool payloads depend on the caller's ontology.
+_JsonObject = dict[str, Any]
+_Path = str | PathLike[str]
+_WireBytes = bytes | bytearray | list[int]
+_Result = TypeVar("_Result")
+_Explanation = TypeVar("_Explanation")
+_Closed = TypeVar("_Closed")
+_Decision = TypeVar("_Decision")
+
+
+# These tags mirror the return types of binding::Request in the native engine.
+_Payload = TypeVar("_Payload")
+
+
+class _Operation(str, Generic[_Payload]):
+    pass
+
+
+_WRITE = _Operation[int]("write")
+_DEFINE_SCHEMA = _Operation[int]("define_schema")
+_SNAPSHOT = _Operation[int]("snapshot")
+_WAIT = _Operation[int]("wait")
+_LAKE_FILES = _Operation[_JsonObject]("lake_files")
+_MEMORY = _Operation[_JsonObject]("memory")
+_BIND_STREAM = _Operation[_JsonObject]("bind_stream")
+_ARCHIVE = _Operation[_JsonObject]("archive")
+_EXPORT_BUNDLE = _Operation[_JsonObject]("export_bundle")
+_IMPORT_BUNDLE = _Operation[_JsonObject]("import_bundle")
+_EXTRACT = _Operation[_JsonObject]("extract")
+_GRAMMAR = _Operation[_JsonObject]("grammar")
+_QUERY = _Operation[_JsonObject]("query")
+_EXPLAIN = _Operation[_JsonObject | None]("explain")
+_TOOL = _Operation[_JsonObject]("tool")
+_DECISION = _Operation[str]("decision")
+_CLOSE_DECISION = _Operation[None]("close_decision")
+
+
+class _OpenOptions(TypedDict, total=False):
+    tenant: int
+    branch: str
+    principal: str
+    namespace: str
+
+
 class OntoBaseError(Exception):
-    def __init__(self, details):
+    def __init__(self, details: _JsonObject) -> None:
         self.details = details
-        self.code = details["code"]
+        self.code: str = details["code"]
         super().__init__(details.get("message", self.code))
 
 
 class ShapeViolation(OntoBaseError):
     @property
-    def violations(self):
-        return self.details["violations"]
+    def violations(self) -> list[_JsonObject]:
+        return cast(list[_JsonObject], self.details["violations"])
 
-def _native_error(error):
+
+def _native_error(error: Exception) -> OntoBaseError:
     try:
         details = json.loads(str(error))
     except ValueError:
@@ -31,27 +81,35 @@ def _native_error(error):
 
 class OntoBase:
     @classmethod
-    def open(cls, path, *, tenant=1, branch="main", principal="operator", namespace="default"):
+    def open(
+        cls,
+        path: _Path,
+        *,
+        tenant: int = 1,
+        branch: str = "main",
+        principal: str = "operator",
+        namespace: str = "default",
+    ) -> Self:
         try:
             return cls(_native.Database(path, tenant, branch, principal, namespace))
         except RuntimeError as error:
             raise _native_error(error) from error
 
-    def __init__(self, native):
+    def __init__(self, native: _native.Database) -> None:
         self._native = native
         self._default = native.external_origin()
         self._condition = threading.Condition()
-        self._running = set()
+        self._running: set[_native.Cancellation] = set()
         self._closing = self._closed = False
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, *_):
+    def __exit__(self, *_: object) -> None:
         self.close()
 
     @contextmanager
-    def _admit(self, token):
+    def _admit(self, token: _native.Cancellation) -> Iterator[None]:
         with self._condition:
             if self._closing:
                 raise OntoBaseError({"code": "Closed", "message": "OntoBase is closed"})
@@ -63,7 +121,7 @@ class OntoBase:
                 self._running.discard(token)
                 self._condition.notify_all()
 
-    def close(self):
+    def close(self) -> None:
         with self._condition:
             if self._closing:
                 self._condition.wait_for(lambda: self._closed)
@@ -79,7 +137,13 @@ class OntoBase:
                 self._closed = True
                 self._condition.notify_all()
 
-    def _execute(self, operation, arguments, origin=None, cancel=None):
+    def _execute(
+        self,
+        operation: _Operation[_Payload],
+        arguments: _JsonObject,
+        origin: _native.Origin | None = None,
+        cancel: _native.Cancellation | None = None,
+    ) -> _Payload:
         cancel = cancel or _native.Cancellation()
         with self._admit(cancel):
             try:
@@ -91,12 +155,12 @@ class OntoBase:
             details = result["error"]
             cls = ShapeViolation if details["code"] == "SHACLViolation" else OntoBaseError
             raise cls(details)
-        return result["result"]
+        return cast(_Payload, result["result"])
 
-    def define_schema(self, model, *, expected_schema=0):
-        return self._execute("define_schema", dict(model=model, expected_schema=expected_schema))
+    def define_schema(self, model: _JsonObject, *, expected_schema: int = 0) -> int:
+        return self._execute(_DEFINE_SCHEMA, dict(model=model, expected_schema=expected_schema))
 
-    def install_module(self, wasm):
+    def install_module(self, wasm: _WireBytes) -> str:
         """Register a trusted deployment module by digest; guest code has no host imports."""
         with self._admit(_native.Cancellation()):
             try:
@@ -104,7 +168,7 @@ class OntoBase:
             except (RuntimeError, ValueError) as error:
                 raise _native_error(error) from error
 
-    def independent_host_event(self):
+    def independent_host_event(self) -> _native.Origin:
         """Attest a new operator event. Keep this capability in the trusted application."""
         with self._admit(_native.Cancellation()):
             try:
@@ -112,113 +176,164 @@ class OntoBase:
             except RuntimeError as error:
                 raise _native_error(error) from error
 
-    def write(self, changes, *, expected_head=None):
-        return self._execute("write", dict(changes=changes, expected_head=expected_head))
+    def write(self, changes: Sequence[_JsonObject], *, expected_head: int | None = None) -> int:
+        return self._execute(_WRITE, dict(changes=changes, expected_head=expected_head))
 
-    def wait_entailed(self, commit, *, timeout_ms=30_000):
-        return self._execute("wait", dict(commit=commit, timeout_ms=timeout_ms))
+    def wait_entailed(self, commit: int, *, timeout_ms: int = 30_000) -> int:
+        return self._execute(_WAIT, dict(commit=commit, timeout_ms=timeout_ms))
 
-    def snapshot(self, *, commit=None, valid_at=None):
-        epoch = self._execute("snapshot", dict(commit=commit, valid_at=valid_at))
+    def snapshot(
+        self,
+        *,
+        commit: int | None = None,
+        valid_at: int | None = None,
+    ) -> Snapshot[_JsonObject, _JsonObject | None, Decision[_JsonObject, None]]:
+        epoch = self._execute(_SNAPSHOT, dict(commit=commit, valid_at=valid_at))
         return Snapshot(self, epoch, valid_at)
 
 
-class Snapshot:
-    def _archive_commit(self):
+# Sync calls return decoded values and async calls return coroutines. Keep the
+# existing subclass relationship while exposing the correct types to callers.
+class Snapshot(Generic[_Result, _Explanation, _Decision]):
+    def _object(self, op: _Operation[_JsonObject], arguments: _JsonObject) -> _Result:
+        return cast(_Result, self._db._execute(op, arguments))
+
+    def _archive_commit(self) -> int:
         if self.valid_at is not None:
             raise OntoBaseError({"code": "InvalidInput", "message": "archive operations require an all-history snapshot"})
         return self.commit
 
-    def lake_files(self, directory):
+    def lake_files(self, directory: _Path) -> _Result:
         """Copy this published authorization domain's standard table files."""
-        return self._db._execute("lake_files", {"commit": self._archive_commit(), "directory": str(directory)})
+        return self._object(_LAKE_FILES, {"commit": self._archive_commit(), "directory": str(directory)})
 
-    def memory(self, operation):
-        return self._db._execute("memory", dict(**self._scope(), operation=operation))
+    def memory(self, operation: _JsonObject) -> _Result:
+        return self._object(_MEMORY, dict(**self._scope(), operation=operation))
 
-    def bind_stream(self, directory, config):
-        return self._db._execute("bind_stream", dict(**self._scope(), directory=str(directory), config=config))
+    def bind_stream(self, directory: _Path, config: _JsonObject) -> _Result:
+        return self._object(_BIND_STREAM, dict(**self._scope(), directory=str(directory), config=config))
 
-    def export_lake(self):
-        return self._db._execute("archive", {"commit": self._archive_commit(), "operation": {"op": "export_lake"}})
+    def export_lake(self) -> _Result:
+        return self._object(_ARCHIVE, {"commit": self._archive_commit(), "operation": {"op": "export_lake"}})
 
-    def inspect_lake(self):
-        return self._db._execute("archive", {"commit": self._archive_commit(), "operation": {"op": "inspect_lake"}})
+    def inspect_lake(self) -> _Result:
+        return self._object(_ARCHIVE, {"commit": self._archive_commit(), "operation": {"op": "inspect_lake"}})
 
-    def export_bundle(self, directory):
-        return self._db._execute("export_bundle", {"commit": self._archive_commit(), "directory": str(directory)})
+    def export_bundle(self, directory: _Path) -> _Result:
+        return self._object(_EXPORT_BUNDLE, {"commit": self._archive_commit(), "directory": str(directory)})
 
-    def import_bundle(self, directory, *, key):
-        return self._db._execute("import_bundle", {"commit": self._archive_commit(), "directory": str(directory), "key": key})
+    def import_bundle(self, directory: _Path, *, key: str) -> _Result:
+        return self._object(_IMPORT_BUNDLE, {"commit": self._archive_commit(), "directory": str(directory), "key": key})
 
-    def extract(self, *, class_id, passage, body_fact, document, query, idempotency_key, vector=None):
+    def extract(
+        self,
+        *,
+        class_id: str,
+        passage: str,
+        body_fact: str,
+        document: str,
+        query: str,
+        idempotency_key: str,
+        vector: Sequence[float] | None = None,
+    ) -> _Result:
         """Submit raw candidate JSON so the host can reject duplicate object keys."""
         input_data = {"class": class_id, "passage": passage, "body_fact": body_fact,
                       "document": document, "query": query, "idempotency_key": idempotency_key, "vector": vector}
-        return self._db._execute("extract", {**self._scope(), "input": input_data})
+        return self._object(_EXTRACT, {**self._scope(), "input": input_data})
 
-    def grammar(self, class_id, dialect="llguidance"):
-        return self._db._execute("grammar", {**self._scope(), "class": class_id, "dialect": dialect})
+    def grammar(self, class_id: str, dialect: str = "llguidance") -> _Result:
+        return self._object(_GRAMMAR, {**self._scope(), "class": class_id, "dialect": dialect})
 
-    def __init__(self, db, commit, valid_at):
+    def __init__(self, db: OntoBase, commit: int, valid_at: int | None) -> None:
         self._db, self.commit, self.valid_at = db, commit, valid_at
 
-    def _scope(self):
+    def _scope(self) -> dict[str, int | None]:
         return {"commit": self.commit, "valid_at": self.valid_at}
 
-    def query(self, dialect, text, params=None):
-        return self._db._execute("query", dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
+    def query(self, dialect: str, text: str, params: _JsonObject | None = None) -> _Result:
+        return self._object(_QUERY, dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
 
-    def explain(self, subject, predicate, object, *, top_k=8):
-        return self._db._execute("explain", dict(**self._scope(), subject=subject, predicate=predicate, object=object, top_k=top_k))
+    def explain(self, subject: str, predicate: str, object: _JsonObject, *, top_k: int = 8) -> _Explanation:
+        args = dict(**self._scope(), subject=subject, predicate=predicate, object=object, top_k=top_k)
+        return cast(_Explanation, self._db._execute(_EXPLAIN, args))
 
-    def decision(self, *, host_event=None):
+    def decision(self, *, host_event: _native.Origin | None = None) -> _Decision:
         """Bind a decision to external input or an independently issued host capability."""
         origin = self._db._default if host_event is None else host_event
-        handle = self._db._execute("decision", self._scope(), origin)
-        return Decision(self._db, origin, handle)
+        handle = self._db._execute(_DECISION, self._scope(), origin)
+        return cast(_Decision, Decision[_JsonObject, None](self._db, origin, handle))
 
 
-class Decision:
-    def __init__(self, db, origin, handle):
-        self._db, self._origin, self._handle = db, origin, handle
+class Decision(Generic[_Result, _Closed]):
+    def __init__(self, db: OntoBase, origin: _native.Origin, handle: str) -> None:
+        self._db, self._origin = db, origin
+        self._handle: str | None = handle
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, *_):
+    def __exit__(self, *_: object) -> None:
         self.close()
 
-    def close(self):
+    def close(self) -> _Closed:
         if self._handle is not None:
-            self._db._execute("close_decision", {"context_id": self._handle}, self._origin)
+            self._db._execute(_CLOSE_DECISION, {"context_id": self._handle}, self._origin)
             self._handle = None
+        return cast(_Closed, None)
 
-    def _args(self, name, args):
+    def _args(self, name: str, args: _JsonObject) -> _JsonObject:
         if self._handle is None:
             raise OntoBaseError({"code": "Closed", "message": "decision is closed"})
         return {"name": name, "arguments": {**args, "context_id": self._handle}}
 
-    def _call(self, name, args):
-        return self._db._execute("tool", self._args(name, args), self._origin)
+    def _call(self, name: str, args: _JsonObject) -> _Result:
+        return cast(_Result, self._db._execute(_TOOL, self._args(name, args), self._origin))
 
-    def ground(self, query, *, top_k=10, concepts=None):
+    def ground(
+        self,
+        query: _JsonObject,
+        *,
+        top_k: int = 10,
+        concepts: Sequence[str] | None = None,
+    ) -> _Result:
         return self._call("onto_ground_entities", dict(query=query, top_k=top_k, concepts=concepts or []))
 
-    def expand(self, seeds, root, budget_tokens, *, include_proofs=False):
+    def expand(
+        self,
+        seeds: Sequence[_JsonObject],
+        root: str,
+        budget_tokens: int,
+        *,
+        include_proofs: bool = False,
+    ) -> _Result:
         return self._call("onto_expand_context", dict(seeds=seeds, root=root, budget_tokens=budget_tokens, include_proofs=include_proofs))
 
-    def simulate(self, goal, delta):
+    def simulate(self, goal: _JsonObject, delta: Sequence[_JsonObject]) -> _Result:
         return self._call("onto_simulate_hypothesis", dict(goal=goal, delta=delta))
 
-    def invoke(self, action, focus, args, idempotency_key, *, approval_ticket=False):
-        request = dict(action=action, focus=focus, args=args, idempotency_key=idempotency_key)
+    def invoke(
+        self,
+        action: str,
+        focus: str,
+        args: _JsonObject,
+        idempotency_key: str,
+        *,
+        approval_ticket: bool = False,
+    ) -> _Result:
+        request: _JsonObject = dict(action=action, focus=focus, args=args, idempotency_key=idempotency_key)
         if approval_ticket:
             request["approval_ticket"] = True
         return self._call("onto_invoke_action", request)
 
 
-async def _run(db, op, args, origin=None, *, write=False):
+async def _run(
+    db: OntoBase,
+    op: _Operation[_Payload],
+    args: _JsonObject,
+    origin: _native.Origin | None = None,
+    *,
+    write: bool = False,
+) -> _Payload:
     token = _native.Cancellation()
     worker = asyncio.create_task(asyncio.to_thread(db._execute, op, args, origin, token))
     try:
@@ -239,19 +354,19 @@ async def _run(db, op, args, origin=None, *, write=False):
 
 class AsyncOntoBase:
     @classmethod
-    def open(cls, path, **options):
+    def open(cls, path: _Path, **options: Unpack[_OpenOptions]) -> Self:
         return cls(path, options)
 
-    def __init__(self, path, options):
+    def __init__(self, path: _Path, options: _OpenOptions) -> None:
         self._path, self._options = path, options
-        self._db = None
+        self._db: OntoBase | None = None
         self._lock = asyncio.Lock()
         self._closed = False
 
-    def __await__(self):
+    def __await__(self) -> Generator[Any, None, Self]:
         return self.__aenter__().__await__()
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         async with self._lock:
             if self._closed:
                 raise OntoBaseError({"code": "Closed"})
@@ -265,94 +380,121 @@ class AsyncOntoBase:
                     raise
             return self
 
-    async def __aexit__(self, *_):
+    async def __aexit__(self, *_: object) -> None:
         await self.close()
 
-    async def close(self):
+    async def close(self) -> None:
         async with self._lock:
             self._closed = True
             if self._db is not None:
                 await asyncio.to_thread(self._db.close)
 
-    async def define_schema(self, model, *, expected_schema=0):
-        return await _run(self._db, "define_schema", dict(model=model, expected_schema=expected_schema), write=True)
+    @property
+    def _opened(self) -> OntoBase:
+        if self._db is None:
+            raise OntoBaseError({"code": "Closed", "message": "await the database before use"})
+        return self._db
 
-    async def install_module(self, wasm):
+    async def define_schema(self, model: _JsonObject, *, expected_schema: int = 0) -> int:
+        return await _run(self._opened, _DEFINE_SCHEMA, dict(model=model, expected_schema=expected_schema), write=True)
+
+    async def install_module(self, wasm: _WireBytes) -> str:
         # Once filesystem installation starts, it completes atomically. Report the
         # digest even if the coroutine is cancelled while the worker publishes it.
-        worker = asyncio.create_task(asyncio.to_thread(self._db.install_module, wasm))
+        worker = asyncio.create_task(asyncio.to_thread(self._opened.install_module, wasm))
         try:
             return await asyncio.shield(worker)
         except asyncio.CancelledError:
             return await asyncio.shield(worker)
 
-    def independent_host_event(self):
-        return self._db.independent_host_event()
+    def independent_host_event(self) -> _native.Origin:
+        return self._opened.independent_host_event()
 
-    async def write(self, changes, *, expected_head=None):
-        return await _run(self._db, "write", dict(changes=changes, expected_head=expected_head), write=True)
+    async def write(self, changes: Sequence[_JsonObject], *, expected_head: int | None = None) -> int:
+        return await _run(self._opened, _WRITE, dict(changes=changes, expected_head=expected_head), write=True)
 
-    async def wait_entailed(self, commit, *, timeout_ms=30_000):
-        return await _run(self._db, "wait", dict(commit=commit, timeout_ms=timeout_ms))
+    async def wait_entailed(self, commit: int, *, timeout_ms: int = 30_000) -> int:
+        return await _run(self._opened, _WAIT, dict(commit=commit, timeout_ms=timeout_ms))
 
-    async def snapshot(self, *, commit=None, valid_at=None):
-        epoch = await _run(self._db, "snapshot", dict(commit=commit, valid_at=valid_at))
-        return AsyncSnapshot(self._db, epoch, valid_at)
+    async def snapshot(self, *, commit: int | None = None, valid_at: int | None = None) -> AsyncSnapshot:
+        epoch = await _run(self._opened, _SNAPSHOT, dict(commit=commit, valid_at=valid_at))
+        return AsyncSnapshot(self._opened, epoch, valid_at)
 
 
-class AsyncSnapshot(Snapshot):
-    async def lake_files(self, directory):
-        return await _run(self._db, "lake_files", {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
+class AsyncSnapshot(Snapshot[
+    Coroutine[Any, Any, _JsonObject],
+    Coroutine[Any, Any, _JsonObject | None],
+    Coroutine[Any, Any, "AsyncDecision"],
+]):
+    async def lake_files(self, directory: _Path) -> _JsonObject:
+        return await _run(self._db, _LAKE_FILES, {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
 
-    async def memory(self, operation):
-        return await _run(self._db, "memory", dict(**self._scope(), operation=operation), write=True)
+    async def memory(self, operation: _JsonObject) -> _JsonObject:
+        return await _run(self._db, _MEMORY, dict(**self._scope(), operation=operation), write=True)
 
-    async def bind_stream(self, directory, config):
-        return await _run(self._db, "bind_stream", dict(**self._scope(), directory=str(directory), config=config), write=True)
+    async def bind_stream(self, directory: _Path, config: _JsonObject) -> _JsonObject:
+        return await _run(self._db, _BIND_STREAM, dict(**self._scope(), directory=str(directory), config=config), write=True)
 
-    async def export_lake(self):
-        return await _run(self._db, "archive", {"commit": self._archive_commit(), "operation": {"op": "export_lake"}}, write=True)
+    async def export_lake(self) -> _JsonObject:
+        return await _run(self._db, _ARCHIVE, {"commit": self._archive_commit(), "operation": {"op": "export_lake"}}, write=True)
 
-    async def inspect_lake(self):
-        return await _run(self._db, "archive", {"commit": self._archive_commit(), "operation": {"op": "inspect_lake"}})
+    async def inspect_lake(self) -> _JsonObject:
+        return await _run(self._db, _ARCHIVE, {"commit": self._archive_commit(), "operation": {"op": "inspect_lake"}})
 
-    async def export_bundle(self, directory):
-        return await _run(self._db, "export_bundle", {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
+    async def export_bundle(self, directory: _Path) -> _JsonObject:
+        return await _run(self._db, _EXPORT_BUNDLE, {"commit": self._archive_commit(), "directory": str(directory)}, write=True)
 
-    async def import_bundle(self, directory, *, key):
-        return await _run(self._db, "import_bundle", {"commit": self._archive_commit(), "directory": str(directory), "key": key}, write=True)
+    async def import_bundle(self, directory: _Path, *, key: str) -> _JsonObject:
+        return await _run(self._db, _IMPORT_BUNDLE, {"commit": self._archive_commit(), "directory": str(directory), "key": key}, write=True)
 
-    async def extract(self, *, class_id, passage, body_fact, document, query, idempotency_key, vector=None):
+    async def extract(
+        self,
+        *,
+        class_id: str,
+        passage: str,
+        body_fact: str,
+        document: str,
+        query: str,
+        idempotency_key: str,
+        vector: Sequence[float] | None = None,
+    ) -> _JsonObject:
         input_data = {"class": class_id, "passage": passage, "body_fact": body_fact,
                       "document": document, "query": query, "idempotency_key": idempotency_key, "vector": vector}
-        return await _run(self._db, "extract", {**self._scope(), "input": input_data}, write=True)
+        return await _run(self._db, _EXTRACT, {**self._scope(), "input": input_data}, write=True)
 
-    async def grammar(self, class_id, dialect="llguidance"):
-        return await _run(self._db, "grammar", {**self._scope(), "class": class_id, "dialect": dialect})
+    async def grammar(self, class_id: str, dialect: str = "llguidance") -> _JsonObject:
+        return await _run(self._db, _GRAMMAR, {**self._scope(), "class": class_id, "dialect": dialect})
 
-    async def query(self, dialect, text, params=None):
-        return await _run(self._db, "query", dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
+    async def query(self, dialect: str, text: str, params: _JsonObject | None = None) -> _JsonObject:
+        return await _run(self._db, _QUERY, dict(**self._scope(), dialect=dialect, text=text, params=params or {}))
 
-    async def explain(self, subject, predicate, object, *, top_k=8):
-        return await _run(self._db, "explain", dict(**self._scope(), subject=subject, predicate=predicate, object=object, top_k=top_k))
+    async def explain(
+        self,
+        subject: str,
+        predicate: str,
+        object: _JsonObject,
+        *,
+        top_k: int = 8,
+    ) -> _JsonObject | None:
+        return await _run(self._db, _EXPLAIN, dict(**self._scope(), subject=subject, predicate=predicate, object=object, top_k=top_k))
 
-    async def decision(self, *, host_event=None):
+    async def decision(self, *, host_event: _native.Origin | None = None) -> AsyncDecision:
         origin = self._db._default if host_event is None else host_event
-        handle = await _run(self._db, "decision", self._scope(), origin)
+        handle = await _run(self._db, _DECISION, self._scope(), origin)
         return AsyncDecision(self._db, origin, handle)
 
 
-class AsyncDecision(Decision):
-    async def __aenter__(self):
+class AsyncDecision(Decision[Coroutine[Any, Any, _JsonObject], Coroutine[Any, Any, None]]):
+    async def __aenter__(self) -> Self:
         return self
 
-    async def __aexit__(self, *_):
+    async def __aexit__(self, *_: object) -> None:
         await self.close()
 
-    async def close(self):
+    async def close(self) -> None:
         if self._handle is not None:
-            await _run(self._db, "close_decision", {"context_id": self._handle}, self._origin)
+            await _run(self._db, _CLOSE_DECISION, {"context_id": self._handle}, self._origin)
             self._handle = None
 
-    async def _call(self, name, args):
-        return await _run(self._db, "tool", self._args(name, args), self._origin, write=name=="onto_invoke_action")
+    async def _call(self, name: str, args: _JsonObject) -> _JsonObject:
+        return await _run(self._db, _TOOL, self._args(name, args), self._origin, write=name=="onto_invoke_action")

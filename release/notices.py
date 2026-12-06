@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--zig-root", type=Path, help="Zig distribution used for the Linux linker")
     parser.add_argument("--rust-toolchain", default="1.90.0")
+    parser.add_argument("--status", choices=("release-candidate", "released"), default="release-candidate")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     sysroot = Path(subprocess.check_output(["rustc", "+" + args.rust_toolchain, "--print", "sysroot"], text=True).strip())
@@ -44,8 +45,10 @@ def main():
         return digest
 
     release_version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+    label = " release candidate" if args.status == "release-candidate" else ""
+    subject = "The RC" if args.status == "release-candidate" else "This release"
     rows = [
-        f"OntoBase v{release_version} release candidate · Third-party notices",
+        f"OntoBase v{release_version}{label} · Third-party notices",
         "",
         "This inventory covers the entire Cargo.lock, including development tools and",
         "target-specific alternatives. An entry does not imply linkage into every artifact.",
@@ -55,7 +58,7 @@ def main():
         "offered Apache-2.0 or MIT option. Source files remain under their upstream terms.",
         "Matching notice text is printed once and referenced by its SHA-256 below.",
         "Distribute this notice, LICENSE and the accompanying Rust library notices with",
-        "the binaries and wheels. The RC uses unmodified crates.io source archives.",
+        f"the binaries and wheels. {subject} uses unmodified crates.io source archives.",
         "",
     ]
     for pkg in crates:

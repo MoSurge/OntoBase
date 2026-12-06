@@ -94,6 +94,10 @@ The verifier checks SHA-256, installs the engine in a fresh environment, exercis
 
 [Quickstart](quickstart/README.md) · [Asset manifest](release/v0.2/manifest.json) · [Upgrade and recovery](docs/migration-v0.2.md)
 
+### Agent integration examples
+
+Connect Claude Desktop or Cursor over MCP, run schema-constrained extraction, audit an agent’s memory across time, or integrate the asynchronous SDK into a tool loop. Each example includes an offline run against the real engine. [Examples and client compatibility](examples/README.md) · [Release automation and wheel verification](release/README.md#release-automation)
+
 ### Build & Test from Source
 
 Requires Rust `1.90+` (Edition 2024):

@@ -4,6 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+description = "Embedded SDK, graph query CLI and MCP service for OntoBase"
+readme = "README.md"
+keywords = ["ontology", "cli", "mcp"]
+categories = ["command-line-utilities", "database-implementations"]
 
 [dependencies]
 clap = { version = "=4.6.10", default-features = false, features = ["std", "help", "usage", "derive"] }
@@ -34,6 +39,10 @@ base64 = "=0.22.1"
 getrandom = "=0.4.3"
 
 tempfile.workspace = true
+[dev-dependencies]
+futures-executor.workspace = true
+ontobase-memory = { version = "0.2.0", path = "../ontobase-memory" }
+
 [[bin]]
 name = "ontobase"
 path = "src/main.rs"

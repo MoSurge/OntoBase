@@ -1,0 +1,68 @@
+readelf -Wld /tmp/tmprh4doydg/elf-1
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 11 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000268 0x000268 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xb05844 0xb05844 R   0x1000
+  LOAD           0xb05844 0x0000000000b06844 0x0000000000b06844 0x1dd4a5c 0x1dd4a5c R E 0x1000
+  LOAD           0x28da2a0 0x00000000028dc2a0 0x00000000028dc2a0 0x225c88 0x225d60 RW  0x1000
+  LOAD           0x2afff28 0x0000000002b02f28 0x0000000002b02f28 0x0011b8 0x0037dc RW  0x1000
+  TLS            0x28da2a0 0x00000000028dc2a0 0x00000000028dc2a0 0x000081 0x000608 R   0x8
+  DYNAMIC        0x2af1150 0x0000000002af3150 0x0000000002af3150 0x0001f0 0x0001f0 RW  0x8
+  GNU_RELRO      0x28da2a0 0x00000000028dc2a0 0x00000000028dc2a0 0x225c88 0x225d60 R   0x1
+  GNU_EH_FRAME   0x757d70 0x0000000000757d70 0x0000000000757d70 0x06cd94 0x06cd94 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0
+  NOTE           0x0002a8 0x00000000000002a8 0x00000000000002a8 0x000024 0x000024 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .gcc_except_table .rodata .eh_frame_hdr .eh_frame 
+   02     .init .fini .text .plt 
+   03     .tdata .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   04     .tm_clone_table .data .bss 
+   05     .tdata .tbss 
+   06     .dynamic 
+   07     .tdata .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding 
+   08     .eh_frame_hdr 
+   09     
+   10     .note.gnu.build-id 
+
+Dynamic section at offset 0x2af1150 contains 31 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW
+ 0x0000000000000007 (RELA)               0x2510
+ 0x0000000000000008 (RELASZ)             2484240 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffff9 (RELACOUNT)          103297
+ 0x0000000000000017 (JMPREL)             0x260d20
+ 0x0000000000000002 (PLTRELSZ)           168 (bytes)
+ 0x0000000000000003 (PLTGOT)             0x2b01ed8
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000006 (SYMTAB)             0x2d0
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000005 (STRTAB)             0x1900
+ 0x000000000000000a (STRSZ)              3086 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x18e0
+ 0x0000000000000019 (INIT_ARRAY)         0x2af3140
+ 0x000000000000001b (INIT_ARRAYSZ)       16 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x2af3138
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000000000000c (INIT)               0xb06844
+ 0x000000000000000d (FINI)               0xb06860
+ 0x000000006ffffff0 (VERSYM)             0x1590
+ 0x000000006ffffffe (VERNEED)            0x1720
+ 0x000000006fffffff (VERNEEDNUM)         6
+ 0x0000000000000000 (NULL)               0x0
+exit=0

@@ -1,0 +1,5 @@
+baseline 8df9d590f2d1e1b9170ee179339b8642404cc002
+started_utc 2026-12-06T03:22:48.676438+00:00
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0 wall_seconds=131.951

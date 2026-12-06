@@ -1,0 +1,30 @@
+{
+  "fmt": {
+    "command": "cargo fmt --all -- --check",
+    "exit": 0,
+    "wall_seconds": 6.366
+  },
+  "clippy": {
+    "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+    "exit": 0,
+    "wall_seconds": 283.472
+  },
+  "deny": {
+    "command": "cargo deny check --deny warnings",
+    "exit": 0,
+    "wall_seconds": 131.951
+  },
+  "msrv": {
+    "command": "cargo +1.90.0 build --locked --workspace",
+    "exit": 0,
+    "wall_seconds": 332.153
+  },
+  "test-no-python": {
+    "command": "cargo test --locked --workspace",
+    "exit": 0,
+    "wall_seconds": 315.46,
+    "passed": 310,
+    "failed": 0,
+    "ignored": 17
+  }
+}

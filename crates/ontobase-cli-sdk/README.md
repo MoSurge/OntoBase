@@ -1,7 +1,7 @@
 # OntoBase CLI and MCP server
 
 `ontobase` opens a local database and its six plugins. Use an existing database
-with a registered ontology. The [Python SDK](../ontobase-python/README.md) can
+with a registered ontology. The [Python SDK](https://github.com/MoSurge/OntoBase/tree/main/crates/ontobase-python) can
 create one and publish its first source commit.
 
 ```shell
