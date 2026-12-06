@@ -82,3 +82,11 @@ python examples/run.py --offline --cli ontobase --host target/release/examples/r
 ```
 
 The report records each subprocess exit, assertions, runtime, platform binary hashes and the installed native extension hash. Neither model credentials nor network downloads enter the offline path.
+
+## RDF exchange and SPARQL
+
+Install the matching wheel and run the following command with the candidate CLI. It checks three serializations, historical reads, caller scopes and an empty-database round trip. [RDF example](rdf-sparql/README.md)
+
+~~~shell
+python examples/rdf-sparql/run.py --cli PATH_TO_ONTOBASE
+~~~

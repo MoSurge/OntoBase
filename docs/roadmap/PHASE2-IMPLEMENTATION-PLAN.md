@@ -48,9 +48,9 @@ cargo +1.90.0 build --workspace
 
 ## Sprint 15 · 第 29–30 周的评审与签发顺序
 
-1. **第 29 周首审。** 清点每个公开类型和插件方法，核对 `dyn + Send + Sync`、治理缺省、版本化请求、恢复与租约身份边界，保留冻结消费者的源码和测试分母。在独立 venv 用锁定权重对 6 题 × 3 路运行现有 raw completion，公开逐条 tokenizer 计数、时长、原始输出和无效格式分母。维护者裁决兼容策略与正式生成协议。[清点、门禁及探针](../validation/phase2/sprint15/preflight/README.md)
+1. **第 29 周首审已通过（`144375e`）。** 清点每个公开类型和插件方法，核对 `dyn + Send + Sync`、治理缺省、版本化请求、恢复与租约身份边界，保留冻结消费者的源码和测试分母。在独立 venv 用锁定权重对 6 题 × 3 路运行现有 raw completion，公开逐条 tokenizer 计数、时长、原始输出和无效格式分母。已接受的 ADR-023 冻结公开形状及成组能力，正式面板分别报告 raw 与官方模板的 72 条生成。[清点、门禁及探针](../validation/phase2/sprint15/preflight/README.md)
 2. **批准后实现。** 保持 421 个外部包与既有许可证政策，在实现阶段统一升至 0.3.0。补齐 v0.3 能力协商、替换插件、REGEX 的精确 XSD 类型回归、RDF 双语入口，以及发布矩阵的 `--typing --w3c`。复用真实旧制品核验迁移、恢复、历史授权和受管边界，记录双语迁移指南和带日期的 CHANGELOG。
-3. **第 30 周本地二审。** 固定候选 SHA，运行五项门禁和全部七套 Release 工作负载。QA 对 24 题 × 3 路报告证据 P/R、可支持覆盖率、EM/F1、弃答、无效格式、未获证据支持的回答代理指标及隐藏/过期诱饵计数。Windows MSVC 与 manylinux_2_28 均用 Release 单二进制和完整 `cp310-abi3` wheel；十格常规 CPython 3.11–3.15、全部离线示例、双平台各三次空缓存 Quickstart 每次 ≤300 秒。核对 11 个实际解包归档的全目标编译、SBOM、第三方声明和 SHA-256。[统一基准](../../benches/README.md) · [Quickstart](../../quickstart/README.zh-CN.md)
+3. **第 30 周本地二审。** 固定候选 SHA，运行五项门禁和全部七套 Release 工作负载。QA 对两组分别取相同 24 题 × 3 路，报告证据 P/R、可支持覆盖率、EM/F1、弃答、无效格式、未获证据支持的回答代理指标及隐藏/过期诱饵计数。Windows MSVC 与 manylinux_2_28 均用 Release 单二进制和完整 `cp310-abi3` wheel；十格常规 CPython 3.11–3.15、全部离线示例、双平台各三次空缓存 Quickstart 每次 ≤300 秒。核对 11 个实际解包归档的全目标编译、SBOM、第三方声明和 SHA-256。[统一基准](../../benches/README.md) · [Quickstart](../../quickstart/README.zh-CN.md)
 4. **托管与签发。** 二审批准推送后，对同一候选运行 `release.yml` 手动只读演练，核实 8 个验证作业成功、3 个发布作业跳过，4 个受测平台制品逐字节进入 9 件资产清单，再面向 `develop` 提 PR。`develop → main` 保留完整 Release 工作流。标签、GitHub Release、TestPyPI 与 PyPI 由维护者独立批准。[签发规约](../adr/ADR-021-Release-Automation-and-SDK-Packaging.md)
 
 三个 Sprint 沿用 Apache-2.0、Edition 2024、resolver 3 与 Rust 1.90.0。示例经现有 CLI、MCP 和公开 SDK 接入，宿主通过六插件和 `OntoBaseBuilder` 组装引擎。v0.2.0 的存储格式、公开 API 与安全边界继续作为兼容基准。范围变更、新产品依赖及远期架构选项须另行评审。[Phase 1 实施记录](PHASE1-IMPLEMENTATION-PLAN.md) · [远期选项准入条件](LONG-TERM-OPTIONAL-ROADMAP.md)

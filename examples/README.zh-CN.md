@@ -82,3 +82,11 @@ python examples/run.py --offline --cli ontobase --host target/release/examples/r
 ```
 
 报告逐项记录子进程退出码、耗时、断言、两个可执行文件的摘要与已安装原生扩展摘要。所有离线用例均在本机运行。
+
+## RDF 交换与 SPARQL
+
+安装匹配版本的 wheel，然后用候选 CLI 核验三种序列化、历史查询、调用者作用域及空库往返。[中文 RDF 示例](rdf-sparql/README.zh-CN.md)
+
+~~~shell
+python examples/rdf-sparql/run.py --cli PATH_TO_ONTOBASE
+~~~

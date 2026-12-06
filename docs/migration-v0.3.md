@@ -1,0 +1,11 @@
+# Upgrading from OntoBase 0.2 to 0.3
+
+[简体中文](migration-v0.3.zh-CN.md)
+
+1. Keep the v0.2 executable and a recoverable backup of the complete branch. Record its tenant, head, schema, lake snapshots and at least one older commit. Test a historical query, authorized proof, memory and receipt before switching.
+2. Open a copy with the new engine. The default `global` governance view retains the v0.2 conflict policy. Opening the copy and performing ordinary native writes preserve its existing format marker. Compare the same historical and present reads with the original executable under both the public and privileged principals.
+3. The first durable independent RDF member advances the format marker to v3 in its source transaction. Empty imports leave the marker alone. A v0.2 reader rejects a database containing this representation. For rollback, restore the complete pre-upgrade backup with the matching old executable. Reopening a v3 database requires a compatible engine.
+4. For supported RDF exchange, export the authorized reification profile to preserve lexical terms, validity, confidence and source metadata. For disaster recovery use a **full self-contained bundle**. Import into an empty branch of the same tenant, reuse the same idempotency key on retry, remove the source from reach, restart, and check historical native and RDF reads, inference and subsequent withdrawals. Reissue host leases and approval authority at the destination. Keep external telemetry replay data separately.
+5. Recompile custom plugins and rerun the old-consumer and capability matrix. A partial plugin must reject a requested protected operation before exposing facts or publishing effects. Select `authorized_domain` explicitly for caller-scoped governance. A backend lacking that capability reports `Unsupported`.
+
+Install the CLI and wheel from the same candidate manifest. The RDF example exercises scoped imports, both query forms and empty-database round trips. [Example](../examples/rdf-sparql/README.md) · [Interchange profile](adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [Plugin contracts](adr/ADR-023-Trait-Stability-and-v030-Release.md) · [v0.2 recovery procedure](migration-v0.2.md)

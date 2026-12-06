@@ -2,12 +2,12 @@
 
 [中文](README.zh-CN.md)
 
-Start with the matching source checkout, standard CPython 3.11–3.15 with pip 22.3 or later, and the two artifacts for your platform from the [v0.2 manifest](../release/v0.2/manifest.json). Use the x64 Windows build or the x86_64 Linux build on glibc 2.28 or later. The CLI and wheel contain the engine. The example runs locally without a Rust toolchain or model weights.
+Start with the matching source checkout, standard CPython 3.11–3.15 with pip 22.3 or later, and the two artifacts for your platform from the matching v0.3 candidate manifest. Use the x64 Windows build or the x86_64 Linux build on glibc 2.28 or later. The CLI and wheel contain the engine. The example runs locally without a Rust toolchain or model weights.
 
 Keep the original filenames, put the CLI and wheel in the same directory, and run from the repository root.
 
 ```shell
-python quickstart/verify.py --artifacts ./dist/v0.2 --output quickstart-result.json
+python quickstart/verify.py --artifacts ./dist/v0.3 --manifest release/v0.3/manifest.json --output quickstart-result.json
 ```
 
 `--artifacts` also accepts an HTTPS mirror containing the files. The timer starts before copying or downloading them. The verifier checks the size and SHA-256 of each artifact, creates an empty home, cache, database and virtual environment, installs the wheel offline, and checks both installed versions. It reports elapsed time, the artifact and license digests, and the results below. Each run must finish in 300 seconds.

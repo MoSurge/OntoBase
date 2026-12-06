@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ontobase"
-version = "0.2.0"
+version = "0.3.0"
 description = "Embedded OntoBase ontology database"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -25,10 +25,10 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/MoSurge/OntoBase"
-Documentation = "https://github.com/MoSurge/OntoBase/tree/develop/quickstart"
+Documentation = "https://github.com/MoSurge/OntoBase/tree/main/quickstart"
 Repository = "https://github.com/MoSurge/OntoBase.git"
 Issues = "https://github.com/MoSurge/OntoBase/issues"
-Changelog = "https://github.com/MoSurge/OntoBase/blob/develop/CHANGELOG.md"
+Changelog = "https://github.com/MoSurge/OntoBase/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 features = ["python"]

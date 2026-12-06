@@ -1,5 +1,14 @@
 # OntoBase release notes
 
+## v0.3.0 (2026-12-07)
+
+- Import and export bounded profiles of N-Triples, Turtle and JSON-LD 1.1. Independent RDF assertions preserve lexical form, datatype, provenance and valid time through reasoning, branch copies and bundle recovery. Import uses the host's write, SHACL and managed-slot checks.
+- Query authorized facts with the read-only SPARQL profile. Select the default global governance policy for v0.2 compatibility or request the authorized-domain view for caller-scoped conflict evaluation. The CLI, typed Python SDK and scoped MCP extension share these boundaries.
+- Six interchangeable Rust plugins retain their published source contracts. The freeze covers existing exhaustive matches, struct literals, method defaults, recovery bytes and the six-field builder. Extension capabilities retain their scoped errors.
+- The release workflow checks typed full-engine wheels, Cargo source archives and five local examples. The equal-token QA benchmark records raw generations and a separately scored official-template panel with a pinned local GGUF.
+
+[RDF and SPARQL example](examples/rdf-sparql/README.md) · [Upgrade and recovery](docs/migration-v0.3.md) · [Plugin and benchmark contracts](docs/adr/ADR-023-Trait-Stability-and-v030-Release.md)
+
 ## v0.2.0 (2026-12-05)
 
 | Area | Changes since v0.1.0 |
