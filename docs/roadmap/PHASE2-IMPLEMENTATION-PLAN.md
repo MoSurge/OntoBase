@@ -4,9 +4,9 @@ Phase 2 的首项交付是让外部开发者能安装带类型提示的 Python S
 
 | Sprint | 交付边界 | 评审决定 |
 | --- | --- | --- |
-| 13 · 第 25–26 周 | 发布自动化、PyPI 与 crates.io 打包就绪、PEP 561、四组双语 Agent 示例 | 首审冻结设计与基线缺口。二审检查本地实现与实测，获准推送后用 GitHub 托管的双平台 runner 演练并创建 PR。 |
-| 14 · 第 27–28 周（提议） | 由外部消费者验证安装、升级及框架接入。根据 Sprint 13 的实测选择兼容缺口。 | 单独批准支持矩阵与对照数据，再排期修复。用干净环境的安装日志、版本信息和重复调用结果验收。 |
-| 15 · 第 29–30 周（提议） | 汇总兼容性与基准证据，演练 v0.3.0 RC 签发与恢复。 | 单独批准 RC 范围；技术验收、创建正式标签与对外发布各有明确负责人和批准记录。 |
+| 13 · 第 25–26 周，已合入 | 发布自动化、Cargo/PyPI 打包就绪、PEP 561、四组双语 Agent 示例 | 托管演练 8 项验证成功，3 项发布跳过。PR #31 合入 `develop` 后形成 Sprint 14 基线 `8dc0cbf`。 |
+| 14 · 第 27–28 周，首审 | W3C RDF 三格式、只读 SPARQL 核心子集、v0.2.0 消费者升级回归，贯通 CLI、Python 与受限 MCP | 首审冻结文法、来源映射、时态授权与对照数据。获批后实现，二审核对独立读者、跨方言、权限与旧实例实测。 |
+| 15 · 第 29–30 周，计划 | 六插件 Trait 稳定性冻结审计、本地 GGUF 等 Token QA 生成端 EM/F1、v0.3.0 正式发版 | 先评审兼容性和可复现的候选证据，再独立批准候选 SHA、标签与发布渠道。 |
 
 ## Sprint 13 · 两个本地评审点
 
@@ -30,7 +30,7 @@ cargo test --workspace
 cargo +1.90.0 build --workspace
 ```
 
-**首次托管演练已确定采用默认分支只读入口。** 二审通过后，先由独立受审 PR 在默认分支登记同路径的手动入口，再在正式仓指定特性分支运行只读 dry-run。双平台演练通过后才创建功能 PR。[GitHub 手动工作流条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+首次托管演练经默认分支只读入口触发。首轮暴露 Linux 宿主读 wheel 的权限问题，修复提交 `3aebe64` 在审计后设置最终文件权限。重演核对了全部四个已测平台制品的 SHA-256，随后功能分支合入 `develop`。[入口 PR #30](https://github.com/MoSurge/OntoBase/pull/30) · [成功演练](https://github.com/MoSurge/OntoBase/actions/runs/47620344119) · [功能 PR #31](https://github.com/MoSurge/OntoBase/pull/31)
 
 ## 第 26 周 · 示例的观察点
 
@@ -41,9 +41,15 @@ cargo +1.90.0 build --workspace
 | `bitemporal-memory-telemetry/` | 对照三个记忆层在固定时刻的获权排名、含 `@immortal` 的衰减行为及迟滞阈值两侧的预期状态区间。通过有效时刻快照做历史点查，导出 Iceberg v3 和段包，在空目录恢复后对拍同一历史查询。 |
 | `agent-loop-adapter/` | 用 `AsyncOntoBase` 驱动两次工具调用，检索到的外部证据随决策上下文传给行动。检查需审批时 guest 调用和持久写入均为零，取消时按持久发布点核对回执；以并行 Python 线程确认同步调用释放 GIL。对接真实框架时沿用同一宿主权限与取消路径。 |
 
-## Sprint 14–15 · 后续建议与签发门禁
+## Sprint 14 · 标准交换与真实旧消费者
 
-- **第 27–28 周，建议优先做消费者侧兼容。** 选取由二审确定版本的真实客户端和一个实际 Agent 工具循环，在新用户目录复跑中英说明。对每个平台记录从安装到首个获权工具结果的耗时、框架/协议版本和失败步骤。用 v0.2.0 用户数据及旧插件作为对照，检查升级后同一租户、分支、事务及有效时刻的查询、审批与归档恢复结果。可离线复现的案例进入回归，外部服务不可用的组合单列为未测。
-- **第 29–30 周，建议整合发布证据。** 在获批候选提交上复跑原统一基准及既有阈值，整理双平台十格 CPython、双平台各三次空缓存 ≤300 秒 Quickstart、包元数据、九件资产与 SHA-256 的对应表。保留依赖和许可证审计、可复现命令、双语迁移与恢复说明、CHANGELOG 和已知限制。RC 技术评审提交完整的证据索引；正式签发以维护者对候选 SHA 和目标渠道的明确批准为准。[Phase 1 基准口径](../../benches/README.md) · [既有 Quickstart](../../quickstart/README.zh-CN.md)
+- **第 27 周。** 在共用 RDF 项模型上实现 N-Triples、Turtle 和 JSON-LD 1.1 的可移植子集。通过宿主执行整批幂等写、SHACL、受管槽与外部来源信任门禁。固定快照导出可见事实、时间和来源，以独立标准读者验证三种格式。[ADR-022 提案](../adr/ADR-022-W3C-RDF-SPARQL-and-Upgrade-Compatibility.md) · [首审基线、文法与探针](../validation/phase2/sprint14/preflight/README.md)
+- **第 28 周。** 将 SELECT、ASK、受限 CONSTRUCT、左连接与有界路径绑定至既有授权会话。对照 PGQ、GQL 和原生执行结果，复跑真实旧库、旧六插件、空实例恢复与撤回；CLI、安装 wheel 和 MCP 使用同一权限/取消契约。首审后以本地实现及完整实测作第二次评审。[Sprint 14 验收矩阵](../validation/phase2/sprint14/acceptance-contract.md)
+
+## Sprint 15 · 冻结 API、生成端评测与正式签发
+
+- 对 `ontobase-traits` 六插件冻结对象安全、缺省拒绝、序列化边界和消费者源码兼容，运行旧实现的重编译、替换后端及新旧能力协商矩阵。签发前复验 Sprint 14 承诺的 RDF 项、历史时态与授权边界。
+- 用固定的本地 GGUF 权重、tokenizer、采样设置和公开样本运行三路等 Token Grounded QA，记录权重摘要、证据 P/R、EM/F1、可支持覆盖率、弃答/幻觉分母、隐藏诱饵泄漏和原始输出。模型缺失时保留可重跑命令与未测状态；生成端结论须以实跑另行验收。[既有基准入口](../../benches/README.md)
+- 在获批候选 SHA 上复跑统一基准、CLI 与 wheel 双平台十格 CPython、双平台各三次空缓存 ≤300 秒 Quickstart 和托管 dry-run。归档双语迁移/恢复说明、CHANGELOG、SBOM、第三方声明、九件资产和 SHA-256。正式标签、GitHub Release 与 registry 渠道另按 ADR-021 获准签发。[签发规约](../adr/ADR-021-Release-Automation-and-SDK-Packaging.md) · [Quickstart](../../quickstart/README.zh-CN.md)
 
 三个 Sprint 沿用 Apache-2.0、Edition 2024、resolver 3 与 Rust 1.90.0。示例经现有 CLI、MCP 和公开 SDK 接入，宿主通过六插件和 `OntoBaseBuilder` 组装引擎。v0.2.0 的存储格式、公开 API 与安全边界继续作为兼容基准。范围变更、新产品依赖及远期架构选项须另行评审。[Phase 1 实施记录](PHASE1-IMPLEMENTATION-PLAN.md) · [远期选项准入条件](LONG-TERM-OPTIONAL-ROADMAP.md)

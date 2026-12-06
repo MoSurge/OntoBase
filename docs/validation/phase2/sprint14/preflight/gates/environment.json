@@ -1,0 +1,50 @@
+{
+  "tested_commit": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+  "tree": "76a18651dfc95dc8bdb46a4323796cdb001d350e",
+  "host": {
+    "system": "Windows",
+    "os_version": "10.0.26300",
+    "architecture": "AMD64"
+  },
+  "versions": {
+    "rustc -vV": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "cargo --version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "cargo fmt --version": "rustfmt 1.11.0-stable (20ddd01716 2026-11-25)",
+    "cargo clippy --version": "clippy 0.1.100 (20ddd01716 2026-11-25)",
+    "cargo deny --version": "cargo-deny 0.22.2",
+    "rustc +1.90.0 -vV": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+    "cargo +1.90.0 --version": "cargo 1.90.0 (840b83a10 2025-07-30)",
+    "python --version": "Python 3.13.2",
+    "git --version": "git version 2.43.0.windows.1"
+  },
+  "rustsec_db_commit_after_check": "7720381ba9643c278c87f0a39c94c5e129d1522d",
+  "product_git_blobs": {
+    "Cargo.toml": "9402f88d39213aa6d9a1f51404ec78adb98bc7cb",
+    "Cargo.lock": "8ab103b07772e5ff01eec0ceb07ac2185ad6e23d",
+    "deny.toml": "ea7f08190ec6530980f43f98e6d48855cda8eac4"
+  },
+  "canonical_blob_sha256": {
+    "Cargo.toml": "4b9d7b6e7eafbed3a5b9942e0e8afca229aeb3da1d8c98aa89d02ded4db2a0d6",
+    "Cargo.lock": "2535d07f461e490c888ddcdf694586c521efdc224763fb673377047e54bd60ea",
+    "deny.toml": "772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94"
+  },
+  "registry_packages": 421,
+  "workspace_members": 12,
+  "nonpublishable_members": [
+    "ontobase-python"
+  ],
+  "existing_workspace_inputs": {
+    "serde": [
+      "1.0.228"
+    ],
+    "serde_json": [
+      "1.0.154"
+    ],
+    "regex": [
+      "1.13.2"
+    ]
+  },
+  "edition": "2024",
+  "rust_version": "1.90",
+  "resolver": "3"
+}

@@ -1,0 +1,3 @@
+*.nt text eol=lf
+*.ttl text eol=lf
+*.jsonld text eol=lf

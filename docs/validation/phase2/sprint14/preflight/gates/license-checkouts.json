@@ -1,0 +1,199 @@
+{
+  "source": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+  "first_attempt": {
+    "checkout": "working tree",
+    "core.autocrlf": "true",
+    "cargo_package_exit": 0,
+    "package_check_exit": 1,
+    "error": "incorrect Apache license in ontobase-id-0.2.0"
+  },
+  "retry": {
+    "checkout": "detached local clone",
+    "core.autocrlf": "false",
+    "git_status_porcelain": "",
+    "clone_command": "git clone --local --no-hardlinks --single-branch --branch feat/sprint14-rdf-sparql-compat --no-tags -c core.autocrlf=false . target/s14-preflight/source-lf",
+    "checkout_command": "git -C target/s14-preflight/source-lf checkout --detach 8dc0cbf567568b59427e2073b794df9aa98e91a2"
+  },
+  "licenses": {
+    "LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-cli-sdk/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-id/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-kbox/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-memory/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-metamodel/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-query/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-reasoner/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-runtime/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-segment/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-storage-local/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    },
+    "crates/ontobase-traits/LICENSE": {
+      "commit_blob": "25f70d8ed07cec226255b89217ca4ccbe55fc690",
+      "original": {
+        "bytes": 11597,
+        "crlf": 202,
+        "lf": 202,
+        "sha256": "afcd223ada7346ea760985416a7c44ffb6e677f947292f8690ac7ed31697eb87"
+      },
+      "fresh_and_git": {
+        "bytes": 11395,
+        "crlf": 0,
+        "lf": 202,
+        "sha256": "b2c51144173b705892d30f8051cb87ddadf8b70ecd574740349398ac83fa0e9f"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+Python 3.13.2, RDFLib 7.6.0, offline, no OntoBase
+measurement.nt: 13/13 triples, SHA-256 977a00c79c640460f28723c2fdee5815e4d06c713ed896a3215b1b2ec539b0c3
+measurement.ttl: 13/13 triples, SHA-256 c9a6f6c0a8df1fabd45730d59aa094a6bbdad1b9b6ca4b8420253d6273b5ffab
+measurement.jsonld: 13/13 triples, SHA-256 201278537ae9d437f40dca26411c3e5b17cfe18a5a12ca2c92c2236cbc92cabc
+3/3 independent parses match the term-level reference graph
+exit=0
