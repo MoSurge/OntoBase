@@ -1,0 +1,87 @@
+candidate=d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309
+$ cargo +1.90.0 test --locked --offline --no-fail-fast -p ontobase-runtime --test composition -p ontobase-cli-sdk --lib --test week14
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 50.30s
+     Running unittests src\lib.rs (target\s15-workspace\msrv\debug\deps\ontobase_cli_sdk-0bca599f591063ac.exe)
+
+running 28 tests
+test language::sparql::tests::regex_requires_the_exact_xsd_string_datatype ... ok
+test language::sparql::tests::unsupported_features_report_original_utf8_columns_and_spans ... ok
+test language::tests::rejects_unsupported_grammar_at_original_byte_offsets ... ok
+test mcp::archive_actions::tests::reread_receipt_is_fenced_after_branch_replacement_at_the_same_epoch ... ok
+test mcp::archive_actions::tests::ticket_and_handle_expire_together_at_half_open_ttl ... ok
+test mcp::tests::conditional_schema_and_strict_rpc_metadata ... ok
+test language::sparql::tests::budget_and_timeout_fail_before_returning_an_answer ... ok
+test language::sparql::tests::construct_checks_actual_triple_and_inherits_where_taint ... ok
+test language::sparql::tests::historical_ask_coalesces_truth_but_keeps_separate_evidence ... ok
+test language::sparql::tests::historical_limit_applies_when_the_winner_and_numeric_type_change ... ok
+test language::sparql::tests::optional_complements_multisets_and_distinct_cover_each_integer_instant ... ok
+test language::sparql::tests::prefix_ask_order_filters_and_paths_observe_authorized_time_slices ... ok
+test language::tests::typed_parameters_keep_exact_decimals_and_reject_binding_and_cardinality_errors ... ok
+test rdf::tests::resolve_base_preserves_term_spelling_and_reference_components ... ok
+test rdf::profile_tests::distinct_members_and_lexicals_roundtrip_all_fields ... ok
+test rdf::profile_tests::malformed_or_dangling_profile_rejects_entire_graph ... ok
+test rdf::tests::date_time_is_exact_and_checked_over_entire_i64_domain ... ok
+test rdf::tests::no_network_no_partial_parse_and_precise_utf8_offsets ... ok
+test rdf::tests::numeric_values_and_rdf_terms_have_independent_equality ... ok
+test rdf::tests::three_encodings_share_grounded_graph_and_canonical_blank_node_names ... ok
+test embedded::tests::cancelled_schema_waiter_leaves_catalog_and_manifest_unchanged ... ok
+test rdf::tests::rejects_fixed_malformed_corpus_with_locations ... ok
+test rdf::tests::quotas_charge_duplicate_and_expanded_graph_inputs ... ok
+test mcp::w3c::tests::expired_or_cross_caller_handle_fails_before_rendering ... ok
+test embedded::tests::reloading_registered_wasm_preserves_digest_checks_with_and_without_tokio ... ok
+test mcp::tests::expiration_retires_a_trusted_event ... ok
+test mcp::w3c::tests::query_evidence_controls_real_wasm_on_the_same_host_decision ... ok
+test interop::import::crash_tests::three_formats_recover_before_and_after_first_member_commit ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.96s
+
+     Running tests\week14.rs (target\s15-workspace\msrv\debug\deps\week14-6148cadb25f62dab.exe)
+
+running 17 tests
+test sprint11::chk03_release ... ignored, full 102-snapshot CHK-03 Release acceptance
+test stream_sprint11::telemetry_100hz_release ... ignored, 100 Hz frozen 120,000-sample Release telemetry and fault/reopen panel
+test stream_sprint11::gap_and_integer_boundaries ... ok
+test stream_sprint11::jitter_never_publishes ... ok
+test sprint11::committed_source_survives_interrupted_notification ... ok
+test stream_sprint11::sourced_alarm_rechecks_domain_and_closes_original_fact ... ok
+test stream_sprint11::stale_recovery_cannot_close_a_replaced_activation ... ok
+test observation_sprint11::non_replacing_observations_require_two_authorized_witnesses_on_the_same_slice ... ok
+test sprint11::competing_replacements_publish_one_complete_timeline ... ok
+test stream_sprint11::raw_failure_replay_and_lost_response ... ok
+test sprint11::managed_lifecycle_boundaries_and_independent_recursive_root ... ok
+test sprint11::three_memory_tiers_across_injected_stacks ... ok
+test sprint11::managed_recursive_memory_smoke ... ok
+test same_contract_across_local_and_independent_memory_stacks ... ok
+test stream_sprint11::abrupt_process_exit_recovers_from_durable_raw ... ok
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 16.90s
+
+     Running unittests src\lib.rs (target\s15-workspace\msrv\debug\deps\ontobase_runtime-e823c82588ce16bb.exe)
+
+running 4 tests
+test memory::queue::tests::recoverable_retry_moves_behind_fresh_jobs_and_is_bounded ... ok
+test memory::queue::tests::admission_cancellation_and_stale_snapshots_release_capacity ... ok
+test catalog_ops::tests::differences_are_exact_and_include_the_final_tick ... ok
+test extraction::deadline_tests::pending_plugin_reads_stop_and_an_admitted_transaction_returns_its_receipt ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\composition.rs (target\s15-workspace\msrv\debug\deps\composition-119256acf25d76fa.exe)
+
+running 8 tests
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+test partial_protected_evidence_never_falls_back_to_legacy_empty_rows ... ok
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test v03_query_entry_requires_evidence_even_on_an_empty_legacy_store ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+exit_code=0 seconds=90.129

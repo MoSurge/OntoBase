@@ -1,0 +1,81 @@
+{
+  "rows": 1000000,
+  "dim": 1024,
+  "bits": 4,
+  "queries": 16,
+  "process": {
+    "test": "vector::tests::recall_tests::filtered_recall_1m_1024d",
+    "exit_code": 0,
+    "peak_rss_bytes": 3419074560,
+    "elapsed_seconds": 115.4963923999967
+  },
+  "rates": [
+    {
+      "sigma": "0.5%",
+      "route": "Direct",
+      "recall@10": 1.0,
+      "scored": 80000,
+      "visible": 80000,
+      "scored/visible": 1.0,
+      "routing_scores": 0,
+      "links": 0,
+      "reranked": 0,
+      "ann_mean_ms/query": 3.692,
+      "ann_p95_ms/query": 4.494,
+      "simd_scan_mean_ms/query": 3.733,
+      "simd_scan_p95_ms/query": 4.536,
+      "speedup": "1.01x"
+    },
+    {
+      "sigma": "1.0%",
+      "route": "Acorn1",
+      "recall@10": 1.0,
+      "scored": 26379,
+      "visible": 160000,
+      "scored/visible": 0.16487,
+      "routing_scores": 19136,
+      "links": 1607356,
+      "reranked": 7203,
+      "ann_mean_ms/query": 3.45,
+      "ann_p95_ms/query": 3.849,
+      "simd_scan_mean_ms/query": 6.951,
+      "simd_scan_p95_ms/query": 9.345,
+      "speedup": "2.02x"
+    },
+    {
+      "sigma": "5.0%",
+      "route": "Acorn1",
+      "recall@10": 1.0,
+      "scored": 30027,
+      "visible": 800000,
+      "scored/visible": 0.03753,
+      "routing_scores": 19136,
+      "links": 913566,
+      "reranked": 7680,
+      "ann_mean_ms/query": 2.606,
+      "ann_p95_ms/query": 3.263,
+      "simd_scan_mean_ms/query": 30.752,
+      "simd_scan_p95_ms/query": 34.84,
+      "speedup": "11.80x"
+    },
+    {
+      "sigma": "25.0%",
+      "route": "Acorn1",
+      "recall@10": 1.0,
+      "scored": 56650,
+      "visible": 4000000,
+      "scored/visible": 0.01416,
+      "routing_scores": 19136,
+      "links": 651689,
+      "reranked": 7680,
+      "ann_mean_ms/query": 3.021,
+      "ann_p95_ms/query": 3.859,
+      "simd_scan_mean_ms/query": 145.208,
+      "simd_scan_p95_ms/query": 157.128,
+      "speedup": "48.07x"
+    }
+  ],
+  "oracle": "Independent exhaustive squared L2 on original f32 values (f64 accumulation)",
+  "distribution": "64 topics; rank-6 topic-specific affine subspace, uniform residual",
+  "cases": "queries.jsonl"
+}

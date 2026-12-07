@@ -1,6 +1,7 @@
 //! Authorization of derived Stated roots follows the original body version,
 //! including its segment ordinal, replacing L0 versions and historical grants.
 use super::GRAPH;
+use crate::evidence::Evidence;
 use ontobase_segment::search::SnapshotSearch;
 use ontobase_traits::*;
 use std::{
@@ -17,11 +18,21 @@ pub(crate) async fn source_spans(
     media: &SnapshotSearch,
     requested: &BTreeSet<ExtractionSource>,
 ) -> Result<BTreeMap<ExtractionSource, Vec<ValidInterval>>> {
+    source_spans_with(&Evidence::Legacy(storage), security, ctx, media, requested).await
+}
+
+async fn source_spans_with(
+    reader: &Evidence<'_>,
+    security: &dyn SecurityEvaluator,
+    ctx: &AuthContext,
+    media: &SnapshotSearch,
+    requested: &BTreeSet<ExtractionSource>,
+) -> Result<BTreeMap<ExtractionSource, Vec<ValidInterval>>> {
     let ids: Vec<_> = requested.iter().map(|s| s.body).collect();
-    let descriptors = storage.memory_descriptors(&ctx.snapshot, &ids).await?;
+    let descriptors = reader.descriptors(&ctx.snapshot, &ids).await?;
     // Attaching media to a derived Stated ID cannot turn it into a primary
     // Passage witness. Recheck at the read snapshot as origins may change.
-    let ancestors = storage.extraction_supports(&ctx.snapshot, &ids).await?;
+    let ancestors = reader.lineage(&ctx.snapshot, &ids).await?;
     if descriptors.len() != ids.len() || ancestors.len() != ids.len() {
         return Err(Error::PermissionDenied);
     }
@@ -44,7 +55,7 @@ pub(crate) async fn source_spans(
     let mut graph = BTreeMap::<ExtractionSource, Vec<ValidInterval>>::new();
     if !episodes.is_empty() {
         let ids = episodes.iter().map(|s| s.body).collect::<Vec<_>>();
-        let rows = storage.decision_facts(&ctx.snapshot, &ids).await?;
+        let rows = reader.witnesses(&ctx.snapshot, &ids).await?;
         if rows.len() > GRAPH.max_edges {
             return Err(super::invalid(
                 "episode authorization",
@@ -89,12 +100,26 @@ pub fn source_security(
         storage,
         catalog,
         inner,
+        protected: false,
+    })
+}
+pub(crate) fn protected_source_security(
+    storage: Arc<dyn StorageBackend>,
+    catalog: Arc<dyn CatalogControlPlane>,
+    inner: Arc<dyn SecurityEvaluator>,
+) -> Arc<dyn SecurityEvaluator> {
+    Arc::new(SourceSecurity {
+        storage,
+        catalog,
+        inner,
+        protected: true,
     })
 }
 struct SourceSecurity {
     storage: Arc<dyn StorageBackend>,
     catalog: Arc<dyn CatalogControlPlane>,
     inner: Arc<dyn SecurityEvaluator>,
+    protected: bool,
 }
 impl SourceSecurity {
     async fn constrain(
@@ -114,10 +139,15 @@ impl SourceSecurity {
             return Ok(grants);
         }
         let ids = indices.iter().map(|i| handles[*i].id).collect::<Vec<_>>();
-        let roots = self
-            .storage
-            .extraction_supports(&ctx.snapshot, &ids)
-            .await?;
+        let reader = if self.protected {
+            Evidence::V1(self.storage.protected_evidence_v1()?)
+        } else {
+            Evidence::Legacy(&*self.storage)
+        };
+        let roots = match reader {
+            Evidence::V1(group) => group.checked_lineage(&ctx.snapshot, &ids).await?,
+            Evidence::Legacy(_) => reader.lineage(&ctx.snapshot, &ids).await?,
+        };
         if roots.len() != indices.len() {
             return Err(Error::PermissionDenied);
         }
@@ -135,7 +165,7 @@ impl SourceSecurity {
             ));
         }
         let requested = roots.iter().flatten().map(|proof| proof.source).collect();
-        let cache = source_spans(&*self.storage, &*self.inner, ctx, &media, &requested).await?;
+        let cache = source_spans_with(&reader, &*self.inner, ctx, &media, &requested).await?;
         let mut evidence_ids = std::collections::BTreeSet::new();
         let mut work = 0usize;
         for proof in roots.iter().flatten() {
@@ -151,7 +181,7 @@ impl SourceSecurity {
         let mut evidence = std::collections::BTreeMap::<FactId, Vec<ValidInterval>>::new();
         if !evidence_ids.is_empty() && depth < 16 {
             let ids = evidence_ids.iter().copied().collect::<Vec<_>>();
-            let mut records = self.storage.decision_facts(&ctx.snapshot, &ids).await?;
+            let mut records = reader.witnesses(&ctx.snapshot, &ids).await?;
             records.extend(media.decision_witnesses(&evidence_ids));
             if records.len() > GRAPH.max_edges {
                 return Err(super::invalid(

@@ -1,0 +1,109 @@
+revision=d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309
+libraries=74bec2106c424a88a1480461eda89e91329d3431
+frozen=74bec2106c424a88a1480461eda89e91329d3431
+unchanged_test_files=12
+registry_matches_product_lock=402
+$ cargo +1.90.0 test --offline --no-fail-fast --tests -- --nocapture
+   Compiling smallvec v1.16.6
+   Compiling ontobase-id v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-id)
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer v2.4.0
+   Compiling regalloc2 v0.12.2
+   Compiling parking_lot v0.12.5
+   Compiling dashmap v6.2.1
+   Compiling idna_adapter v1.2.2
+   Compiling ontobase-traits v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-traits)
+   Compiling egglog-concurrency v3.0.0
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling egglog-union-find v3.0.0
+   Compiling tantivy v0.27.0
+   Compiling cranelift-codegen v0.123.24
+   Compiling object_store v0.13.2
+   Compiling ontobase-metamodel v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-metamodel)
+   Compiling datafusion-common v54.2.0
+   Compiling egglog-core-relations v3.0.0
+   Compiling datafusion-expr-common v54.2.0
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling ontobase-segment v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-segment)
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling datafusion-expr v54.2.0
+   Compiling egglog-bridge v3.0.0
+   Compiling wasmtime-environ v36.0.24
+   Compiling datafusion-execution v54.2.0
+   Compiling datafusion-functions v54.2.0
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling cranelift-frontend v0.123.24
+   Compiling cranelift-native v0.123.24
+   Compiling wasmtime-internal-cranelift v36.0.24
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling wasmtime-internal-unwinder v36.0.24
+   Compiling egglog v3.0.0
+   Compiling wasmtime v36.0.24
+   Compiling ontobase-memory v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-memory)
+   Compiling fjall v3.1.13
+   Compiling ontobase-storage-local v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-storage-local)
+   Compiling datafusion-session v54.2.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling datafusion-catalog v54.2.0
+   Compiling ontobase-kbox v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-kbox)
+   Compiling ontobase-reasoner v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-reasoner)
+   Compiling ontobase-query v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-query)
+   Compiling ontobase-runtime v0.2.0 (<repo>/target/s15-contracts/tmp6idl33sk/frozen-74bec21/crates/ontobase-runtime)
+   Compiling frozen-consumer v0.1.0 (<repo>/target/s15-contracts/tmp6idl33sk/crates/runtime)
+    Finished `test` profile [unoptimized] target(s) in 55.56s
+     Running tests/composition.rs (/job/s15/dev/debug/deps/composition-ed43c4201d2d569d)
+
+running 6 tests
+test six_injected_plugins_serve_the_public_runtime ... ok
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/week14.rs (/job/s15/dev/debug/deps/week14-dadceb8526d65fe6)
+
+running 17 tests
+test sprint11::chk03_release ... ignored, full 102-snapshot CHK-03 Release acceptance
+test sprint11::committed_source_survives_interrupted_notification ... ok
+non_replacing_observations stack=Local public_independent_witnesses=2 privileged_pairs=5 historical_permission_expiry=5 managed_overwrites=0 hidden_leaks=0
+non_replacing_observations stack=Memory public_independent_witnesses=2 privileged_pairs=5 historical_permission_expiry=5 managed_overwrites=0 hidden_leaks=0
+test observation_sprint11::non_replacing_observations_require_two_authorized_witnesses_on_the_same_slice ... ok
+stack=local query_rows=1 ppr_nodes=2 pcst_tokens=440 what_if_removed=1 taint_paths=3 blocked_guest_calls=0 blocked_commit_calls=0 clean_guest_calls=1 durable_actions=1
+test sprint11::competing_replacements_publish_one_complete_timeline ... ok
+stack=memory query_rows=1 ppr_nodes=2 pcst_tokens=440 what_if_removed=1 taint_paths=3 blocked_guest_calls=0 blocked_commit_calls=0 clean_guest_calls=1 durable_actions=1
+test same_contract_across_local_and_independent_memory_stacks ... ok
+test sprint11::managed_lifecycle_boundaries_and_independent_recursive_root ... ok
+three_tiers stack=Local visible_before=3 visible_after_retract=0 historical_visible=3
+three_tiers stack=Memory visible_before=3 visible_after_retract=0 historical_visible=3
+test sprint11::three_memory_tiers_across_injected_stacks ... ok
+CHK-03 stack=Local snapshots=6 points=90 A=42 B=28 absent=20 historical_A=9 historical_B=6 distinct_ids=5 residual_inferred_or_proofs=0
+CHK-03 stack=Memory snapshots=6 points=90 A=42 B=28 absent=20 historical_A=9 historical_B=6 distinct_ids=5 residual_inferred_or_proofs=0
+test sprint11::managed_recursive_memory_smoke ... ok
+test stream_sprint11::gap_and_integer_boundaries ... ok
+test stream_sprint11::jitter_never_publishes ... ok
+abrupt subprocess exits=3 codes=71/72/73 persisted_revisions=1/3/7 source_transitions=2 recovered_interval=[30ms,90ms)
+test stream_sprint11::abrupt_process_exit_recovers_from_durable_raw ... ok
+test stream_sprint11::raw_failure_replay_and_lost_response ... ok
+test stream_sprint11::sourced_alarm_rechecks_domain_and_closes_original_fact ... ok
+test stream_sprint11::telemetry_100hz_release ... ignored, 100 Hz frozen 120,000-sample Release telemetry and fault/reopen panel
+test stream_sprint11::stale_recovery_cannot_close_a_replaced_activation ... ok
+source_epoch=2 table_snapshots=7,8,9 root=6b1942b78935d4aa568517370665414956e34ef861a3f7e710db32100d1c97b5
+source_epoch=3 table_snapshots=10,11,12 root=1a7668edaa4998444be0eb7e8531e183f0035ff2e1fd883b9a82051c92226628
+source_epoch=4 table_snapshots=13,14,15 root=493cad8510adfdedbaf4b9eee2a8308a7a44655655162a84eff663d9703ba9b2
+stale_generation_reads_denied=2 revoked_historic_inspect_or_chunk_denied=2
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+restored_lake_root=0a747029e2fa98ccab78feaeceab43aa44352f1d5d5c97efa9d6733f398c2256
+lake_portable_objects=78 source_removed=true snapshots_reopened=3 withheld_objects=1 publications_on_incomplete=0 differences=0
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 5.41s
+
+
+exit_code=0

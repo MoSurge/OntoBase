@@ -12,10 +12,17 @@ use futures_executor::block_on;
 use ontobase_runtime::{OntoBase, OntoBaseBuilder};
 use ontobase_traits::*;
 
-struct Storage;
+#[derive(Default)]
+struct Storage(Option<Arc<dyn ProtectedEvidenceV1>>);
 
 #[async_trait]
 impl StorageBackend for Storage {
+    fn protected_evidence_v1(&self) -> Result<&dyn ProtectedEvidenceV1> {
+        self.0.as_deref().ok_or(Error::Unsupported {
+            operation: "protected evidence v1",
+        })
+    }
+
     async fn apply_batch(&self, _: WriteBatch, opts: WriteOptions) -> Result<CommitEpoch> {
         assert_eq!(opts.branch.name.as_ref(), "main");
         Ok(CommitEpoch(42))
@@ -126,10 +133,20 @@ struct Security {
     /// The fixture represents each complete proof by its stated leaves.
     proofs: HashMap<FactId, Vec<Vec<FactHandle>>>,
     evaluations: AtomicUsize,
+    rdf_scope: bool,
 }
 
 #[async_trait]
 impl SecurityEvaluator for Security {
+    async fn authorize_rdf_scope(&self, _: &AuthContext) -> Result<()> {
+        if self.rdf_scope {
+            Ok(())
+        } else {
+            Err(Error::Unsupported {
+                operation: "RDF authorization scope",
+            })
+        }
+    }
     async fn filter_facts(
         &self,
         ctx: &AuthContext,
@@ -204,7 +221,7 @@ impl FederationProvider for Federation {
 
 fn runtime(security: Arc<Security>, actions: Arc<Actions>) -> OntoBase {
     OntoBaseBuilder {
-        storage: Arc::new(Storage),
+        storage: Arc::new(Storage::default()),
         catalog: Arc::new(Catalog),
         reasoner: Arc::new(Reasoner),
         security,
@@ -378,6 +395,179 @@ fn six_injected_plugins_serve_the_public_runtime() {
     });
 }
 
+/// Replacement plugin that can serve the v1 handshake and all empty probes.
+/// A real snapshot lookup can still refuse an individual evidence operation.
+struct Group {
+    missing: Option<&'static str>,
+    read_ids: AtomicUsize,
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn v03_query_entry_requires_evidence_even_on_an_empty_legacy_store() {
+    let engine = runtime(
+        Arc::new(Security {
+            rdf_scope: true,
+            ..Default::default()
+        }),
+        Arc::new(Actions::default()),
+    )
+    .query_engine(Default::default())
+    .unwrap();
+    let ctx = context();
+    for view in [GovernanceView::Global, GovernanceView::AuthorizedDomain] {
+        assert!(matches!(
+            engine
+                .open_rdf_with_view(ctx.clone(), Default::default(), view)
+                .await,
+            Err(Error::Unsupported {
+                operation: "protected evidence v1"
+            })
+        ));
+    }
+    let graph = ontobase_segment::graph::GraphBudget {
+        max_segments: 1,
+        max_edges: 8,
+        max_nodes: 8,
+    };
+    assert!(matches!(
+        engine
+            .open_with_view(
+                ctx,
+                EntailmentRead::ReadMyWrites,
+                graph,
+                Default::default(),
+                GovernanceView::AuthorizedDomain
+            )
+            .await,
+        Err(Error::Unsupported {
+            operation: "protected evidence v1"
+        })
+    ));
+}
+
+impl Group {
+    fn read(&self, operation: &'static str, ids: &[FactId]) -> Result<()> {
+        self.read_ids.fetch_add(ids.len(), Ordering::Relaxed);
+        if !ids.is_empty() && self.missing == Some(operation) {
+            return Err(Error::Unsupported { operation });
+        }
+        Ok(())
+    }
+}
+
+#[async_trait]
+impl ProtectedEvidenceV1 for Group {
+    async fn lineage(
+        &self,
+        _: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Vec<ExtractionSupport>>> {
+        self.read("lineage", ids)?;
+        Ok(vec![vec![]; ids.len()])
+    }
+    async fn descriptors(&self, _: &SnapshotView, ids: &[FactId]) -> Result<Vec<Option<Bytes>>> {
+        self.read("descriptors", ids)?;
+        Ok(vec![None; ids.len()])
+    }
+    async fn witnesses(&self, _: &SnapshotView, ids: &[FactId]) -> Result<Vec<FactRecord>> {
+        self.read("witnesses", ids)?;
+        Ok(Vec::new())
+    }
+}
+
+#[test]
+fn partial_protected_evidence_never_falls_back_to_legacy_empty_rows() {
+    block_on(async {
+        let ctx = context();
+        let id = FactId::new(ctx.snapshot.branch.tenant.0, 10).unwrap();
+        let fact = FactHandle {
+            id,
+            tenant: ctx.snapshot.branch.tenant,
+            namespace: ctx.namespace.clone(),
+            kind: FactKind::Stated,
+            trust: TrustTier::ExternalUntrusted,
+            policy_tags: Arc::default(),
+        };
+        let legacy = Storage::default();
+        // Moving the old default calls to a separate worker preserves the
+        // same legal values as a complete backend with no stored roots.
+        let empty = std::thread::scope(|threads| {
+            threads
+                .spawn(|| {
+                    block_on(async {
+                        (
+                            legacy
+                                .extraction_supports(&ctx.snapshot, &[id])
+                                .await
+                                .unwrap(),
+                            legacy
+                                .memory_descriptors(&ctx.snapshot, &[id])
+                                .await
+                                .unwrap(),
+                        )
+                    })
+                })
+                .join()
+                .unwrap()
+        });
+        assert!(empty.0[0].is_empty());
+        assert_eq!(empty.1, [None]);
+        assert!(matches!(
+            legacy.protected_evidence_v1(),
+            Err(Error::Unsupported { .. })
+        ));
+        for missing in [
+            Some("lineage"),
+            Some("descriptors"),
+            Some("witnesses"),
+            None,
+        ] {
+            let group = Arc::new(Group {
+                missing,
+                read_ids: AtomicUsize::new(0),
+            });
+            let storage = Arc::new(Storage(Some(group.clone())));
+            let host = OntoBaseBuilder {
+                storage: storage.clone(),
+                catalog: Arc::new(Catalog),
+                reasoner: Arc::new(Reasoner),
+                security: Arc::new(Security::default()),
+                action_runtime: Arc::new(Actions::default()),
+                federation: Arc::new(Federation),
+            }
+            .build();
+            storage
+                .protected_evidence_v1()
+                .unwrap()
+                .check_snapshot(&ctx.snapshot)
+                .await
+                .unwrap();
+            let checked = host
+                .storage()
+                .protected_evidence_v1()
+                .unwrap()
+                .check_ids(&ctx.snapshot, &[id])
+                .await;
+            let visible = host
+                .protected_security()
+                .filter_facts(&ctx, std::slice::from_ref(&fact))
+                .await;
+            if let Some(expected) = missing {
+                assert!(
+                    matches!(checked, Err(Error::Unsupported { operation }) if operation == expected)
+                );
+                assert!(
+                    matches!(visible, Err(Error::Unsupported { operation }) if operation == expected)
+                );
+            } else {
+                checked.unwrap();
+                assert_eq!(visible.unwrap().iter().collect::<Vec<_>>(), [0]);
+            }
+            assert!(group.read_ids.load(Ordering::Relaxed) > 0);
+        }
+    });
+}
+
 #[test]
 fn taint_or_policy_blocks_execution_before_any_side_effect() {
     block_on(async {
@@ -473,7 +663,7 @@ fn apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry
         let legacy = runtime(Default::default(), Default::default());
         let scheduler = Arc::new(ScopedReasoner::default());
         let modern = OntoBaseBuilder {
-            storage: Arc::new(Storage),
+            storage: Arc::new(Storage::default()),
             catalog: Arc::new(Catalog),
             reasoner: scheduler.clone(),
             security: Arc::new(Security::default()),

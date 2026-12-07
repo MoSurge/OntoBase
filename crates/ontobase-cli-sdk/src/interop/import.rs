@@ -280,16 +280,18 @@ pub async fn import_rdf(
         key: key.into(),
     };
     let digest = request_hash(ctx, format, input, base, key);
-    host.security()
+    host.protected_security()
         .authorize_receipt_read(ctx, &request)
         .await?;
     let spec = ActionSpec {
         name: "import-rdf".into(),
         risk: ActionRisk::AutoCommit,
     };
-    host.security()
+    host.protected_security()
         .authorize_action_effects(ctx, &spec, &[], &[])
         .await?;
+    let evidence = host.storage().protected_evidence_v1()?;
+    evidence.check_snapshot(&ctx.snapshot).await?;
     if let Some(receipt) = host.storage().lookup_rdf_receipt(&request, digest).await? {
         return Ok(receipt);
     }
@@ -384,7 +386,7 @@ pub async fn import_rdf(
         });
     }
     let effects = members.iter().map(|m| m.change.clone()).collect::<Vec<_>>();
-    host.security()
+    host.protected_security()
         .authorize_action_effects(ctx, &spec, &[], &effects)
         .await?;
     if !claims.is_empty() {
@@ -445,6 +447,11 @@ pub async fn import_rdf(
         }
     }
     control.check()?;
+    let member_ids = members
+        .iter()
+        .map(|m| m.change.fact.handle.id)
+        .collect::<Vec<_>>();
+    evidence.check_ids(&ctx.snapshot, &member_ids).await?;
     let lease = host
         .storage()
         .acquire_write_lease(&version, control.remaining())

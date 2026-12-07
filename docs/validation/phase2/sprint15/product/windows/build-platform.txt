@@ -1,0 +1,140 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe release/build_platform.py --output D:\MoSurge\OntoBase\dist\v0.3 --host-dir D:\MoSurge\OntoBase\target\s15-windows\host --notices D:\MoSurge\OntoBase\release\v0.3
+   Compiling blake3 v1.8.8
+   Compiling ordered-float v5.5.1
+   Compiling cranelift-bitset v0.123.24
+   Compiling deranged v0.5.9
+   Compiling hashbrown v0.16.1
+   Compiling utf8parse v0.2.2
+   Compiling once_cell_polyfill v1.70.2
+   Compiling anstyle v1.0.14
+   Compiling anstyle-wincon v3.0.11
+   Compiling anstyle-parse v1.0.0
+   Compiling cranelift-entity v0.123.24
+   Compiling anstyle-query v1.1.5
+   Compiling time v0.3.55
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling ontobase-id v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling colorchoice v1.0.5
+   Compiling anstream v1.0.0
+   Compiling ontobase-traits v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling crossbeam-queue v0.3.14
+   Compiling gimli v0.32.3
+   Compiling tantivy-common v0.27.0
+   Compiling strsim v0.11.1
+   Compiling clap_lex v1.1.2
+   Compiling tantivy-stacker v0.27.0
+   Compiling nom v7.1.3
+   Compiling clap_builder v4.6.10
+   Compiling pulley-interpreter v36.0.24
+   Compiling tantivy-sstable v0.27.0
+   Compiling crossbeam v0.8.5
+   Compiling erased-serde v0.4.11
+   Compiling cranelift-bforest v0.123.24
+   Compiling regalloc2 v0.12.2
+   Compiling clap_derive v4.6.9
+   Compiling egglog-numeric-id v3.0.0
+   Compiling cranelift-codegen v0.123.24
+   Compiling egglog-concurrency v3.0.0
+   Compiling typetag v0.2.22
+   Compiling tantivy-columnar v0.27.0
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling clap v4.6.10
+   Compiling num-rational v0.4.2
+   Compiling num-iter v0.1.46
+   Compiling lru v0.18.5
+   Compiling sketches-ddsketch v0.4.2
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling typenum v1.20.1
+   Compiling web-time v1.1.0
+   Compiling tantivy v0.27.0
+   Compiling bitmaps v2.1.0
+   Compiling wasmparser v0.236.1
+   Compiling egglog-reports v3.0.0
+   Compiling num v0.4.3
+   Compiling anybytes v0.20.3
+   Compiling object v0.37.3
+   Compiling egglog-union-find v3.0.0
+   Compiling termcolor v1.4.1
+   Compiling im-rc v15.1.0
+   Compiling rand_core v0.6.4
+   Compiling dyn-clone v1.0.20
+   Compiling egglog-core-relations v3.0.0
+   Compiling rand_xoshiro v0.6.0
+   Compiling postcard v1.2.0
+   Compiling wasmprinter v0.236.1
+   Compiling ontobase-segment v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling datafusion-session v54.2.0
+   Compiling sized-chunks v0.6.5
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling ontobase-metamodel v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling enum-map-derive v0.17.0
+   Compiling once_cell v1.21.4
+   Compiling paste v1.0.15
+   Compiling xxhash-rust v0.8.21
+   Compiling httparse v1.10.1
+   Compiling glob v0.3.4
+   Compiling byteorder-lite v0.1.0
+   Compiling egglog v3.0.0
+   Compiling compare v0.0.6
+   Compiling interval-heap v0.0.5
+   Compiling sfa v1.0.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling enum_dispatch v0.3.13
+   Compiling enum-map v2.7.3
+   Compiling wasmtime-environ v36.0.24
+   Compiling egglog-bridge v3.0.0
+   Compiling wasmtime v36.0.24
+   Compiling cranelift-native v0.123.24
+   Compiling cranelift-frontend v0.123.24
+   Compiling quick_cache v0.6.24
+   Compiling egglog-ast v3.0.0
+   Compiling egraph-serialize v0.3.0
+   Compiling crossbeam-skiplist v0.1.3
+   Compiling http-body v1.1.0
+   Compiling spin v0.9.9
+   Compiling ordered-float v3.9.2
+   Compiling egglog-add-primitive v3.0.0
+   Compiling varint-rs v2.2.0
+   Compiling self_cell v1.3.0
+   Compiling integer-encoding v3.0.4
+   Compiling byteview v0.10.2
+   Compiling lsm-tree v3.1.10
+   Compiling thrift v0.23.0
+   Compiling flume v0.12.0
+   Compiling wasmtime-internal-cranelift v36.0.24
+   Compiling datafusion-catalog v54.2.0
+   Compiling wasmtime-internal-unwinder v36.0.24
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling seq-macro v0.3.6
+   Compiling parquet v58.4.2
+   Compiling ontobase-query v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling hyper v1.13.0
+   Compiling fjall v3.1.13
+   Compiling ontobase-memory v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling parquet-variant v58.4.2
+   Compiling memmap2 v0.9.12
+   Compiling ontobase-storage-local v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-kbox v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling hyper-util v0.1.21
+   Compiling http-body-util v0.1.5
+   Compiling ontobase-reasoner v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-cli-sdk v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 12m 33s
+🍹 Building a mixed python/rust project
+🐍 Not using a specific python interpreter (automatically generating windows import library)
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling ontobase-python v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+📦 Built wheel for abi3 Python ≥ 3.10 to C:\Users\james\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{2d41b36e-bce4-4988-93d6-3250f25c9284}\Temp\tmpa_ffcc80\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+D:\MoSurge\OntoBase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+exit=0 elapsed_seconds=834.583

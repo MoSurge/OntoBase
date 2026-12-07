@@ -1,0 +1,52 @@
+cargo_lock_sha256_lf=8ee8f1c5aa6625c441b13fba1fa9a7ed9510d459dac6c2b14fcb8b5f55b282e8
+started_utc=2026-12-07T15:23:10.523476+00:00
+source=9ebc5961dc5f4fac6ca44dcdcfcc649c61cc4bf8
+platform=Windows-11-10.0.26300-SP0
+CARGO_TARGET_DIR=<repo>/target/s15-workspace/msrv
+$ cargo +1.90.0 build --locked --workspace
+   Compiling serde_json v1.0.157
+   Compiling arrow-schema v58.4.2
+   Compiling arrow-data v58.4.2
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling egglog-reports v3.0.0
+   Compiling ontobase-metamodel v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling arrow-array v58.4.2
+   Compiling egglog-core-relations v3.0.0
+   Compiling tantivy v0.27.0
+   Compiling arrow-select v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-cast v58.4.2
+   Compiling arrow-ipc v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling arrow-json v58.4.2
+   Compiling arrow-csv v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling arrow v58.4.2
+   Compiling datafusion-common v54.2.0
+   Compiling ontobase-segment v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling egglog-bridge v3.0.0
+   Compiling egglog v3.0.0
+   Compiling parquet v58.4.2
+   Compiling datafusion-expr-common v54.2.0
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling parquet-variant v58.4.2
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling ontobase-storage-local v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling datafusion-expr v54.2.0
+   Compiling ontobase-kbox v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-reasoner v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling datafusion-execution v54.2.0
+   Compiling datafusion-functions v54.2.0
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling datafusion-session v54.2.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling datafusion-catalog v54.2.0
+   Compiling ontobase-query v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-runtime v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 2m 37s
+exit=0 elapsed_seconds=157.910

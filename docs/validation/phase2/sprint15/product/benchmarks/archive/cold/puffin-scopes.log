@@ -1,0 +1,17 @@
+$ D:\MoSurge\OntoBase\target\s15-qa\venv\Scripts\python.exe D:\MoSurge\OntoBase\docs\validation\phase1\sprint12\implementation\cold\PuffinBindings.py --cli D:\MoSurge\OntoBase\target\s15-qa\cargo\release\ontobase.exe --fixture D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\benchmarks\archive\cold\tmps40trzgu\promotion
+op=export-lake exit=0 expected_success=True
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=snapshot mismatched_reference_rejected=1 restored_receipt_equal=1
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=table mismatched_reference_rejected=1 restored_receipt_equal=1
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=domain mismatched_reference_rejected=1 restored_receipt_equal=1
+op=inspect-lake exit=1 expected_success=False
+op=inspect-lake exit=0 expected_success=True
+case=footer mismatched_reference_rejected=1 restored_receipt_equal=1
+cases=4 rejected=4 original_restorations=4 differences=0
+elapsed_seconds=7.118460
+exit=0

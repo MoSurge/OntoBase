@@ -1,0 +1,17 @@
+{
+  "cpu": [
+    {
+      "Name": "13th Gen Intel(R) Core(TM) i5-13500H",
+      "NumberOfCores": 12,
+      "NumberOfLogicalProcessors": 16
+    }
+  ],
+  "memory_bytes": 34071240704,
+  "display_adapters": [
+    "Intel(R) Iris(R) Xe Graphics"
+  ],
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "msrv": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "cargo_deny": "cargo-deny 0.22.2"
+}

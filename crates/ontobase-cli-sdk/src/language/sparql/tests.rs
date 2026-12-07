@@ -149,6 +149,27 @@ fn prefix_ask_order_filters_and_paths_observe_authorized_time_slices() {
     );
 }
 #[test]
+fn regex_requires_the_exact_xsd_string_datatype() {
+    let graph = [edge("test", "s", "p", "value", 0, 1)];
+    let source =
+        |pattern: &str| format!("ASK {{ <urn:s> <urn:p> ?v FILTER (REGEX(STR(?v),{pattern})) }}");
+    for pattern in [
+        "'value'",
+        "'value'^^<http://www.w3.org/2001/XMLSchema#string>",
+    ] {
+        assert_eq!(query(&source(pattern), &graph, Some(0))["value"], true);
+    }
+    for datatype in [
+        "urn:other#string",
+        "https://www.w3.org/2001/XMLSchema#string",
+        "http://www.w3.org/2001/XMLSchema#integer",
+    ] {
+        let q = source(&format!("'1'^^<{datatype}>"));
+        assert!(parse(&q).is_err(), "{datatype}");
+    }
+}
+
+#[test]
 fn unsupported_features_report_original_utf8_columns_and_spans() {
     for op in ["INSERT", "DELETE", "LOAD", "CLEAR", "SERVICE"] {
         let text = format!("# 中文\r\n  {op} {{}}");

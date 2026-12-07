@@ -1,0 +1,101 @@
+ontobase-0.3.0-cp310-abi3-win_amd64.whl sha256=881c84035848747b51959e5ed8f02409614910f2a6550360e66b56e00a79ee59
+ontobase-x86_64-pc-windows-msvc.exe sha256=a672a9de5d54e51c7ca478efef60c25764057879d562c9b36ce4786d22b86ffe
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\python.exe -I -m venv C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env
+
+exit=0 seconds=31.649
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: D:\MoSurge\OntoBase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.3.0
+exit=0 seconds=2.279
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.3.0 3.11
+3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)] win-amd64 C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Lib\site-packages\ontobase\_native.pyd 0.3.0
+exit=0 seconds=1.962
+typing launcher symlink=False
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -I C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\typing_contract.py
+native exports=3 constructors_and_methods=10 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.320
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe D:\MoSurge\OntoBase\crates\ontobase-python\tests\check_types.py --python env\Scripts\python.exe --expect-prefix env
+mypy target=C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe prefix=C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Argument 1 to "import_rdf" of "Snapshot" has incompatible type "str"; expected "bytes"  [arg-type]
+negative.py:7: error: Argument "format" to "export_rdf" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:8: error: Argument 1 to "sparql" of "Snapshot" has incompatible type "bytes"; expected "str"  [arg-type]
+negative.py:9: error: Argument "consistency_view" to "sparql" of "Snapshot" has incompatible type "Literal['invalid']"; expected "Literal['global', 'authorized_domain']"  [arg-type]
+negative.py:10: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 9/9
+exit=0 seconds=3.787
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -I C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\w3c.py --cli D:\MoSurge\OntoBase\dist\v0.3\ontobase-x86_64-pc-windows-msvc.exe
+RDF lexical variants=2 formats=3, old/new snapshots, sync/async and two authorization domains passed
+exit=0 seconds=6.900
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\wheel_contract.py
+3.11.9 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=2.443
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\published_cancellation.py --rdf
+rdf_cancel_before_publish=0_commits rdf_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=10.619
+$ C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\env\Scripts\python.exe -E -s C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\archive_contract.py --cli D:\MoSurge\OntoBase\dist\v0.3\ontobase-x86_64-pc-windows-msvc.exe
+Traceback (most recent call last):
+  File "C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\archive_contract.py", line 79, in <module>
+    asyncio.run(verify(args.cli.resolve(), Path(directory)))
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\asyncio\runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\asyncio\base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\archive_contract.py", line 50, in verify
+    shutil.rmtree(source)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 787, in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  [Previous line repeated 2 more times]
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 634, in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 632, in _rmtree_unsafe
+    os.unlink(fullname)
+FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\james\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\\Temp\\onto-abi3-uxjfw9wl\\tmpcsq39cv9\\source\\lake\\227849fd353a03b4bbc53e5d29036b3215f3b3ce472475025bbda504c4784f30\\files\\facts_inferred\\data\\9.parquet'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\Temp\onto-abi3-uxjfw9wl\archive_contract.py", line 78, in <module>
+    with TemporaryDirectory() as directory:
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\tempfile.py", line 943, in __exit__
+    self.cleanup()
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\tempfile.py", line 947, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\tempfile.py", line 929, in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 787, in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  [Previous line repeated 3 more times]
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 638, in _rmtree_unsafe
+    onerror(os.rmdir, path, sys.exc_info())
+  File "D:\MoSurge\OntoBase\target\s15-windows\tools\nuget\3.11.9\tools\Lib\shutil.py", line 636, in _rmtree_unsafe
+    os.rmdir(path)
+OSError: [WinError 145] 目录不是空的。: 'C:\\Users\\james\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{8397200f-8886-4689-aef7-ef60522e4811}\\Temp\\onto-abi3-uxjfw9wl\\tmpcsq39cv9\\source\\lake\\227849fd353a03b4bbc53e5d29036b3215f3b3ce472475025bbda504c4784f30\\files\\facts_inferred\\data'
+exit=1 seconds=4.135

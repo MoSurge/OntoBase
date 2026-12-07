@@ -1,0 +1,11 @@
+{
+  "general.architecture": "qwen2",
+  "general.file_type": "15",
+  "general.name": "qwen2.5-1.5b-instruct",
+  "general.quantization_version": "2",
+  "tokenizer.ggml.model": "gpt2",
+  "tokenizer.ggml.pre": "qwen2",
+  "template_utf8_bytes": 2509,
+  "template_sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4",
+  "template_used_in_raw_probe": false
+}

@@ -5,6 +5,7 @@ use super::{
 use std::collections::BTreeSet;
 
 const RDF_TYPE: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+const XSD_STRING: &str = "http://www.w3.org/2001/XMLSchema#string";
 pub fn parse(src: &str) -> Result<Query> {
     let mut p = Parser {
         src,
@@ -478,14 +479,13 @@ impl<'a> Parser<'a> {
                 let Term::Literal { lexical, datatype } = t else {
                     return Err(self.syntax("constant pattern"));
                 };
-                if !datatype.ends_with("#string") {
+                if datatype != XSD_STRING {
                     return Err(self.syntax("string pattern"));
                 }
                 let ci = if self.eat(",") {
                     match self.term()? {
                         Term::Literal { lexical, datatype }
-                            if datatype == "http://www.w3.org/2001/XMLSchema#string"
-                                && (lexical == "i" || lexical.is_empty()) =>
+                            if datatype == XSD_STRING && (lexical == "i" || lexical.is_empty()) =>
                         {
                             lexical == "i"
                         }

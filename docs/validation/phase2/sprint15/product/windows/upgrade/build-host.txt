@@ -1,0 +1,3 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe docs\validation\phase2\sprint14\product\upgrade\build_host.py --version candidate --frozen D:\MoSurge\OntoBase\target\s15-windows\upgrade\frozen-74bec21 --work D:\MoSurge\OntoBase\target\s15-windows\upgrade\host --target-dir D:\MoSurge\OntoBase\target\s15-workspace\msrv --logs D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\upgrade
+$ cargo +1.90.0 build --offline --manifest-path D:\MoSurge\OntoBase\target\s15-windows\upgrade\host\candidate\Cargo.toml
+exit=0 elapsed_seconds=62.055

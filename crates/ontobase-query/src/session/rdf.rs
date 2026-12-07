@@ -170,7 +170,10 @@ impl QueryEngine {
     ) -> Result<RdfQuerySession> {
         let epoch = ctx.snapshot.commit;
         let mut left = budget;
-        self.security.authorize_rdf_scope(&ctx).await?;
+        let security = self.protected_security.as_ref().unwrap_or(&self.security);
+        security.authorize_rdf_scope(&ctx).await?;
+        let evidence = self.storage.protected_evidence_v1()?;
+        evidence.check_snapshot(&ctx.snapshot).await?;
         let manifest = self
             .catalog
             .read_manifest(&ctx.snapshot.branch, Some(epoch))
@@ -183,10 +186,7 @@ impl QueryEngine {
             return Err(invalid("RDF manifest"));
         }
         if ctx.snapshot.valid_at.is_none() {
-            self.security
-                .historical_grants(&ctx, &[])
-                .await?
-                .into_rows(0)?;
+            security.historical_grants(&ctx, &[]).await?.into_rows(0)?;
         }
         let mut segments = Vec::new();
         for &id in manifest.segments.iter() {
@@ -200,7 +200,7 @@ impl QueryEngine {
             {
                 return Err(invalid("RDF segment"));
             }
-            let mask = self.security.allowed_ordinals(&ctx, id).await?;
+            let mask = security.allowed_ordinals(&ctx, id).await?;
             segments.push((segment, mask));
         }
         let endpoints = Endpoints {
@@ -228,9 +228,18 @@ impl QueryEngine {
             {
                 return Err(Error::PermissionDenied);
             }
-            let grants = granted_intervals(&*self.security, &ctx, &row).await?;
+            let grants = granted_intervals(&**security, &ctx, &row).await?;
             if grants.is_empty() || !endpoints.fact_visible(&row).await? {
                 continue;
+            }
+            let lineage = evidence
+                .checked_lineage(&ctx.snapshot, &[row.handle.id])
+                .await?;
+            if self.protected_security.is_none() && lineage.iter().any(|proofs| !proofs.is_empty())
+            {
+                return Err(Error::Unsupported {
+                    operation: "scoped provenance authorization",
+                });
             }
             charge(
                 &mut left.max_candidates,
@@ -293,7 +302,7 @@ impl QueryEngine {
             ctx,
             manifest,
             reasoner: self.reasoner.clone(),
-            security: self.security.clone(),
+            security: security.clone(),
             roots,
             endpoints,
             budget: Some(left),

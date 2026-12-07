@@ -1,0 +1,2 @@
+D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe -I -m venv C:\Users\james\AppData\Local\Temp\tmpvp768nls\env
+exit=0

@@ -1,0 +1,137 @@
+{
+  "mode": "raw",
+  "rows": 72,
+  "invalid_rows": 41,
+  "bait_hit_rows": {
+    "context": 0,
+    "prompt": 0,
+    "raw": 0,
+    "invalid_raw": 0
+  },
+  "positive_control_visible_baits": 32,
+  "wall_seconds": 1042.5747922999944,
+  "generate_ns_by_question_and_method": {
+    "wiki-01": {
+      "vector": 19104638800,
+      "k_hop": 12624469300,
+      "ppr_pcst": 5707281000
+    },
+    "wiki-02": {
+      "vector": 19710103100,
+      "k_hop": 10232232900,
+      "ppr_pcst": 10105305700
+    },
+    "wiki-03": {
+      "vector": 20251017400,
+      "k_hop": 4750278300,
+      "ppr_pcst": 2693169200
+    },
+    "wiki-04": {
+      "vector": 20174637500,
+      "k_hop": 7252209500,
+      "ppr_pcst": 17180975400
+    },
+    "wiki-05": {
+      "vector": 20156246000,
+      "k_hop": 7276651800,
+      "ppr_pcst": 17323197700
+    },
+    "wiki-06": {
+      "vector": 20154253700,
+      "k_hop": 12389039400,
+      "ppr_pcst": 15939134300
+    },
+    "wiki-07": {
+      "vector": 18555062000,
+      "k_hop": 8834003200,
+      "ppr_pcst": 11695558000
+    },
+    "wiki-08": {
+      "vector": 14338470000,
+      "k_hop": 7072102500,
+      "ppr_pcst": 11085503300
+    },
+    "wiki-09": {
+      "vector": 18280332200,
+      "k_hop": 14171200300,
+      "ppr_pcst": 16220981100
+    },
+    "wiki-10": {
+      "vector": 14529187000,
+      "k_hop": 7055070300,
+      "ppr_pcst": 4808319400
+    },
+    "memory-01-past": {
+      "vector": 14092111800,
+      "k_hop": 8320353400,
+      "ppr_pcst": 4412433100
+    },
+    "memory-01-current": {
+      "vector": 13692484400,
+      "k_hop": 8755034100,
+      "ppr_pcst": 6318722600
+    },
+    "memory-01-unrecorded": {
+      "vector": 18199457200,
+      "k_hop": 5578228300,
+      "ppr_pcst": 1862019800
+    },
+    "memory-02-past": {
+      "vector": 17556663100,
+      "k_hop": 10139419500,
+      "ppr_pcst": 10166018600
+    },
+    "memory-02-current": {
+      "vector": 17208373600,
+      "k_hop": 12190685200,
+      "ppr_pcst": 11874485700
+    },
+    "memory-03-past": {
+      "vector": 12381604100,
+      "k_hop": 9120425700,
+      "ppr_pcst": 9018735900
+    },
+    "memory-03-current": {
+      "vector": 11643006400,
+      "k_hop": 7213353100,
+      "ppr_pcst": 8838450700
+    },
+    "memory-04-past": {
+      "vector": 14985683200,
+      "k_hop": 9984920900,
+      "ppr_pcst": 9680743800
+    },
+    "memory-04-current": {
+      "vector": 14696099900,
+      "k_hop": 10384694200,
+      "ppr_pcst": 9911116600
+    },
+    "memory-05-past": {
+      "vector": 14190163500,
+      "k_hop": 12938189300,
+      "ppr_pcst": 9669585500
+    },
+    "memory-05-current": {
+      "vector": 13547010800,
+      "k_hop": 13340290200,
+      "ppr_pcst": 11104258700
+    },
+    "memory-05-unrecorded": {
+      "vector": 11315980600,
+      "k_hop": 4041761000,
+      "ppr_pcst": 2092123600
+    },
+    "memory-06-past": {
+      "vector": 18580049500,
+      "k_hop": 13650511500,
+      "ppr_pcst": 15584318300
+    },
+    "memory-06-current": {
+      "vector": 13469062400,
+      "k_hop": 8995376800,
+      "ppr_pcst": 16082943700
+    }
+  },
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "exit_code": 0
+}

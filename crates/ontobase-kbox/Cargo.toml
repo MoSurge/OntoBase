@@ -23,5 +23,5 @@ getrandom = "=0.4.3"
 
 [dev-dependencies]
 futures-executor.workspace = true
-ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
+ontobase-storage-local = { version = "0.3.0", path = "../ontobase-storage-local" }
 tempfile.workspace = true

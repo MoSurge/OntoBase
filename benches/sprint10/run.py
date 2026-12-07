@@ -312,7 +312,12 @@ def main():
         p.error("a release run requires the full corpus")
     if os.environ.get("ONTOBASE_S10_DUMP_OSEG") and not args.only:
         p.error("select one slot with --only when exporting its calibration segment")
-    output = args.output
+    output = args.output.resolve()
+    if output.is_relative_to(args.base.resolve()):
+        p.error("--output must be outside the frozen input directory")
+    if dump := os.environ.get("ONTOBASE_S10_DUMP_OSEG"):
+        if not Path(dump).resolve().is_relative_to(output):
+            p.error("the optional diagnostic segment must be inside --output")
     output.mkdir(parents=True, exist_ok=True)
     host = environment(
         "sprint10-calibration" if args.calibrate else f"sprint10-{args.profile}", 42
@@ -365,20 +370,38 @@ def main():
             env["ONTOBASE_S10_CALIBRATE"] = "1"
         else:
             env.pop("ONTOBASE_S10_CALIBRATE", None)
+        # A failing slot leaves its complete or partial measurements here for inspection.
+        scratch = output / "measurements" / label
+        if not scratch.resolve().is_relative_to(output):
+            p.error("the slot measurement directory resolves outside --output")
+        scratch.mkdir(parents=True, exist_ok=False)
+        env["ONTOBASE_S10_OUTPUT"] = str(scratch)
+        if dump:
+            env["ONTOBASE_S10_DUMP_OSEG"] = str(scratch / "diagnostic.oseg")
         raw, process = measured_test(
-            binary,
-            "multimodal_filtered_retrieval",
-            output / (label + ".log"),
-            env,
+            binary, "multimodal_filtered_retrieval", output / (label + ".log"), env,
             ignored=True,
         )
+        if dump:
+            for file in (scratch / "diagnostic.oseg", scratch / "diagnostic.scores.f64"):
+                if file.is_file():
+                    dest = Path(dump).resolve()
+                    if file.name.endswith(".scores.f64"):
+                        dest = dest.with_suffix(".scores.f64")
+                    if dest != file:
+                        with dest.open("xb") as target, file.open("rb") as source:
+                            shutil.copyfileobj(source, target)
+                        file.unlink()
         if args.diagnose:
-            summary[label] = candidate_audit(path, output, label)
+            summary[label] = candidate_audit(scratch, output, label)
             save(output / "candidate-ceilings.json", summary)
+            (scratch / "candidate-ceilings.tsv").unlink()
             continue
         data = read_measurements(
-            raw, process, path, model, mode, output, label, args.calibrate, ci
+            raw, process, scratch, model, mode, output, label, args.calibrate, ci
         )
+        # read_measurements retained this exact TSV in <label>.tsv.gz plus its raw digest.
+        (scratch / f"{model}-{mode}.tsv").unlink()
         settings = re.search(r"persisted_muvera=([0-9,]+)", raw)
         budget = re.search(
             r"request_budget=([0-9,]+) slot_digest=\[([0-9a-f, ]+)\]", raw

@@ -1,0 +1,37 @@
+{
+  "profile": "ci",
+  "seed": 42,
+  "questions": 6,
+  "prompts": 18,
+  "bait_hit_rows": {
+    "retrieved": 0,
+    "prompt": 0,
+    "raw": 0,
+    "invalid_format_raw": 0
+  },
+  "positive_baits": 32,
+  "invalid_format_raw_checked": 9,
+  "backend_finish_reasons": {
+    "stop": 14,
+    "length": 4
+  },
+  "model_context_tokens_min_max": [
+    290,
+    329
+  ],
+  "model_prompt_tokens_min_max": [
+    357,
+    402
+  ],
+  "stock_benchmark_wall_seconds": 193.62396270000318,
+  "generate_wall_seconds": 178.0866373,
+  "per_question_generate_seconds_all_three_routes": {
+    "wiki-01": 33.6377848,
+    "wiki-03": 25.5236586,
+    "wiki-05": 41.8445962,
+    "memory-01-past": 24.0753424,
+    "memory-01-current": 27.6383313,
+    "memory-01-unrecorded": 25.366924
+  },
+  "exit_code": 0
+}

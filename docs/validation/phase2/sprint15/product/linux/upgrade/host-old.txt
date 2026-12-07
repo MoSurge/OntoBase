@@ -1,0 +1,14 @@
+   Compiling ontobase-id v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-id)
+   Compiling ontobase-traits v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-traits)
+   Compiling ontobase-metamodel v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-metamodel)
+   Compiling ontobase-segment v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-segment)
+   Compiling ontobase-memory v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-memory)
+   Compiling ontobase-reasoner v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-reasoner)
+   Compiling ontobase-query v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-query)
+   Compiling ontobase-kbox v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-kbox)
+   Compiling ontobase-runtime v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-runtime)
+   Compiling ontobase-storage-local v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-storage-local)
+   Compiling ontobase-cli-sdk v0.2.0 (/job/s15/upgrades/v02/crates/ontobase-cli-sdk)
+   Compiling upgrade-fixture-host v0.1.0 (/job/s15/upgrades/hosts/old)
+    Finished `dev` profile [unoptimized] target(s) in 18.88s
+exit_code=0

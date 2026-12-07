@@ -1,0 +1,4 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe release/package_check.py --offline --output D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\package --target-dir D:\MoSurge\OntoBase\target\s15-workspace\msrv
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+11 archives built, extracted and compiled with all targets. ontobase-python: publish=false
+exit=0 elapsed_seconds=736.801

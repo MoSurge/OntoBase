@@ -26,6 +26,7 @@ pub struct QueryEngine {
     catalog: Arc<dyn CatalogControlPlane>,
     reasoner: Arc<dyn ReasoningScheduler>,
     security: Arc<dyn SecurityEvaluator>,
+    protected_security: Option<Arc<dyn SecurityEvaluator>>,
     federation: Arc<dyn FederationProvider>,
     planner: Arc<Planner>,
 }
@@ -43,10 +44,17 @@ impl QueryEngine {
             storage,
             catalog,
             reasoner,
+            protected_security: None,
             security,
             federation,
             planner: Arc::new(Planner::new(config)?),
         })
+    }
+    /// Bind the host's strict provenance authorizer to RDF and authorized-domain
+    /// sessions. Native global sessions retain their v0.2 authorizer.
+    pub fn with_protected_security(mut self, security: Arc<dyn SecurityEvaluator>) -> Self {
+        self.protected_security = Some(security);
+        self
     }
     /// Pin the actual branch transaction before reading any data or grants.
     pub async fn open(
@@ -87,7 +95,11 @@ impl QueryEngine {
                 },
                 manifest,
                 planner: self.planner.clone(),
-                security: self.security.clone(),
+                security: self
+                    .protected_security
+                    .as_ref()
+                    .unwrap_or(&self.security)
+                    .clone(),
                 federation: self.federation.clone(),
                 reader: Arc::new(SessionRead {
                     storage: self.storage.clone(),

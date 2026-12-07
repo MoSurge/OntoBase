@@ -1,0 +1,18 @@
+$ /job/tools/bin/python -I -m venv --without-pip /tmp/upxqo4063/env
+
+exit_code=0 seconds=0.037
+$ /job/tools/bin/python -m pip --python /tmp/upxqo4063/env/bin/python install --no-deps --no-index --no-cache-dir /job/s15/assets/ontobase-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/s15/assets/ontobase-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.3.0
+
+exit_code=0 seconds=0.736
+$ /tmp/upxqo4063/env/bin/python -I /tmp/upxqo4063/workload.py read --frozen /tmp/upxqo4063/frozen-fixtures --host /job/s15/upgrades/hosts/candidate/upgrade-fixture-host --cli /tmp/upxqo4063/ontobase-x86_64-unknown-linux-gnu --root /job/s15/upgrades/db/mounted --out /job/s15/logs/upgrade/candidate-read.json --metadata /job/s15/upgrades/db/fixture.json
+
+exit_code=0 seconds=1.020
+read endpoints=16 differences=0
+$ /tmp/upxqo4063/env/bin/python -I /tmp/upxqo4063/workload.py restored --frozen /tmp/upxqo4063/frozen-fixtures --host /job/s15/upgrades/hosts/candidate/upgrade-fixture-host --cli /tmp/upxqo4063/ontobase-x86_64-unknown-linux-gnu --root /tmp/upxqo4063/restored --out /job/s15/logs/upgrade/candidate-restored.json --metadata /job/s15/upgrades/db/fixture.json
+
+exit_code=0 seconds=3.568
+restored endpoints=14 differences=0
+groups=U1..U6 platform=linux-x86_64 mode=candidate asset_checksums=4 exit=0

@@ -1,0 +1,18 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe -I -m venv --without-pip \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\env
+
+exit_code=0 seconds=0.251
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe -m pip --python \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\env\Scripts\python.exe install --no-deps --no-index --no-cache-dir D:\MoSurge\OntoBase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.3.0
+
+exit_code=0 seconds=10.505
+$ \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\env\Scripts\python.exe -I \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\workload.py read --frozen \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\frozen-fixtures --host D:\MoSurge\OntoBase\target\s15-windows\upgrade\host\candidate\upgrade-fixture-host.exe --cli \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\ontobase-x86_64-pc-windows-msvc.exe --root D:\MoSurge\OntoBase\target\s15-windows\upgrade\data\mounted --out D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\upgrade\candidate-read.json --metadata D:\MoSurge\OntoBase\target\s15-windows\upgrade\data\fixture.json
+
+exit_code=0 seconds=10.803
+read endpoints=16 differences=0
+$ \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\env\Scripts\python.exe -I \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\workload.py restored --frozen \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\frozen-fixtures --host D:\MoSurge\OntoBase\target\s15-windows\upgrade\host\candidate\upgrade-fixture-host.exe --cli \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\ontobase-x86_64-pc-windows-msvc.exe --root \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{8c2ba9ac-9ef7-4a97-809a-796381c3453a}\Temp\u940nxivn\restored --out D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\upgrade\candidate-restored.json --metadata D:\MoSurge\OntoBase\target\s15-windows\upgrade\data\fixture.json
+
+exit_code=0 seconds=12.513
+restored endpoints=14 differences=0
+groups=U1..U6 platform=windows-x86_64 mode=candidate asset_checksums=4 exit=0

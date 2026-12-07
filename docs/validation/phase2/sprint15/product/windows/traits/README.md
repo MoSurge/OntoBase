@@ -1,0 +1,18 @@
+# Windows x64 MSVC · plugin compatibility
+
+The candidate is `d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309`. The external consumer comes from the released `v0.2.0` tree at `74bec2106c424a88a1480461eda89e91329d3431`. The driver checks all 12 consumer-source digests against the frozen manifest, compiles the original files with Rust 1.90.0, then runs their tests. Two long-running tests in that consumer retain their original ignore markers. The supplemental negotiation binary also runs six copied composition tests. They count only once in the original consumer totals. [Driver](../../../preflight/contracts/frozen.py)
+
+| Run | Evidence |
+| --- | --- |
+| Released consumer on released libraries | 6 composition and 15 interchangeable-stack tests passed. [Original output](../../upgrade/windows/u7/old-old.log) |
+| Released consumer on candidate libraries | The same 6 and 15 tests passed. The separate consumer exercised all 11 optional RDF operations and their exact refusal codes. [Original output](../../upgrade/windows/u7/old-candidate.log) |
+| Compare public shapes and defaults from Git objects | 122/122 reviewed signatures and default bodies unchanged, including 110/110 from v0.2. The builder retains its six named fields. The only trait additions are one default-denied storage handshake and three mandatory evidence readers. [Comparison](freeze.json) |
+| Candidate host tests | 28 CLI library, 15 interchangeable-stack, 4 runtime library and 8 composition tests passed. The REGEX cases cover plain strings, explicitly typed XSD strings and three rejected datatypes. [Original output](composition-regex.log) |
+
+## Read and write boundaries
+
+The v0.2 global path keeps its trusted backend contract. The original v0.2 plugin may legitimately return empty lineage and absent descriptors for ordinary roots. The cross-thread control obtains those same values on a separate worker. The v0.3 handshake returns a typed evidence provider. A missing provider stops both RDF governance views and the native authorized-domain entry before the catalog access. The adapter that passes all empty probes then refuses one of lineage, descriptors or witnesses for a real fact ID. Each refusal propagates through the composed host's protected authorizer. The complete replacement returns the visible fact. [Composition tests](../../../../../../../crates/ontobase-runtime/tests/composition.rs#L406)
+
+The evaluator reads all three providers on actual candidate IDs and checks cardinality, witness ID membership, tenant and fact kind. For a derived Stated fact, the host reads its source descriptors and ancestors, intersects the source's accessible intervals, and recursively authorizes decision witnesses. An unavailable member of the group cannot supply an empty legacy response in this path. Backends remain responsible for truthful snapshot-relative data. [Group contract](../../../../../../../crates/ontobase-traits/src/storage.rs#L287) · [Host provenance authorization](../../../../../../../crates/ontobase-runtime/src/extraction/security.rs#L125)
+
+Native, PGQ and GQL authorized-domain queries enter the same RDF session. It checks the group on the request and each visible candidate. A standalone query engine without the host's provenance authorizer rejects roots with protected lineage. RDF ingestion verifies the prospective members through the negotiated provider before acquiring a write lease. Unadapted v0.2 storage can continue using its existing write and restore interfaces. [Query dispatch](../../../../../../../crates/ontobase-query/src/session.rs#L81) · [RDF session](../../../../../../../crates/ontobase-query/src/session/rdf.rs#L164) · [RDF ingest](../../../../../../../crates/ontobase-cli-sdk/src/interop/import.rs#L449)

@@ -1,0 +1,134 @@
+C:\Users\james\AppData\Local\Temp\tmpvp768nls\env\Scripts\python.exe D:\MoSurge\OntoBase\examples\run.py --offline --cli D:\MoSurge\OntoBase\dist\v0.3\ontobase-x86_64-pc-windows-msvc.exe --host D:\MoSurge\OntoBase\target\s15-windows\host\review_host.exe
+mcp-client-configs: exit=0
+constrained-extraction-agent: exit=0
+bitemporal-memory-telemetry: exit=0
+agent-loop-adapter: exit=0
+{
+  "mode": "offline",
+  "python": "3.13.2",
+  "wheel_version": "0.3.0",
+  "cli_version": "ontobase 0.3.0",
+  "native_extension_sha256": "5fb0257ce55a2419ddf8ab0b0a7fee7711884f4841820585b05e2e8e9ea2fa11",
+  "cli_sha256": "a672a9de5d54e51c7ca478efef60c25764057879d562c9b36ce4786d22b86ffe",
+  "host_sha256": "13496c26a1468664cdfe01b2c336624cf5300e99426a4b5e41bf698311c2e423",
+  "examples": {
+    "mcp-client-configs": {
+      "exit": 0,
+      "seconds": 3.967,
+      "assertions": {
+        "stdio": {
+          "handshake": "2025-11-25",
+          "tools": [
+            "onto_expand_context",
+            "onto_ground_entities",
+            "onto_invoke_action",
+            "onto_simulate_hypothesis"
+          ],
+          "grammar": "llguidance",
+          "tokens": 830,
+          "action": "hitl_approval_required"
+        },
+        "loopback_http": {
+          "handshake": "2025-11-25",
+          "tools": [
+            "onto_expand_context",
+            "onto_ground_entities",
+            "onto_invoke_action",
+            "onto_simulate_hypothesis"
+          ],
+          "grammar": "llguidance",
+          "tokens": 830,
+          "action": "hitl_approval_required"
+        },
+        "discovery_scoped": true,
+        "bad_bearer": 401,
+        "rendered_client_configs_executed": 2,
+        "gui_clients": "unmeasured; stdio adapter exercised by real subprocess clients"
+      }
+    },
+    "constrained-extraction-agent": {
+      "exit": 0,
+      "seconds": 7.071,
+      "assertions": {
+        "mode": "offline-fixture",
+        "grammar_sha256": "7f5f9101a756bdb51d7f0f66be8fb378586103dc915afd751fab9559a1d5a173",
+        "invalid_submitted": 7,
+        "invalid_rejected": 7,
+        "illegal_commits_after_reopen": 0,
+        "hidden_identity_control_databases": 2,
+        "hidden_identity_observations_equal": true,
+        "valid": "created",
+        "unique_key": "merged",
+        "similarity_only": "pending",
+        "external_provenance": true,
+        "trusted_review": {
+          "action_epoch": 7,
+          "after_replay": {
+            "action_writes": 1,
+            "guest": 1
+          },
+          "before_approval": {
+            "action_writes": 0,
+            "guest": 0
+          },
+          "identity_review_epoch": 6
+        }
+      }
+    },
+    "bitemporal-memory-telemetry": {
+      "exit": 0,
+      "seconds": 12.579,
+      "assertions": {
+        "samples": 156,
+        "transitions": [
+          [
+            "enter",
+            60,
+            6
+          ],
+          [
+            "recover",
+            114,
+            7
+          ]
+        ],
+        "silence_ns": 60,
+        "max_sample_gap_ns": 4,
+        "gap_cursor_unchanged": true,
+        "other_namespace_recalled": 0,
+        "earlier_weights": {
+          "semantic": 0.7,
+          "procedural": 0.7,
+          "episodic": 0.6
+        },
+        "one_day_weights": {
+          "procedural": 0.7,
+          "semantic": 0.35,
+          "episodic": 0.3
+        },
+        "history_probes": 6,
+        "lake_files": 22,
+        "bundle_root": "a6f7621ecb0f9ebfae027f8f5411c2caf1e334d81cbeef6afd183b72df9f6d0d",
+        "reopened": true
+      }
+    },
+    "agent-loop-adapter": {
+      "exit": 0,
+      "seconds": 10.242,
+      "assertions": {
+        "tools": [
+          "ground",
+          "expand",
+          "approval_required"
+        ],
+        "cancelled_wait": true,
+        "gil_released": true,
+        "unauthorized_action_commits": 0,
+        "operator_action_commits": 1,
+        "durable_cancellation": "bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2"
+      }
+    }
+  },
+  "passed": 4
+}
+exit=0

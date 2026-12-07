@@ -1,0 +1,2 @@
+D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe D:\MoSurge\OntoBase\release\inventory.py --platform windows-x86_64 --artifacts D:\MoSurge\OntoBase\dist\v0.3 --notices D:\MoSurge\OntoBase\release\v0.3 --output D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\platform --engine-revision d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309
+exit=0

@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "bundle_cases": {
+    "ontobase-storage-local": 6,
+    "ontobase-cli-sdk": 2
+  },
+  "official_reader_logs": [
+    "warm.log",
+    "cold.log"
+  ]
+}

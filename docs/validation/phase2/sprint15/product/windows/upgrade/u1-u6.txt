@@ -1,0 +1,5 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe docs\validation\phase2\sprint14\product\upgrade\run.py candidate --cli D:\MoSurge\OntoBase\dist\v0.3\ontobase-x86_64-pc-windows-msvc.exe --wheel D:\MoSurge\OntoBase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl --frozen D:\MoSurge\OntoBase\target\s15-windows\upgrade\frozen-74bec21 --work D:\MoSurge\OntoBase\target\s15-windows\upgrade\data --logs D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\upgrade --host D:\MoSurge\OntoBase\target\s15-windows\upgrade\host\candidate\upgrade-fixture-host.exe
+read endpoints=16 differences=0
+restored endpoints=14 differences=0
+groups=U1..U6 platform=windows-x86_64 mode=candidate asset_checksums=4 exit=0
+exit=0 elapsed_seconds=39.442

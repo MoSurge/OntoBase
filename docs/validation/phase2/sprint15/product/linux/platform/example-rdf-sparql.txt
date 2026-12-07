@@ -1,0 +1,3 @@
+/tmp/tmpkwiz5i7w/env/bin/python -I /job/repo/examples/rdf-sparql/run.py --cli /job/s15/assets/ontobase-x86_64-unknown-linux-gnu
+RDF lexical variants=2 formats=3, old/new snapshots, sync/async and two authorization domains passed
+exit=0

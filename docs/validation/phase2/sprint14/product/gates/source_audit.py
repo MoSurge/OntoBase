@@ -1,4 +1,5 @@
 """Audit authored Rust tokens in the actual library, binary and build-script module trees."""
+import argparse
 from collections import Counter
 import difflib
 import hashlib
@@ -79,12 +80,17 @@ def added(old_sites, new_sites, base):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", default=BASE)
+    parser.add_argument("--output", type=Path, default=HERE/"source-audit.json")
+    parser.add_argument("--target-dir", type=Path, default=ROOT/"target/s14-product/audit")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp).resolve()
         base = temp / "baseline"
         base.mkdir()
         with tempfile.TemporaryFile() as tar:
-            subprocess.run(["git", "archive", BASE, "crates", "Cargo.toml", "Cargo.lock",
+            subprocess.run(["git", "archive", args.baseline, "crates", "Cargo.toml", "Cargo.lock",
                             "README.md", "LICENSE"], cwd=ROOT, stdout=tar, check=True)
             tar.seek(0)
             with tarfile.open(fileobj=tar) as archive:
@@ -104,7 +110,7 @@ unicode-ident = "=1.0.27"
 syn = {version="=2.0.119",features=["full","visit"]}
 """, encoding="utf-8")
         shutil.copyfile(HERE/"source-audit.rs", audit/"src/main.rs")
-        target = ROOT/"target/s14-product/audit"
+        target = args.target_dir.resolve()
         env = dict(os.environ, CARGO_TARGET_DIR=str(target))
         command(["cargo", "+1.90.0", "build", "--offline", "--quiet"], cwd=audit, env=env)
         auditor = target/"debug"/("source-audit.exe" if os.name=="nt" else "source-audit")
@@ -112,7 +118,7 @@ syn = {version="=2.0.119",features=["full","visit"]}
         delta = added(before["sites"], after["sites"], base)
         violations = [{"path": p, "line": n, "token": k, "count": count}
                       for (p,n,k,w),count in sorted(delta.items()) if w == "production"]
-        result = {"baseline": BASE, "candidate_rust_sources_sha256_lf": fingerprint(ROOT),
+        result = {"baseline": args.baseline, "candidate_rust_sources_sha256_lf": fingerprint(ROOT),
                   "toolchain": command(["rustc", "+1.90.0", "--version"]).strip(),
                   "coverage": "all authored Rust in crates; token stream scans include macro inputs; test-only AST items, test-only modules and integration targets reported separately",
                   "baseline_source_files": before["classes"], "candidate_source_files": after["classes"],
@@ -124,7 +130,8 @@ syn = {version="=2.0.119",features=["full","visit"]}
                                                    if k=="expect" and w=="production"}),
                   "baseline_unsafe_files": sorted({p for (p,_,k,w) in before["sites"]
                                                    if k=="unsafe" and w=="production"})}
-        (HERE/"source-audit.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8", newline="\n")
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8", newline="\n")
         print("added production", result["added_tokens"]["production"])
         print("added tests", result["added_tokens"]["test"])
         return int(bool(violations))

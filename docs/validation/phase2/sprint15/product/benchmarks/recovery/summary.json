@@ -1,0 +1,54 @@
+{
+  "crash_cuts": [
+    {
+      "cut": "before",
+      "child_exit": 71,
+      "recovered_head": 0,
+      "recovered_receipts": 0,
+      "replay_commit": 1,
+      "reopened_effects": 1,
+      "receipt_matches": "true",
+      "partial_commits": 0,
+      "duplicate_effects": 0
+    },
+    {
+      "cut": "after",
+      "child_exit": 72,
+      "recovered_head": 1,
+      "recovered_receipts": 1,
+      "replay_commit": 1,
+      "reopened_effects": 1,
+      "receipt_matches": "true",
+      "partial_commits": 0,
+      "duplicate_effects": 0
+    }
+  ],
+  "crash_process": {
+    "test": "recovery_tests::action_wal_cut_recovers_effect_and_receipt_together",
+    "exit_code": 0,
+    "peak_rss_bytes": 8986624,
+    "elapsed_seconds": 4.643298000002687
+  },
+  "mvcc": {
+    "mutations": 100000,
+    "inserts": 50000,
+    "deletes": 50000,
+    "writers": 4,
+    "readers": 2,
+    "writer_snapshots": 2000,
+    "publications": 33,
+    "logical_nodes": 256,
+    "exhaustive_node_states": 512000,
+    "mismatches": 0,
+    "ghosts": 0,
+    "elapsed": "8.8905249s"
+  },
+  "process": {
+    "test": "hundred_thousand_concurrent_multimodal_mutations",
+    "exit_code": 0,
+    "peak_rss_bytes": 170962944,
+    "elapsed_seconds": 10.651383600001282
+  },
+  "cases": "snapshots.jsonl",
+  "fault_model": "Process termination within storage at the atomic WAL commit boundary (before/after SyncAll), reopen then replay the original key"
+}
