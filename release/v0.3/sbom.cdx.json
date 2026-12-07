@@ -5573,19 +5573,19 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/serde_json@1.0.154",
+      "bom-ref": "pkg:cargo/serde_json@1.0.157",
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
         }
       ],
-      "purl": "pkg:cargo/serde_json@1.0.154",
+      "purl": "pkg:cargo/serde_json@1.0.157",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+          "content": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
         }
       ]
     },
@@ -7920,7 +7920,7 @@
         "pkg:cargo/num-traits@0.2.19",
         "pkg:cargo/ryu@1.0.23",
         "pkg:cargo/serde_core@1.0.228",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/simdutf8@0.1.5"
       ]
     },
@@ -7948,7 +7948,7 @@
       "ref": "pkg:cargo/arrow-schema@58.4.2",
       "dependsOn": [
         "pkg:cargo/serde_core@1.0.228",
-        "pkg:cargo/serde_json@1.0.154"
+        "pkg:cargo/serde_json@1.0.157"
       ]
     },
     {
@@ -8539,7 +8539,7 @@
         "pkg:cargo/datafusion-physical-expr-common@54.2.0",
         "pkg:cargo/indexmap@2.14.2",
         "pkg:cargo/itertools@0.14.0",
-        "pkg:cargo/serde_json@1.0.154"
+        "pkg:cargo/serde_json@1.0.157"
       ]
     },
     {
@@ -8784,7 +8784,7 @@
         "pkg:cargo/indexmap@2.14.2",
         "pkg:cargo/rustc-hash@2.1.3",
         "pkg:cargo/serde@1.0.228",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/web-time@1.1.0"
       ]
     },
@@ -8816,7 +8816,7 @@
         "pkg:cargo/num@0.4.3",
         "pkg:cargo/ordered-float@5.5.1",
         "pkg:cargo/rustc-hash@2.1.3",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/smallvec@1.16.6",
         "pkg:cargo/thiserror@2.0.18",
         "pkg:cargo/web-time@1.1.0"
@@ -9615,7 +9615,7 @@
         "pkg:cargo/ontobase-traits@0.3.0",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.228",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.24.0",
         "pkg:cargo/thiserror@2.0.18",
         "pkg:cargo/tokio@1.54.1"
@@ -9661,7 +9661,7 @@
         "pkg:cargo/ontobase-traits@0.3.0",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.228",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/thiserror@2.0.18"
       ]
     },
@@ -9671,7 +9671,7 @@
         "pkg:cargo/ontobase-cli-sdk@0.3.0",
         "pkg:cargo/ontobase-traits@0.3.0",
         "pkg:cargo/pyo3@0.30.1",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tokio@1.54.1"
       ]
     },
@@ -9694,7 +9694,7 @@
         "pkg:cargo/ontobase-segment@0.3.0",
         "pkg:cargo/ontobase-storage-local@0.3.0",
         "pkg:cargo/ontobase-traits@0.3.0",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.24.0",
         "pkg:cargo/thiserror@2.0.18",
         "pkg:cargo/tokio@1.54.1"
@@ -9733,7 +9733,7 @@
         "pkg:cargo/ontobase-segment@0.3.0",
         "pkg:cargo/ontobase-storage-local@0.3.0",
         "pkg:cargo/ontobase-traits@0.3.0",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.24.0",
         "pkg:cargo/tokio@1.54.1"
       ]
@@ -9773,7 +9773,7 @@
         "pkg:cargo/ontobase-traits@0.3.0",
         "pkg:cargo/parquet-variant@58.4.2",
         "pkg:cargo/parquet@58.4.2",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.24.0"
       ]
     },
@@ -10224,7 +10224,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/serde_json@1.0.154",
+      "ref": "pkg:cargo/serde_json@1.0.157",
       "dependsOn": [
         "pkg:cargo/itoa@1.0.19",
         "pkg:cargo/memchr@2.8.3",
@@ -10366,7 +10366,7 @@
         "pkg:cargo/nom@7.1.3",
         "pkg:cargo/ordered-float@5.5.1",
         "pkg:cargo/serde@1.0.228",
-        "pkg:cargo/serde_json@1.0.154"
+        "pkg:cargo/serde_json@1.0.157"
       ]
     },
     {
@@ -10422,7 +10422,7 @@
         "pkg:cargo/rustc-hash@2.1.3",
         "pkg:cargo/serde-tuple-vec-map@1.0.1",
         "pkg:cargo/serde@1.0.228",
-        "pkg:cargo/serde_json@1.0.154",
+        "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/sketches-ddsketch@0.4.2",
         "pkg:cargo/smallvec@1.16.6",
         "pkg:cargo/tantivy-bitpacker@0.27.0",

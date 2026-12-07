@@ -1,15 +1,17 @@
-"""Check release-review receipts. Add --artifacts DIST to verify the four native files."""
+"""Check the original candidate receipts and the later dependency patch separately."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 RELEASE = ROOT / "release/v0.3"
 SOURCE = "d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309"
+EVIDENCE = "9ebc5961dc5f4fac6ca44dcdcfcc649c61cc4bf8"
 ANCHOR = "eca77b31858b80e72f190968f5de510be74b5d76"
 MODEL = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 
@@ -30,6 +32,10 @@ def text(path):
 def sha(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
 def artifacts(directory):
@@ -61,13 +67,58 @@ def local_gates():
     audit = load(paths / "source-audit.json")
     require(audit["baseline"] == ANCHOR and not audit["production_violations"] and
             audit["added_tokens"]["production"] == {"unsafe": 0, "unwrap": 0, "expect": 0}, "source audit")
-    licenses = load(RELEASE / "license-check.json")
+    licenses = json.loads(git("show", f"{EVIDENCE}:release/v0.3/license-check.json"))
     require(licenses["reviewed_policy"] == ANCHOR and licenses["registry_packages"] == 421
             and licenses["registry_archive_checksums_verified_against_lock"] == 421, "licenses")
     for name, digest in licenses["file_sha256"].items():
+        require(hashlib.sha256(git("show", f"{EVIDENCE}:release/v0.3/{name}")).hexdigest() == digest, name)
+    require(json.loads(git("show", EVIDENCE + ":release/v0.3/sbom.cdx.json"))["specVersion"] == "1.5", "CycloneDX")
+    git("diff", "--exit-code", ANCHOR, SOURCE, "--", "deny.toml")
+
+
+def security_patch():
+    licenses = load(RELEASE / "license-check.json")
+    revision = licenses["reviewed_policy"]
+    require(re.fullmatch(r"[0-9a-f]{40}", revision), "security patch revision")
+    workflow = text(ROOT / ".github/workflows/release.yml")
+    require(re.findall(r"^\s*- run: python release/sbom\.py --reviewed-revision (\S+)", workflow, re.M)
+            == [revision], "release workflow SBOM anchor")
+    require(git("rev-parse", revision + "^@").decode().splitlines() == [EVIDENCE] and
+            git("diff", "--name-only", EVIDENCE, revision).splitlines() == [b"Cargo.lock"], "lock-only commit")
+    git("diff", "--exit-code", SOURCE, revision, "--", "crates", "Cargo.toml", "benches",
+        "examples", "quickstart", "deny.toml")
+    lock_bytes = git("show", revision + ":Cargo.lock")
+    previous = tomllib.loads(git("show", EVIDENCE + ":Cargo.lock").decode())
+    updated = tomllib.loads(lock_bytes.decode())
+    old, = (p for p in previous["package"] if p["name"] == "serde_json")
+    fixed, = (p for p in updated["package"] if p["name"] == "serde_json")
+    require(old["version"] == "1.0.154" and fixed["version"] == "1.0.157"
+            and old["checksum"] != fixed["checksum"], "serde_json security update")
+    old.update(version=fixed["version"], checksum=fixed["checksum"])
+    require(previous == updated, "unchanged remaining lock entries")
+
+    policy = git("show", revision + ":deny.toml").replace(b"\r\n", b"\n")
+    require(licenses["registry_packages"] == licenses["registry_archive_checksums_verified_against_lock"] == 421
+            and licenses["policy_sha256_lf"] == hashlib.sha256(policy).hexdigest(), "patched lock archive and policy audit")
+    require(set(licenses["file_sha256"]) == {"sbom.cdx.json", "THIRD-PARTY-NOTICES.txt", "RUST-STDLIB-NOTICES.html"},
+            "patch license inventory")
+    for name, digest in licenses["file_sha256"].items():
         require(sha(RELEASE / name) == digest, name)
-    require(load(RELEASE / "sbom.cdx.json")["specVersion"] == "1.5", "CycloneDX")
-    subprocess.run(["git", "diff", "--exit-code", ANCHOR, SOURCE, "--", "deny.toml"], cwd=ROOT, check=True)
+    sbom = load(RELEASE / "sbom.cdx.json")
+    registry = {(p["name"], p["version"]): [{"alg": "SHA-256", "content": p["checksum"]}]
+                for p in updated["package"] if "checksum" in p}
+    components = [c for c in sbom["components"] if "purl" in c]
+    require(sbom["specVersion"] == "1.5" and len(components) == len(registry) == 421
+            and {(c["name"], c["version"]): c["hashes"] for c in components} == registry, "patched CycloneDX")
+    lock_digest = hashlib.sha256(lock_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    for gate in ("deny", "msrv", "test"):
+        log = text(HERE / "security-patch" / f"{gate}.log")
+        require(f"cargo_lock_sha256_lf={lock_digest}" in log.splitlines() and
+                re.search(r"^exit=0(?:\s|$)", log, re.M), gate)
+        if gate == "test":
+            require("PYO3_NO_PYTHON=1 python_on_test_PATH=false" in log, "patched no-Python test")
+    return {"advisories": ["RUSTSEC-2026-0649", "RUSTSEC-2026-0650"], "lock_revision": revision, "local_gates": 3,
+            "archives_verified": len(registry)}
 
 
 def platform(name, rows):
@@ -181,13 +232,13 @@ def benchmarks():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifacts", type=Path)
+    parser.add_argument("--artifacts", type=Path, help="Four original native artifacts built from " + SOURCE)
     args = parser.parse_args()
     local_gates()
     rows = artifacts(args.artifacts)
     report = {name: platform(name, rows) for name in ("windows", "linux")}
     print(json.dumps({"source": SOURCE, "gates": 5, "platforms": report, "benchmarks": benchmarks(),
-                      "artifacts": rows}, indent=2))
+                      "artifacts": rows, "security_patch": security_patch()}, indent=2))
 
 
 if __name__ == "__main__":

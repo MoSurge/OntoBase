@@ -1,10 +1,24 @@
 # Sprint 15 · v0.3.0 local release review
 
-The review uses source commit `d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309` and dependency-policy anchor `eca77b31858b80e72f190968f5de510be74b5d76`. The verification command reads the archived receipts and can also hash the four local binaries supplied in a distribution directory.
+The original local review and its four binaries use source commit `d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309` and dependency-policy anchor `eca77b31858b80e72f190968f5de510be74b5d76`. The verification command checks those archived receipts, optionally hashes the original binaries, and verifies the subsequent security patch against its own lock and gate logs.
 
 ```console
 python docs/validation/phase2/sprint15/product/verify.py --artifacts dist/v0.3
 ```
+
+## serde_json security patch
+
+PR #33's dependency audit reported RUSTSEC-2026-0649 and RUSTSEC-2026-0650 against `serde_json 1.0.154`. Commit `8289dfee070ba692111926e8c0a800c5bd8657b6` updates only that package's version and source checksum to 1.0.157. It is the new SBOM review anchor. The crate declares Rust 1.71 and MIT OR Apache-2.0. [CI #93 dependency log](https://github.com/MoSurge/OntoBase/actions/runs/47850545593/job/146737761151)
+
+| Windows gate on the patched lock | Result |
+| --- | --- |
+| [Strict cargo-deny](security-patch/deny.log) | Exit 0 across advisories, bans, licenses and sources |
+| [Locked Rust 1.90.0 workspace build](security-patch/msrv.log) | Exit 0 |
+| [Locked workspace tests with Python removed from PATH](security-patch/test.log) | Exit 0, 359 passed, 0 failed, 17 ignored |
+
+Each transcript records the LF SHA-256 of the lock tested before the lock-only commit. The source audit compares the committed trees against `d2dd1a1`. Both revisions have the same `crates/` tree, `cfda0a92e9e640d908ada491aed47160ae10b4f9`. The seven-suite and paired GGUF results below retain their original measurement revision. The four patched binaries are built and tested by the hosted Release dry-run. [Patch verification](security-patch/verified.json)
+
+The regenerated SBOM covers 421 verified registry archives and 12 workspace members. The LF SHA-256 of `deny.toml` remains `772f4ebfc99292f918402dbf3998e02b961dab712ca26faa2a581fddda74fb94`. Regenerating the standard-library notices reproduced the same bytes. [Patched license reconciliation](../../../../../release/v0.3/license-check.json)
 
 ## Workspace and plugin compatibility
 
@@ -16,7 +30,7 @@ python docs/validation/phase2/sprint15/product/verify.py --artifacts dist/v0.3
 | [Rust 1.90.0 workspace build](gates/msrv.log) | 0 | 19.546 s |
 | [Workspace tests with Python removed from PATH](gates/test.log) | 0 | 692.770 s |
 
-The default suite ran 359 passing tests across 61 harnesses, with 0 failures and 17 existing ignored cases. The source audit found 0 added production `unsafe`, `.unwrap()` or `.expect()` occurrences. All 421 registry tuples match the reviewed lock. The SBOM covers 421 registry packages and 12 workspace members. Its license reconciliation verified the source archives and 209 distinct bundled notice texts. [Source audit](gates/source-audit.json) · [Release notes and version check](gates/version.json) · [License reconciliation](../../../../../release/v0.3/license-check.json)
+The default suite ran 359 passing tests across 61 harnesses, with 0 failures and 17 existing ignored cases. The source audit found 0 added production `unsafe`, `.unwrap()` or `.expect()` occurrences. All 421 registry tuples match the reviewed lock. The SBOM covers 421 registry packages and 12 workspace members. Its license reconciliation verified the source archives and 209 distinct bundled notice texts. [Source audit](gates/source-audit.json) · [Release notes and version check](gates/version.json) · [Original license reconciliation](https://github.com/MoSurge/OntoBase/blob/9ebc5961dc5f4fac6ca44dcdcfcc649c61cc4bf8/release/v0.3/license-check.json)
 
 All 122 frozen methods retain their signatures and defaults, including the 110 shipped in v0.2. All 152 original public declarations in the inventory retain their reviewed shapes, including the six builder fields. Three required evidence readers and one explicit capability accessor were added. Existing v0.2 write and recovery paths keep the trusted-backend contract. The new RDF and authorized-domain paths use the negotiated evidence group. [Freeze comparison](gates/trait-freeze.json) · [Capabilities, partial backends and original consumer results](windows/traits/README.md) · [Migration](../../../../migration-v0.3.md)
 

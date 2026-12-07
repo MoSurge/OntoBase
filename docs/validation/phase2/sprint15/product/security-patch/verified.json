@@ -1,0 +1,74 @@
+{
+  "source": "d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309",
+  "gates": 5,
+  "platforms": {
+    "windows": {
+      "wheel_cells": 5,
+      "archives": 11,
+      "quickstart_seconds": [
+        17.49,
+        18.079,
+        17.85
+      ],
+      "upgrade_groups": 7
+    },
+    "linux": {
+      "wheel_cells": 5,
+      "archives": 11,
+      "quickstart_seconds": [
+        3.656,
+        3.616,
+        3.542
+      ],
+      "upgrade_groups": 7
+    }
+  },
+  "benchmarks": {
+    "suites": 7,
+    "unchanged_vector_input_files": 38,
+    "answers_per_protocol": 72,
+    "invalid_format": {
+      "raw": 41,
+      "chat-template": 72
+    }
+  },
+  "artifacts": [
+    {
+      "platform": "windows-x86_64",
+      "kind": "cli",
+      "name": "ontobase-x86_64-pc-windows-msvc.exe",
+      "bytes": 49841664,
+      "sha256": "a672a9de5d54e51c7ca478efef60c25764057879d562c9b36ce4786d22b86ffe"
+    },
+    {
+      "platform": "windows-x86_64",
+      "kind": "wheel",
+      "name": "ontobase-0.3.0-cp310-abi3-win_amd64.whl",
+      "bytes": 15557760,
+      "sha256": "881c84035848747b51959e5ed8f02409614910f2a6550360e66b56e00a79ee59"
+    },
+    {
+      "platform": "linux-x86_64",
+      "kind": "cli",
+      "name": "ontobase-x86_64-unknown-linux-gnu",
+      "bytes": 63427656,
+      "sha256": "0481cfd5733ee4fce5d5d7aa6c5161e0b8efce21131b76de61bbad6e2805e375"
+    },
+    {
+      "platform": "linux-x86_64",
+      "kind": "wheel",
+      "name": "ontobase-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl",
+      "bytes": 16666226,
+      "sha256": "872591aed2c406a94572b619ea7ea5ba454649aadb65a6a6258ae3134491c3a1"
+    }
+  ],
+  "security_patch": {
+    "advisories": [
+      "RUSTSEC-2026-0649",
+      "RUSTSEC-2026-0650"
+    ],
+    "lock_revision": "8289dfee070ba692111926e8c0a800c5bd8657b6",
+    "local_gates": 3,
+    "archives_verified": 421
+  }
+}

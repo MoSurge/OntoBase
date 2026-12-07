@@ -1,0 +1,8 @@
+cargo_lock_sha256_lf=8ee8f1c5aa6625c441b13fba1fa9a7ed9510d459dac6c2b14fcb8b5f55b282e8
+started_utc=2026-12-07T15:22:49.886290+00:00
+source=9ebc5961dc5f4fac6ca44dcdcfcc649c61cc4bf8
+platform=Windows-11-10.0.26300-SP0
+CARGO_TARGET_DIR=<repo>/target/s15-workspace/stable
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0 elapsed_seconds=3.646
