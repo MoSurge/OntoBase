@@ -14,47 +14,51 @@ pub struct StatedCommit {
 /// reasoning materializers feed these exact byte slices into BLAKE3 in order.
 impl StatedCommit {
     pub fn visit_recovery_v1(&self, previous: &[u8; 32], mut write: impl FnMut(&[u8])) {
-        use crate::{ChangeKind, FactKind, TrustTier};
         write(previous);
         write(&self.epoch.0.to_be_bytes());
         write(&self.schema.0.to_be_bytes());
         for c in &self.changes {
-            let f = &c.fact;
-            let op = match c.kind {
-                ChangeKind::Insert => 0,
-                ChangeKind::Retract => 1,
-            };
-            let kind = match f.handle.kind {
-                FactKind::Stated => 0,
-                FactKind::Inferred => 1,
-            };
-            let trust = match f.handle.trust {
-                TrustTier::SystemVerified => 0,
-                TrustTier::UserDirect => 1,
-                TrustTier::ExternalUntrusted => 2,
-            };
-            write(&[op, kind, trust]);
-            write(&f.handle.tenant.0.to_be_bytes());
-            write(&f.handle.id.to_be_bytes());
-            write(&f.subject.to_be_bytes());
-            write(&f.predicate.to_be_bytes());
-            framed(&mut write, f.object.as_bytes());
-            write(&f.valid.start().0.to_be_bytes());
-            write(&[u8::from(f.valid.end().is_some())]);
-            if let Some(t) = f.valid.end() {
-                write(&t.0.to_be_bytes());
-            }
-            framed(&mut write, f.handle.namespace.as_bytes());
-            write(&(f.handle.policy_tags.len() as u64).to_be_bytes());
-            for tag in &*f.handle.policy_tags {
-                framed(&mut write, tag.as_bytes());
-            }
-            write(&f.confidence.to_bits().to_be_bytes());
-            write(&[u8::from(f.props_ref.is_some())]);
-            if let Some(p) = f.props_ref {
-                write(&p.0.to_be_bytes());
-            }
+            visit_change(c, &mut write);
         }
+    }
+}
+
+pub(crate) fn visit_change(c: &FactChange, write: &mut impl FnMut(&[u8])) {
+    use crate::{ChangeKind, FactKind, TrustTier};
+    let f = &c.fact;
+    let op = match c.kind {
+        ChangeKind::Insert => 0,
+        ChangeKind::Retract => 1,
+    };
+    let kind = match f.handle.kind {
+        FactKind::Stated => 0,
+        FactKind::Inferred => 1,
+    };
+    let trust = match f.handle.trust {
+        TrustTier::SystemVerified => 0,
+        TrustTier::UserDirect => 1,
+        TrustTier::ExternalUntrusted => 2,
+    };
+    write(&[op, kind, trust]);
+    write(&f.handle.tenant.0.to_be_bytes());
+    write(&f.handle.id.to_be_bytes());
+    write(&f.subject.to_be_bytes());
+    write(&f.predicate.to_be_bytes());
+    framed(write, f.object.as_bytes());
+    write(&f.valid.start().0.to_be_bytes());
+    write(&[u8::from(f.valid.end().is_some())]);
+    if let Some(t) = f.valid.end() {
+        write(&t.0.to_be_bytes());
+    }
+    framed(write, f.handle.namespace.as_bytes());
+    write(&(f.handle.policy_tags.len() as u64).to_be_bytes());
+    for tag in &*f.handle.policy_tags {
+        framed(write, tag.as_bytes());
+    }
+    write(&f.confidence.to_bits().to_be_bytes());
+    write(&[u8::from(f.props_ref.is_some())]);
+    if let Some(p) = f.props_ref {
+        write(&p.0.to_be_bytes());
     }
 }
 fn framed(write: &mut impl FnMut(&[u8]), data: &[u8]) {
@@ -157,6 +161,18 @@ pub struct ReasonedRows {
 /// retain the physical witness across virtual L1 rewrites.
 #[async_trait]
 pub trait QueryEntailment: Send + Sync {
+    /// Available only on the view returned by `pin_authorized_roots`.
+    async fn rdf_projection(
+        &self,
+        _ctx: &crate::AuthContext,
+        _predicates: &std::collections::BTreeSet<crate::PredId>,
+        _endpoints: &dyn crate::RdfEndpointGrants,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<(crate::RdfQueryRows, crate::ReasoningBudget)> {
+        Err(crate::Error::Unsupported {
+            operation: "authorized RDF projection",
+        })
+    }
     async fn alias_facts(
         &self,
         _ctx: &crate::AuthContext,
@@ -231,6 +247,34 @@ pub trait QueryEntailment: Send + Sync {
 
 #[async_trait]
 pub trait ReasoningScheduler: Send + Sync {
+    /// Pin global governance while projecting only the supplied authorized roots.
+    /// Proposed changes, if any, are evaluated in private request state.
+    async fn pin_global_rdf(
+        &self,
+        _manifest: &crate::SemanticSnapshot,
+        _ctx: &crate::AuthContext,
+        _roots: crate::RdfStatedCommit,
+        _proposed: &[crate::RdfMemberChange],
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        Err(crate::Error::Unsupported {
+            operation: "global RDF governance",
+        })
+    }
+    /// Build a request-owned closure over a trusted host's fully authorized,
+    /// time-clipped Stated roots. Scope and rule fingerprint are pinned to a
+    /// published checkpoint. No persistent inferred identity is implied.
+    async fn pin_authorized_roots(
+        &self,
+        _manifest: &crate::SemanticSnapshot,
+        _ctx: &crate::AuthContext,
+        _roots: crate::RdfStatedCommit,
+        _budget: crate::ReasoningBudget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        Err(crate::Error::Unsupported {
+            operation: "pin authorized reasoning roots",
+        })
+    }
     async fn pin_query(
         &self,
         _manifest: &crate::SemanticSnapshot,

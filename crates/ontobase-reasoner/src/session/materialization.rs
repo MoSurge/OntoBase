@@ -31,9 +31,9 @@ pub(super) fn first(cp: &EntailedCheckpoint) -> Result<CommitEpoch> {
     Ok(epoch)
 }
 
-fn extend_digest(previous: [u8; 32], source: &StatedCommit) -> [u8; 32] {
+fn extend_digest(previous: [u8; 32], source: &RdfStatedCommit) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
-    source.visit_recovery_v1(&previous, |part| {
+    source.visit_recovery(&previous, |part| {
         h.update(part);
     });
     *h.finalize().as_bytes()
@@ -108,7 +108,7 @@ impl Replay {
         }
     }
 
-    fn debit(
+    pub(super) fn debit(
         &mut self,
         epoch: CommitEpoch,
         visits: usize,
@@ -132,19 +132,36 @@ impl Replay {
         Ok(())
     }
 
-    fn source(&mut self, branch: &BranchName, src: &StatedCommit) -> Result<()> {
+    fn source(&mut self, branch: &BranchName, record: &RdfStatedCommit) -> Result<()> {
+        let src = &record.native;
+        let changes = || {
+            src.changes
+                .iter()
+                .chain(record.members.iter().map(|m| &m.change))
+        };
         if matches!(self, Self::Query { .. }) {
             // Charge the journal record, retained indexed copies and policy
             // metadata before incorporating this transaction into the draft.
             self.debit(
                 src.epoch,
-                1usize.saturating_add(src.changes.len()),
+                1usize
+                    .saturating_add(src.changes.len())
+                    .saturating_add(record.members.len()),
                 0,
                 src.changes
                     .capacity()
-                    .saturating_mul(size_of::<FactChange>() + 128),
+                    .saturating_mul(size_of::<FactChange>() + 128)
+                    .saturating_add(
+                        record
+                            .members
+                            .capacity()
+                            .saturating_mul(size_of::<RdfMemberChange>() + 128),
+                    ),
             )?;
-            for change in &src.changes {
+            for member in &record.members {
+                self.debit(src.epoch, 0, 0, member.terms.len())?;
+            }
+            for change in changes() {
                 let h = &change.fact.handle;
                 self.debit(src.epoch, h.policy_tags.len(), 0, h.namespace.len())?;
                 for tag in &*h.policy_tags {
@@ -157,7 +174,7 @@ impl Replay {
                 }
             }
         }
-        if src.changes.iter().any(|c| {
+        if changes().any(|c| {
             c.fact.handle.tenant != branch.tenant || c.fact.handle.kind != FactKind::Stated
         }) {
             return Err(Error::PermissionDenied);
@@ -186,9 +203,64 @@ pub(super) struct Materialization {
     ids: BTreeMap<Triple, FactId>,
     pub keys: BTreeMap<FactId, Triple>,
     pub(super) spans: BTreeMap<Triple, BTreeSet<Span>>,
+    pub(super) predicates: crate::engine::PredicateRows<Triple>,
 }
 
 impl Materialization {
+    /// No journal or shared cache is read. Transient head IDs are allocated
+    /// only against this caller's roots and are local to the pinned view.
+    pub(super) fn authorized(
+        program: &Program,
+        ctx: &AuthContext,
+        record: &RdfStatedCommit,
+        replay: &mut Replay,
+    ) -> Result<Self> {
+        let epoch = ctx.snapshot.commit;
+        replay.source(&ctx.snapshot.branch, record)?;
+        replay.debit(epoch, 0, 0, size_of::<Self>())?;
+        for rule in program.rules() {
+            let bytes = size_of::<(String, RuleWeight, crate::semiring::Scores, usize)>();
+            replay.debit(epoch, 1, 0, bytes.saturating_add(rule.id.len()))?;
+        }
+        let mut allocator = Allocator::default();
+        for root in record
+            .native
+            .changes
+            .iter()
+            .chain(record.members.iter().map(|m| &m.change))
+        {
+            if ctx
+                .snapshot
+                .valid_at
+                .is_some_and(|at| !root.fact.valid.contains(at))
+            {
+                return Err(Error::PermissionDenied);
+            }
+            allocator.stated.insert(root.fact.handle.id);
+        }
+        let mut state = Self {
+            engine: Engine::default(),
+            base: epoch,
+            epoch,
+            digest: program.fingerprint(),
+            allocator,
+            ids: BTreeMap::new(),
+            keys: BTreeMap::new(),
+            spans: BTreeMap::new(),
+            predicates: Default::default(),
+        };
+        let stats = state
+            .engine
+            .load_snapshot(
+                program,
+                &record.native.changes,
+                &record.members,
+                &replay.remaining()?,
+            )
+            .map_err(|e| engine_error(program, epoch, e))?;
+        state.project(ctx.snapshot.branch.tenant, stats, BTreeMap::new(), replay)?;
+        Ok(state)
+    }
     pub fn checkpoint(&self, program: &Program) -> EntailedCheckpoint {
         let mut recovery = vec![VERSION];
         recovery.extend(self.base.0.to_be_bytes());
@@ -207,17 +279,29 @@ impl Materialization {
         branch: &BranchName,
         after: Option<CommitEpoch>,
         target: CommitEpoch,
-    ) -> Result<StatedCommit> {
-        let source = storage
-            .next_stated_commit(branch, after, target)
-            .await?
-            .ok_or_else(|| {
-                invalid(
-                    "epoch",
-                    "expected a committed source transaction on this branch",
-                )
-            })?;
-        if source.epoch > target || after.is_some_and(|e| source.epoch <= e) {
+    ) -> Result<RdfStatedCommit> {
+        let source = match storage.next_rdf_stated_commit(branch, after, target).await {
+            Ok(source) => source,
+            // v0.2 plugins supply native changes. Member-capable backends must
+            // refuse the v0.2 journal read whenever it would omit a member.
+            Err(Error::Unsupported {
+                operation: "RDF source journal",
+            }) => storage
+                .next_stated_commit(branch, after, target)
+                .await?
+                .map(|native| RdfStatedCommit {
+                    native,
+                    members: Vec::new(),
+                }),
+            Err(error) => return Err(error),
+        }
+        .ok_or_else(|| {
+            invalid(
+                "epoch",
+                "expected a committed source transaction on this branch",
+            )
+        })?;
+        if source.native.epoch > target || after.is_some_and(|e| source.native.epoch <= e) {
             return Err(invalid("source journal", "non-monotone commit"));
         }
         Ok(source)
@@ -260,15 +344,22 @@ impl Materialization {
             }
         }
         let mut explicit = BTreeMap::new();
+        let mut members = BTreeMap::new();
+        let mut member_bytes = 0usize;
         let mut allocator = Allocator::default();
         let mut cursor = None;
         let mut digest = program.fingerprint();
         let mut work = 0usize;
         let started = Instant::now();
         loop {
-            let src = Self::next(storage, branch, cursor, target).await?;
-            replay.source(branch, &src)?;
-            work = work.saturating_add(src.changes.len()).saturating_add(1);
+            let record = Self::next(storage, branch, cursor, target).await?;
+            replay.source(branch, &record)?;
+            digest = extend_digest(digest, &record);
+            let src = record.native;
+            work = work
+                .saturating_add(src.changes.len())
+                .saturating_add(record.members.len())
+                .saturating_add(1);
             limit(
                 src.epoch,
                 "bootstrap source candidates",
@@ -276,7 +367,6 @@ impl Materialization {
                 budget.max_candidates,
             )?;
             deadline(src.epoch, started, &budget)?;
-            digest = extend_digest(digest, &src);
             for c in src.changes {
                 allocator.stated.insert(c.fact.handle.id);
                 let slot = (triple(&c.fact), c.fact.valid.start());
@@ -289,10 +379,34 @@ impl Materialization {
                     }
                 }
             }
+            for member in record.members {
+                let row = &member.change.fact;
+                allocator.stated.insert(row.handle.id);
+                let key = crate::engine::Source::from(row);
+                if let Some(old) = members.remove(&key) {
+                    let old: RdfMemberChange = old;
+                    if old.terms != member.terms {
+                        return Err(invalid("RDF journal", "member terms changed"));
+                    }
+                    member_bytes -= old.terms.len();
+                }
+                if member.change.kind == ChangeKind::Insert {
+                    member_bytes = member_bytes
+                        .checked_add(member.terms.len())
+                        .ok_or_else(|| invalid("RDF journal", "member size overflow"))?;
+                    members.insert(key, member);
+                }
+            }
             let bytes = explicit
                 .len()
                 .saturating_mul(size_of::<FactRecord>())
-                .saturating_add(allocator.stated.len().saturating_mul(size_of::<FactId>()));
+                .saturating_add(allocator.stated.len().saturating_mul(size_of::<FactId>()))
+                .saturating_add(
+                    members
+                        .len()
+                        .saturating_mul(size_of::<RdfMemberChange>() + 128),
+                )
+                .saturating_add(member_bytes);
             limit(src.epoch, "bootstrap bytes", bytes, budget.max_bytes)?;
             deadline(src.epoch, started, &budget)?;
             cursor = Some(src.epoch);
@@ -322,10 +436,16 @@ impl Materialization {
             ids: BTreeMap::new(),
             keys: BTreeMap::new(),
             spans: BTreeMap::new(),
+            predicates: Default::default(),
         };
         let stats = mat
             .engine
-            .apply(program, &changes, &replay.remaining()?)
+            .apply_members(
+                program,
+                &changes,
+                &members.into_values().collect::<Vec<_>>(),
+                &replay.remaining()?,
+            )
             .map_err(|e| engine_error(program, target, e))?;
         let net = mat.project(branch.tenant, stats, BTreeMap::new(), replay)?;
         Ok((mat, net))
@@ -348,23 +468,28 @@ impl Materialization {
         branch: &BranchName,
         program: &Program,
         replay: &mut Replay,
-        src: &StatedCommit,
+        record: &RdfStatedCommit,
     ) -> Result<Vec<FactChange>> {
+        let src = &record.native;
         if src.schema != program.schema() {
             return Err(invalid(
                 "reasoning program",
                 "schema changed; cannot incrementally apply a different program",
             ));
         }
-        replay.source(branch, src)?;
+        replay.source(branch, record)?;
         let stats = self
             .engine
-            .apply(program, &src.changes, &replay.remaining()?)
+            .apply_members(program, &src.changes, &record.members, &replay.remaining()?)
             .map_err(|e| engine_error(program, src.epoch, e))?;
-        self.digest = extend_digest(self.digest, src);
+        self.digest = extend_digest(self.digest, record);
         self.epoch = src.epoch;
         let mut displaced = BTreeMap::new();
-        for change in &src.changes {
+        for change in src
+            .changes
+            .iter()
+            .chain(record.members.iter().map(|m| &m.change))
+        {
             let id = change.fact.handle.id;
             if self.allocator.stated.insert(id)
                 && let Some(key) = self.keys.remove(&id)
@@ -403,14 +528,17 @@ impl Materialization {
             Self::bootstrap_in(storage, branch, program, replay, first(cp)?).await?;
         while state.epoch < cp.epoch {
             let src = Self::next(storage, branch, Some(state.epoch), cp.epoch).await?;
-            records = records.saturating_add(src.changes.len()).saturating_add(1);
+            records = records
+                .saturating_add(src.native.changes.len())
+                .saturating_add(src.members.len())
+                .saturating_add(1);
             limit(
-                src.epoch,
+                src.native.epoch,
                 "recovery source candidates",
                 records,
                 budget.max_candidates,
             )?;
-            deadline(src.epoch, start, &budget)?;
+            deadline(src.native.epoch, start, &budget)?;
             state.apply_source(branch, program, replay, &src)?;
         }
         deadline(cp.epoch, start, &budget)?;
@@ -513,6 +641,12 @@ impl Materialization {
                 new.insert(span);
             }
             let old = self.spans.remove(&key).unwrap_or_default();
+            if old.is_empty() && !new.is_empty() {
+                replay.debit(self.epoch, 0, 0, size_of::<Triple>() + 128)?;
+                self.predicates.insert(key, key);
+            } else if !old.is_empty() && new.is_empty() {
+                self.predicates.remove(key, &key);
+            }
             let previous_id = displaced.get(&key).or_else(|| self.ids.get(&key)).copied();
             let moved = displaced.contains_key(&key);
             if !old.is_empty() {
@@ -589,6 +723,7 @@ pub(super) fn projected(
 #[cfg(test)]
 mod tests {
     use super::*;
+    mod rdf_recovery;
     use crate::program::{Atom, Rule, Term};
     use futures_executor::block_on;
     use ontobase_id::EntityId;

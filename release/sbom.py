@@ -28,6 +28,14 @@ def main():
     ))
     lock = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
     registry = {(p["name"], p["version"]): p["checksum"] for p in lock["package"] if "checksum" in p}
+    reviewed_lock = tomllib.loads(subprocess.check_output(
+        ["git", "show", args.reviewed_revision + ":Cargo.lock"], cwd=ROOT
+    ).decode("utf-8"))
+    def external_sources(data):
+        return {(p["name"], p["version"], p["source"], p.get("checksum"))
+                for p in data["package"] if "source" in p}
+    if external_sources(lock) != external_sources(reviewed_lock):
+        raise ValueError("External package versions, origins or checksums differ from the reviewed lock")
     baseline = subprocess.check_output(["git", "show", args.reviewed_revision + ":deny.toml"], cwd=ROOT)
     if (ROOT / "deny.toml").read_bytes().replace(b"\r\n", b"\n") != baseline.replace(b"\r\n", b"\n"):
         raise ValueError("Dependency policy differs from the reviewed baseline")

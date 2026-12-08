@@ -1,5 +1,6 @@
 use super::*;
 mod conflict_cases;
+mod rdf_members;
 use crate::program::{Atom, Rule, Term};
 use ontobase_id::EntityId;
 use ontobase_metamodel::{Datatype, HierarchyBudget, OntologyDefinition, Property};

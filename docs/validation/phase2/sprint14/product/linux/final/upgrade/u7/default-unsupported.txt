@@ -1,0 +1,14 @@
+    Blocking waiting for file lock on build directory
+   Compiling frozen-consumer v0.1.0 (/job/s14/upgrade/final-u7/consumer/crates/runtime)
+    Finished `test` profile [unoptimized] target(s) in 43.55s
+     Running tests/rdf_defaults.rs (/job/s14/build/debug/deps/rdf_defaults-590cd07f6e7a3064)
+
+running 2 tests
+optional_reads=5 receipt_lookups=1 history_grant_denials=1 scope_denials=1 rdf_writes_rejected=1 legacy_write_dispatches=0 actions=0
+test rdf_defaults::old_plugins_reject_history_and_rdf_without_invoking_writer_or_action ... ok
+explicit_authorized_domain_native=Unsupported explicit_authorized_domain_rdf=Unsupported catalog_dispatches=0
+test rdf_defaults::old_six_plugins_reject_explicit_governance_before_any_catalog_or_fact_scan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+exit_code=0

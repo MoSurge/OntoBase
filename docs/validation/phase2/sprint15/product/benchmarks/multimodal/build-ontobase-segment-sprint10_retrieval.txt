@@ -1,0 +1,5 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-segment --test sprint10_retrieval
+   Compiling ontobase-segment v0.3.0 (<workspace>\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 14.23s
+
+exit=0

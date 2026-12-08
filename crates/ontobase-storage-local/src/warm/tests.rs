@@ -509,8 +509,7 @@ fn w3_format_only_explicit_null_empty_and_nested() {
 }
 #[test]
 fn w3_original_flat_files() {
-    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../docs/validation/phase1/sprint12/fixture-review/warm/fixtures");
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/warm");
     for (name, rows, cols) in [("telemetry", 5, 4), ("objects", 4, 17)] {
         let file = load(&fixtures.join(format!("{name}.vortex"))).unwrap();
         let batch = project(&file, blake3::hash(&file), &[]).unwrap().remove(0);

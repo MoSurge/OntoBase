@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "shacl", "validation"]
+categories = ["data-structures", "database-implementations"]
 repository.workspace = true
 description = "Versioned ontology definitions, SHACL validation and extraction grammars"
 

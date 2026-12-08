@@ -134,6 +134,31 @@ impl Dyadic {
         Self::small(n, fractional)
     }
 
+    /// The RDF annotation is binary16. Compare the exact Viterbi value to
+    /// adjacent half floats and their exact midpoint, including subnormals.
+    pub(crate) fn rounded_confidence(&self) -> Result<Confidence, EngineError> {
+        let half = |bits| {
+            Confidence::from_bits(bits).map_err(|_| EngineError::Invalid("binary16 confidence"))
+        };
+        let mut lo = 0u16;
+        let mut hi = 0x3c00u16;
+        while lo < hi {
+            let mid = lo + (hi - lo).div_ceil(2);
+            if Self::from_confidence(half(mid)?) <= *self {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        if lo == 0x3c00 {
+            return half(lo);
+        }
+        let lower = Self::from_confidence(half(lo)?);
+        let upper = Self::from_confidence(half(lo + 1)?);
+        let midpoint = lower.checked_add(&upper)?.checked_mul(&Self::small(1, 1))?;
+        half(lo + u16::from(self > &midpoint || (self == &midpoint && lo % 2 == 1)))
+    }
+
     pub fn fractional_bits(&self) -> usize {
         self.fractional
     }
@@ -443,6 +468,25 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn rdf_binary16_exchange_rounds_midpoints_to_even_including_subnormals() {
+        for bits in [0, 1, 2, 0x3ff, 0x400, 0x3800, 0x3801, 0x3bfe, 0x3bff] {
+            let lower = p(bits);
+            let upper = p(bits + 1);
+            let midpoint = lower
+                .checked_add(&upper)
+                .unwrap()
+                .checked_mul(&p(0x3800))
+                .unwrap();
+            assert_eq!(lower.rounded_confidence().unwrap().to_bits(), bits);
+            assert_eq!(upper.rounded_confidence().unwrap().to_bits(), bits + 1);
+            assert_eq!(
+                midpoint.rounded_confidence().unwrap().to_bits(),
+                bits + (bits % 2)
+            );
+        }
     }
 
     #[test]

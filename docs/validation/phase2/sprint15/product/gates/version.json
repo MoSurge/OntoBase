@@ -1,0 +1,24 @@
+{
+  "candidate": "d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309",
+  "reviewed_policy": "eca77b31858b80e72f190968f5de510be74b5d76",
+  "first_party_members": {
+    "ontobase-cli-sdk": "0.3.0",
+    "ontobase-id": "0.3.0",
+    "ontobase-kbox": "0.3.0",
+    "ontobase-memory": "0.3.0",
+    "ontobase-metamodel": "0.3.0",
+    "ontobase-python": "0.3.0",
+    "ontobase-query": "0.3.0",
+    "ontobase-reasoner": "0.3.0",
+    "ontobase-runtime": "0.3.0",
+    "ontobase-segment": "0.3.0",
+    "ontobase-storage-local": "0.3.0",
+    "ontobase-traits": "0.3.0"
+  },
+  "unchanged_registry_tuples": 421,
+  "deny_diff_exit": 0,
+  "command": "release.publication.release_notes('0.3.0')",
+  "release_notes_bytes": 1375,
+  "release_notes_sha256": "e927b0ce6c06ef13cfe8a196e2df3b665fc1323e64c31384d1b4b2797eebb2c7",
+  "exit_code": 0
+}

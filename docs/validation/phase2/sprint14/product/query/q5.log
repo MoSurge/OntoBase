@@ -1,0 +1,38 @@
+$ cargo +1.90.0 test --offline --locked -p ontobase-cli-sdk --test rdf_noninterference -- --nocapture
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 10.80s
+     Running tests\rdf_noninterference.rs (target\s14-product\build\debug\deps\rdf_noninterference-860b118c51169c2c.exe)
+
+running 1 test
+E=4 valid=None exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(0) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(2) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(4) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(5) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(7) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(8) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(10) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=None exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(0) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(2) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(4) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(5) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(7) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(8) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(10) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=None exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(0) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(2) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(4) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(5) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(7) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(8) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(10) exports=3 queries=9 pairs=12 diff=0
+hidden_blank_privileged=1 hidden_or_unknown_public_controls=4 expired_history_and_point_controls=12
+Q5 pairs=288 diff=0 hidden_flood=2049 request_candidate_limit=2048
+test authorized_domain_has_identical_results_across_physical_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.75s
+
+
+exit=0 seconds=19.697

@@ -1,0 +1,12 @@
+{
+  "when": "2026-12-06T17:25:36.439110+00:00",
+  "stage": "real-multi 100%",
+  "source": "kernel32 GetSystemTimes (one second), GlobalMemoryStatusEx, GetSystemPowerStatus",
+  "physical_bytes": 34071240704,
+  "physical_available_bytes": 21881798656,
+  "commit_bytes_available": 19980128256,
+  "system_cpu_busy_fraction_1s": 0.2512030798845043,
+  "ac_line_status": 1,
+  "battery_percent": 99,
+  "battery_saver": 0
+}

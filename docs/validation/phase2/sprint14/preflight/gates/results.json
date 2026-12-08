@@ -1,0 +1,52 @@
+{
+  "source": "8dc0cbf567568b59427e2073b794df9aa98e91a2",
+  "checks": [
+    {
+      "check": "fmt",
+      "command": "cargo fmt --all -- --check",
+      "exit": 0,
+      "elapsed_seconds": 11.211,
+      "log": "fmt.txt"
+    },
+    {
+      "check": "clippy",
+      "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+      "exit": 0,
+      "elapsed_seconds": 165.117,
+      "log": "clippy.txt"
+    },
+    {
+      "check": "deny",
+      "command": "cargo deny check --deny warnings",
+      "exit": 0,
+      "elapsed_seconds": 31.014,
+      "log": "deny.txt"
+    },
+    {
+      "check": "test-no-python",
+      "command": "cargo test --locked --workspace",
+      "exit": 0,
+      "elapsed_seconds": 380.722,
+      "log": "test-no-python.txt",
+      "test_results": {
+        "passed": 310,
+        "failed": 0,
+        "ignored": 17
+      }
+    },
+    {
+      "check": "msrv",
+      "command": "cargo +1.90.0 build --locked --workspace",
+      "exit": 0,
+      "elapsed_seconds": 234.441,
+      "log": "msrv.txt"
+    },
+    {
+      "check": "packages",
+      "command": "python target/s14-preflight/source-lf/release/package_check.py --offline --output target/s14-preflight/package-proof-lf --target-dir target/s14-preflight/msrv",
+      "exit": 0,
+      "elapsed_seconds": 188.179,
+      "log": "packages.txt"
+    }
+  ]
+}

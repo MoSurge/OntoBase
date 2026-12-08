@@ -1,0 +1,33 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-runtime v0.2.0 (<repo>\crates\ontobase-runtime)
+    Finished `test` profile [unoptimized] target(s) in 38.06s
+     Running tests\query_session.rs (target\s14-product\build\debug\deps\query_session-1d3737109c05d3aa.exe)
+
+running 7 tests
+test rdf_query_scope::rdf_alias_and_l1_rewrites_keep_their_authorized_witness_and_slice ... ok
+test request_pins_graph_federation_l1_and_authorized_l2_through_all_consistency_modes ... ok
+test history::certified_history_intersects_each_witness_and_unions_authorized_proofs ... ok
+test rdf_query_scope::rdf_paired_scope_ignores_same_predicate_hidden_candidates_and_previews_without_publication ... ok
+test retrieval::retrieval_twin_databases_agree_after_csr_l0_validity_and_proof_authorization ... ok
+test rdf_mixed_history::mixed_proof_scores_and_terms_survive_fork_then_offline_restoration ... ok
+test rdf_query_scope::rdf_hidden_functional_competitor_probe ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.43s
+
+     Running tests\session_security.rs (target\s14-product\build\debug\deps\session_security-717f531ba746542d.exe)
+
+running 11 tests
+test week12::week12_public_entry_times_out_pending_security_and_drops_cancelled_requests ... ok
+test week12::week12_namespace_policy_is_bound_to_the_checkpoint_on_reopen ... ok
+test runtime_uses_injected_security_and_scored_program_survives_restart ... ok
+test candidate_indices_stay_bound_to_physical_slots_when_two_handles_compare_equal ... ok
+test authorized_explain_weights_a_shared_stated_event_once_and_distinguishes_truncation ... ok
+test week12::week12_conflict_alias_overlay_and_recovery_share_one_source_epoch ... ok
+test query_replay::historical_cache_miss_and_inline_replay_share_a_request_budget ... ok
+test exhausted_rule_leaves_prior_watermark_and_schema_and_rule_mismatch_fail_closed ... ok
+test permissions_follow_complete_alternative_proofs_at_the_pinned_commit_after_restart ... ok
+test public_scores_lineage_and_threshold_are_isolated_across_history_and_restart ... ok
+test checkpoint_v1::sprint5_checkpoint_replays_metadata_only_changes_with_original_inferred_ids ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.50s
+

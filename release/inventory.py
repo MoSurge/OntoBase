@@ -40,7 +40,11 @@ def main():
     parser.add_argument("--engine-revision", required=True, help="Git revision of the compiled engine")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--notices", type=Path, default=current_notice_dir())
+    parser.add_argument("--status", choices=("release-candidate", "released"), default="release-candidate")
+    parser.add_argument("--platform", choices=("windows-x86_64", "linux-x86_64"), help="Create an interim single-platform test inventory")
     args = parser.parse_args()
+    if args.platform and args.status == "released":
+        parser.error("a released inventory requires both platforms")
     version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
     revision = subprocess.check_output(
         ["git", "rev-parse", "--verify", args.engine_revision + "^{commit}"], cwd=ROOT, text=True
@@ -50,6 +54,8 @@ def main():
         ("windows-x86_64", "ontobase-x86_64-pc-windows-msvc.exe", "win_amd64"),
         ("linux-x86_64", "ontobase-x86_64-unknown-linux-gnu", "manylinux_2_28_x86_64"),
     ):
+        if args.platform and args.platform != platform:
+            continue
         for kind, name in (("cli", executable), ("wheel", f"ontobase-{version}-cp310-abi3-{wheel_tag}.whl")):
             path = args.artifacts / name
             if kind == "wheel":
@@ -73,7 +79,7 @@ def main():
                 with path.open("rb") as binary:
                     verify_native(binary, platform, name)
             artifacts.append(dict(platform=platform, kind=kind, name=name, bytes=path.stat().st_size, sha256=sha256(path)))
-    manifest = dict(version=version, status="release-candidate", engine_revision=revision, artifacts=artifacts)
+    manifest = dict(version=version, status=args.status, engine_revision=revision, artifacts=artifacts)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     (args.output / "SHA256SUMS").write_text(

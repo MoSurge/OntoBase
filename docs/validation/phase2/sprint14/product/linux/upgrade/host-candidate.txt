@@ -1,0 +1,9 @@
+   Compiling ontobase-segment v0.2.0 (/job/s14/source/crates/ontobase-segment)
+   Compiling ontobase-query v0.2.0 (/job/s14/source/crates/ontobase-query)
+   Compiling ontobase-kbox v0.2.0 (/job/s14/source/crates/ontobase-kbox)
+   Compiling ontobase-storage-local v0.2.0 (/job/s14/source/crates/ontobase-storage-local)
+   Compiling ontobase-runtime v0.2.0 (/job/s14/source/crates/ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.2.0 (/job/s14/source/crates/ontobase-cli-sdk)
+   Compiling upgrade-fixture-host v0.1.0 (/job/s14/upgrade/hosts/candidate)
+    Finished `dev` profile [unoptimized] target(s) in 23.46s
+exit_code=0

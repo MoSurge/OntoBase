@@ -1,0 +1,8 @@
+commit=8dc0cbf567568b59427e2073b794df9aa98e91a2
+started_utc=2026-12-06T08:43:47.763358+00:00
+CARGO_TARGET_DIR=<repo>\target\s14-preflight\msrv
+CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ python target/s14-preflight/source-lf/release/package_check.py --offline --output target/s14-preflight/package-proof-lf --target-dir target/s14-preflight/msrv
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+11 archives built, extracted and compiled with all targets. ontobase-python: publish=false
+exit=0 elapsed_seconds=188.179

@@ -1,0 +1,20 @@
+head=ad4d5721e0906cd26096facd7d92bfe4b525c7c7
+core.autocrlf=true
+CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ python release/package_check.py --offline --target-dir target/s14-preflight/msrv --output docs/validation/phase2/sprint14/implementation/windows-packaging
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+Traceback (most recent call last):
+  File "<repo>\release\package_check.py", line 160, in <module>
+    main()
+    ~~~~^^
+  File "<repo>\release\package_check.py", line 111, in main
+    checked([*CARGO, "package", *options, "--list", "-p", name], ROOT, env, log)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\release\package_check.py", line 23, in checked
+    result.check_returncode()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<python>\Lib\subprocess.py", line 510, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['cargo', '+1.90.0', 'package', '--locked', '--offline', '--list', '-p', 'ontobase-id']' returned non-zero exit status 101.
+exit=1 elapsed_seconds=1.292

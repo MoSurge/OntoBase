@@ -1,0 +1,31 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-query v0.2.0 (<repo>\crates\ontobase-query)
+   Compiling ontobase-reasoner v0.2.0 (<repo>\crates\ontobase-reasoner)
+   Compiling ontobase-runtime v0.2.0 (<repo>\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.2.0 (<repo>\crates\ontobase-cli-sdk)
+warning: method `action_counters` is never used
+   --> crates\ontobase-cli-sdk\src\embedded.rs:366:19
+    |
+364 | impl Embedded {
+    | ------------- method in this implementation
+365 |     #[cfg(test)]
+366 |     pub(crate) fn action_counters(&self) -> (u64, u64) {
+    |                   ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: `ontobase-cli-sdk` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 1m 05s
+     Running unittests src\lib.rs (target\s14-product\build\debug\deps\ontobase_cli_sdk-9978abc78a5c1c65.exe)
+
+running 1 test
+format=nt cut=before child_exit=71 recovered=1 dictionary=false members=0 watermark=1 replay=2 duplicate_effects=0
+format=nt cut=after child_exit=72 recovered=2 dictionary=true members=2 watermark=2 replay=2 duplicate_effects=0
+format=ttl cut=before child_exit=71 recovered=1 dictionary=false members=0 watermark=1 replay=2 duplicate_effects=0
+format=ttl cut=after child_exit=72 recovered=2 dictionary=true members=2 watermark=2 replay=2 duplicate_effects=0
+format=jsonld cut=before child_exit=71 recovered=1 dictionary=false members=0 watermark=1 replay=2 duplicate_effects=0
+format=jsonld cut=after child_exit=72 recovered=2 dictionary=true members=2 watermark=2 replay=2 duplicate_effects=0
+test interop::import::crash_tests::three_formats_recover_before_and_after_first_member_commit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 11.09s
+

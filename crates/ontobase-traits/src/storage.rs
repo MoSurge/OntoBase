@@ -280,8 +280,139 @@ pub struct CompactionReport {
     pub migrated: bool,
 }
 
+/// Snapshot-relative evidence required to publish or disclose protected facts
+/// through the v0.3 interfaces. Each reader is mandatory, including on an
+/// empty branch. Absence for a particular ID is meaningful only after lookup.
+#[async_trait]
+pub trait ProtectedEvidenceV1: Send + Sync {
+    async fn lineage(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSupport>>>;
+
+    async fn descriptors(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Option<Bytes>>>;
+
+    async fn witnesses(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<crate::FactRecord>>;
+}
+
+impl dyn ProtectedEvidenceV1 + '_ {
+    /// Empty, snapshot-bound requests exercise each reader before a write or
+    /// scan can expose a row. A partial implementation must propagate refusal.
+    pub async fn check_snapshot(&self, view: &SnapshotView) -> Result<()> {
+        self.check_ids(view, &[]).await
+    }
+    /// Check the same group on the actual IDs prior to durable admission.
+    pub async fn check_ids(&self, view: &SnapshotView, ids: &[crate::FactId]) -> Result<()> {
+        self.checked_lineage(view, ids).await.map(|_| ())
+    }
+
+    /// Read the actual rows through the negotiated providers before treating
+    /// an empty lineage as an ordinary root at this snapshot.
+    pub async fn checked_lineage(
+        &self,
+        view: &SnapshotView,
+        ids: &[crate::FactId],
+    ) -> Result<Vec<Vec<crate::ExtractionSupport>>> {
+        let rows = self.lineage(view, ids).await?;
+        let meta = self.descriptors(view, ids).await?;
+        let witnesses = self.witnesses(view, ids).await?;
+        let requested: std::collections::BTreeSet<_> = ids.iter().copied().collect();
+        if rows.len() != ids.len()
+            || meta.len() != ids.len()
+            || witnesses.iter().any(|r| {
+                !requested.contains(&r.handle.id)
+                    || r.handle.tenant != view.branch.tenant
+                    || r.handle.kind != FactKind::Stated
+            })
+        {
+            return Err(Error::PermissionDenied);
+        }
+        Ok(rows)
+    }
+}
+
 #[async_trait]
 pub trait StorageBackend: Send + Sync {
+    /// Negotiate all three protected readers as a group before a v0.3 scan
+    /// or RDF write. Existing v0.2 callers retain their original methods.
+    fn protected_evidence_v1(&self) -> Result<&dyn ProtectedEvidenceV1> {
+        Err(Error::Unsupported {
+            operation: "protected evidence v1",
+        })
+    }
+    /// Trusted executor input, after SecurityEvaluator::authorize_rdf_scope.
+    /// Produces namespace/tag-scoped Stated rows lazily at the pinned commit.
+    async fn rdf_scope_candidates(&self, _ctx: &crate::AuthContext) -> Result<FactStream> {
+        Err(crate::Error::Unsupported {
+            operation: "RDF scoped roots",
+        })
+    }
+    /// Look up a caller-scoped, RDF-only write receipt after authenticating the caller.
+    async fn lookup_rdf_receipt(
+        &self,
+        _key: &crate::ActionReceiptKey,
+        _hash: [u8; 32],
+    ) -> Result<Option<crate::ActionReceipt>> {
+        Err(Error::Unsupported {
+            operation: "RDF assertion receipt",
+        })
+    }
+    /// Trusted producer. Publish assertion members, vocabulary, journal, format gate and receipt atomically.
+    async fn commit_rdf(&self, _request: crate::RdfCommit) -> Result<crate::ActionReceipt> {
+        Err(Error::Unsupported {
+            operation: "atomic RDF members",
+        })
+    }
+    /// Independent member edges stay journal-backed across native graph compactions.
+    /// A backend supporting assertion writes must implement this bounded snapshot read.
+    async fn rdf_graph_edges(
+        &self,
+        _view: &SnapshotView,
+        _max_rows: usize,
+    ) -> Result<Vec<EdgeDelta>> {
+        Err(Error::Unsupported {
+            operation: "independent RDF adjacency",
+        })
+    }
+    async fn rdf_node_liveness(
+        &self,
+        _view: &SnapshotView,
+        _after: CommitEpoch,
+        _nodes: &[NodeId],
+    ) -> Result<std::collections::BTreeMap<NodeId, bool>> {
+        Err(Error::Unsupported {
+            operation: "scoped node liveness",
+        })
+    }
+    /// Trusted internal lookup. Authorize each member at this snapshot before disclosure.
+    async fn rdf_members(
+        &self,
+        _view: &SnapshotView,
+        _ids: &[crate::FactId],
+    ) -> Result<Vec<Option<crate::RdfMemberChange>>> {
+        Err(Error::Unsupported {
+            operation: "RDF member lookup",
+        })
+    }
+    async fn next_rdf_stated_commit(
+        &self,
+        _branch: &BranchName,
+        _after: Option<CommitEpoch>,
+        _through: CommitEpoch,
+    ) -> Result<Option<crate::RdfStatedCommit>> {
+        Err(Error::Unsupported {
+            operation: "RDF source journal",
+        })
+    }
     /// Retain the immutable, already acknowledged producer sample separately
     /// from ABox state. Only a host-bound input adapter uses this interface.
     async fn retain_stream_input(

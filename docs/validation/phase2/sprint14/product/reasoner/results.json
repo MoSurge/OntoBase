@@ -1,0 +1,84 @@
+{
+  "r2-crash": {
+    "command": [
+      "cargo",
+      "+1.90.0",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "ontobase-cli-sdk",
+      "--lib",
+      "three_formats_recover_before_and_after_first_member_commit",
+      "--",
+      "--nocapture"
+    ],
+    "elapsed_seconds": 79.477,
+    "exit": 0
+  },
+  "q1": {
+    "command": [
+      "cargo",
+      "+1.90.0",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "ontobase-cli-sdk",
+      "--test",
+      "rdf_differential",
+      "--",
+      "--nocapture"
+    ],
+    "elapsed_seconds": 25.691,
+    "exit": 0
+  },
+  "reasoner": {
+    "command": [
+      "cargo",
+      "+1.90.0",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "ontobase-reasoner"
+    ],
+    "elapsed_seconds": 67.546,
+    "exit": 0
+  },
+  "session": {
+    "command": [
+      "cargo",
+      "+1.90.0",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "ontobase-runtime",
+      "--test",
+      "query_session",
+      "--test",
+      "session_security"
+    ],
+    "elapsed_seconds": 49.626,
+    "exit": 0
+  },
+  "quarantine": {
+    "command": [
+      "cargo",
+      "+1.90.0",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "ontobase-runtime",
+      "--test",
+      "query_session",
+      "rdf_hidden_functional_competitor_probe",
+      "--",
+      "--nocapture"
+    ],
+    "elapsed_seconds": 15.789,
+    "exit": 0
+  }
+}

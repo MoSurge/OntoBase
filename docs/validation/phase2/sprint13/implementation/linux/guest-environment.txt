@@ -1,0 +1,16 @@
+Linux 6.12.81-0-virt x86_64
+3.22.4
+Client:
+  Version:  v2.1.5
+  Revision: fcd43222d6b07379a4be9786bda52438f0dd16a1
+  Go version: go1.24.12
+
+Server:
+  Version:  v2.1.5
+  Revision: fcd43222d6b07379a4be9786bda52438f0dd16a1
+  UUID: 3ecbdbdd-c5fd-4cfd-b492-ab9c044c4a63
+6
+Filesystem                Size      Used Available Use% Mounted on
+/dev/vda                 52.5G      6.9G     43.3G  14% /
+MemTotal:        9162800 kB
+exit=0

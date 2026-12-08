@@ -1,0 +1,7 @@
+started_utc=2026-12-06T15:04:54.683551+00:00
+source=eca77b31858b80e72f190968f5de510be74b5d76
+platform=Windows-11-10.0.26300-SP0
+CARGO_TARGET_DIR=<repo>/target/s15-workspace/stable
+$ cargo deny check --deny warnings
+advisories ok, bans ok, licenses ok, sources ok
+exit=0 elapsed_seconds=7.036

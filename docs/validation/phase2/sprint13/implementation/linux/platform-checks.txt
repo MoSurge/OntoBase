@@ -1,0 +1,213 @@
+$ python release/platform_checks.py --artifacts /job/artifacts --host-dir /job/host --notices /job/notices --output /job/logs
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=61128a0820d858d8cbe824bed5cfa6a2f861d111ca117b40d36ed236bc3dee29
+ontobase-x86_64-unknown-linux-gnu sha256=2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309
+$ /opt/python/cp311-cp311/bin/python -I -m venv --symlinks /tmp/onto-abi3-nsx0hd4y/env
+
+exit=0 seconds=3.831
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=0.709
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.11
+3.11.18 (main, Dec  4 2026, 20:59:00) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)] linux-x86_64 /tmp/onto-abi3-nsx0hd4y/env/lib/python3.11/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.170
+typing launcher symlink=True
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -I /tmp/onto-abi3-nsx0hd4y/typing_contract.py
+native exports=3 constructors_and_methods=9 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.082
+$ /job/tools/bin/python /job/src/crates/ontobase-python/tests/check_types.py --python env/bin/python --expect-prefix env
+mypy target=/tmp/onto-abi3-nsx0hd4y/env/bin/python prefix=/tmp/onto-abi3-nsx0hd4y/env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 5/5
+exit=0 seconds=1.783
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -E -s /tmp/onto-abi3-nsx0hd4y/wheel_contract.py
+3.11.18 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=1.123
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -E -s /tmp/onto-abi3-nsx0hd4y/published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=3.204
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -E -s /tmp/onto-abi3-nsx0hd4y/archive_contract.py --cli /job/artifacts/ontobase-x86_64-unknown-linux-gnu
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=5.820
+$ /tmp/onto-abi3-nsx0hd4y/env/bin/python -I /tmp/onto-abi3-nsx0hd4y/quickstart/phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "019fc8a6d2a849d1470ebaa78e2616a9b6dcc4e61c8b44e1aaebd54be516617d", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=4.125
+cell_exit=0
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=61128a0820d858d8cbe824bed5cfa6a2f861d111ca117b40d36ed236bc3dee29
+ontobase-x86_64-unknown-linux-gnu sha256=2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309
+$ /opt/python/cp312-cp312/bin/python -I -m venv --symlinks /tmp/onto-abi3-11aoaxgt/env
+
+exit=0 seconds=4.469
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=0.879
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.12
+3.12.16 (main, Dec  4 2026, 20:59:23) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)] linux-x86_64 /tmp/onto-abi3-11aoaxgt/env/lib/python3.12/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.297
+typing launcher symlink=True
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -I /tmp/onto-abi3-11aoaxgt/typing_contract.py
+native exports=3 constructors_and_methods=9 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.159
+$ /job/tools/bin/python /job/src/crates/ontobase-python/tests/check_types.py --python env/bin/python --expect-prefix env
+mypy target=/tmp/onto-abi3-11aoaxgt/env/bin/python prefix=/tmp/onto-abi3-11aoaxgt/env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 5/5
+exit=0 seconds=2.065
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -E -s /tmp/onto-abi3-11aoaxgt/wheel_contract.py
+3.12.16 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=1.240
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -E -s /tmp/onto-abi3-11aoaxgt/published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=3.193
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -E -s /tmp/onto-abi3-11aoaxgt/archive_contract.py --cli /job/artifacts/ontobase-x86_64-unknown-linux-gnu
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=4.807
+$ /tmp/onto-abi3-11aoaxgt/env/bin/python -I /tmp/onto-abi3-11aoaxgt/quickstart/phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "deba8ac4b45e3a2b84a10d60538b471f0a292460ac858add2f20f24d17847a66", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=4.549
+cell_exit=0
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=61128a0820d858d8cbe824bed5cfa6a2f861d111ca117b40d36ed236bc3dee29
+ontobase-x86_64-unknown-linux-gnu sha256=2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309
+$ /opt/python/cp313-cp313/bin/python -I -m venv --symlinks /tmp/onto-abi3-nb9knwna/env
+
+exit=0 seconds=3.099
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=0.760
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.13
+3.13.18 (main, Dec  4 2026, 21:00:12) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)] linux-x86_64 /tmp/onto-abi3-nb9knwna/env/lib/python3.13/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.299
+typing launcher symlink=True
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -I /tmp/onto-abi3-nb9knwna/typing_contract.py
+native exports=3 constructors_and_methods=9 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.224
+$ /job/tools/bin/python /job/src/crates/ontobase-python/tests/check_types.py --python env/bin/python --expect-prefix env
+mypy target=/tmp/onto-abi3-nb9knwna/env/bin/python prefix=/tmp/onto-abi3-nb9knwna/env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 5/5
+exit=0 seconds=1.881
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -E -s /tmp/onto-abi3-nb9knwna/wheel_contract.py
+3.13.18 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=0.934
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -E -s /tmp/onto-abi3-nb9knwna/published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=3.050
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -E -s /tmp/onto-abi3-nb9knwna/archive_contract.py --cli /job/artifacts/ontobase-x86_64-unknown-linux-gnu
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=10.535
+$ /tmp/onto-abi3-nb9knwna/env/bin/python -I /tmp/onto-abi3-nb9knwna/quickstart/phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "23247e7e74769e03aa71a1b20dd3890005afc56d4b2a04a7661ad394d05184a3", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=4.783
+cell_exit=0
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=61128a0820d858d8cbe824bed5cfa6a2f861d111ca117b40d36ed236bc3dee29
+ontobase-x86_64-unknown-linux-gnu sha256=2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309
+$ /opt/python/cp314-cp314/bin/python -I -m venv --symlinks /tmp/onto-abi3-w9r3797o/env
+
+exit=0 seconds=6.288
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=1.272
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.14
+3.14.10 (main, Dec  4 2026, 21:00:36) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)] linux-x86_64 /tmp/onto-abi3-w9r3797o/env/lib/python3.14/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.197
+typing launcher symlink=True
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -I /tmp/onto-abi3-w9r3797o/typing_contract.py
+native exports=3 constructors_and_methods=9 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.162
+$ /job/tools/bin/python /job/src/crates/ontobase-python/tests/check_types.py --python env/bin/python --expect-prefix env
+mypy target=/tmp/onto-abi3-w9r3797o/env/bin/python prefix=/tmp/onto-abi3-w9r3797o/env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 5/5
+exit=0 seconds=2.799
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -E -s /tmp/onto-abi3-w9r3797o/wheel_contract.py
+3.14.10 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=1.501
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -E -s /tmp/onto-abi3-w9r3797o/published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=3.779
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -E -s /tmp/onto-abi3-w9r3797o/archive_contract.py --cli /job/artifacts/ontobase-x86_64-unknown-linux-gnu
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=7.438
+$ /tmp/onto-abi3-w9r3797o/env/bin/python -I /tmp/onto-abi3-w9r3797o/quickstart/phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "e47607c6be65a1cab556b542b5b54471465ec68ad34a574039a7e824b63ddfe4", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=4.236
+cell_exit=0
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=61128a0820d858d8cbe824bed5cfa6a2f861d111ca117b40d36ed236bc3dee29
+ontobase-x86_64-unknown-linux-gnu sha256=2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309
+$ /opt/python/cp315-cp315/bin/python -I -m venv --symlinks /tmp/onto-abi3-_v_db5v0/env
+
+exit=0 seconds=7.341
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=1.927
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.15
+3.15.2 (main, Dec  4 2026, 21:00:57) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)] linux-x86_64 /tmp/onto-abi3-_v_db5v0/env/lib/python3.15/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.560
+typing launcher symlink=True
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -I /tmp/onto-abi3-_v_db5v0/typing_contract.py
+native exports=3 constructors_and_methods=9 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.252
+$ /job/tools/bin/python /job/src/crates/ontobase-python/tests/check_types.py --python env/bin/python --expect-prefix env
+mypy target=/tmp/onto-abi3-_v_db5v0/env/bin/python prefix=/tmp/onto-abi3-_v_db5v0/env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 5/5
+exit=0 seconds=4.289
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -E -s /tmp/onto-abi3-_v_db5v0/wheel_contract.py
+3.15.2 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=2.316
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -E -s /tmp/onto-abi3-_v_db5v0/published_cancellation.py
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=4.734
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -E -s /tmp/onto-abi3-_v_db5v0/archive_contract.py --cli /job/artifacts/ontobase-x86_64-unknown-linux-gnu
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=13.497
+$ /tmp/onto-abi3-_v_db5v0/env/bin/python -I /tmp/onto-abi3-_v_db5v0/quickstart/phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "bb93c3b6c0556a40379d5932c29c33cc30b0661a5df7841bbb767e4f25ae339c", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=6.876
+cell_exit=0
+all passed: linux-x86_64 0.2.0
+platform_checks_exit=0

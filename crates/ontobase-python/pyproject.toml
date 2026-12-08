@@ -4,13 +4,34 @@ build-backend = "maturin"
 
 [project]
 name = "ontobase"
-version = "0.2.0"
+version = "0.3.0"
 description = "Embedded OntoBase ontology database"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+authors = [{ name = "OntoBase Maintainers" }]
+keywords = ["ontology", "knowledge-graph", "bitemporal", "reasoning", "agents"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Rust",
+    "Topic :: Database :: Database Engines/Servers",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/MoSurge/OntoBase"
+Documentation = "https://github.com/MoSurge/OntoBase/tree/main/quickstart"
+Repository = "https://github.com/MoSurge/OntoBase.git"
+Issues = "https://github.com/MoSurge/OntoBase/issues"
+Changelog = "https://github.com/MoSurge/OntoBase/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 features = ["python"]
 module-name = "ontobase._native"
 python-source = "python"
+exclude = ["**/__pycache__/**", "**/*.pyc", "**/*.pyo"]

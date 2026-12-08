@@ -1,0 +1,3 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe release/platform_checks.py --artifacts D:\MoSurge\OntoBase\dist\v0.3 --host-dir D:\MoSurge\OntoBase\target\s15-windows\host --notices D:\MoSurge\OntoBase\release\v0.3 --output D:\MoSurge\OntoBase\docs\validation\phase2\sprint15\product\windows\platform --revision d2dd1a1b78e7f4c3e6aee876d8d70bf519b96309 --only examples --interpreters D:\MoSurge\OntoBase\target\s15-windows\tools\interpreters.json
+examples passed: windows-x86_64 0.3.0
+exit=0 elapsed_seconds=60.456

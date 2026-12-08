@@ -1,0 +1,86 @@
+{
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python_publish": [],
+  "registry_packages": 421,
+  "archives": [
+    {
+      "name": "ontobase-id",
+      "file": "ontobase-id-0.3.0.crate",
+      "sha256": "fbaf0f5d489f6e42d578fd477c7d3d68158bf08b8292c65eb3cfc612e262439e",
+      "bytes": 19872,
+      "entries": 14
+    },
+    {
+      "name": "ontobase-traits",
+      "file": "ontobase-traits-0.3.0.crate",
+      "sha256": "7bcd972cbfa82a14fe691c3b51cc64880772b72cb615527343978fd9e37f715f",
+      "bytes": 34656,
+      "entries": 23
+    },
+    {
+      "name": "ontobase-memory",
+      "file": "ontobase-memory-0.3.0.crate",
+      "sha256": "1a4ff5437dd675d822a5621664ba9fbaf9cb629716908e9cabbde7c048203c3d",
+      "bytes": 12407,
+      "entries": 11
+    },
+    {
+      "name": "ontobase-metamodel",
+      "file": "ontobase-metamodel-0.3.0.crate",
+      "sha256": "4654b2466084437cc472893dd9077a4b7cf276b45fc4c6fc5dbb771debb016f2",
+      "bytes": 38934,
+      "entries": 18
+    },
+    {
+      "name": "ontobase-segment",
+      "file": "ontobase-segment-0.3.0.crate",
+      "sha256": "fa99013cecc3da98663c2338914c3ea7cc3bceb7b383154b4f9a993d8b02391e",
+      "bytes": 127775,
+      "entries": 45
+    },
+    {
+      "name": "ontobase-storage-local",
+      "file": "ontobase-storage-local-0.3.0.crate",
+      "sha256": "76e2a6427bb05666436888f7cdbb1b8c506a13aff3a4f8f552a01a8b079e8984",
+      "bytes": 204895,
+      "entries": 70
+    },
+    {
+      "name": "ontobase-kbox",
+      "file": "ontobase-kbox-0.3.0.crate",
+      "sha256": "68ffd5390401900096a24c1d02b7ec17fc1fb833a42e101fdb5c59c3a6c92692",
+      "bytes": 41586,
+      "entries": 15
+    },
+    {
+      "name": "ontobase-query",
+      "file": "ontobase-query-0.3.0.crate",
+      "sha256": "811d0df20dc865b035df7c2ae7abe811335f3ecddf04d383a924d00e23a4e6ab",
+      "bytes": 82699,
+      "entries": 29
+    },
+    {
+      "name": "ontobase-reasoner",
+      "file": "ontobase-reasoner-0.3.0.crate",
+      "sha256": "262f1129bfa6500e4ea53fd3bd19a2e96d0c8b6d8e6b1028fb034267aa780a9a",
+      "bytes": 146642,
+      "entries": 52
+    },
+    {
+      "name": "ontobase-runtime",
+      "file": "ontobase-runtime-0.3.0.crate",
+      "sha256": "5abd74c651a66983422f5a2988b93722743dcf075c648753e0fc8062080fb82a",
+      "bytes": 119364,
+      "entries": 38
+    },
+    {
+      "name": "ontobase-cli-sdk",
+      "file": "ontobase-cli-sdk-0.3.0.crate",
+      "sha256": "ed3b7cb670cc1e14c419c1b596e81f43722b7355f5b05b5820e548145cc2fa93",
+      "bytes": 245193,
+      "entries": 87
+    }
+  ],
+  "package_exit": 0,
+  "unpacked_all_targets_exit": 0
+}

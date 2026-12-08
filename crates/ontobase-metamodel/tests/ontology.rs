@@ -330,7 +330,7 @@ fn official_llguidance_consumes_rust_exports() {
         path::Path,
         process::{Command, Stdio},
     };
-    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/validation/phase1/sprint9");
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/llguidance");
     let invoice = invoice().compile(Default::default()).unwrap();
     let scalars = extraction_types().compile(Default::default()).unwrap();
     let grammars = serde_json::json!({

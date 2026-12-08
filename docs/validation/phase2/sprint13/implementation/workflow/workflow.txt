@@ -1,0 +1,39 @@
+2026-12-06T05:03:19.752368+00:00 1952a6ef282af802f2958d77f31407019adf0301
+$ D:\MoSurge\OntoBase\target\s13-implementation\actionlint.exe -version
+v1.7.7
+installed by building from source
+built with go1.23.6 compiler for windows/amd64
+exit=0
+$ D:\MoSurge\OntoBase\target\s13-implementation\actionlint.exe -color=false .github/workflows/release.yml
+exit=0
+$ D:\MoSurge\OntoBase\target\s13-implementation\workflow-tools\Scripts\python.exe release/check_workflow.py
+actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b
+taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
+quay.io/pypa/manylinux_2_28_x86_64@sha256:d325f4e0a9735c2dd2f37e20ebd5e3c062ad21de0f33cdb8b932d094662f0c05
+dispatch: artifacts only; tagged publishers: contents:write=github-release, id-token:write=testpypi/pypi
+exit=0
+$ D:\MoSurge\OntoBase\target\s13-implementation\workflow-tools\Scripts\python.exe -m unittest discover -s release -p test_publication.py -v
+test_assembly_rejects_substituted_platform_bytes (test_publication.ReleaseContracts.test_assembly_rejects_substituted_platform_bytes) ... ok
+test_changed_sidecar_rejected_at_handoff (test_publication.ReleaseContracts.test_changed_sidecar_rejected_at_handoff) ... ok
+test_dispatch_is_read_only_for_every_ref (test_publication.ReleaseContracts.test_dispatch_is_read_only_for_every_ref) ... ok
+test_extra_and_missing_assets_rejected (test_publication.ReleaseContracts.test_extra_and_missing_assets_rejected) ... ok
+test_moved_tag_blocks_registry_before_upload (test_publication.ReleaseContracts.test_moved_tag_blocks_registry_before_upload) ... ok
+test_only_missing_wheel_is_staged (test_publication.ReleaseContracts.test_only_missing_wheel_is_staged) ... ok
+test_same_filename_mismatched_hash_stops (test_publication.ReleaseContracts.test_same_filename_mismatched_hash_stops) ... ok
+test_stable_tag_requires_ancestry_and_protection (test_publication.ReleaseContracts.test_stable_tag_requires_ancestry_and_protection) ... ok
+test_yaml_privilege_regressions_rejected (test_publication.ReleaseContracts.test_yaml_privilege_regressions_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.656s
+
+OK
+4/4 assembled artifact names, byte lengths and SHA-256 match the platform test inventories
+asset_digest=0b627b40938d5f31d33fb2043c379c88dc00471f330ca666eac106211b5684ea
+asset_digest=0b627b40938d5f31d33fb2043c379c88dc00471f330ca666eac106211b5684ea
+pending=1
+asset_digest=0b627b40938d5f31d33fb2043c379c88dc00471f330ca666eac106211b5684ea
+exit=0

@@ -1,0 +1,7 @@
+head=ad4d5721e0906cd26096facd7d92bfe4b525c7c7
+core.autocrlf=true
+CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ python release/package_check.py --offline --target-dir target/s14-preflight/msrv --output docs/validation/phase2/sprint14/implementation/windows-packaging
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+11 archives built, extracted and compiled with all targets. ontobase-python: publish=false
+exit=0 elapsed_seconds=195.268

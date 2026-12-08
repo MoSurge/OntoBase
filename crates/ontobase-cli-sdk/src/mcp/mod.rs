@@ -7,8 +7,10 @@ mod schema;
 mod tests;
 mod tools;
 mod transport;
+mod w3c;
 pub use schema::VERSION;
 pub use transport::{serve_http, serve_stdio};
+pub use w3c::RdfImport;
 
 use crate::invalid;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
@@ -158,6 +160,7 @@ pub struct DecisionService {
     archives: crate::archive::Archives,
     admin_actions: archive_actions::AdminActions,
     memory: Option<(BranchName, Arc<crate::memory_api::MemoryOperations>)>,
+    w3c: Option<w3c::Access>,
 }
 impl DecisionService {
     async fn extract(
@@ -235,12 +238,40 @@ impl DecisionService {
             archives: Default::default(),
             admin_actions: Default::default(),
             memory: None,
+            w3c: None,
         }
     }
     /// Bind archive operations to a branch selected by the server operator.
     pub fn with_archive_branch(mut self, branch: BranchName) -> Self {
         self.archive_branch = Some(branch);
         self
+    }
+    /// Bind the read-only W3C extension to the server's own host and branch.
+    pub fn with_w3c(mut self, db: Arc<crate::Embedded>) -> Result<Self> {
+        if !Arc::ptr_eq(&self.host, &db.host()) {
+            return Err(Error::PermissionDenied);
+        }
+        self.w3c = Some(w3c::Access::new(db));
+        Ok(self)
+    }
+    /// Only the trusted embedding may stage bytes and ask for an import approval.
+    /// The transports accept the resulting capability through onto_invoke_action.
+    pub async fn offer_rdf_import(
+        &self,
+        caller: &Caller,
+        ctx: &AuthContext,
+        input: RdfImport,
+    ) -> Result<Value> {
+        let access = self.w3c.as_ref().ok_or(Error::Unsupported {
+            operation: "W3C host",
+        })?;
+        if ctx.snapshot.branch != *access.db.branch() || !Arc::ptr_eq(&self.host, &access.db.host())
+        {
+            return Err(Error::PermissionDenied);
+        }
+        self.admin_actions
+            .issue_rdf(&self.host, caller, ctx, input)
+            .await
     }
     /// Capability for the trusted host approval adapter. Never serialized on either transport.
     pub fn archive_approval_authority(&self) -> ApprovalAuthority {
@@ -252,7 +283,13 @@ impl DecisionService {
         control: &ActionControl,
     ) -> Result<Value> {
         self.admin_actions
-            .resume(&self.host, &self.archives, decision, control)
+            .resume(
+                &self.host,
+                &self.archives,
+                self.w3c.as_ref().map(|access| access.db.as_ref()),
+                decision,
+                control,
+            )
             .await
     }
     pub fn with_memory(

@@ -1,0 +1,88 @@
+{
+  "baseline": "8df9d590f2d1e1b9170ee179339b8642404cc002",
+  "origin_main": "74bec2106c424a88a1480461eda89e91329d3431",
+  "tag_v020_commit": "74bec2106c424a88a1480461eda89e91329d3431",
+  "local_refs_before_feature": [
+    "develop",
+    "main"
+  ],
+  "remote_heads_after_fetch": [
+    "origin/develop",
+    "origin/main"
+  ],
+  "tags": [
+    "v0.1.0",
+    "v0.2.0"
+  ],
+  "checkout": "feat/sprint13-release-automation-examples",
+  "worktree_count": 1,
+  "preserved_directories_found": [
+    "target/release",
+    "target/phase1/sprint10/real",
+    "target/phase1/sprint10/synthetic",
+    "target/phase1/sprint10/synthetic-ci",
+    "target/phase1/sprint10/corpus",
+    "target/s12-fixtures/table-reader",
+    "dist/v0.2"
+  ],
+  "local_v020_verified_sha256": {
+    "RUST-STDLIB-NOTICES.html": "025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60",
+    "SHA256SUMS": "580abda79ece41620642400b7afe007ade0635efd98e3ec42ab0fd598fd1fbec",
+    "THIRD-PARTY-NOTICES.txt": "100b7e74154abf0e95e798072970c6ef207d6294fabcb54a9b2ac73ce52da90c",
+    "manifest.json": "271177dad19c506c09f16981b38f3edbd5f02b9bf712de48e493a2fcbe639c4e",
+    "ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl": "626e3f59a0a7ef7a111afc77882abf56a787a04b3f956bfe9d4d5c6a9e0062e2",
+    "ontobase-0.2.0-cp310-abi3-win_amd64.whl": "f65ea5d970f9263c73a2481b36e2f6c841b16a3eee3443b75c3deab66d89a263",
+    "ontobase-x86_64-pc-windows-msvc.exe": "2196d514b72de00e37da7a53ed9e97c534699deec2130c84fd19fe70d83ffd51",
+    "ontobase-x86_64-unknown-linux-gnu": "6cb61246e8ebabb89bfd746392526d0be68a9d248c2af091bfec0a280879442f",
+    "sbom.cdx.json": "74060f753175af214185d83ebe958e46111806ee21f0b7a717ba7b2753e61f14"
+  },
+  "wheel_packaging_baseline": {
+    "ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl": {
+      "py.typed": false,
+      "_native.pyi": false,
+      "requires_python": ">=3.11",
+      "license_expression": "Apache-2.0",
+      "project_urls": [],
+      "keywords": null,
+      "classifiers": [],
+      "author_fields": false,
+      "bundled_sbom": [
+        "ontobase-0.2.0.dist-info/sboms/ontobase-python.cyclonedx.json"
+      ]
+    },
+    "ontobase-0.2.0-cp310-abi3-win_amd64.whl": {
+      "py.typed": false,
+      "_native.pyi": false,
+      "requires_python": ">=3.11",
+      "license_expression": "Apache-2.0",
+      "project_urls": [],
+      "keywords": null,
+      "classifiers": [],
+      "author_fields": false,
+      "bundled_sbom": [
+        "ontobase-0.2.0.dist-info/sboms/ontobase-python.cyclonedx.json"
+      ]
+    }
+  },
+  "workspace_members": 12,
+  "registry_packages": 421,
+  "cargo_lock_blob": "22c63449ff0b851592df1a1ad5b54610a345a829",
+  "deny_toml_blob": "ea7f08190ec6530980f43f98e6d48855cda8eac4",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "msrv": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "cargo_deny": "cargo-deny 0.22.2",
+  "remote_default_branch": "main",
+  "rustsec_db_revision": "7720381ba9643c278c87f0a39c94c5e129d1522d",
+  "preserved_reader": {
+    "jdk": "21.0.9",
+    "verified_jars": {
+      "iceberg-runtime.jar": "3123c3798af642dd537230923548e013ef41cc28b6626e5225808cf5670a0f82",
+      "hadoop-api.jar": "a964d4daa054c9615bbafb4553efbb140fa7fb9ac6f358a24393f183a5703438",
+      "hadoop-runtime.jar": "f6a800a159f918670db533606d33560d6c13b7e13f14eda493280ae33b9eeb2f",
+      "slf4j-api.jar": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
+      "slf4j-simple.jar": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
+      "commons-logging.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+C:\Users\james\AppData\Local\Temp\tmpw9j22xwy\env\Scripts\python.exe -I -m pip --isolated install --no-deps --no-index D:\MoSurge\OntoBase\target\s13-implementation\win\from-1952a6e\artifacts\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\target\s13-implementation\win\from-1952a6e\artifacts\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0

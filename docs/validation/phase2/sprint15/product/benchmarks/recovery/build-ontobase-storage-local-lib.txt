@@ -1,0 +1,5 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-storage-local --lib
+   Compiling ontobase-storage-local v0.3.0 (<workspace>\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 46.16s
+
+exit=0

@@ -1,0 +1,82 @@
+{
+  "revision": "eca77b31858b80e72f190968f5de510be74b5d76",
+  "rust": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "reference": "Python struct big-endian byte-for-byte",
+  "registry_packages": 31,
+  "registry_packages_outside_product_lock": 0,
+  "vectors": {
+    "metadata_only": {
+      "bytes": 48,
+      "blake3_256": "4cbb31370a4fe8fb14cfaf9c2a615a4d3feb55404f00fb915808e7238eb23f23",
+      "sha256": "62b3911d1fd4e140524755191a4b07ee3f08b410727837a311b1a2b18ad33fb9"
+    },
+    "stated": {
+      "bytes": 244,
+      "blake3_256": "2e160792780d1c6a69937fe298a152acf82736625487e7c6dc15d8d887c0bd59",
+      "sha256": "6631887bb733628b93b8f5110b80281595cd46a828f268c000e8c9afd2f0e1ec"
+    },
+    "reversed_changes": {
+      "bytes": 244,
+      "blake3_256": "2c6c974087c2b936274e96cfaf1d2ba803f4805e73d96c304616a66b2d770d7f",
+      "sha256": "97061d54a4e767790f7027b27992661cf25af55bd5b93a110e6b2ca3a8a34eaf"
+    },
+    "no_rdf": {
+      "bytes": 244,
+      "blake3_256": "2e160792780d1c6a69937fe298a152acf82736625487e7c6dc15d8d887c0bd59",
+      "sha256": "6631887bb733628b93b8f5110b80281595cd46a828f268c000e8c9afd2f0e1ec"
+    },
+    "rdf_01": {
+      "bytes": 420,
+      "blake3_256": "2b440ac603e79392f69dbf55fdbb24fb060b23a2dd5259a2737323255784a0f8",
+      "sha256": "8a1b8d99af4860268d37691be466f075ad44267ed9c243fa94a342feefa154c3"
+    },
+    "rdf_1": {
+      "bytes": 419,
+      "blake3_256": "6a41c60e1e594bc0d47a304541b41032b34d89b7d565c5207109c56a06f25a5d",
+      "sha256": "9cfdb7fb1f5ae8f0db0183e51c8d26ba7dbfff8f5a3920caa14695f0058d4c81"
+    },
+    "rdf_double": {
+      "bytes": 418,
+      "blake3_256": "b9948e52c265270b447e50193b620afb568a0ff5381a0b2811c7fc1eee2b7df8",
+      "sha256": "f8ee2c47180dacb960a80a7c41b71173bcfc6f67820125bd49cab3389e37fe4e"
+    },
+    "ordered_rdf_members": {
+      "bytes": 552,
+      "blake3_256": "7318a32d45dcca823f4a93496af5c2740af7f16e67d96f56bedb9b69873accea",
+      "sha256": "7dcc2a58ce49d253e0a7a494b3d47d28876bd080d8c5f5626b35b2163d3d358f"
+    },
+    "reversed_rdf_members": {
+      "bytes": 552,
+      "blake3_256": "bee4828024552befd9a5fa15a59424ab301a212615ece408e0653fd8ba0b6d45",
+      "sha256": "5a8345648a5318f6e40441c1e0e3a19ac6d61247408c23cb3e97d2031a9fb133"
+    },
+    "inferred_allocation": {
+      "bytes": 98,
+      "blake3_256": "0d6485869b4d0f3e60fc88df40f2e65f9982b2ddaa89fcade180b72b216234f4",
+      "sha256": "c1be2309ae7fcf802a8f4c6129b6e8528b06db7e01b4365e1388e4b726056d2f"
+    },
+    "bundle_root": {
+      "bytes": 799,
+      "blake3_256": "891ec9de767b2c44717f6609bf13298341dd6707158c1828c957289e94f099cd",
+      "sha256": "9ce500b0fcffa48a3d8b096333b1a5eb7cf31f438f228ba98228515f74cc7b22"
+    }
+  },
+  "dyn_send_sync": {
+    "core": 6,
+    "auxiliary": 4
+  },
+  "wire_parse": {
+    "compiled": [
+      "String"
+    ],
+    "expected_E0277": [
+      "ApprovalAuthority",
+      "TrustedApproval",
+      "WriteLease"
+    ]
+  },
+  "receipt_dimensions": 6,
+  "lease_identity_checks": 3,
+  "approval_issuer_checks": 2,
+  "exit_code": 0
+}

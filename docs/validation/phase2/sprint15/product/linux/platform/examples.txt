@@ -1,0 +1,134 @@
+/tmp/tmpkwiz5i7w/env/bin/python /job/repo/examples/run.py --offline --cli /job/s15/assets/ontobase-x86_64-unknown-linux-gnu --host /job/s15/host/review_host
+mcp-client-configs: exit=0
+constrained-extraction-agent: exit=0
+bitemporal-memory-telemetry: exit=0
+agent-loop-adapter: exit=0
+{
+  "mode": "offline",
+  "python": "3.13.18",
+  "wheel_version": "0.3.0",
+  "cli_version": "ontobase 0.3.0",
+  "native_extension_sha256": "028980c6846fd168a366efeb4887c53e9d898d6cbb0fc0800cf6ebae73cc214f",
+  "cli_sha256": "0481cfd5733ee4fce5d5d7aa6c5161e0b8efce21131b76de61bbad6e2805e375",
+  "host_sha256": "cb230da228ab44e221a87d6f467422f90b7b815dcc843f19efa0289257a3a015",
+  "examples": {
+    "mcp-client-configs": {
+      "exit": 0,
+      "seconds": 0.809,
+      "assertions": {
+        "stdio": {
+          "handshake": "2025-11-25",
+          "tools": [
+            "onto_expand_context",
+            "onto_ground_entities",
+            "onto_invoke_action",
+            "onto_simulate_hypothesis"
+          ],
+          "grammar": "llguidance",
+          "tokens": 830,
+          "action": "hitl_approval_required"
+        },
+        "loopback_http": {
+          "handshake": "2025-11-25",
+          "tools": [
+            "onto_expand_context",
+            "onto_ground_entities",
+            "onto_invoke_action",
+            "onto_simulate_hypothesis"
+          ],
+          "grammar": "llguidance",
+          "tokens": 830,
+          "action": "hitl_approval_required"
+        },
+        "discovery_scoped": true,
+        "bad_bearer": 401,
+        "rendered_client_configs_executed": 2,
+        "gui_clients": "unmeasured; stdio adapter exercised by real subprocess clients"
+      }
+    },
+    "constrained-extraction-agent": {
+      "exit": 0,
+      "seconds": 1.455,
+      "assertions": {
+        "mode": "offline-fixture",
+        "grammar_sha256": "7f5f9101a756bdb51d7f0f66be8fb378586103dc915afd751fab9559a1d5a173",
+        "invalid_submitted": 7,
+        "invalid_rejected": 7,
+        "illegal_commits_after_reopen": 0,
+        "hidden_identity_control_databases": 2,
+        "hidden_identity_observations_equal": true,
+        "valid": "created",
+        "unique_key": "merged",
+        "similarity_only": "pending",
+        "external_provenance": true,
+        "trusted_review": {
+          "action_epoch": 7,
+          "after_replay": {
+            "action_writes": 1,
+            "guest": 1
+          },
+          "before_approval": {
+            "action_writes": 0,
+            "guest": 0
+          },
+          "identity_review_epoch": 6
+        }
+      }
+    },
+    "bitemporal-memory-telemetry": {
+      "exit": 0,
+      "seconds": 3.106,
+      "assertions": {
+        "samples": 156,
+        "transitions": [
+          [
+            "enter",
+            60,
+            6
+          ],
+          [
+            "recover",
+            114,
+            7
+          ]
+        ],
+        "silence_ns": 60,
+        "max_sample_gap_ns": 4,
+        "gap_cursor_unchanged": true,
+        "other_namespace_recalled": 0,
+        "earlier_weights": {
+          "semantic": 0.7,
+          "procedural": 0.7,
+          "episodic": 0.6
+        },
+        "one_day_weights": {
+          "procedural": 0.7,
+          "semantic": 0.35,
+          "episodic": 0.3
+        },
+        "history_probes": 6,
+        "lake_files": 22,
+        "bundle_root": "fdf5e7bffcc5dec7a138a669b27a5841ff8f9515b440eb6df7103a937205a6d1",
+        "reopened": true
+      }
+    },
+    "agent-loop-adapter": {
+      "exit": 0,
+      "seconds": 2.821,
+      "assertions": {
+        "tools": [
+          "ground",
+          "expand",
+          "approval_required"
+        ],
+        "cancelled_wait": true,
+        "gil_released": true,
+        "unauthorized_action_commits": 0,
+        "operator_action_commits": 1,
+        "durable_cancellation": "bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2"
+      }
+    }
+  },
+  "passed": 4
+}
+exit=0

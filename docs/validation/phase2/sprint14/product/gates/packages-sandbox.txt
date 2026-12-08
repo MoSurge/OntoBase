@@ -1,0 +1,21 @@
+utc=2026-12-06T11:37:30.132874+00:00
+source_files_sha256=6d7809fa430913d7b833f5ff0b8cb65bde267931658117b27068522e8e9af8e3
+$ C:\Python313\python.exe release/package_check.py --offline --target-dir D:\MoSurge\OntoBase\target\s14-product\build --output D:\MoSurge\OntoBase\docs\validation\phase2\sprint14\product\gates\windows-packages
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+Traceback (most recent call last):
+  File "<repo>\release\package_check.py", line 160, in <module>
+    main()
+    ~~~~^^
+  File "<repo>\release\package_check.py", line 113, in main
+    checked([*CARGO, "package", *options, "--workspace", "--exclude", PYTHON_MEMBER],
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            ROOT, env, log)
+            ^^^^^^^^^^^^^^^
+  File "<repo>\release\package_check.py", line 23, in checked
+    result.check_returncode()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python313\Lib\subprocess.py", line 510, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['cargo', '+1.90.0', 'package', '--locked', '--offline', '--workspace', '--exclude', 'ontobase-python']' returned non-zero exit status 101.
+exit=1 elapsed_seconds=23.101

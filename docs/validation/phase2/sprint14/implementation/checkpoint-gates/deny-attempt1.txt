@@ -1,0 +1,7 @@
+commit=0f6d3e51f9d76af1dda15a0ffa586d4aff8d33e2
+started_utc=2026-12-06T09:53:51.383061+00:00
+CARGO_TARGET_DIR=<repo>\target\s14-implementation\checkpoint-gates\stable
+CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+$ cargo deny check --deny warnings
+2026-12-06 09:53:51 [ERROR] failed to acquire advisory database lock: file lock error: failed to obtain lock file '<cargo>\advisory-dbs\db.lock': attempted to take an exclusive lock on a read-only path
+exit=1 elapsed_seconds=2.941

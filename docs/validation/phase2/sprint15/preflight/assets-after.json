@@ -1,0 +1,53 @@
+{
+  "protected": {
+    "target/release": {
+      "files": 11660,
+      "subdirectories": 3829,
+      "logical_file_bytes": 8328936455,
+      "metadata_sha256": "30239167a749919d92cc64b9448c4c520fe8a24055b818300ae2f80654b7285d"
+    },
+    "target/phase1/sprint10/real": {
+      "files": 20,
+      "subdirectories": 0,
+      "logical_file_bytes": 707216112,
+      "metadata_sha256": "afabe09f6e01718e2f49302357d58735f4cbc8a2711ee128365e5d279df4a6f7"
+    },
+    "target/phase1/sprint10/synthetic": {
+      "files": 9,
+      "subdirectories": 0,
+      "logical_file_bytes": 374827671,
+      "metadata_sha256": "4f6bc2224828c5043e286dd3733b80200f4061636e3f47d244d053e793bdc622"
+    },
+    "target/phase1/sprint10/synthetic-ci": {
+      "files": 7,
+      "subdirectories": 0,
+      "logical_file_bytes": 9382711,
+      "metadata_sha256": "fbb3de00e7500cab3778c85424f9a16f425c7018d2ffcde84c22587b840ed371"
+    },
+    "target/phase1/sprint10/corpus": {
+      "files": 2,
+      "subdirectories": 0,
+      "logical_file_bytes": 35142551,
+      "metadata_sha256": "fed1db7742fe87611ef8e75a2dc5d2bc09c2a2ccb428baffd860d275cfe2486a"
+    },
+    "target/s12-fixtures/table-reader": {
+      "files": 500,
+      "subdirectories": 87,
+      "logical_file_bytes": 782433312,
+      "metadata_sha256": "53a5193a8fc1aa287305ec4abf7e88cd081c24cddedf80e855fdccd2ccec412a"
+    },
+    "dist/v0.2": {
+      "files": 9,
+      "subdirectories": 0,
+      "logical_file_bytes": 125590478,
+      "metadata_sha256": "68ba5d81692d36c04947998497389f1408df6dd630eba819cef9330a95e8dc73"
+    },
+    "external:sprint10": {
+      "files": 7345,
+      "subdirectories": 806,
+      "logical_file_bytes": 2317143104,
+      "metadata_sha256": "602d4e7845825c8cfcd8877b1aece96b00d1c1b5f14f91bfe2340da6ab48d87c"
+    }
+  },
+  "free_bytes": 150833430528
+}

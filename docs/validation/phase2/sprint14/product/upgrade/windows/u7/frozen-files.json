@@ -1,0 +1,17 @@
+{
+  "git": "74bec2106c424a88a1480461eda89e91329d3431",
+  "sha256": {
+    "chk08/corpus.rs": "ffeff094a890f2e54b46a63bfa9f5e92ac83dd0bdbdb81a9328460d5fb49d8e5",
+    "chk08/ontology.json": "739526f18d482478961858b144f189f278487f9f93f2f4bda8ecd0fff057a666",
+    "composition.rs": "01cb7c42f458c94a854d99ee2d3f7ae868fe8cbd35957e818bc08bc23e111637",
+    "memory_tiers/cases.rs": "99338ae2144daf554eb7200bf57145aa06c1c826b79ce5858bec801645181eb8",
+    "week14/adapters.rs": "6ca58bdff7fe9f1e35a0670ed725b0782cb45c91704bc0c1f90f522f8d98b4f5",
+    "week14/memory.rs": "e67c83bd87dcc0bdc336b32735f7aaecf4c384198ef15c840e6d4f326809ce89",
+    "week14/observation_sprint11.rs": "bcfa2809df2eb694876046b0f7ba509c7719f23a0b76d9b1ba68e4ee905d5be2",
+    "week14/sprint11.rs": "752aa77dfe73f1894fb851da31a5a0ff9081a147865192134bab45e16d79dab9",
+    "week14/sprint12_bundle_lake.rs": "d4eadde0dab61ba1686f4c7c59b4e5f2f8b0003048cbbd23d2f3a30530d25105",
+    "week14/sprint12_lake.rs": "6194fb173dc3f6e22c8fc8764c8a3a551254117a721f67c45be5f64d2a937130",
+    "week14/stream_sprint11.rs": "32b44f6d85da78011dbf63731af5660a5956f761e4b75642afab5ced3f1dea36",
+    "week14.rs": "29c6039f5887275f590dfac90c1551d722cf1c3fe1c8a813bbaa659b07532688"
+  }
+}

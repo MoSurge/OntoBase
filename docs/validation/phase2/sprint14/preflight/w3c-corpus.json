@@ -1,0 +1,145 @@
+{
+  "scope": "Sprint 14 first review. Six upstream positive fixtures. Candidate engine results are due at second review.",
+  "manifests": [
+    {
+      "repo": "w3c/rdf-tests",
+      "commit": "5d724d7c47aa213e62d396e914093b80c734fb34",
+      "path": "rdf/rdf11/rdf-n-triples/manifest.ttl",
+      "raw_url": "https://raw.githubusercontent.com/w3c/rdf-tests/5d724d7c47aa213e62d396e914093b80c734fb34/rdf/rdf11/rdf-n-triples/manifest.ttl",
+      "git_blob_sha1": "6a85f6adb0d401b771bf024a4e951a28e3dfa209"
+    },
+    {
+      "repo": "w3c/rdf-tests",
+      "commit": "5d724d7c47aa213e62d396e914093b80c734fb34",
+      "path": "rdf/rdf11/rdf-turtle/manifest.ttl",
+      "raw_url": "https://raw.githubusercontent.com/w3c/rdf-tests/5d724d7c47aa213e62d396e914093b80c734fb34/rdf/rdf11/rdf-turtle/manifest.ttl",
+      "git_blob_sha1": "b36b2cdc9e60f7c02e54b22ad006a4a3aa1ca93c"
+    },
+    {
+      "repo": "w3c/json-ld-api",
+      "commit": "fd4f7eb41f679fb73a54923143c473c3a1d06093",
+      "path": "tests/toRdf-manifest.jsonld",
+      "raw_url": "https://raw.githubusercontent.com/w3c/json-ld-api/fd4f7eb41f679fb73a54923143c473c3a1d06093/tests/toRdf-manifest.jsonld",
+      "git_blob_sha1": "acafcc05f34b1b99ff568a088d9344a28a10ddc3"
+    }
+  ],
+  "preflight_observation": {
+    "python": "3.13.2",
+    "rdflib": "7.6.0",
+    "normalize_literals": false,
+    "inputs_checked": 6,
+    "files_verified_against_git_blob_sha1": 8,
+    "supported_profile_inputs": 6,
+    "nt_turtle_tests_without_upstream_result": 4,
+    "jsonld_evaluations_matching_official_default_graph": 2,
+    "exit_code": 0
+  },
+  "cases": [
+    {
+      "manifest": "rdf/rdf11/rdf-n-triples/manifest.ttl",
+      "fragment": "#nt-syntax-uri-01",
+      "upstream_test": "rdft:TestNTriplesPositiveSyntax",
+      "format": "nt",
+      "profile": "supported",
+      "coverage": "all IRIs",
+      "expected_triples": 1,
+      "input": {
+        "path": "rdf/rdf11/rdf-n-triples/nt-syntax-uri-01.nt",
+        "raw_url": "https://raw.githubusercontent.com/w3c/rdf-tests/5d724d7c47aa213e62d396e914093b80c734fb34/rdf/rdf11/rdf-n-triples/nt-syntax-uri-01.nt",
+        "git_blob_sha1": "02e6ba982c35cbe0c4a30c93abe36c6acf971e68",
+        "sha256": "f033b5c657944fc3d258e3698a2ba6c7d149b4213449b2bdf6977ce584e81775"
+      },
+      "upstream_expected": null
+    },
+    {
+      "manifest": "rdf/rdf11/rdf-n-triples/manifest.ttl",
+      "fragment": "#nt-syntax-bnode-01",
+      "upstream_test": "rdft:TestNTriplesPositiveSyntax",
+      "format": "nt",
+      "profile": "supported",
+      "coverage": "document-scoped blank subject",
+      "expected_triples": 1,
+      "input": {
+        "path": "rdf/rdf11/rdf-n-triples/nt-syntax-bnode-01.nt",
+        "raw_url": "https://raw.githubusercontent.com/w3c/rdf-tests/5d724d7c47aa213e62d396e914093b80c734fb34/rdf/rdf11/rdf-n-triples/nt-syntax-bnode-01.nt",
+        "git_blob_sha1": "5fb0d0f9ebad4a65f85169357c71df801a955f36",
+        "sha256": "6ae9c8aca23725fd44f4c1dad80c16038ef4a88e691bd52ac56eee10712003b5"
+      },
+      "upstream_expected": null
+    },
+    {
+      "manifest": "rdf/rdf11/rdf-turtle/manifest.ttl",
+      "fragment": "#turtle-syntax-prefix-01",
+      "upstream_test": "rdft:TestTurtlePositiveSyntax",
+      "format": "turtle",
+      "profile": "supported",
+      "coverage": "@prefix directive only",
+      "expected_triples": 0,
+      "input": {
+        "path": "rdf/rdf11/rdf-turtle/turtle-syntax-prefix-01.ttl",
+        "raw_url": "https://raw.githubusercontent.com/w3c/rdf-tests/5d724d7c47aa213e62d396e914093b80c734fb34/rdf/rdf11/rdf-turtle/turtle-syntax-prefix-01.ttl",
+        "git_blob_sha1": "7fd69327874288374391f36fa3d33e55e99e3efb",
+        "sha256": "f3c5617d289a37656eecc34080d0add17601c719ad0898cc46862bbf5b6583a7"
+      },
+      "upstream_expected": null
+    },
+    {
+      "manifest": "rdf/rdf11/rdf-turtle/manifest.ttl",
+      "fragment": "#turtle-syntax-prefix-02",
+      "upstream_test": "rdft:TestTurtlePositiveSyntax",
+      "format": "turtle",
+      "profile": "supported",
+      "coverage": "mixed-case PREFIX directive only",
+      "expected_triples": 0,
+      "input": {
+        "path": "rdf/rdf11/rdf-turtle/turtle-syntax-prefix-02.ttl",
+        "raw_url": "https://raw.githubusercontent.com/w3c/rdf-tests/5d724d7c47aa213e62d396e914093b80c734fb34/rdf/rdf11/rdf-turtle/turtle-syntax-prefix-02.ttl",
+        "git_blob_sha1": "99d4ae452402a73c23509890a59b120078f78bef",
+        "sha256": "ec2eeeddd57bcf37cf1a8b29298c05866fa141533d19bf7ab321d2269942007e"
+      },
+      "upstream_expected": null
+    },
+    {
+      "manifest": "tests/toRdf-manifest.jsonld",
+      "fragment": "#t0001",
+      "upstream_test": "jld:PositiveEvaluationTest / jld:ToRDFTest",
+      "format": "json-ld",
+      "profile": "supported",
+      "coverage": "full-IRI property and plain literal",
+      "expected_triples": 1,
+      "input": {
+        "path": "tests/toRdf/0001-in.jsonld",
+        "raw_url": "https://raw.githubusercontent.com/w3c/json-ld-api/fd4f7eb41f679fb73a54923143c473c3a1d06093/tests/toRdf/0001-in.jsonld",
+        "git_blob_sha1": "fc4e38104278c2dafc578d64ba0dddb33cf8e2b0",
+        "sha256": "93c5c11512f2e711c6e2a5b4690a4c1279f0e498b98d0a01231292f78a21f676"
+      },
+      "upstream_expected": {
+        "path": "tests/toRdf/0001-out.nq",
+        "raw_url": "https://raw.githubusercontent.com/w3c/json-ld-api/fd4f7eb41f679fb73a54923143c473c3a1d06093/tests/toRdf/0001-out.nq",
+        "git_blob_sha1": "f7238bfcf8d72acf284612d2047f2fedc1ba582c",
+        "sha256": "f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105"
+      }
+    },
+    {
+      "manifest": "tests/toRdf-manifest.jsonld",
+      "fragment": "#t0002",
+      "upstream_test": "jld:PositiveEvaluationTest / jld:ToRDFTest",
+      "format": "json-ld",
+      "profile": "supported",
+      "coverage": "inline simple prefix mapped to an IRI, plain literal",
+      "expected_triples": 1,
+      "input": {
+        "path": "tests/toRdf/0002-in.jsonld",
+        "raw_url": "https://raw.githubusercontent.com/w3c/json-ld-api/fd4f7eb41f679fb73a54923143c473c3a1d06093/tests/toRdf/0002-in.jsonld",
+        "git_blob_sha1": "bd662d1317733484088c9399864bb785acda1dc0",
+        "sha256": "46f10214ab1f9e974dbff56b05f84fa522d7364bc0da88e5ae4b3a5810706c4d"
+      },
+      "upstream_expected": {
+        "path": "tests/toRdf/0002-out.nq",
+        "raw_url": "https://raw.githubusercontent.com/w3c/json-ld-api/fd4f7eb41f679fb73a54923143c473c3a1d06093/tests/toRdf/0002-out.nq",
+        "git_blob_sha1": "f7238bfcf8d72acf284612d2047f2fedc1ba582c",
+        "sha256": "f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105"
+      }
+    }
+  ]
+}

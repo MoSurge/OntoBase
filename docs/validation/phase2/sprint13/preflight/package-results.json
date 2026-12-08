@@ -1,0 +1,74 @@
+{
+  "ontobase-cli-sdk": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 47,
+    "package_exit": 101
+  },
+  "ontobase-id": {
+    "error": null,
+    "list_exit": 0,
+    "listed_files": 12,
+    "package_exit": 0
+  },
+  "ontobase-kbox": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 13,
+    "package_exit": 101
+  },
+  "ontobase-memory": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 9,
+    "package_exit": 101
+  },
+  "ontobase-metamodel": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 14,
+    "package_exit": 101
+  },
+  "ontobase-python": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 14,
+    "package_exit": 101
+  },
+  "ontobase-query": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 28,
+    "package_exit": 101
+  },
+  "ontobase-reasoner": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 50,
+    "package_exit": 101
+  },
+  "ontobase-runtime": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 32,
+    "package_exit": 101
+  },
+  "ontobase-segment": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 43,
+    "package_exit": 101
+  },
+  "ontobase-storage-local": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 63,
+    "package_exit": 101
+  },
+  "ontobase-traits": {
+    "error": "error: failed to prepare local package for uploading",
+    "list_exit": 0,
+    "listed_files": 20,
+    "package_exit": 101
+  }
+}

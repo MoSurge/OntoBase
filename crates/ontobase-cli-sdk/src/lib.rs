@@ -5,9 +5,11 @@ pub mod archive;
 pub mod binding;
 mod embedded;
 pub mod extraction;
+pub mod interop;
 pub mod language;
 pub mod mcp;
 pub mod memory_api;
+pub mod rdf;
 pub mod wire;
 mod writes;
 

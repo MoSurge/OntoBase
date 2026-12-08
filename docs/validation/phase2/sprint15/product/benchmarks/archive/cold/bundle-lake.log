@@ -1,0 +1,13 @@
+$ cargo +1.90.0 test --locked --release -p ontobase-cli-sdk --test week14 bundle_lake_reopens_all_publications_after_source_removal -- --nocapture
+    Finished `release` profile [optimized] target(s) in 1m 01s
+     Running tests\week14.rs (target\s15-qa\cargo\release\deps\week14-d0ebf255ebd4e0d1.exe)
+
+running 1 test
+restored_lake_root=e6badbec23496613b279b2b7293ea9b35875b5dd842b2a14179b522c2d966785
+lake_portable_objects=78 source_removed=true snapshots_reopened=3 withheld_objects=1 publications_on_incomplete=0 differences=0
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 15.90s
+
+elapsed_seconds=79.179456
+exit=0

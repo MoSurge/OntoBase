@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "wasm", "sandbox"]
+categories = ["wasm", "database-implementations"]
 repository.workspace = true
 description = "Deterministic WebAssembly action execution for OntoBase"
 
@@ -20,5 +23,5 @@ getrandom = "=0.4.3"
 
 [dev-dependencies]
 futures-executor.workspace = true
-ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
+ontobase-storage-local = { version = "0.3.0", path = "../ontobase-storage-local" }
 tempfile.workspace = true

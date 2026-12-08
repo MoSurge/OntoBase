@@ -1,0 +1,47 @@
+Linux s13-linux 6.12.81-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-04-11 16:10:28 x86_64 x86_64 x86_64 GNU/Linux
+NAME="AlmaLinux"
+VERSION="8.10 (Cerulean Leopard)"
+ID="almalinux"
+ID_LIKE="rhel centos fedora"
+VERSION_ID="8.10"
+PLATFORM_ID="platform:el8"
+PRETTY_NAME="AlmaLinux 8.10 (Cerulean Leopard)"
+ANSI_COLOR="0;34"
+LOGO="fedora-logo-icon"
+CPE_NAME="cpe:/o:almalinux:almalinux:8::baseos"
+HOME_URL="https://almalinux.org/"
+DOCUMENTATION_URL="https://wiki.almalinux.org/"
+BUG_REPORT_URL="https://bugs.almalinux.org/"
+
+ALMALINUX_MANTISBT_PROJECT="AlmaLinux-8"
+ALMALINUX_MANTISBT_PROJECT_VERSION="8.10"
+REDHAT_SUPPORT_PRODUCT="AlmaLinux"
+REDHAT_SUPPORT_PRODUCT_VERSION="8.10"
+SUPPORT_END=2029-06-01
+glibc 2.28
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+cargo 1.90.0 (840b83a10 2025-07-30)
+gcc (GCC) 14.2.1 20250110 (Red Hat 14.2.1-11)
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+maturin 1.16.0
+auditwheel 6.8.2 installed at
+/opt/_internal/pipx/venvs/auditwheel/lib/python3.14/site-packages/auditwheel
+(python 3.14)
+mypy 2.4.1 (compiled: yes)
+twine version 7.0.0 (readme-renderer: 44.0, requests: 2.34.2, requests-
+toolbelt: 1.0.0, urllib3: 2.8.0, keyring: 25.7.0, rfc3986: 2.0.0, rich:
+15.0.0, packaging: 26.4, id: 1.6.1)
+Python 3.11.18
+Python 3.12.16
+Python 3.13.18
+Python 3.14.10
+Python 3.15.2

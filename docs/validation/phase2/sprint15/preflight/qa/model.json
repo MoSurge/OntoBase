@@ -1,0 +1,23 @@
+{
+  "publisher": "Qwen",
+  "repository": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+  "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "format": "GGUF",
+  "quantization": "Q4_K_M",
+  "published_bytes": 1117320736,
+  "published_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "pointer": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/raw/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/91cad51170dc346986eccefdc2dd33a9da36ead9/LICENSE",
+  "license_raw_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+  "backend": {
+    "name": "llama-cpp-python",
+    "version": "0.3.19",
+    "wheel": "llama_cpp_python-0.3.19-cp313-cp313-win_amd64.whl",
+    "published_bytes": 4523736,
+    "published_sha256": "a7ff33fd7f76f4d747f13e032c66747c3c8b05b4ea185609c6b133032ec7249a",
+    "release": "https://github.com/abetlen/llama-cpp-python/releases/tag/v0.3.19",
+    "asset_api": "https://api.github.com/repos/abetlen/llama-cpp-python/releases/assets/381660378"
+  }
+}

@@ -61,17 +61,32 @@ impl Engine {
         // computed diagnostics afterwards would disclose those hidden inputs.
         let mut overlay = Engine::default();
         let mut changes = Vec::new();
-        for row in self.stated.values() {
+        let mut members = Vec::new();
+        for (source, row) in &self.stated {
             work.visit(1)?;
             if observes_constraint(program, row) && allowed(row) {
                 work.allocate(192)?;
-                changes.push(ontobase_traits::FactChange {
+                let change = ontobase_traits::FactChange {
                     kind: ontobase_traits::ChangeKind::Insert,
                     fact: row.as_ref().clone(),
-                });
+                };
+                if let Some(terms) = self.rdf_terms.get(source) {
+                    members.push(ontobase_traits::RdfMemberChange {
+                        change,
+                        terms: terms.clone(),
+                    });
+                } else {
+                    changes.push(change);
+                }
             }
         }
-        overlay.apply_with_work(program, &changes, &mut work)?;
+        overlay.apply_with_work(
+            program,
+            &changes,
+            &members,
+            crate::engine::Inputs::Snapshot,
+            &mut work,
+        )?;
         overlay.diagnostic_view(at, &mut work)
     }
 

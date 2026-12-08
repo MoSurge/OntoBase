@@ -84,15 +84,19 @@ Ontology technology has evolved across Semantic Web stores, semantic metric laye
 
 ### 5-Minute Verified Demo (Prebuilt Binary + Python Wheel)
 
-OntoBase v0.2.0 supports Windows x64 and Linux x86_64 (glibc 2.28+) with standard CPython 3.11–3.15. From the matching source checkout, run the verifier to download the CLI and wheel for your platform.
+The v0.3.0 candidate targets Windows x64 and Linux x86_64 (glibc 2.28+) with standard CPython 3.11–3.15. Use a local copy of the candidate assets and their matching manifest.
 
 ```shell
-python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download
+python quickstart/verify.py --artifacts dist/v0.3 --manifest release/v0.3/manifest.json
 ```
 
 The verifier checks SHA-256, installs the engine in a fresh environment, exercises modeling, reasoning, MCP and guarded action replay, and checks the lake export and bundle restore after removing the source.
 
-[Quickstart](quickstart/README.md) · [Asset manifest](release/v0.2/manifest.json) · [Upgrade and recovery](docs/migration-v0.2.md)
+[Quickstart](quickstart/README.md) · [v0.2 published assets](release/v0.2/manifest.json) · [Upgrade and recovery](docs/migration-v0.3.md)
+
+### Agent integration examples
+
+Connect Claude Desktop or Cursor over MCP, run schema-constrained extraction, audit an agent’s memory across time, or integrate the asynchronous SDK into a tool loop. Exchange RDF across three formats and query authorized temporal facts through the CLI and Python. [RDF and SPARQL example](examples/rdf-sparql/README.md) [Examples and client compatibility](examples/README.md) · [Release automation and wheel verification](release/README.md#release-automation)
 
 ### Build & Test from Source
 

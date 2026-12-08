@@ -1,0 +1,4 @@
+# Preserve measured log bytes across Windows and Linux checkouts.
+*.txt -text -whitespace
+*.log -text -whitespace
+*.gz binary

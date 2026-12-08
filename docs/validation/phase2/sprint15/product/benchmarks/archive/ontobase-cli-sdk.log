@@ -1,0 +1,16 @@
+["cargo", "test", "--locked", "--release", "-p", "ontobase-cli-sdk", "--test", "catalog_diff", "bundle_", "--", "--include-ignored", "--nocapture"]
+   Compiling ontobase-cli-sdk v0.3.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 2m 40s
+     Running tests\catalog_diff.rs (target\s15-qa\cargo\release\build\ontobase-cli-sdk/978fe36940630f2a\out\catalog_diff-978fe36940630f2a.exe)
+
+running 2 tests
+bundled_raw_sequences=6 removed_original_raw_archives=1 recovered_processed=5 duplicate_replay=1 continued_processed=6 extra_transitions=0
+raw_replay_after_restart=1 exact_duplicate=1 conflicting_duplicate=1 hidden_partition_disclosures=0 public_write_without_host_grant=denied observed_enters=1
+test memory_protocol::bundle_memory_protocol_reopens_durable_unconfirmed_input_with_bound_authority ... ok
+historical_epochs=4 reader_roles=2 valid_times=9 post_restore_retractions=1 segments_with_reused_ordinal_zero=8 authorized_media_projections=192 compared_rows_or_projections=816 differences=0
+test bundle_recovery::bundle_replays_historical_authorized_queries_and_recomputes_after_withdrawal ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 20.27s
+
+
+exit=0

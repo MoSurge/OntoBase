@@ -1,0 +1,17 @@
+$ cargo +1.90.0 test --offline --locked -p ontobase-cli-sdk --test rdf_scope -- --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-cli-sdk v0.2.0 (<checkout>\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 17.49s
+     Running tests\rdf_scope.rs (target\s14-product\build\debug\deps\rdf_scope-3f719ef231bc83ce.exe)
+
+running 2 tests
+test a_native_edge_uses_external_names_only_for_their_authorized_lifetime ... ok
+NTriples two same-label documents=2 public_sources=1 privileged_sources=2 durable_policy_deltas=0
+Turtle two same-label documents=2 public_sources=1 privileged_sources=2 durable_policy_deltas=0
+JsonLd two same-label documents=2 public_sources=1 privileged_sources=2 durable_policy_deltas=0
+test distinct_sources_policies_and_blank_labels_roundtrip_in_every_carrier ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.21s
+
+
+exit=0 seconds=27.409

@@ -1,0 +1,57 @@
+$ cargo +1.90.0 package --locked --offline --workspace --exclude ontobase-python
+   Packaging ontobase-id v0.2.0 (/job/s14/final/crates/ontobase-id)
+    Packaged 14 files, 66.3KiB (19.4KiB compressed)
+   Packaging ontobase-traits v0.2.0 (/job/s14/final/crates/ontobase-traits)
+    Packaged 23 files, 125.2KiB (33.2KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (/job/s14/final/crates/ontobase-metamodel)
+    Packaged 18 files, 143.8KiB (38.0KiB compressed)
+   Packaging ontobase-segment v0.2.0 (/job/s14/final/crates/ontobase-segment)
+    Packaged 45 files, 478.9KiB (124.7KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (/job/s14/final/crates/ontobase-storage-local)
+    Packaged 70 files, 878.6KiB (200.0KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (/job/s14/final/crates/ontobase-kbox)
+    Packaged 15 files, 153.7KiB (40.6KiB compressed)
+   Packaging ontobase-memory v0.2.0 (/job/s14/final/crates/ontobase-memory)
+    Packaged 11 files, 37.6KiB (12.1KiB compressed)
+   Packaging ontobase-query v0.2.0 (/job/s14/final/crates/ontobase-query)
+    Packaged 29 files, 319.8KiB (80.5KiB compressed)
+   Packaging ontobase-reasoner v0.2.0 (/job/s14/final/crates/ontobase-reasoner)
+    Packaged 52 files, 618.1KiB (143.2KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (/job/s14/final/crates/ontobase-runtime)
+    Packaged 37 files, 508.2KiB (114.7KiB compressed)
+   Packaging ontobase-cli-sdk v0.2.0 (/job/s14/final/crates/ontobase-cli-sdk)
+    Packaged 87 files, 1.0MiB (239.1KiB compressed)
+   Verifying ontobase-id v0.2.0 (/job/s14/final/crates/ontobase-id)
+   Compiling ontobase-id v0.2.0 (/job/s14/build/package/ontobase-id-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1.34s
+   Verifying ontobase-traits v0.2.0 (/job/s14/final/crates/ontobase-traits)
+   Compiling ontobase-traits v0.2.0 (/job/s14/build/package/ontobase-traits-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 2.92s
+   Verifying ontobase-metamodel v0.2.0 (/job/s14/final/crates/ontobase-metamodel)
+   Compiling ontobase-metamodel v0.2.0 (/job/s14/build/package/ontobase-metamodel-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 4.80s
+   Verifying ontobase-segment v0.2.0 (/job/s14/final/crates/ontobase-segment)
+   Compiling ontobase-segment v0.2.0 (/job/s14/build/package/ontobase-segment-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 7.39s
+   Verifying ontobase-storage-local v0.2.0 (/job/s14/final/crates/ontobase-storage-local)
+   Compiling ontobase-storage-local v0.2.0 (/job/s14/build/package/ontobase-storage-local-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 16.15s
+   Verifying ontobase-kbox v0.2.0 (/job/s14/final/crates/ontobase-kbox)
+   Compiling ontobase-kbox v0.2.0 (/job/s14/build/package/ontobase-kbox-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 17.97s
+   Verifying ontobase-memory v0.2.0 (/job/s14/final/crates/ontobase-memory)
+   Compiling ontobase-memory v0.2.0 (/job/s14/build/package/ontobase-memory-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 18.22s
+   Verifying ontobase-query v0.2.0 (/job/s14/final/crates/ontobase-query)
+   Compiling ontobase-query v0.2.0 (/job/s14/build/package/ontobase-query-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 21.26s
+   Verifying ontobase-reasoner v0.2.0 (/job/s14/final/crates/ontobase-reasoner)
+   Compiling ontobase-reasoner v0.2.0 (/job/s14/build/package/ontobase-reasoner-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 25.96s
+   Verifying ontobase-runtime v0.2.0 (/job/s14/final/crates/ontobase-runtime)
+   Compiling ontobase-runtime v0.2.0 (/job/s14/build/package/ontobase-runtime-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 28.79s
+   Verifying ontobase-cli-sdk v0.2.0 (/job/s14/final/crates/ontobase-cli-sdk)
+   Compiling ontobase-cli-sdk v0.2.0 (/job/s14/build/package/ontobase-cli-sdk-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 43.05s
+exit=0

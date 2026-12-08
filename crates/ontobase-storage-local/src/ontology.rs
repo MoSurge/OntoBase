@@ -123,6 +123,7 @@ impl LocalStorage {
         state: &SemanticSnapshot,
         writes: &WriteBatch,
         texts: Option<&std::collections::BTreeMap<u64, String>>,
+        rdf: bool,
     ) -> Result<()> {
         if writes.changes.is_empty() {
             return Ok(());
@@ -142,16 +143,28 @@ impl LocalStorage {
             commit: state.commit,
             valid_at: None,
         };
-        let violations = validate_batch_with_texts(
-            &model,
-            self,
-            &view,
-            writes,
-            ValidationBudget::default(),
-            texts,
-        )
-        .await
-        .map_err(|e| match e {
+        let validation = if rdf {
+            ontobase_metamodel::validation::validate_rdf_members(
+                &model,
+                self,
+                &view,
+                writes,
+                ValidationBudget::default(),
+                texts,
+            )
+            .await
+        } else {
+            validate_batch_with_texts(
+                &model,
+                self,
+                &view,
+                writes,
+                ValidationBudget::default(),
+                texts,
+            )
+            .await
+        };
+        let violations = validation.map_err(|e| match e {
             ValidationError::Storage(error) => error,
             error => backend("validate candidate graph", error),
         })?;

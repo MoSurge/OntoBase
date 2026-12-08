@@ -1,0 +1,95 @@
+revision=eca77b31858b80e72f190968f5de510be74b5d76
+frozen=74bec2106c424a88a1480461eda89e91329d3431
+unchanged_test_files=12
+registry_matches_product_lock=402
+$ cargo +1.90.0 test --offline --tests -- --nocapture
+   Compiling frozen-consumer v0.1.0 (<repo>\target\s15-contracts\tmppiny0tl9\crates\runtime)
+    Finished `test` profile [unoptimized] target(s) in 55.73s
+     Running tests\builder.rs (<repo>\target\s15-workspace\msrv\debug\deps\builder-399332c155ee4fba.exe)
+
+running 1 test
+builder_required_named_fields=6 builder_and_instance_Send_Sync=2
+test build_and_inject_six_thread_safe_plugins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\composition.rs (<repo>\target\s15-workspace\msrv\debug\deps\composition-3d55c1e5f7c952a8.exe)
+
+running 6 tests
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\sprint15_rdf_negotiation.rs (<repo>\target\s15-workspace\msrv\debug\deps\sprint15_rdf_negotiation-8031cc13dc910422.exe)
+
+running 9 tests
+default_RDF operation="RDF authorization scope" error=Unsupported
+optional_reads=5 receipt_lookups=1 history_grant_denials=1 scope_denials=1 rdf_writes_rejected=1 legacy_write_dispatches=0 actions=0
+default_RDF operation="global RDF governance" error=Unsupported
+default_RDF operation="pin authorized reasoning roots" error=Unsupported
+default_RDF operation="authorized RDF projection" error=Unsupported
+test original_six_plugin_implementations_fail_closed_on_new_catalog_and_transfer_operations ... default_RDF operation="RDF scoped roots" error=Unsupported
+ok
+default_RDF operation="independent RDF adjacency" error=Unsupported
+default_RDF operation="scoped node liveness" error=Unsupported
+default_RDF operation="RDF member lookup" error=Unsupported
+test apply_and_entail_notifies_the_branch_or_returns_the_committed_epoch_for_retry ... default_RDF operation="RDF source journal" error=Unsupported
+okdefault_RDF operation="RDF assertion receipt" error=Unsupported
+
+default_RDF operation="atomic RDF members" error=Unsupported
+test rdf_defaults::old_plugins_reject_history_and_rdf_without_invoking_writer_or_action ... ok
+test six_injected_plugins_serve_the_public_runtime ... ok
+test taint_or_policy_blocks_execution_before_any_side_effect ... ok
+test inferred_candidate_requires_at_least_one_fully_visible_proof ... ok
+test v01_downstream_enums_and_literal_shapes_remain_usable_with_legacy_plugins ... ok
+test rdf_operations::all_v03_optional_rdf_operations_have_exact_denials ... ok
+explicit_authorized_domain_native=Unsupported explicit_authorized_domain_rdf=Unsupported catalog_dispatches=0
+test rdf_defaults::old_six_plugins_reject_explicit_governance_before_any_catalog_or_fact_scan ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\week14.rs (<repo>\target\s15-workspace\msrv\debug\deps\week14-73128d6178a66b3c.exe)
+
+running 17 tests
+test sprint11::chk03_release ... ignored, full 102-snapshot CHK-03 Release acceptance
+test stream_sprint11::telemetry_100hz_release ... ignored, 100 Hz frozen 120,000-sample Release telemetry and fault/reopen panel
+test stream_sprint11::gap_and_integer_boundaries ... ok
+test stream_sprint11::jitter_never_publishes ... ok
+test sprint11::committed_source_survives_interrupted_notification ... ok
+three_tiers stack=Local visible_before=3 visible_after_retract=0 historical_visible=3
+non_replacing_observations stack=Local public_independent_witnesses=2 privileged_pairs=5 historical_permission_expiry=5 managed_overwrites=0 hidden_leaks=0
+stack=local query_rows=1 ppr_nodes=2 pcst_tokens=440 what_if_removed=1 taint_paths=3 blocked_guest_calls=0 blocked_commit_calls=0 clean_guest_calls=1 durable_actions=1
+test sprint11::competing_replacements_publish_one_complete_timeline ... ok
+test sprint11::managed_lifecycle_boundaries_and_independent_recursive_root ... ok
+three_tiers stack=Memory visible_before=3 visible_after_retract=0 historical_visible=3
+non_replacing_observations stack=Memory public_independent_witnesses=2 privileged_pairs=5 historical_permission_expiry=5 managed_overwrites=0 hidden_leaks=0
+test observation_sprint11::non_replacing_observations_require_two_authorized_witnesses_on_the_same_slice ... ok
+test sprint11::three_memory_tiers_across_injected_stacks ... ok
+test stream_sprint11::sourced_alarm_rechecks_domain_and_closes_original_fact ... ok
+stack=memory query_rows=1 ppr_nodes=2 pcst_tokens=440 what_if_removed=1 taint_paths=3 blocked_guest_calls=0 blocked_commit_calls=0 clean_guest_calls=1 durable_actions=1
+CHK-03 stack=Local snapshots=6 points=90 A=42 B=28 absent=20 historical_A=9 historical_B=6 distinct_ids=5 residual_inferred_or_proofs=0
+test same_contract_across_local_and_independent_memory_stacks ... ok
+CHK-03 stack=Memory snapshots=6 points=90 A=42 B=28 absent=20 historical_A=9 historical_B=6 distinct_ids=5 residual_inferred_or_proofs=0
+test sprint11::managed_recursive_memory_smoke ... ok
+test stream_sprint11::stale_recovery_cannot_close_a_replaced_activation ... ok
+test stream_sprint11::raw_failure_replay_and_lost_response ... ok
+abrupt subprocess exits=3 codes=71/72/73 persisted_revisions=1/3/7 source_transitions=2 recovered_interval=[30ms,90ms)
+test stream_sprint11::abrupt_process_exit_recovers_from_durable_raw ... ok
+source_epoch=2 table_snapshots=7,8,9 root=b8c90206e19abb51689433754d4a09ee70fa58e6233790928feae441ab66fcb0
+source_epoch=3 table_snapshots=10,11,12 root=e163b46427d5eb3108ea2794d4403c572f3af17d6db132aa9d4991ec0ec1eef7
+source_epoch=4 table_snapshots=13,14,15 root=51cb48335fb633ec17a2c06855d3487fbc13000a7061cc2a7ef46da753ff5078
+stale_generation_reads_denied=2 revoked_historic_inspect_or_chunk_denied=2
+test sprint12_lake::sprint12_lake_three_snapshots_and_auth_domains ... ok
+restored_lake_root=7f6c4b0d904e31b49db4988bacc15bc1b97b9a149d0321bc5e6f59cafd718b87
+lake_portable_objects=78 source_removed=true snapshots_reopened=3 withheld_objects=1 publications_on_incomplete=0 differences=0
+test sprint12_bundle_lake::bundle_lake_reopens_all_publications_after_source_removal ... ok
+
+test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 21.92s
+
+
+exit_code=0

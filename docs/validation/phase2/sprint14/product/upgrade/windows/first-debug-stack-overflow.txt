@@ -1,0 +1,29 @@
+$ C:\Python313\python.exe -I -m venv --without-pip \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\env
+
+exit_code=0 seconds=0.186
+$ C:\Python313\python.exe -m pip --python \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\env\Scripts\python.exe install --no-deps --no-index --no-cache-dir D:\MoSurge\OntoBase\target\s14-product\wheels\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Processing d:\mosurge\ontobase\target\s14-product\wheels\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=8.866
+$ \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\env\Scripts\python.exe -I \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\workload.py read --frozen \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\frozen-fixtures --host D:\MoSurge\OntoBase\target\s14-product\upgrade\host\candidate\upgrade-fixture-host.exe --cli \\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\ontobase.exe --root D:\MoSurge\OntoBase\target\s14-product\upgrade\panel3\mounted --out D:\MoSurge\OntoBase\docs\validation\phase2\sprint14\product\upgrade\windows\candidate-read.json --metadata D:\MoSurge\OntoBase\target\s14-product\upgrade\panel3\fixture.json
+
+thread 'main' has overflowed its stack
+Traceback (most recent call last):
+  File "\\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\workload.py", line 277, in <module>
+    main()
+    ~~~~^^
+  File "\\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\workload.py", line 261, in main
+    result=observations(a,meta,ph,sc,a.mode=="restored")
+  File "\\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\workload.py", line 202, in observations
+    ground=m.tool("onto_ground_entities",scope={"branch":"main","commit":str(meta["action1"]),"valid_at_ns":"10"},
+                    query={"text":"Archived"},top_k=3)
+  File "\\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\frozen-fixtures\quickstart\scenario.py", line 159, in tool
+    return self.call("tools/call", {"name": name, "arguments": args})["structuredContent"]
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "\\?\C:\Users\james\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{c8bfcf68-9f7a-4f71-9b80-c4de4671cc31}\Temp\u77vs_uqi\frozen-fixtures\quickstart\scenario.py", line 152, in call
+    raise RuntimeError("MCP server closed before replying")
+RuntimeError: MCP server closed before replying
+
+exit_code=1 seconds=10.299

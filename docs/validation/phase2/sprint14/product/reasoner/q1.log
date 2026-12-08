@@ -1,0 +1,129 @@
+    Finished `test` profile [unoptimized] target(s) in 9.44s
+     Running tests\rdf_differential.rs (target\s14-product\build\debug\deps\rdf_differential-29d9e5f190e0e27e.exe)
+
+running 3 tests
+Q1 quota=depth denied_then_control_ok=true diagnostic=reasoning at CommitEpoch(3), SCC None, rule None exceeded SPARQL path depth: 2 (limit 1)
+Q1 quota=candidates denied_then_control_ok=true diagnostic=reasoning at CommitEpoch(3), SCC None, rule None exceeded authorized RDF roots: 1 (limit 0)
+Q1-conflict disjoint=false competing=false E=3 staff=false view=Global Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1 quota=outputs denied_then_control_ok=true diagnostic=reasoning at CommitEpoch(3), SCC None, rule None exceeded derivations: 1 (limit 0)
+Q1 quota=memory denied_then_control_ok=true diagnostic=reasoning at CommitEpoch(3), SCC None, rule None exceeded authorized RDF bytes: 1 (limit 0)
+Q1 quota=deadline denied_then_control_ok=true diagnostic=query entailment replay exceeded its timeout of 0ns
+Q1-conflict disjoint=false competing=false E=3 staff=false view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=false competing=false E=3 staff=true view=Global Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=false competing=false E=3 staff=true view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=false competing=true E=4 staff=false view=Global Native/PGQ/GQL/SPARQL/NTriples=0/0/0/0/0
+Q1-conflict disjoint=false competing=true E=4 staff=false view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=false competing=true E=4 staff=true view=Global Native/PGQ/GQL/SPARQL/NTriples=0/0/0/0/0
+Q1-conflict disjoint=false competing=true E=4 staff=true view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=0/0/0/0/0
+Q1 view=Global epoch=3 staff=false at=None templates=8 entries=4 mismatch=0
+test q1_request_quotas_and_hidden_zero_hop_anchor ... ok
+Q1 view=Global epoch=3 staff=false at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=false at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=false at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=false at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=false at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=false at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=false at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=true at=None templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=true at=Some(0) templates=8 entries=4 mismatch=0
+Q1-conflict disjoint=true competing=false E=3 staff=false view=Global Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=true competing=false E=3 staff=false view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1 view=Global epoch=3 staff=true at=Some(2) templates=8 entries=4 mismatch=0
+Q1-conflict disjoint=true competing=false E=3 staff=true view=Global Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=true competing=false E=3 staff=true view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=true competing=true E=4 staff=false view=Global Native/PGQ/GQL/SPARQL/NTriples=0/0/0/0/0
+Q1-conflict disjoint=true competing=true E=4 staff=false view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=1/1/1/1/1
+Q1-conflict disjoint=true competing=true E=4 staff=true view=Global Native/PGQ/GQL/SPARQL/NTriples=0/0/0/0/0
+Q1-conflict disjoint=true competing=true E=4 staff=true view=AuthorizedDomain Native/PGQ/GQL/SPARQL/NTriples=0/0/0/0/0
+Q1 view=Global epoch=3 staff=true at=Some(4) templates=8 entries=4 mismatch=0
+test contest::hidden_competitor_governance_at_all_five_boundaries ... ok
+Q1 view=Global epoch=3 staff=true at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=true at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=true at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=3 staff=true at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=None templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=false at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=None templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=4 staff=true at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=None templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=false at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=None templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=Global epoch=5 staff=true at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=Global checked=1536 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=None templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=false at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=None templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=3 staff=true at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=None templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=false at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=None templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=4 staff=true at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=None templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=false at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=None templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(0) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(2) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(4) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(5) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(7) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(8) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain epoch=5 staff=true at=Some(10) templates=8 entries=4 mismatch=0
+Q1 view=AuthorizedDomain checked=1536 mismatch=0
+test q1_real_four_entry_temporal_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.02s
+

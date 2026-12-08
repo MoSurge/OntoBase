@@ -1,0 +1,16 @@
+source_under_test=104a1932d0deb8f9a1d882a8e97af52ffcb52bc0
+audit_source=702c1ad56d4754440e1443a9f9fb2754f1e2d745
+wheel_sha256=431b6778efff3e45022c8a94460905ba5fd1ead60815a1b6ffeec2c96966965f
+record_entries=14
+cache_entries=['ontobase/__pycache__/__init__.cpython-313.pyc', 'ontobase/__pycache__/sdk.cpython-313.pyc']
+$ C:\Python313\python.exe release/test_wheel_bytecode.py verify D:\MoSurge\OntoBase\target\s13-implementation\win\from-104a193\artifacts
+Traceback (most recent call last):
+  File "D:\MoSurge\OntoBase\release\test_wheel_bytecode.py", line 63, in <module>
+    verify(options.wheel)
+    ~~~~~~^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\release\test_wheel_bytecode.py", line 30, in verify
+    report = audit_distribution(wheel)
+  File "D:\MoSurge\OntoBase\release\wheel_notices.py", line 51, in audit_distribution
+    raise ValueError(f"Python bytecode/cache in the distribution: {name}")
+ValueError: Python bytecode/cache in the distribution: ontobase/__pycache__/__init__.cpython-313.pyc
+observed_exit=1 expected_exit=1

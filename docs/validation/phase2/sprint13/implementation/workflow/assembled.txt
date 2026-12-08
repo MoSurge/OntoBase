@@ -1,0 +1,24 @@
+$ C:\Python313\python.exe release/publication.py receipt --manifest docs\validation\phase2\sprint13\implementation\windows\manifest.json --platform windows-x86_64
+tested=a2743dfd91ea942a8d01795f5501bdeed87d708d981b57c38b029590892cdcbc
+exit=0
+$ C:\Python313\python.exe release/publication.py receipt --manifest docs\validation\phase2\sprint13\implementation\linux\manifest.json --platform linux-x86_64
+tested=f544e272da11ea069c5eac3738df8560801f0067159d73bf56c21e262a305609
+exit=0
+$ C:\Python313\python.exe release/inventory.py --artifacts target\s13-implementation\candidate-1952a6e --output target\s13-implementation\candidate-1952a6e --notices target\s13-implementation\notice-generation --engine-revision 1952a6ef282af802f2958d77f31407019adf0301 --status release-candidate
+
+exit=0
+$ C:\Python313\python.exe release/publication.py compare-tested --folder target\s13-implementation\candidate-1952a6e --windows a2743dfd91ea942a8d01795f5501bdeed87d708d981b57c38b029590892cdcbc --linux f544e272da11ea069c5eac3738df8560801f0067159d73bf56c21e262a305609
+4/4 assembled artifact names, byte lengths and SHA-256 match the platform test inventories
+exit=0
+$ C:\Python313\python.exe release/publication.py verify --folder target\s13-implementation\candidate-1952a6e --commit 1952a6ef282af802f2958d77f31407019adf0301 --status release-candidate --version 0.2.0
+asset_digest=929ace21c663f020e645090478a2a77b6fd745ecd53760151ba1dd43044af89f
+exit=0
+87c11ce042d84c9176f78b835bb0fdbcfa682498c38837101106f51fff509fe4  manifest.json
+61128a0820d858d8cbe824bed5cfa6a2f861d111ca117b40d36ed236bc3dee29  ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+a53dde0701b03741fc90c403c8e5b0c31faebb2577dc3f25d4ef21c59feec687  ontobase-0.2.0-cp310-abi3-win_amd64.whl
+645199b019d3485ed6238786c445adb0909eae15b07998fd4ff0e545da56461f  ontobase-x86_64-pc-windows-msvc.exe
+2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309  ontobase-x86_64-unknown-linux-gnu
+025c0dd1236493fcd5b6386b68453852e6528722bd5f8dce5949e94d225e7a60  RUST-STDLIB-NOTICES.html
+e67fa38818b7416a1e8978901e142d026dee47a9b6acb2b77812da7d72f16fa9  sbom.cdx.json
+33ded277631f61ce364ec0db7fc8cfc1dc63d83a66bb60af28403b50575f251b  SHA256SUMS
+100b7e74154abf0e95e798072970c6ef207d6294fabcb54a9b2ac73ce52da90c  THIRD-PARTY-NOTICES.txt

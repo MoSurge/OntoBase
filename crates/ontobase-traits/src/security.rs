@@ -217,6 +217,13 @@ pub enum ActionOutcome {
 
 #[async_trait]
 pub trait SecurityEvaluator: Send + Sync {
+    /// Opt in to candidate enumeration restricted to this namespace and subsets
+    /// of the caller's tags. Per-fact, temporal and lineage checks still apply.
+    async fn authorize_rdf_scope(&self, _ctx: &AuthContext) -> Result<()> {
+        Err(crate::Error::Unsupported {
+            operation: "RDF authorization scope",
+        })
+    }
     async fn authorize_bundle(
         &self,
         _ctx: &AuthContext,

@@ -1,0 +1,59 @@
+$ cargo +1.90.0 package --locked --offline --workspace --exclude ontobase-python
+   Packaging ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+    Packaged 14 files, 67.6KiB (19.5KiB compressed)
+   Packaging ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+    Packaged 23 files, 126.7KiB (33.5KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+    Packaged 18 files, 146.3KiB (38.4KiB compressed)
+   Packaging ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Packaged 45 files, 489.9KiB (125.4KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Packaged 70 files, 893.4KiB (202.2KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Packaged 15 files, 155.8KiB (40.7KiB compressed)
+   Packaging ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+    Packaged 11 files, 38.2KiB (12.2KiB compressed)
+   Packaging ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Packaged 29 files, 324.8KiB (81.3KiB compressed)
+   Packaging ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Packaged 52 files, 628.2KiB (144.9KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Packaged 37 files, 518.1KiB (116.0KiB compressed)
+   Packaging ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Packaged 87 files, 1.0MiB (241.3KiB compressed)
+   Verifying ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-id-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 3.34s
+   Verifying ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-traits-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 4.57s
+   Verifying ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-metamodel-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 6.79s
+   Verifying ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-segment-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 10.20s
+   Verifying ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-storage-local-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 21.71s
+   Verifying ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-kbox-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 32.70s
+   Verifying ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-memory-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 33.13s
+   Verifying ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-query v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-query-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 39.67s
+   Verifying ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-reasoner-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 47.14s
+   Verifying ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-runtime-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 54.22s
+   Verifying ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-cli-sdk-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 1m 19s
+exit=0

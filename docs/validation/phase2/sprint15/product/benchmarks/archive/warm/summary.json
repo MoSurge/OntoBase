@@ -1,0 +1,32 @@
+{
+  "profile": "release",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rust_msrv_reader": "1.90.0",
+  "vortex_reader": "0.69.0",
+  "product_exit": 0,
+  "reader_exit": 0,
+  "product_peak_rss_bytes": 21327872,
+  "reader_peak_rss_bytes": 23326720,
+  "fixture_sha256": {
+    "migration_0_0.arrow": "dd0c706dc7d7bc0f31ba81f171c4c688215d43d4a4ad05a8098eddeb87ea97b2",
+    "migration_0_0.vortex": "5bad5af2ec0f9518f3308102acbcc4738d55e09b6f68598c2d01b70c73ad643e",
+    "migration_0_1.arrow": "b613537719152e9e44564c539a484eef4a46684c772dbf503fa9f787e1b23c8a",
+    "migration_0_1.vortex": "e1d3c8c1852f644a25d322ed252efa52a67dcc78eab639f2f38c4f68eb969c70",
+    "migration_1_0.arrow": "395f25328a110e3cce32cf260bb5952da5a4af2f0b4b872b355e136a1c071698",
+    "migration_1_0.vortex": "9ae4cc4c358a164eebf4e5a4f0214fa30054a7050ce469db40c107d73f813619",
+    "migration_1_1.arrow": "3ccf0b6afb4045a6b3edbd6a2f0d0a8afb208fd2f1858a5c24efd2e8bf5c77f0",
+    "migration_1_1.vortex": "51612b133d5eec06fc0e6b9abbdb0cdaf807ace692906cf58c8cae0f1c3cc1e4",
+    "mixed.arrow": "58f7adb8efd4f2d01517eb1739240cacd04ea6598b90cf1cc41d6119398375ca",
+    "mixed.vortex": "220498e4de955457bc9ce990b75b5a9dc731756d6cb3a48bb975b096c2daa789",
+    "nested_variant.arrow": "c2c3ccd955ab4e4f4e84cc1ec97ea7df69ec7d96edda41256a735da40096ce4e",
+    "nested_variant.vortex": "e7c6911bdeadfede9fb87c13d3f252e24ee3e7478b37959c11ece840c485ff3b",
+    "null_payload.arrow": "c0257e5f435e97476d39c80bca44cc24227f059fb00928b723f95edbd60e168e",
+    "null_payload.vortex": "1737194585a77b3e57ed5bb4b373ef17babd8d4e1b031ac857fcc38c5dd2eb65",
+    "objects_0.arrow": "57fcddbc8db5a7bc4cce70b2d7a03f9914817f51432c990f9b2d5b4bf25354aa",
+    "objects_0.vortex": "bbbda469f11bb24b12bfdf74c413fe255f7d500874ea5a4013b6716fffee5e2d",
+    "objects_1.arrow": "eb1256a7d2feffda85414f090fc82494e4b0c23fc13d44256b9012528651fd07",
+    "objects_1.vortex": "6df9fb345b0c150ba07b513a16bed14b629491a8a6329b337de26ff7f609a609",
+    "telemetry.arrow": "3025002be140139c16b820fa741df7e1491d2fd943d1a2a979467a325f2f49ed",
+    "telemetry.vortex": "85895fc4585cc114741b8d1412bd2cc3fd9013fc06c2e8382cf27ea90aa1a7e5"
+  }
+}

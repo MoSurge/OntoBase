@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "database", "runtime"]
+categories = ["database-implementations"]
 repository.workspace = true
 description = "Application composition and guarded action dispatch for OntoBase"
 
@@ -13,16 +16,18 @@ ontobase-id.workspace = true
 blake3.workspace = true
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
 ontobase-metamodel.workspace = true
-ontobase-memory = { version = "0.2.0", path = "../ontobase-memory" }
-ontobase-query = { version = "0.2.0", path = "../ontobase-query" }
+ontobase-memory = { version = "0.3.0", path = "../ontobase-memory" }
+ontobase-query = { version = "0.3.0", path = "../ontobase-query" }
 ontobase-segment.workspace = true
 ontobase-traits.workspace = true
 
 [dev-dependencies]
+arrow = { version = "=58.4.2", default-features = false }
+datafusion-execution = { version = "=54.2.0", default-features = false }
 fjall.workspace = true
 serde_json.workspace = true
 futures-executor.workspace = true
-ontobase-kbox = { version = "0.2.0", path = "../ontobase-kbox" }
-ontobase-reasoner = { version = "0.2.0", path = "../ontobase-reasoner" }
-ontobase-storage-local = { version = "0.2.0", path = "../ontobase-storage-local" }
+ontobase-kbox = { version = "0.3.0", path = "../ontobase-kbox" }
+ontobase-reasoner = { version = "0.3.0", path = "../ontobase-reasoner" }
+ontobase-storage-local = { version = "0.3.0", path = "../ontobase-storage-local" }
 tempfile.workspace = true

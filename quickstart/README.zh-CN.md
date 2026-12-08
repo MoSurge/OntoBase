@@ -2,12 +2,12 @@
 
 [English](README.md)
 
-准备与制品匹配的源码、带 pip 22.3 或以上的常规 CPython 3.11–3.15，以及 [v0.2 清单](../release/v0.2/manifest.json) 中对应平台的 CLI 与 wheel。支持 Windows x64 及 glibc 2.28 或以上的 Linux x86_64。两个制品均包含引擎，示例可在无 Rust 编译器和无模型权重的机器上运行。
+准备与制品匹配的源码、带 pip 22.3 或以上的常规 CPython 3.11–3.15，以及 匹配的 v0.3 候选清单 中对应平台的 CLI 与 wheel。支持 Windows x64 及 glibc 2.28 或以上的 Linux x86_64。两个制品均包含引擎，示例可在无 Rust 编译器和无模型权重的机器上运行。
 
 保留两个制品的原始文件名，放入同一目录，在仓库根目录运行以下命令。
 
 ```shell
-python quickstart/verify.py --artifacts ./dist/v0.2 --output quickstart-result.json
+python quickstart/verify.py --artifacts ./dist/v0.3 --manifest release/v0.3/manifest.json --output quickstart-result.json
 ```
 
 `--artifacts` 也支持包含同名制品的 HTTPS 镜像。计时从复制或下载制品之前开始。验证器逐件核对大小与 SHA-256，创建空主目录、缓存、数据库和虚拟环境，离线安装 wheel，并检查 CLI 与 wheel 的版本。结果记录各阶段耗时、制品与许可证摘要和下列检查。每次时限为 300 秒。

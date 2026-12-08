@@ -1,0 +1,4 @@
+parent_before_local_implementation_commit 1952a6ef282af802f2958d77f31407019adf0301
+started_utc 2026-12-06T05:03:17.425189+00:00
+$ cargo fmt --all -- --check
+exit=0 wall_seconds=4.108

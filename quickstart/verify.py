@@ -12,6 +12,7 @@ import sys
 import sysconfig
 import tempfile
 import time
+import tomllib
 import urllib.parse
 import urllib.request
 
@@ -140,12 +141,17 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifacts", default=str(ROOT / "dist/v0.2"), help="RC directory or HTTPS asset base URL")
-    parser.add_argument("--manifest", type=Path, default=ROOT / "release/v0.2/manifest.json")
+    parser.add_argument("--artifacts", help="RC directory or HTTPS asset base URL")
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--module", type=Path, default=ROOT / "crates/ontobase-cli-sdk/tests/fixtures/receipt.wasm",
                         help="repository's audited, local deterministic action module")
     parser.add_argument("--output", type=Path, help="also save the JSON observation here")
     options = parser.parse_args()
+    if options.artifacts is None or options.manifest is None:
+        version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+        series = "v" + ".".join(version.split(".")[:2])
+        options.artifacts = options.artifacts or str(ROOT / "dist" / series)
+        options.manifest = options.manifest or ROOT / "release" / series / "manifest.json"
     rendered = json.dumps(run(options), ensure_ascii=False, indent=2)
     print(rendered)
     if options.output:

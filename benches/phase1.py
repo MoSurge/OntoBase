@@ -1,9 +1,10 @@
 """Phase 1 workloads. Use the original golden data and fail closed on empty tests."""
+import hashlib
 import json
 import re
 import subprocess
 import sys
-from measure import ROOT, executable, measured_test
+from measure import ROOT, executable, measured_test, save
 
 
 def command(argv, dest, env):
@@ -17,14 +18,35 @@ def command(argv, dest, env):
 
 
 def multimodal(profile, output, env, source):
-    command([sys.executable, ROOT / "benches/sprint10/run.py", "--base", source,
-             "--profile", profile, "--output", output], output / "run.log", env)
+    def inventory():
+        files = {}
+        for corpus in ("real", "synthetic", "synthetic-ci", "corpus"):
+            if profile == "release" and not (source / corpus).is_dir():
+                raise ValueError(f"missing frozen input directory: {corpus}")
+            for path in sorted((source / corpus).rglob("*")):
+                if path.is_file():
+                    with path.open("rb") as data:
+                        files[path.relative_to(source).as_posix()] = {
+                            "sha256": hashlib.file_digest(data, "sha256").hexdigest(),
+                            "bytes": path.stat().st_size, "mtime_ns": path.stat().st_mtime_ns}
+        return files
+
+    before = inventory()
+    save(output / "inputs-before.json", before)
+    try:
+        command([sys.executable, ROOT / "benches/sprint10/run.py", "--base", source,
+                 "--profile", profile, "--output", output], output / "run.log", env)
+    finally:
+        after = inventory()
+        save(output / "inputs-after.json", after)
+        if after != before:
+            raise RuntimeError("frozen Sprint 10 inputs changed during the run")
     verdict = json.loads((output / "gates.json").read_text(encoding="utf-8"))
     return {"exit_code": 0, "gates": verdict, "panel": "summary.json", "seed": 42}
 
 
 def memory(profile, output, env):
-    binary = executable("ontobase-runtime", ["--test", "week14"], output)
+    binary = executable("ontobase-cli-sdk", ["--test", "week14"], output)
     cases = (("sprint11::chk03_release", "stream_sprint11::telemetry_100hz_release")
              if profile == "release" else
              ("sprint11::managed_recursive_memory_smoke", "stream_sprint11::raw_failure_replay_and_lost_response"))

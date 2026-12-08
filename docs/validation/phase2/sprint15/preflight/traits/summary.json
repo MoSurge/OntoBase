@@ -1,0 +1,76 @@
+{
+  "revisions": {
+    "v0.1": "f0d138756de3d771a4cf3daa554029bed24721b8",
+    "v0.2": "74bec2106c424a88a1480461eda89e91329d3431",
+    "candidate": "eca77b31858b80e72f190968f5de510be74b5d76"
+  },
+  "items_by_kind": {
+    "const": 1,
+    "enum": 29,
+    "fn": 2,
+    "mod": 1,
+    "struct": 104,
+    "trait": 10,
+    "type": 5
+  },
+  "methods_by_first_sampled_and_mode": {
+    "v0.1": {
+      "PermissionDenied": 1,
+      "Unsupported": 24,
+      "checked Unsupported": 1,
+      "other default": 6,
+      "required": 27
+    },
+    "v0.2": {
+      "PermissionDenied": 6,
+      "Unsupported": 31,
+      "checked Unsupported": 1,
+      "other default": 10,
+      "required": 3
+    },
+    "candidate": {
+      "Unsupported": 11,
+      "required": 1
+    }
+  },
+  "classification": {
+    "closed semantic domain": 6,
+    "exhaustive public enum; separate successor": 6,
+    "injected plugin": 6,
+    "legacy enum; V2 extension": 3,
+    "literal configuration; separate successor": 8,
+    "literal record; frozen shape": 87,
+    "opaque / partly opaque record": 8,
+    "open enum; wildcard required": 14,
+    "preserve published name, type and meaning": 9,
+    "session / reader contract": 4,
+    "six required named plugin fields": 1
+  },
+  "trait_methods": 122,
+  "method_modes": {
+    "PermissionDenied": 7,
+    "Unsupported": 66,
+    "checked Unsupported": 2,
+    "other default": 16,
+    "required": 31
+  },
+  "trait_input_output_signature_changes_since_v02": [],
+  "changed_nontrait_item_definitions_since_v02": [],
+  "v02_absent_item_names": [],
+  "v02_absent_trait_method_names": [],
+  "v03_trait_methods": [
+    "QueryEntailment.rdf_projection",
+    "RdfEndpointGrants.visible_nodes",
+    "ReasoningScheduler.pin_global_rdf",
+    "ReasoningScheduler.pin_authorized_roots",
+    "SecurityEvaluator.authorize_rdf_scope",
+    "StorageBackend.rdf_scope_candidates",
+    "StorageBackend.lookup_rdf_receipt",
+    "StorageBackend.commit_rdf",
+    "StorageBackend.rdf_graph_edges",
+    "StorageBackend.rdf_node_liveness",
+    "StorageBackend.rdf_members",
+    "StorageBackend.next_rdf_stated_commit"
+  ],
+  "v02_method_body_changes": []
+}

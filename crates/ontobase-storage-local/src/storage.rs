@@ -42,7 +42,36 @@ fn accept_candidate(
 }
 
 #[async_trait]
+impl ProtectedEvidenceV1 for LocalStorage {
+    async fn lineage(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Vec<ExtractionSupport>>> {
+        self.extraction_supports(view, ids).await
+    }
+
+    async fn descriptors(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<Option<Bytes>>> {
+        self.memory_descriptors(view, ids).await
+    }
+
+    async fn witnesses(&self, view: &SnapshotView, ids: &[FactId]) -> Result<Vec<FactRecord>> {
+        self.decision_facts(view, ids).await
+    }
+}
+
+#[async_trait]
 impl StorageBackend for LocalStorage {
+    fn protected_evidence_v1(&self) -> Result<&dyn ProtectedEvidenceV1> {
+        Ok(self)
+    }
+
+    async fn rdf_scope_candidates(&self, ctx: &AuthContext) -> Result<FactStream> {
+        self.check_complete_stated(&ctx.snapshot, false)?;
+        let (branch, _) = self.pin(&ctx.snapshot.branch, ctx.snapshot.commit)?;
+        self.indexes
+            .scoped_stated(&self.rdf_indexes, branch.scope, ctx)
+    }
     async fn retain_stream_input(
         &self,
         source: &BranchVersion,
@@ -253,6 +282,7 @@ impl StorageBackend for LocalStorage {
         }
         let branch = self.active_branch(&a.key.branch)?;
         let pending = action::PendingReceipt {
+            rdf: None,
             key: action::receipt_key(&branch.scope, &a.key)?,
             request_hash: a.request_hash,
             output: a.output,
@@ -339,6 +369,137 @@ impl StorageBackend for LocalStorage {
     async fn check_stated_snapshot(&self, view: &SnapshotView) -> Result<()> {
         self.check_complete_stated(view, true)
     }
+    async fn next_rdf_stated_commit(
+        &self,
+        branch: &BranchName,
+        after: Option<CommitEpoch>,
+        through: CommitEpoch,
+    ) -> Result<Option<RdfStatedCommit>> {
+        self.read_rdf_stated_commit(branch, after, through)
+    }
+    async fn rdf_graph_edges(
+        &self,
+        view: &SnapshotView,
+        max_rows: usize,
+    ) -> Result<Vec<EdgeDelta>> {
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        if !self.has_rdf_members(&branch.scope)? {
+            return Ok(Vec::new());
+        }
+        let instant = self.db.snapshot();
+        let mut rows = self
+            .rdf_indexes
+            .bounded_members(&instant, &branch.scope, view, max_rows)?;
+        let mut edges = Vec::new();
+        while let Some(row) = std::future::poll_fn(|cx| rows.as_mut().poll_next(cx)).await {
+            let f = row?.fact;
+            if let Value::Node(object) = f
+                .object
+                .decode(None)
+                .map_err(|e| crate::corrupt(e.to_string()))?
+            {
+                edges.push(EdgeDelta {
+                    kind: ChangeKind::Insert,
+                    subject: f.subject,
+                    predicate: f.predicate,
+                    object,
+                    handle: f.handle,
+                    valid: f.valid,
+                    confidence: f.confidence,
+                    props_ref: f.props_ref,
+                });
+            }
+        }
+        Ok(edges)
+    }
+    async fn rdf_node_liveness(
+        &self,
+        view: &SnapshotView,
+        after: CommitEpoch,
+        nodes: &[NodeId],
+    ) -> Result<std::collections::BTreeMap<NodeId, bool>> {
+        self.read_scoped_liveness(view, after, nodes)
+    }
+    async fn rdf_members(
+        &self,
+        view: &SnapshotView,
+        ids: &[FactId],
+    ) -> Result<Vec<Option<RdfMemberChange>>> {
+        if ids.len() > 65536 {
+            return Err(invalid("RDF membership", "lookup budget exceeded"));
+        }
+        let (branch, _) = self.pin(&view.branch, view.commit)?;
+        let mut bytes = 0usize;
+        ids.iter()
+            .map(|id| {
+                let m = self
+                    .rdf_version(&branch.scope, view.branch.tenant, view.commit, *id)?
+                    .filter(|m| {
+                        m.change.kind == ChangeKind::Insert
+                            && view
+                                .valid_at
+                                .is_none_or(|t| m.change.fact.valid.contains(t))
+                    });
+                bytes = bytes.saturating_add(m.as_ref().map_or(0, |m| m.terms.len()));
+                if bytes > 8 << 20 {
+                    return Err(invalid("RDF membership", "lookup byte budget exceeded"));
+                }
+                Ok(m)
+            })
+            .collect()
+    }
+    async fn lookup_rdf_receipt(
+        &self,
+        key: &ActionReceiptKey,
+        hash: [u8; 32],
+    ) -> Result<Option<ActionReceipt>> {
+        let key = action::receipt_key(&self.active_branch(&key.branch)?.scope, key)?;
+        action::lookup(&self.rdf_receipts, &key, &hash)
+    }
+    async fn commit_rdf(&self, req: RdfCommit) -> Result<ActionReceipt> {
+        let mut a = req.action;
+        if req.lease.branch != a.key.branch {
+            return Err(Error::Fenced);
+        }
+        if !a.writes.changes.is_empty()
+            || req.members.len() > 65536
+            || (req.members.is_empty()
+                && (!a.writes.properties.is_empty()
+                    || !req.texts.is_empty()
+                    || !req.fresh_nodes.is_empty()))
+        {
+            return Err(invalid(
+                "RDF members",
+                "expected an independent member batch",
+            ));
+        }
+        let branch = self.active_branch(&a.key.branch)?;
+        a.writes.changes = req.members.iter().map(|m| m.change.clone()).collect();
+        let pending = action::PendingReceipt {
+            key: action::receipt_key(&branch.scope, &a.key)?,
+            request_hash: a.request_hash,
+            output: a.output,
+            control: a.control,
+            texts: req.texts,
+            origins: Default::default(),
+            memory: None,
+            rdf: Some(crate::rdf::Effects {
+                fresh_nodes: req.fresh_nodes,
+                edits: req.members,
+            }),
+        };
+        self.write_checked(
+            a.writes,
+            Default::default(),
+            WriteOptions {
+                branch: a.key.branch,
+                expected_head: Some(a.expected_head),
+            },
+            Some(pending),
+            Some(&req.lease),
+        )
+        .await
+    }
     async fn next_stated_commit(
         &self,
         branch: &BranchName,
@@ -385,6 +546,21 @@ impl StorageBackend for LocalStorage {
         let snapshot = self.db.snapshot();
         let mut output = Vec::new();
         for id in ids {
+            if let Some(member) =
+                self.rdf_version(&branch.scope, view.branch.tenant, view.commit, *id)?
+            {
+                if member.change.kind == ChangeKind::Insert
+                    && view
+                        .valid_at
+                        .is_none_or(|t| member.change.fact.valid.contains(t))
+                {
+                    output.push(member.change.fact);
+                    if output.len() > 65536 {
+                        return Err(invalid("decision witnesses", "read budget exceeded"));
+                    }
+                }
+                continue;
+            }
             let prefix = [branch.scope.as_slice(), &id.to_be_bytes()].concat();
             for row in snapshot.prefix(&self.action_ids, &prefix) {
                 let raw = row
@@ -512,6 +688,7 @@ impl StorageBackend for LocalStorage {
         }
         let branch = self.branch(&action.key.branch)?;
         let pending = action::PendingReceipt {
+            rdf: None,
             memory: None,
             key: action::receipt_key(&branch.scope, &action.key)?,
             request_hash: action.request_hash,
@@ -546,6 +723,7 @@ impl StorageBackend for LocalStorage {
     async fn commit_action(&self, action: ActionCommit) -> Result<ActionReceipt> {
         let branch = self.branch(&action.key.branch)?;
         let pending = action::PendingReceipt {
+            rdf: None,
             memory: None,
             origins: Default::default(),
             texts: Default::default(),
@@ -632,8 +810,21 @@ impl StorageBackend for LocalStorage {
 
     async fn scan_spo(&self, range: SpoRange, snapshot: SnapshotView) -> Result<FactStream> {
         let (branch, _) = self.pin(&snapshot.branch, snapshot.commit)?;
-        self.indexes
-            .scan_spo(&self.db.snapshot(), &branch.scope, range, &snapshot)
+        let instant = self.db.snapshot();
+        let native = self
+            .indexes
+            .scan_spo(&instant, &branch.scope, range.clone(), &snapshot)?;
+        if !self.has_rdf_members(&branch.scope)? {
+            return Ok(native);
+        }
+        let rdf = self
+            .rdf_indexes
+            .scan_spo(&instant, &branch.scope, range, &snapshot)?;
+        Ok(crate::rdf::MergeRows::stream(
+            native,
+            rdf,
+            crate::rdf::PhysicalOrder::Spo,
+        ))
     }
     async fn scan_pos(&self, range: PosRange, snapshot: SnapshotView) -> Result<FactStream> {
         let (branch, _) = self.pin(&snapshot.branch, snapshot.commit)?;
@@ -642,13 +833,39 @@ impl StorageBackend for LocalStorage {
                 predicate: range.predicate,
             });
         }
-        self.indexes
-            .scan_pos(&self.db.snapshot(), &branch.scope, range, &snapshot)
+        let instant = self.db.snapshot();
+        let native = self
+            .indexes
+            .scan_pos(&instant, &branch.scope, range.clone(), &snapshot)?;
+        if !self.has_rdf_members(&branch.scope)? {
+            return Ok(native);
+        }
+        let rdf = self
+            .rdf_indexes
+            .scan_pos(&instant, &branch.scope, range, &snapshot)?;
+        Ok(crate::rdf::MergeRows::stream(
+            native,
+            rdf,
+            crate::rdf::PhysicalOrder::Pos,
+        ))
     }
     async fn scan_osp(&self, range: OspRange, snapshot: SnapshotView) -> Result<FactStream> {
         let (branch, _) = self.pin(&snapshot.branch, snapshot.commit)?;
-        self.indexes
-            .scan_osp(&self.db.snapshot(), &branch.scope, range, &snapshot)
+        let instant = self.db.snapshot();
+        let native = self
+            .indexes
+            .scan_osp(&instant, &branch.scope, range.clone(), &snapshot)?;
+        if !self.has_rdf_members(&branch.scope)? {
+            return Ok(native);
+        }
+        let rdf = self
+            .rdf_indexes
+            .scan_osp(&instant, &branch.scope, range, &snapshot)?;
+        Ok(crate::rdf::MergeRows::stream(
+            native,
+            rdf,
+            crate::rdf::PhysicalOrder::Osp,
+        ))
     }
 
     async fn read_property(
@@ -789,7 +1006,12 @@ impl LocalStorage {
             )
         };
         guard_memory(&base.state)?;
-        let mut encoded = crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?;
+        let rdf = receipt.as_ref().and_then(|r| r.rdf.as_ref());
+        let mut encoded = if rdf.is_some() {
+            vec![4]
+        } else {
+            crate::journal::encode_facts(opts.branch.tenant, &writes.changes)?
+        };
         let (media_bytes, specs) = self.prepare_media(&branch.scope, opts.branch.tenant, &media)?;
         if !media.nodes.is_empty() || !media.fields.is_empty() {
             encoded[0] = 2;
@@ -800,8 +1022,13 @@ impl LocalStorage {
                 check_head(expected, base.state.commit)?;
             }
             let violation = shape_result(
-                self.validate_candidate(&base.state, &writes, receipt.as_ref().map(|r| &r.texts))
-                    .await,
+                self.validate_candidate(
+                    &base.state,
+                    &writes,
+                    receipt.as_ref().map(|r| &r.texts),
+                    rdf.is_some(),
+                )
+                .await,
             )?;
             let clock = self.writer()?;
             self.check_fence(&branch, &clock, lease)?;
@@ -876,17 +1103,47 @@ impl LocalStorage {
         );
         let mut batch = self.batch();
         if let Some(action) = &receipt {
-            self.check_action_ids(&base.state, &branch.scope, &writes, &action.control)?;
+            self.check_action_ids(
+                &base.state,
+                &branch.scope,
+                &writes,
+                &action.control,
+                rdf.is_some(),
+            )?;
+            if let Some(effects) = rdf {
+                self.check_fresh_resources(&branch.scope, &base.state, effects, &action.control)?;
+                self.stage_rdf(
+                    &mut batch,
+                    &branch.scope,
+                    &base.state,
+                    commit,
+                    effects,
+                    &action.control,
+                )?;
+            }
             if let Some(effects) = &action.memory {
                 self.stage_memory(&mut batch, &branch, &base.state, commit, &writes, effects)?;
             }
         }
+        let check_rdf_id = rdf.is_none() && self.has_rdf_members(&branch.scope)?;
         for row in writes
             .changes
             .iter()
             .map(|edit| &edit.fact)
             .chain(media.fields.iter().map(|field| &field.fact))
         {
+            if check_rdf_id
+                && self
+                    .rdf_version(
+                        &branch.scope,
+                        opts.branch.tenant,
+                        base.state.commit,
+                        row.handle.id,
+                    )?
+                    .is_some()
+            {
+                return Err(Error::PermissionDenied);
+            }
             action::stage_identity(&self.action_ids, &mut batch, &branch.scope, row);
         }
         let mut promoted = None;
@@ -936,6 +1193,9 @@ impl LocalStorage {
             {
                 return Err(missing("dictionary row", id.to_string()));
             }
+            if rdf.is_some() {
+                continue;
+            }
             self.indexes.write(
                 &mut batch,
                 &branch.scope,
@@ -948,7 +1208,7 @@ impl LocalStorage {
             &self.indexes,
             &self.db.snapshot(),
             &branch.scope,
-            &writes.changes,
+            if rdf.is_some() { &[] } else { &writes.changes },
         )?;
         let state = SemanticSnapshot {
             commit,
@@ -959,8 +1219,15 @@ impl LocalStorage {
             batch.insert(
                 &self.media_journal,
                 crate::manifest::history_key(&branch.scope, commit),
-                media_bytes,
+                media_bytes.as_slice(),
             );
+            crate::rdf::stage_liveness(
+                &self.scoped_liveness,
+                &branch.scope,
+                commit,
+                &media_bytes,
+                &mut batch,
+            )?;
         }
         if let Some(action) = &receipt {
             action.stage(self.receipt_space(action), &mut batch, commit)?;

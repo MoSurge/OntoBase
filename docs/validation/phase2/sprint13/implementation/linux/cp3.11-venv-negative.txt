@@ -1,0 +1,38 @@
+ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl sha256=b9cf8c674d8c34af4772c739b3e8404100f1eb3d0883640d9997485c0a397692
+ontobase-x86_64-unknown-linux-gnu sha256=2311f4642d6c6444eb94d501a30e402960f89b1bdb398f7fd9303c476b3df309
+$ /opt/python/cp311-cp311/bin/python -I -m venv /tmp/onto-abi3-tz56t71n/env
+
+exit=0 seconds=2.913
+$ /tmp/onto-abi3-tz56t71n/env/bin/python -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+exit=0 seconds=0.577
+$ /tmp/onto-abi3-tz56t71n/env/bin/python -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert m.version('ontobase') == sys.argv[1]; assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.2.0 3.11
+3.11.18 (main, Dec  4 2026, 20:59:00) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)] linux-x86_64 /tmp/onto-abi3-tz56t71n/env/lib/python3.11/site-packages/ontobase/_native.abi3.so 0.2.0
+exit=0 seconds=0.146
+$ /tmp/onto-abi3-tz56t71n/env/bin/python -I /tmp/onto-abi3-tz56t71n/typing_contract.py
+native exports=3 constructors_and_methods=9 drift_rejected=3/3 origin_negative=2/2
+exit=0 seconds=0.062
+$ /job/tools/bin/python /job/src/crates/ontobase-python/tests/check_types.py --python /tmp/onto-abi3-tz56t71n/env/bin/python
+positive positive.py:3: error: Cannot find implementation or library stub for module named "ontobase"  [import-not-found]
+positive.py:3: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+positive.py:8: error: Expression is of type "Any", not "int"  [assert-type]
+positive.py:10: error: Expression is of type "Any", not "int"  [assert-type]
+positive.py:11: error: Expression is of type "Any", not "dict[str, Any]"  [assert-type]
+positive.py:12: error: Expression is of type "Any", not "dict[str, Any] | None"  [assert-type]
+positive.py:14: error: Expression is of type "Any", not "dict[str, Any]"  [assert-type]
+positive.py:15: error: Expression is of type "Any", not "dict[str, Any]"  [assert-type]
+positive.py:21: error: Expression is of type "Any", not "int"  [assert-type]
+positive.py:23: error: Expression is of type "Any", not "dict[str, Any]"  [assert-type]
+positive.py:24: error: Expression is of type "Any", not "dict[str, Any] | None"  [assert-type]
+positive.py:26: error: Expression is of type "Any", not "dict[str, Any]"  [assert-type]
+  exit=1
+Traceback (most recent call last):
+  File "/job/src/crates/ontobase-python/tests/check_types.py", line 81, in <module>
+    verify(str(parser.parse_args().python.resolve()))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/job/src/crates/ontobase-python/tests/check_types.py", line 69, in verify
+    raise AssertionError("typed consumer failed")
+AssertionError: typed consumer failed
+exit=1 seconds=0.687

@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+readme = "README.md"
+keywords = ["ontology", "graph", "vectors"]
+categories = ["data-structures", "database-implementations"]
 repository.workspace = true
 description = "Immutable OSEG graph encoding and snapshot-pinned adjacency"
 

@@ -1,0 +1,4 @@
+source 1952a6ef282af802f2958d77f31407019adf0301
+$ D:\MoSurge\OntoBase\target\s13-implementation\win\tools\publisher\Scripts\python.exe -I -m mypy --strict --cache-dir D:\MoSurge\OntoBase\target\s13-implementation\win\mypy-src crates/ontobase-python/python/ontobase
+Success: no issues found in 3 source files
+exit=0 wall_seconds=0.664

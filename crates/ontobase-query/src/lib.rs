@@ -4,7 +4,8 @@
 mod graph;
 use graph::GraphRelation;
 mod session;
-pub use session::{QueryEngine, QueryRelation, QuerySession};
+pub use ontobase_traits::{GovernanceView, RdfProofSlice, RdfQueryRows};
+pub use session::{QueryEngine, QueryRelation, QuerySession, RdfQuerySession};
 
 pub mod federation;
 

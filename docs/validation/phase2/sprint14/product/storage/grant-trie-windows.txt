@@ -1,0 +1,12 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Finished `test` profile [unoptimized] target(s) in 49.81s
+     Running unittests src\lib.rs (target\s14-product\build\debug\deps\ontobase_storage_local-0df4ff11497f61e8.exe)
+
+running 1 test
+caller_tags=40 hidden_additional_tag=1 domains=2 epochs=4 reopen_states=2 paired_stores=2 checked_cells=32 differences=0
+test rdf_tests::forty_tag_grants_match_across_hidden_siblings_retraction_history_and_backfill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 3.58s
+
+exit_code=0

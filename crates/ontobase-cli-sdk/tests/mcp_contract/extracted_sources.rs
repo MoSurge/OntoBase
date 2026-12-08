@@ -199,10 +199,8 @@ fn passage_replacement_preserves_independent_sources_and_closed_snapshots_across
 async fn two_sources() {
     let dir = tempfile::tempdir().unwrap();
     let db = Embedded::open(dir.path(), TENANT, "main").await.unwrap();
-    let mut m = OntologyDefinition::from_bytes(include_bytes!(
-        "../../../ontobase-runtime/tests/chk08/ontology.json"
-    ))
-    .unwrap();
+    let mut m =
+        OntologyDefinition::from_bytes(include_bytes!("../fixtures/chk08-ontology.json")).unwrap();
     m.actions = model().actions;
     m.tbox.predicates.insert(
         11,

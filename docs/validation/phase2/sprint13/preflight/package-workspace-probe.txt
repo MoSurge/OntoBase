@@ -1,0 +1,26 @@
+$ cargo +1.90.0 package --locked --workspace --exclude ontobase-python --offline --no-verify
+warning: manifest has no documentation, homepage or repository.
+See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
+   Packaging ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+    Packaged 12 files, 55.8KiB (15.4KiB compressed)
+   Packaging ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+    Packaged 20 files, 109.4KiB (27.8KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+    Packaged 14 files, 128.6KiB (31.9KiB compressed)
+   Packaging ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Packaged 43 files, 477.5KiB (120.9KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Packaged 63 files, 814.8KiB (181.3KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Packaged 13 files, 144.1KiB (36.7KiB compressed)
+   Packaging ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+    Packaged 9 files, 26.4KiB (8.1KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+error: failed to prepare local package for uploading
+
+Caused by:
+  no matching package named `ontobase-query` found
+  location searched: crates.io index
+  required by package `ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)`
+  As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+[exit=101, elapsed_s=5.951]

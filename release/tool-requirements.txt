@@ -1,0 +1,5 @@
+# Release tooling only. The OntoBase wheel has no runtime dependency on these packages.
+maturin==1.16.0
+mypy==2.4.1
+twine==7.0.0
+readme-renderer[md]==44.0

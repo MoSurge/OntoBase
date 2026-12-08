@@ -1,0 +1,4 @@
+["D:\\MoSurge\\OntoBase\\target\\s15-qa\\venv\\Scripts\\python.exe", "D:\\MoSurge\\OntoBase\\benches\\qa_compare.py", "--mode", "chat-template", "--profile", "release", "--seed", "42", "--model", "D:\\MoSurge\\OntoBase\\target\\s15-qa\\pinned\\qwen2.5-1.5b-instruct-q4_k_m.gguf", "--output", "D:\\MoSurge\\OntoBase\\docs\\validation\\phase2\\sprint15\\product\\benchmarks\\qa\\chat-template"]
+llama_context: n_ctx_seq (1280) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+
+exit=0

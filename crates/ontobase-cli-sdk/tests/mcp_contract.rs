@@ -30,9 +30,9 @@ use tokio::{
     sync::Notify,
 };
 
-#[path = "../../ontobase-runtime/tests/week14/adapters.rs"]
+#[path = "week14/adapters.rs"]
 mod adapters;
-#[path = "../../ontobase-runtime/tests/week14/memory.rs"]
+#[path = "week14/memory.rs"]
 mod memory;
 
 #[path = "mcp_contract/archive.rs"]
@@ -43,6 +43,8 @@ mod bound_memory;
 mod extracted_sources;
 #[path = "mcp_contract/vector_slots.rs"]
 mod vector_slots;
+#[path = "mcp_contract/w3c.rs"]
+mod w3c;
 
 const TENANT: TenantId = TenantId(7);
 const SECRET: &str = "sprint8-test-only-local-credential";

@@ -3,20 +3,307 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Run the read-only registration check
+        description: Build and verify artifacts without publishing
         type: boolean
         default: true
         required: true
+  push:
+    tags: ['v*.*.*']
 
 permissions: { contents: read }
+concurrency:
+  group: ontobase-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
 
 jobs:
-  registration:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.ref.outputs.commit }}
+      version: ${{ steps.ref.outputs.version }}
+      status: ${{ steps.ref.outputs.status }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with: { python-version: '3.13' }
+      - id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ toJSON(inputs.dry_run) }}
+          CHANNEL: ${{ vars.ONTOBASE_PYPI_TARGET || 'testpypi' }}
+        run: python release/publication.py ref --event "$GITHUB_EVENT_NAME" --ref "$GITHUB_REF" --sha "$GITHUB_SHA" --dry "$DRY_RUN" --channel "$CHANNEL"
+      - run: python -m pip install PyYAML==6.0.3
+      - run: python release/check_workflow.py
+      - run: python -m unittest discover -s release -p 'test_publication.py' -v
+
+  workspace:
+    needs: preflight
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo +stable fmt --all -- --check
+      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +stable test --locked --workspace
+        env: { PYO3_NO_PYTHON: '1' }
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: cargo +1.90.0 build --locked --workspace
+
+  packages:
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
-      - name: Verify read-only dispatch
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with: { python-version: '3.13' }
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2
+        with: { tool: 'cargo-deny@0.22.2' }
+      - run: cargo deny check --deny warnings
+      - run: python release/package_check.py --output target/package-proof
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: packages-${{ github.run_attempt }}
+          path: target/package-proof
+          if-no-files-found: warn
+
+  notices:
+    needs: preflight
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with: { python-version: '3.13' }
+      - run: rustup toolchain install 1.90.0 --profile minimal --component rust-docs
+      - run: cargo +1.90.0 fetch --locked
+      - env:
+          STATUS: ${{ needs.preflight.outputs.status }}
+        run: python release/notices.py --status "$STATUS" --output target/ship/meta
+      - run: python release/sbom.py --reviewed-revision 8289dfee070ba692111926e8c0a800c5bd8657b6 --output target/ship/meta
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: notices-${{ github.run_attempt }}
+          path: target/ship/meta
+          if-no-files-found: error
+
+  windows:
+    needs: [preflight, notices]
+    runs-on: windows-latest
+    outputs:
+      tested: ${{ steps.receipt.outputs.tested }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          architecture: x64
+          python-version: |
+            3.11
+            3.12
+            3.14
+            3.15
+            3.13
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.notices.outputs.artifact }}
+          path: target/ship/meta
+          merge-multiple: true
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: python -m pip install -r release/tool-requirements.txt
+      - run: python release/test_wheel_bytecode.py prepare
+      - run: python release/build_platform.py --output target/ship/assets --host-dir target/ship/host --notices target/ship/meta
+      - run: python release/test_wheel_bytecode.py verify target/ship/assets
+      - run: python release/platform_checks.py --artifacts target/ship/assets --host-dir target/ship/host --notices target/ship/meta --output target/ship/checks
+      - id: receipt
+        run: python release/publication.py receipt --platform windows-x86_64 --manifest target/ship/checks/manifest.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: windows-checks-${{ github.run_attempt }}
+          path: target/ship/checks
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: win64-${{ github.run_attempt }}
+          path: target/ship/assets
+          if-no-files-found: error
+
+  linux:
+    needs: [preflight, notices]
+    runs-on: ubuntu-latest
+    outputs:
+      tested: ${{ steps.receipt.outputs.tested }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.notices.outputs.artifact }}
+          path: target/ship/meta
+          merge-multiple: true
+      - name: Build and exercise all five standard interpreters inside glibc 2.28
+        run: docker run --rm --platform=linux/amd64 --volume "$PWD:/io" --workdir /io quay.io/pypa/manylinux_2_28_x86_64@sha256:d325f4e0a9735c2dd2f37e20ebd5e3c062ad21de0f33cdb8b932d094662f0c05 bash release/manylinux.sh
+      - id: receipt
+        run: python3 release/publication.py receipt --platform linux-x86_64 --manifest target/ship/checks/manifest.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: linux-checks-${{ github.run_attempt }}
+          path: target/ship/checks
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: manylinux-${{ github.run_attempt }}
+          path: target/ship/assets
+          if-no-files-found: error
+
+  assemble:
+    needs: [preflight, workspace, packages, notices, windows, linux]
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.audit.outputs.asset_digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.windows.outputs.artifact }},${{ needs.linux.outputs.artifact }}
+          merge-multiple: true
+          path: target/ship/final
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.notices.outputs.artifact }}
+          merge-multiple: true
+          path: target/ship/meta
+      - id: audit
         env:
-          DRY_RUN: ${{ toJSON(inputs.dry_run) }}
+          WINDOWS_TESTED: ${{ needs.windows.outputs.tested }}
+          LINUX_TESTED: ${{ needs.linux.outputs.tested }}
+          COMMIT: ${{ needs.preflight.outputs.commit }}
+          STATUS: ${{ needs.preflight.outputs.status }}
+          VERSION: ${{ needs.preflight.outputs.version }}
         run: |
-          test "$DRY_RUN" = true
-          echo "Release workflow dispatch is registered."
+          cp target/ship/meta/{THIRD-PARTY-NOTICES.txt,RUST-STDLIB-NOTICES.html,sbom.cdx.json} target/ship/final/
+          python3 release/inventory.py --artifacts target/ship/final --output target/ship/final --notices target/ship/meta --engine-revision "$COMMIT" --status "$STATUS"
+          python3 release/publication.py compare-tested --folder target/ship/final --windows "$WINDOWS_TESTED" --linux "$LINUX_TESTED"
+          python3 release/publication.py verify --folder target/ship/final --commit "$COMMIT" --status "$STATUS" --version "$VERSION"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ontobase-${{ needs.preflight.outputs.version }}-${{ github.run_attempt }}
+          path: target/ship/final
+          if-no-files-found: error
+
+  github-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.preflight.outputs.status == 'released'
+    needs: [preflight, assemble]
+    permissions: { contents: write }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.assemble.outputs.artifact }}
+          path: verified
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          COMMIT: ${{ needs.preflight.outputs.commit }}
+          EXPECTED: ${{ needs.assemble.outputs.digest }}
+        run: python3 release/publication.py github --folder verified --status released --version "$VERSION" --commit "$COMMIT" --expected "$EXPECTED"
+
+  testpypi:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.preflight.outputs.status == 'released' && (vars.ONTOBASE_PYPI_TARGET || 'testpypi') == 'testpypi'
+    needs: [preflight, assemble, github-release]
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.assemble.outputs.artifact }}
+          merge-multiple: true
+          path: verified
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          COMMIT: ${{ needs.preflight.outputs.commit }}
+          EXPECTED: ${{ needs.assemble.outputs.digest }}
+        run: python3 release/publication.py pypi --channel testpypi --pending pending --folder verified --status released --version "$VERSION" --commit "$COMMIT" --expected "$EXPECTED"
+      - uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        if: steps.compare.outputs.pending != '0'
+        with:
+          packages-dir: pending/
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.preflight.outputs.status == 'released' && (vars.ONTOBASE_PYPI_TARGET || 'testpypi') == 'pypi'
+    needs: [preflight, assemble, github-release]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.assemble.outputs.artifact }}
+          merge-multiple: true
+          path: verified
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          COMMIT: ${{ needs.preflight.outputs.commit }}
+          EXPECTED: ${{ needs.assemble.outputs.digest }}
+        run: python3 release/publication.py pypi --channel pypi --pending pending --folder verified --status released --version "$VERSION" --commit "$COMMIT" --expected "$EXPECTED"
+      - uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        if: steps.compare.outputs.pending != '0'
+        with:
+          packages-dir: pending/
+          repository-url: https://upload.pypi.org/legacy/

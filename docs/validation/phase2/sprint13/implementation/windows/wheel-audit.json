@@ -1,0 +1,13 @@
+{
+  "record_entries": 12,
+  "typed_files": [
+    "ontobase/_native.pyi",
+    "ontobase/py.typed"
+  ],
+  "sbom_components": 429,
+  "sha256": "a53dde0701b03741fc90c403c8e5b0c31faebb2577dc3f25d4ef21c59feec687",
+  "cli_sha256": "645199b019d3485ed6238786c445adb0909eae15b07998fd4ff0e545da56461f",
+  "host_sha256": "9889af51583f9ee8f99c29475f20ae89ef0e77592b3ac335d3cc7168c076631d",
+  "source_commit": "1952a6ef282af802f2958d77f31407019adf0301",
+  "notice_sha256": "100b7e74154abf0e95e798072970c6ef207d6294fabcb54a9b2ac73ce52da90c"
+}

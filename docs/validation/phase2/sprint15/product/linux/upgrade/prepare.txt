@@ -1,0 +1,19 @@
+$ /job/tools/bin/python -I -m venv --without-pip /tmp/uj48zf7qx/env
+
+exit_code=0 seconds=0.047
+$ /job/tools/bin/python -m pip --python /tmp/uj48zf7qx/env/bin/python install --no-deps --no-index --no-cache-dir /job/v02/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/v02/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=0.947
+$ /tmp/uj48zf7qx/env/bin/python -I /tmp/uj48zf7qx/workload.py seed --frozen /tmp/uj48zf7qx/frozen-fixtures --host /job/s15/upgrades/hosts/old/upgrade-fixture-host --cli /tmp/uj48zf7qx/ontobase-x86_64-unknown-linux-gnu --root /job/s15/upgrades/db/mounted --out /job/s15/upgrades/db/fixture.json --metadata /job/s15/upgrades/db/fixture.json
+
+exit_code=0 seconds=1.462
+$ /tmp/uj48zf7qx/env/bin/python -I /tmp/uj48zf7qx/workload.py read --frozen /tmp/uj48zf7qx/frozen-fixtures --host /job/s15/upgrades/hosts/old/upgrade-fixture-host --cli /tmp/uj48zf7qx/ontobase-x86_64-unknown-linux-gnu --root /job/s15/upgrades/db/mounted --out /job/s15/logs/upgrade/prepare-read.json --metadata /job/s15/upgrades/db/fixture.json
+
+exit_code=0 seconds=0.802
+$ /tmp/uj48zf7qx/env/bin/python -I /tmp/uj48zf7qx/workload.py restored --frozen /tmp/uj48zf7qx/frozen-fixtures --host /job/s15/upgrades/hosts/old/upgrade-fixture-host --cli /tmp/uj48zf7qx/ontobase-x86_64-unknown-linux-gnu --root /tmp/uj48zf7qx/restored --out /job/s15/logs/upgrade/prepare-restored.json --metadata /job/s15/upgrades/db/fixture.json
+
+exit_code=0 seconds=3.376
+groups=U1..U6 platform=linux-x86_64 mode=prepare asset_checksums=4 exit=0

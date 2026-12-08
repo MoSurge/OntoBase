@@ -1,0 +1,4 @@
+$ D:\MoSurge\OntoBase\target\s15-windows\tools\env\Scripts\python.exe release/test_wheel_bytecode.py verify D:\MoSurge\OntoBase\dist\v0.3\ontobase-0.3.0-cp310-abi3-win_amd64.whl
+source cache entries=2; final wheel entries=12; final wheel bytecode/cache entries=0; wheel=ontobase-0.3.0-cp310-abi3-win_amd64.whl
+RECORD-consistent bytecode/cache negative controls rejected=3/3
+exit=0 elapsed_seconds=0.759

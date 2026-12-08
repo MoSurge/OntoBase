@@ -1,6 +1,7 @@
 //! Immutable query-owned entailment. Inline drafts never enter Core::cache.
 use super::*;
 use crate::sandbox::Demand;
+mod rdf;
 
 fn cap(bound: Budget, request: Budget) -> Budget {
     Budget {
@@ -46,6 +47,10 @@ fn pin_error(error: Error, epoch: CommitEpoch, budget: Budget) -> Error {
 
 struct Pinned {
     branch: BranchName,
+    scope: Option<AuthContext>,
+    // Global governance keeps its complete effective support graph; only these
+    // authorized physical witnesses and intervals may be exposed by RDF.
+    grants: Option<BTreeMap<(FactId, Triple), Vec<ValidInterval>>>,
     state: Arc<Materialization>,
     program: Arc<Program>,
     maximum: Budget,
@@ -64,9 +69,203 @@ impl ReasoningSession {
             .await?;
         Ok(Arc::new(Pinned {
             branch: self.branch.clone(),
+            scope: None,
+            grants: None,
             state,
             program: self.program.clone(),
             maximum: remaining,
+        }))
+    }
+
+    pub(super) async fn authorized_view(
+        &self,
+        manifest: &SemanticSnapshot,
+        ctx: &AuthContext,
+        roots: RdfStatedCommit,
+        request: Budget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        let budget = cap(self.budget, request);
+        let epoch = ctx.snapshot.commit;
+        if ctx.snapshot.branch != self.branch
+            || manifest.branch != self.branch
+            || manifest.commit != epoch
+            || roots.native.epoch != epoch
+            || manifest.schema != self.program.schema()
+            || roots.native.schema != manifest.schema
+        {
+            return Err(Error::PermissionDenied);
+        }
+        let mut replay = materialization::Replay::query(budget, Instant::now());
+        let read = async {
+            let cp = self
+                .storage
+                .entailed_checkpoint(&self.branch, Some(epoch))
+                .await?;
+            if let Some(cp) = cp {
+                if cp.schema != manifest.schema || cp.rules != self.program.fingerprint() {
+                    return Err(invalid(
+                        "authorized reasoning roots",
+                        "incompatible checkpoint",
+                    ));
+                }
+                if cp.epoch == epoch {
+                    return Ok(());
+                }
+                return Err(Error::NotEntailed {
+                    requested: epoch,
+                    available: Some(cp.epoch),
+                });
+            }
+            // An unopened genesis has no persisted watermark. Verify the
+            // actual empty source transaction before evaluating a first import.
+            if epoch == CommitEpoch(0) && manifest.schema == SchemaEpoch(0) {
+                let base = Materialization::next(&*self.storage, &self.branch, None, epoch).await?;
+                if base.native.epoch == epoch
+                    && base.native.schema == manifest.schema
+                    && base.native.changes.is_empty()
+                    && base.members.is_empty()
+                {
+                    return Ok(());
+                }
+            }
+            Err(Error::NotEntailed {
+                requested: epoch,
+                available: None,
+            })
+        };
+        let timer = self.water.deadline(replay.remaining()?.timeout);
+        futures_util::pin_mut!(read, timer);
+        match select(read, timer).await {
+            Either::Left((result, _)) => result?,
+            Either::Right((result, _)) => {
+                result?;
+                return Err(invalid("query deadline", "unexpected watermark"));
+            }
+        };
+        let state = Materialization::authorized(&self.program, ctx, &roots, &mut replay)
+            .map_err(|e| pin_error(e, epoch, budget))?;
+        Ok(Arc::new(Pinned {
+            branch: self.branch.clone(),
+            scope: Some(ctx.clone()),
+            grants: None,
+            state: Arc::new(state),
+            program: self.program.clone(),
+            maximum: replay.remaining()?,
+        }))
+    }
+
+    pub(super) async fn global_rdf_view(
+        &self,
+        manifest: &SemanticSnapshot,
+        ctx: &AuthContext,
+        roots: RdfStatedCommit,
+        proposed: &[RdfMemberChange],
+        request: Budget,
+    ) -> Result<Arc<dyn QueryEntailment>> {
+        if !self.program.has_constraints() {
+            return self.authorized_view(manifest, ctx, roots, request).await;
+        }
+        let epoch = ctx.snapshot.commit;
+        if self.branch != ctx.snapshot.branch
+            || manifest.branch != self.branch
+            || manifest.commit != epoch
+            || manifest.schema != self.program.schema()
+            || roots.native.schema != manifest.schema
+            || roots.native.epoch != epoch
+        {
+            return Err(Error::PermissionDenied);
+        }
+        let (mut state, limit) = self
+            .pin_materialization(
+                manifest,
+                EntailmentRead::ReadMyWrites,
+                cap(self.budget, request),
+                Instant::now(),
+            )
+            .await?;
+        let mut replay = materialization::Replay::query(limit, Instant::now());
+        if !proposed.is_empty() {
+            // Rebuild a metered private draft from immutable source rows.
+            // Cloning the whole historical proof/index state before charging
+            // would let a small preview exceed its caller's memory budget.
+            let count = state
+                .engine
+                .source_index()
+                .len()
+                .saturating_add(proposed.len());
+            replay.debit(
+                epoch,
+                count,
+                0,
+                count.saturating_mul(3 * size_of::<RdfMemberChange>() + 192),
+            )?;
+            let replaced = proposed
+                .iter()
+                .map(|m| m.change.fact.handle.id)
+                .collect::<BTreeSet<_>>();
+            let mut snapshot = RdfStatedCommit {
+                native: StatedCommit {
+                    epoch,
+                    schema: manifest.schema,
+                    changes: Vec::new(),
+                },
+                members: Vec::new(),
+            };
+            for (slot, root) in state.engine.source_index() {
+                let change = FactChange {
+                    kind: ChangeKind::Insert,
+                    fact: root.as_ref().clone(),
+                };
+                if let Some(terms) = state.engine.member_terms(slot) {
+                    if !replaced.contains(&root.handle.id) {
+                        snapshot.members.push(RdfMemberChange {
+                            change,
+                            terms: terms.clone(),
+                        });
+                    }
+                } else {
+                    snapshot.native.changes.push(change);
+                }
+            }
+            snapshot.members.extend(
+                proposed
+                    .iter()
+                    .filter(|c| c.change.kind == ChangeKind::Insert)
+                    .cloned(),
+            );
+            let mut history = ctx.clone();
+            history.snapshot.valid_at = None;
+            let draft =
+                Materialization::authorized(&self.program, &history, &snapshot, &mut replay)?;
+            state = Arc::new(draft);
+        }
+        let limit = replay.remaining()?;
+        let mut work = Work::new(&limit);
+        let mut grants = BTreeMap::<_, Vec<ValidInterval>>::new();
+        for c in roots
+            .native
+            .changes
+            .iter()
+            .chain(roots.members.iter().map(|m| &m.change))
+        {
+            work.visit(1)
+                .and_then(|()| work.allocate(128))
+                .map_err(|e| engine_error(&self.program, epoch, e))?;
+            grants
+                .entry((c.fact.handle.id, Source::from(&c.fact).triple))
+                .or_default()
+                .push(c.fact.valid);
+        }
+        for spans in grants.values_mut() {
+            *spans = ValidInterval::union(std::mem::take(spans));
+        }
+        Ok(Arc::new(Pinned {
+            branch: self.branch.clone(),
+            scope: Some(ctx.clone()),
+            grants: Some(grants),
+            state,
+            program: self.program.clone(),
+            maximum: work.remaining(),
         }))
     }
 
@@ -190,7 +389,9 @@ impl ReasoningSession {
                         requested,
                     )
                     .await?;
-                    changes = changes.saturating_add(source.changes.len());
+                    changes = changes
+                        .saturating_add(source.native.changes.len())
+                        .saturating_add(source.members.len());
                     materialization::limit(requested, "inline changes", changes, max_changes)?;
                     draft.apply_source(&self.branch, &self.program, &mut replay, &source)?;
                 }
@@ -339,12 +540,11 @@ impl Pinned {
     }
 }
 
-/// Bind Magic Sets preimages to the existing ordered physical slots. Inverse
-/// rewrites can produce object-only goals; these share one bounded fallback
-/// pass. Multiple preimages still visit a physical witness at most once in
-/// the subsequent proof/projection phase.
+/// Seek inverse and subject-unbound preimages through the predicate/object
+/// index. Visiting an unrelated predicate must never change the work count.
 fn candidates<K: Ord + Copy, V>(
     map: &BTreeMap<K, V>,
+    predicates: &crate::engine::PredicateRows<K>,
     goals: &BTreeSet<Demand>,
     lower: impl Fn(Triple) -> K,
     triple: impl Fn(K) -> Triple,
@@ -361,6 +561,26 @@ fn candidates<K: Ord + Copy, V>(
     let floor = EncodedValue::node(NodeId::Concept(floor));
     for goal in goals {
         let Some(s) = goal.subject.and_then(crate::program::object_node) else {
+            if goal.subject.is_none()
+                && let Some(objects) = predicates.objects(goal.predicate)
+            {
+                match goal.object {
+                    Some(o) => {
+                        if let Some(rows) = objects.get(&o) {
+                            for &key in rows {
+                                work.visit(1)?;
+                                add(key, work)?;
+                            }
+                        }
+                    }
+                    None => {
+                        for &key in objects.values().flatten() {
+                            work.visit(1)?;
+                            add(key, work)?;
+                        }
+                    }
+                }
+            }
             continue;
         };
         let first = Triple {
@@ -369,7 +589,6 @@ fn candidates<K: Ord + Copy, V>(
             object: goal.object.unwrap_or(floor),
         };
         for (&key, _) in map.range(lower(first)..) {
-            work.visit(1)?;
             let k = triple(key);
             if k.subject != s
                 || k.predicate != goal.predicate
@@ -377,33 +596,32 @@ fn candidates<K: Ord + Copy, V>(
             {
                 break;
             }
-            add(key, work)?;
-        }
-    }
-    if goals.iter().any(|g| g.subject.is_none()) {
-        for &key in map.keys() {
             work.visit(1)?;
-            let k = triple(key);
-            for object in [Some(k.object), None] {
-                if goals.contains(&Demand {
-                    subject: None,
-                    predicate: k.predicate,
-                    object,
-                }) {
-                    add(key, work)?;
-                    break;
-                }
-            }
+            add(key, work)?;
         }
     }
     Ok(found)
 }
 
 impl Pinned {
-    fn instant(&self, ctx: &AuthContext) -> Result<TimestampNs> {
-        if ctx.snapshot.branch != self.branch || ctx.snapshot.commit != self.epoch() {
+    fn check_scope(&self, ctx: &AuthContext) -> Result<()> {
+        if ctx.snapshot.branch != self.branch
+            || ctx.snapshot.commit != self.epoch()
+            || self.scope.as_ref().is_some_and(|s| {
+                s.principal != ctx.principal
+                    || s.namespace != ctx.namespace
+                    || s.policy_tags != ctx.policy_tags
+                    || s.snapshot
+                        .valid_at
+                        .is_some_and(|t| ctx.snapshot.valid_at != Some(t))
+            })
+        {
             return Err(Error::PermissionDenied);
         }
+        Ok(())
+    }
+    fn instant(&self, ctx: &AuthContext) -> Result<TimestampNs> {
+        self.check_scope(ctx)?;
         ctx.snapshot
             .valid_at
             .ok_or_else(|| invalid("valid_at", "a point evidence view requires an instant"))
@@ -464,6 +682,15 @@ fn visible_heads(
 
 #[async_trait]
 impl QueryEntailment for Pinned {
+    async fn rdf_projection(
+        &self,
+        ctx: &AuthContext,
+        predicates: &BTreeSet<PredId>,
+        endpoints: &dyn RdfEndpointGrants,
+        budget: Budget,
+    ) -> Result<(RdfQueryRows, Budget)> {
+        self.project_rdf(ctx, predicates, endpoints, budget).await
+    }
     async fn alias_facts(
         &self,
         ctx: &AuthContext,
@@ -572,9 +799,7 @@ impl QueryEntailment for Pinned {
         evidence: &dyn QueryEvidence,
         budget: Budget,
     ) -> Result<Vec<FactRecord>> {
-        if self.branch != ctx.snapshot.branch || self.epoch() != ctx.snapshot.commit {
-            return Err(Error::PermissionDenied);
-        }
+        self.check_scope(ctx)?;
         let mut left = cap(self.maximum, budget);
         let started = Instant::now();
         let limit = left.timeout;
@@ -667,14 +892,31 @@ impl QueryEntailment for Pinned {
         if row.handle.tenant != self.branch.tenant || row.handle.kind != FactKind::Stated {
             return Err(Error::PermissionDenied);
         }
+        let root = if let Some(scope) = &self.scope {
+            if scope.snapshot.valid_at.is_some_and(|t| at != Some(t)) {
+                return Err(Error::PermissionDenied);
+            }
+            let Some(root) = self.state.engine.source_for(&Source::from(row)) else {
+                return Ok((Vec::new(), 0));
+            };
+            if root.handle != row.handle {
+                return Err(Error::PermissionDenied);
+            }
+            root
+        } else {
+            row
+        };
         let budget = cap(self.maximum, budget);
         let mut work = Work::new(&budget);
         let intervals = self
             .state
             .engine
-            .unquarantined_intervals(row, at, &mut work)
+            .unquarantined_intervals(root, at, &mut work)
             .map_err(|e| self.error(e))?;
-        Ok((intervals, work.stats.candidates))
+        Ok((
+            ValidInterval::intersect_unions(&intervals, &[row.valid]),
+            work.stats.candidates,
+        ))
     }
     async fn scan(
         &self,
@@ -683,9 +925,7 @@ impl QueryEntailment for Pinned {
         evidence: &dyn QueryEvidence,
         budget: Budget,
     ) -> Result<ReasonedRows> {
-        if self.branch != ctx.snapshot.branch || self.epoch() != ctx.snapshot.commit {
-            return Err(Error::PermissionDenied);
-        }
+        self.check_scope(ctx)?;
         let budget = cap(self.maximum, budget);
         let mut work = Work::new(&budget);
         let mut facts = Vec::new();
@@ -723,10 +963,12 @@ impl QueryEntailment for Pinned {
         )?;
         let slots = candidates(
             self.state.engine.source_index(),
+            &self.state.engine.predicates,
             &goals,
             |triple| Source {
                 triple,
                 start: i64::MIN,
+                id: 0,
             },
             |s| s.triple,
             &mut work,
@@ -782,8 +1024,15 @@ impl QueryEntailment for Pinned {
                 }
             }
         }
-        let heads = candidates(&self.state.spans, &goals, |k| k, |k| k, &mut work)
-            .map_err(|e| self.error(e))?;
+        let heads = candidates(
+            &self.state.spans,
+            &self.state.predicates,
+            &goals,
+            |k| k,
+            |k| k,
+            &mut work,
+        )
+        .map_err(|e| self.error(e))?;
         for key in &heads {
             let spans = self
                 .state

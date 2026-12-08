@@ -1,0 +1,5 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-cli-sdk --test week14
+   Compiling ontobase-cli-sdk v0.3.0 (<workspace>\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 4m 10s
+
+exit=0

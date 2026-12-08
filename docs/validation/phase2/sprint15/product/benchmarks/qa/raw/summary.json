@@ -1,0 +1,204 @@
+{
+  "status": "passed",
+  "profile": "release",
+  "seed": 42,
+  "dataset": "ontobase-grounded-qa-v1",
+  "fixture_sha256": "4335488c479c424f3cc8fae33d17bcdad67231b473e23ff346c64efe861758d0",
+  "sources": {
+    "2wikimultihop": {
+      "url": "https://huggingface.co/datasets/xanhho/2WikiMultihopQA/blob/612bc50/dev.parquet",
+      "release_sha256": "c0d8b60b9026b728fb07ad74c5252a0f188f6942e8ba5c02df4dfa369502ea8d",
+      "license": "Apache-2.0",
+      "selection": "first 10 compositional rows in physical dev.parquet order; upstream Wikidata evidence triples only, questions rephrased"
+    },
+    "longmemeval": {
+      "url": "https://huggingface.co/datasets/xiaowu0162/longmemeval/blob/2ec2a55/longmemeval_oracle",
+      "release_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+      "license": "MIT",
+      "selection": "six explicit knowledge-update question IDs; session dates and annotated answer turns projected to dated facts; one early and one final question per topic, plus two prehistory abstentions"
+    }
+  },
+  "cases": 24,
+  "answerable": 22,
+  "snapshots": [
+    20230101,
+    20230222,
+    20230520,
+    20230521,
+    20230525,
+    20230601,
+    20230614,
+    20230616,
+    20230628,
+    20230712,
+    20230811,
+    20231008,
+    20231029,
+    20240101
+  ],
+  "documents": 32,
+  "baits": 32,
+  "positive_control_visible_baits": 32,
+  "tokenizer": "ontobase-utf8-byte-v1",
+  "context_limit": 800,
+  "prompt_limit": 1152,
+  "methods": {
+    "vector": {
+      "evidence_precision": {
+        "numerator": 26,
+        "denominator": 72,
+        "value": 0.3611111111111111
+      },
+      "evidence_recall": {
+        "numerator": 26,
+        "denominator": 32,
+        "value": 0.8125
+      },
+      "supported_coverage": {
+        "numerator": 16,
+        "denominator": 22,
+        "value": 0.7272727272727273
+      },
+      "max_context_tokens": 699,
+      "max_prompt_tokens": 969,
+      "hidden_or_expired_leaks": 0,
+      "paired_twin_differences": 0,
+      "generation": {
+        "em": {
+          "numerator": 7,
+          "denominator": 24,
+          "value": 0.2916666666666667
+        },
+        "f1": {
+          "numerator": 7.0,
+          "denominator": 24,
+          "value": 0.2916666666666667
+        },
+        "abstained": {
+          "numerator": 0,
+          "denominator": 24,
+          "value": 0.0
+        },
+        "invalid_format": {
+          "numerator": 12,
+          "denominator": 24,
+          "value": 0.5
+        },
+        "unsupported_answer_proxy": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1.0
+        }
+      }
+    },
+    "k_hop": {
+      "evidence_precision": {
+        "numerator": 25,
+        "denominator": 48,
+        "value": 0.5208333333333334
+      },
+      "evidence_recall": {
+        "numerator": 25,
+        "denominator": 32,
+        "value": 0.78125
+      },
+      "supported_coverage": {
+        "numerator": 15,
+        "denominator": 22,
+        "value": 0.6818181818181818
+      },
+      "max_context_tokens": 655,
+      "max_prompt_tokens": 925,
+      "hidden_or_expired_leaks": 0,
+      "paired_twin_differences": 0,
+      "generation": {
+        "em": {
+          "numerator": 5,
+          "denominator": 24,
+          "value": 0.20833333333333334
+        },
+        "f1": {
+          "numerator": 5.0,
+          "denominator": 24,
+          "value": 0.20833333333333334
+        },
+        "abstained": {
+          "numerator": 0,
+          "denominator": 24,
+          "value": 0.0
+        },
+        "invalid_format": {
+          "numerator": 14,
+          "denominator": 24,
+          "value": 0.5833333333333334
+        },
+        "unsupported_answer_proxy": {
+          "numerator": 9,
+          "denominator": 10,
+          "value": 0.9
+        }
+      }
+    },
+    "ppr_pcst": {
+      "evidence_precision": {
+        "numerator": 24,
+        "denominator": 48,
+        "value": 0.5
+      },
+      "evidence_recall": {
+        "numerator": 24,
+        "denominator": 32,
+        "value": 0.75
+      },
+      "supported_coverage": {
+        "numerator": 14,
+        "denominator": 22,
+        "value": 0.6363636363636364
+      },
+      "max_context_tokens": 616,
+      "max_prompt_tokens": 886,
+      "hidden_or_expired_leaks": 0,
+      "paired_twin_differences": 0,
+      "generation": {
+        "em": {
+          "numerator": 6,
+          "denominator": 24,
+          "value": 0.25
+        },
+        "f1": {
+          "numerator": 6.0,
+          "denominator": 24,
+          "value": 0.25
+        },
+        "abstained": {
+          "numerator": 0,
+          "denominator": 24,
+          "value": 0.0
+        },
+        "invalid_format": {
+          "numerator": 15,
+          "denominator": 24,
+          "value": 0.625
+        },
+        "unsupported_answer_proxy": {
+          "numerator": 8,
+          "denominator": 9,
+          "value": 0.8888888888888888
+        }
+      }
+    }
+  },
+  "generation": {
+    "status": "executed",
+    "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "backend": "llama-cpp-python",
+    "backend_version": "0.3.19",
+    "model_file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "threads": 1,
+    "gpu_layers": 0,
+    "temperature": 0,
+    "top_k": 1,
+    "max_generated_tokens": 96,
+    "seed": 42
+  }
+}

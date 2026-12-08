@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized] target(s) in 0.43s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.13 at /job/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 0.35s
+📦 Built wheel for abi3 Python ≥ 3.10 to /tmp/tmpos99nf68/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+/job/artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+exit=0

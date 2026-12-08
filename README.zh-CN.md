@@ -84,15 +84,19 @@
 
 ### 5 分钟端到端体验（预编译二进制 + Python Wheel）
 
-OntoBase v0.2.0 支持 Windows x64、Linux x86_64（glibc 2.28+）及常规 CPython 3.11–3.15。在匹配版本的源码目录运行以下命令，验证脚本会下载当前平台的 CLI 与 wheel。
+v0.3.0 候选面向 Windows x64、Linux x86_64（glibc 2.28+）及常规 CPython 3.11–3.15。准备候选制品和匹配的清单，在源码目录验证当前平台的 CLI 与 wheel。
 
 ```shell
-python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download
+python quickstart/verify.py --artifacts dist/v0.3 --manifest release/v0.3/manifest.json
 ```
 
 脚本先核对 SHA-256，再用新建环境安装引擎，运行建模、推理、MCP、行动审批及幂等重放，最后检查冷湖交付与移除源实例后的段包恢复。
 
-[中文 Quickstart](quickstart/README.zh-CN.md) · [发布制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.2.zh-CN.md)
+[中文 Quickstart](quickstart/README.zh-CN.md) · [v0.2 正式制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.3.zh-CN.md)
+
+### Agent 接入示例
+
+通过 MCP 连接 Claude Desktop 或 Cursor，运行受约束抽取，按业务时间审计 Agent 记忆，或把异步 SDK 接入工具循环。RDF 示例以三种格式交换数据，并在 CLI 与 Python 上查询获权的时态事实。[RDF 与 SPARQL 示例](examples/rdf-sparql/README.zh-CN.md) · [示例与客户端兼容表](examples/README.zh-CN.md) · [发布自动化与 wheel 验证](release/README.md#release-automation)
 
 ### 从源码构建与测试
 

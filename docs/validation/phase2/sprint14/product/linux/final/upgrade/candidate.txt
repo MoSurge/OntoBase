@@ -1,0 +1,18 @@
+$ /job/tools/bin/python -I -m venv --without-pip /tmp/u77yz28as/env
+
+exit_code=0 seconds=0.165
+$ /job/tools/bin/python -m pip --python /tmp/u77yz28as/env/bin/python install --no-deps --no-index --no-cache-dir /job/s14/final-artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Processing /job/s14/final-artifacts/ontobase-0.2.0-cp310-abi3-manylinux_2_28_x86_64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=2.198
+$ /tmp/u77yz28as/env/bin/python -I /tmp/u77yz28as/workload.py read --frozen /tmp/u77yz28as/frozen-fixtures --host /job/s14/upgrade/hosts/candidate/upgrade-fixture-host --cli /tmp/u77yz28as/ontobase-x86_64-unknown-linux-gnu --root /job/s14/upgrade/databases/mounted --out /job/s14/logs/final/upgrade/candidate-read.json --metadata /job/s14/upgrade/databases/fixture.json
+
+exit_code=0 seconds=3.411
+read endpoints=16 differences=0
+$ /tmp/u77yz28as/env/bin/python -I /tmp/u77yz28as/workload.py restored --frozen /tmp/u77yz28as/frozen-fixtures --host /job/s14/upgrade/hosts/candidate/upgrade-fixture-host --cli /tmp/u77yz28as/ontobase-x86_64-unknown-linux-gnu --root /tmp/u77yz28as/restored --out /job/s14/logs/final/upgrade/candidate-restored.json --metadata /job/s14/upgrade/databases/fixture.json
+
+exit_code=0 seconds=17.625
+restored endpoints=14 differences=0
+groups=U1..U6 platform=linux-x86_64 mode=candidate asset_checksums=4 exit=0

@@ -1,0 +1,32 @@
+cargo test --locked --release --no-run --message-format=json -p ontobase-segment --lib
+   Compiling serde_core v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.3
+   Compiling blake3 v1.8.8
+   Compiling nom v7.1.3
+   Compiling serde v1.0.228
+   Compiling deranged v0.5.9
+   Compiling erased-serde v0.4.11
+   Compiling time v0.3.55
+   Compiling serde_json v1.0.154
+   Compiling ordered-float v5.5.1
+   Compiling regex-automata v0.4.19
+   Compiling tantivy-common v0.27.0
+   Compiling typetag v0.2.22
+   Compiling tantivy-sstable v0.27.0
+   Compiling tantivy-stacker v0.27.0
+   Compiling tantivy-columnar v0.27.0
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling regex v1.13.2
+   Compiling ontobase-id v0.3.0 (<workspace>\crates\ontobase-id)
+   Compiling uuid v1.29.3
+   Compiling sketches-ddsketch v0.4.2
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling aho-corasick v1.1.5
+   Compiling ontobase-traits v0.3.0 (<workspace>\crates\ontobase-traits)
+   Compiling tantivy v0.27.0
+   Compiling ontobase-segment v0.3.0 (<workspace>\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 2m 39s
+
+exit=0

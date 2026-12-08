@@ -3,6 +3,7 @@
 
 mod action_context;
 pub mod catalog_ops;
+mod evidence;
 pub mod extraction;
 pub mod grounding;
 mod lake;
@@ -36,15 +37,24 @@ pub struct OntoBaseBuilder {
 
 impl OntoBaseBuilder {
     pub fn build(mut self) -> OntoBase {
+        let protected_security = extraction::protected_source_security(
+            self.storage.clone(),
+            self.catalog.clone(),
+            self.security.clone(),
+        );
         self.security =
             extraction::source_security(self.storage.clone(), self.catalog.clone(), self.security);
-        OntoBase { plugins: self }
+        OntoBase {
+            plugins: self,
+            protected_security,
+        }
     }
 }
 
 #[derive(Clone)]
 pub struct OntoBase {
     plugins: OntoBaseBuilder,
+    protected_security: Arc<dyn SecurityEvaluator>,
 }
 
 /// A reasoning failure leaves the already committed source available for retry.
@@ -61,14 +71,15 @@ impl OntoBase {
         config: ontobase_query::planner::PlannerConfig,
     ) -> Result<ontobase_query::QueryEngine> {
         let p = &self.plugins;
-        ontobase_query::QueryEngine::new(
+        Ok(ontobase_query::QueryEngine::new(
             p.storage.clone(),
             p.catalog.clone(),
             p.reasoner.clone(),
             p.security.clone(),
             p.federation.clone(),
             config,
-        )
+        )?
+        .with_protected_security(self.protected_security.clone()))
     }
     /// Read the authorized _sys_conflicts relation at one business instant.
     pub async fn conflicts(
@@ -147,6 +158,11 @@ impl OntoBase {
 
     pub fn security(&self) -> &dyn SecurityEvaluator {
         self.plugins.security.as_ref()
+    }
+
+    /// Evidence-aware authorization for the v0.3 RDF and authorized-domain interfaces.
+    pub fn protected_security(&self) -> &dyn SecurityEvaluator {
+        self.protected_security.as_ref()
     }
 
     pub fn federation(&self) -> &dyn FederationProvider {

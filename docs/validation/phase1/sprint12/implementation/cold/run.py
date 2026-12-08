@@ -70,7 +70,7 @@ def main():
         env["ONTOBASE_TEST_LAKE_OUTPUT"] = str(work / "db")
         run("storage.log", ["cargo", "+1.90.0", "test", "--locked", *profile, "-p", "ontobase-storage-local",
                              "--lib", "lake::", "--", "--nocapture"])
-        run("runtime.log", ["cargo", "+1.90.0", "test", "--locked", *profile, "-p", "ontobase-runtime",
+        run("runtime.log", ["cargo", "+1.90.0", "test", "--locked", *profile, "-p", "ontobase-cli-sdk",
                              "--test", "week14", "sprint12_lake", "--", "--nocapture"])
         roots = re.findall(r"source_epoch=\d+ table_snapshots=[\d,]+ root=([0-9a-f]{64})",
                            (out / "runtime.log").read_text(encoding="utf8"))
@@ -89,7 +89,7 @@ def main():
                             "-cp", os.pathsep.join([str(classes), *jars]), "ReadLake", table,
                             *[work / "db" / "lake" / root / "standard" for root in roots]])
         env["ONTOBASE_TEST_RESTORED_LAKE_OUTPUT"] = str(work / "restored")
-        run("bundle-lake.log", ["cargo", "+1.90.0", "test", "--locked", *profile, "-p", "ontobase-runtime",
+        run("bundle-lake.log", ["cargo", "+1.90.0", "test", "--locked", *profile, "-p", "ontobase-cli-sdk",
                                 "--test", "week14", "bundle_lake_reopens_all_publications_after_source_removal",
                                 "--", "--nocapture"])
         roots = re.findall(r"restored_lake_root=([0-9a-f]{64})", (out / "bundle-lake.log").read_text(encoding="utf8"))

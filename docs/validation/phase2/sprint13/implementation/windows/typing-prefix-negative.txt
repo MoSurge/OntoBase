@@ -1,0 +1,10 @@
+source 1952a6ef282af802f2958d77f31407019adf0301
+$ target\s13-implementation\win\tools\publisher\Scripts\python.exe crates/ontobase-python/tests/check_types.py --python target\s13-implementation\win\tools\consumer\Scripts\python.exe --expect-prefix target\s13-implementation\win\tools\publisher
+Traceback (most recent call last):
+  File "D:\MoSurge\OntoBase\crates\ontobase-python\tests\check_types.py", line 88, in <module>
+    verify(options.python, options.expect_prefix)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\MoSurge\OntoBase\crates\ontobase-python\tests\check_types.py", line 61, in verify
+    raise ValueError(f"mypy target interpreter uses {prefix}; expected {expected_prefix}")
+ValueError: mypy target interpreter uses D:\MoSurge\OntoBase\target\s13-implementation\win\tools\consumer; expected target\s13-implementation\win\tools\publisher
+observed_exit 1 expected_exit=1

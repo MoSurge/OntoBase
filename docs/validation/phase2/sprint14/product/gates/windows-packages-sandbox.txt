@@ -1,0 +1,46 @@
+$ cargo +1.90.0 package --locked --offline --workspace --exclude ontobase-python
+   Packaging ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+    Packaged 14 files, 67.6KiB (19.5KiB compressed)
+   Packaging ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+    Packaged 23 files, 126.7KiB (33.5KiB compressed)
+   Packaging ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+    Packaged 18 files, 146.3KiB (38.4KiB compressed)
+   Packaging ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+    Packaged 45 files, 489.9KiB (125.4KiB compressed)
+   Packaging ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+    Packaged 70 files, 893.4KiB (202.2KiB compressed)
+   Packaging ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+    Packaged 15 files, 155.8KiB (40.7KiB compressed)
+   Packaging ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+    Packaged 11 files, 38.2KiB (12.2KiB compressed)
+   Packaging ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+    Packaged 29 files, 324.8KiB (81.3KiB compressed)
+   Packaging ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+    Packaged 52 files, 628.2KiB (144.9KiB compressed)
+   Packaging ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+    Packaged 37 files, 518.1KiB (116.0KiB compressed)
+   Packaging ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Packaged 87 files, 1.0MiB (240.7KiB compressed)
+   Verifying ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling blake3 v1.8.8
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v2.0.18
+   Compiling thiserror v2.0.18
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\target\s14-product\build\package\ontobase-id-0.2.0)
+    Finished `dev` profile [unoptimized] target(s) in 10.60s
+   Verifying ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Unpacking ontobase-id v0.2.0 (registry `D:\MoSurge\OntoBase\target\s14-product\build\package\tmp-registry`)
+error: failed to verify package tarball
+
+Caused by:
+  failed to download `ontobase-id v0.2.0`
+
+Caused by:
+  unable to get packages from source
+
+Caused by:
+  no hash listed for ontobase-id v0.2.0
+note: this is an unexpected cargo internal error
+note: we would appreciate a bug report: https://github.com/rust-lang/cargo/issues/
+note: cargo 1.90.0 (840b83a10 2025-07-30)
+exit=101

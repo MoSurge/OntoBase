@@ -221,7 +221,7 @@ pub(crate) async fn simulate_with_texts(
     // Only authorized roots seed demand discovery. The union bounds the
     // evidence to load; each world then evaluates its own actual roots.
     magic::discover(program, goal, &mut inputs, &mut limits).await?;
-    let (before, after) = inputs.worlds(&mut limits)?;
+    let (before, after, terms) = inputs.worlds(&mut limits)?;
     limits.charge(
         before.len().saturating_add(after.len()),
         before.len().saturating_add(after.len()).saturating_mul(64),
@@ -240,8 +240,8 @@ pub(crate) async fn simulate_with_texts(
             .or_insert(tier);
         trust = trust.combine(tier);
     }
-    let (old, old_conflicts) = view(program, goal, before, at, &mut limits)?;
-    let (new, new_conflicts) = view(program, goal, after, at, &mut limits)?;
+    let (old, old_conflicts) = view(program, goal, before, &terms, at, &mut limits)?;
+    let (new, new_conflicts) = view(program, goal, after, &terms, at, &mut limits)?;
     Ok(SandboxEvidence {
         trust,
         leaves,
@@ -258,20 +258,29 @@ fn view(
     program: &Program,
     goal: Demand,
     rows: Rows,
+    terms: &BTreeMap<Source, Bytes>,
     at: TimestampNs,
     limits: &mut Limits,
 ) -> Result<(BTreeSet<Triple>, BTreeSet<ConflictRecord>)> {
     let mut engine = Engine::default();
-    let roots = rows
-        .values()
-        .cloned()
-        .map(|fact| FactChange {
+    let mut roots = Vec::new();
+    let mut members = Vec::new();
+    for (key, fact) in &rows {
+        let change = FactChange {
             kind: ChangeKind::Insert,
-            fact,
-        })
-        .collect::<Vec<_>>();
+            fact: fact.clone(),
+        };
+        if let Some(terms) = terms.get(key) {
+            members.push(RdfMemberChange {
+                change,
+                terms: terms.clone(),
+            });
+        } else {
+            roots.push(change);
+        }
+    }
     let stats = engine
-        .apply(program, &roots, &limits.remaining())
+        .apply_members(program, &roots, &members, &limits.remaining())
         .map_err(|e| limits.error(e))?;
     limits.account(stats)?;
     let remaining = limits.remaining();

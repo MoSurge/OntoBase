@@ -1,0 +1,102 @@
+{
+  "baseline": "5c1a5a6276556a5976914c14a0fbb8fadd7c8b0d",
+  "comparison": "Only fixture paths and formatting are normalized for the relocated suites.",
+  "files": [
+    {
+      "from": "crates/ontobase-query/tests/query_session.rs",
+      "to": "crates/ontobase-runtime/tests/query_session.rs",
+      "assertion_macros": 35,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-query/tests/query_session/history.rs",
+      "to": "crates/ontobase-runtime/tests/query_session/history.rs",
+      "assertion_macros": 23,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-query/tests/query_session/retrieval.rs",
+      "to": "crates/ontobase-runtime/tests/query_session/retrieval.rs",
+      "assertion_macros": 29,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-reasoner/tests/session_security.rs",
+      "to": "crates/ontobase-runtime/tests/session_security.rs",
+      "assertion_macros": 54,
+      "test_functions": 6
+    },
+    {
+      "from": "crates/ontobase-reasoner/tests/session_security/checkpoint_v1.rs",
+      "to": "crates/ontobase-runtime/tests/session_security/checkpoint_v1.rs",
+      "assertion_macros": 5,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-reasoner/tests/session_security/query_replay.rs",
+      "to": "crates/ontobase-runtime/tests/session_security/query_replay.rs",
+      "assertion_macros": 9,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-reasoner/tests/session_security/week12.rs",
+      "to": "crates/ontobase-runtime/tests/session_security/week12.rs",
+      "assertion_macros": 30,
+      "test_functions": 3
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14.rs",
+      "assertion_macros": 27,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/adapters.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/adapters.rs",
+      "assertion_macros": 0,
+      "test_functions": 0
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/memory.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/memory.rs",
+      "assertion_macros": 2,
+      "test_functions": 0
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/observation_sprint11.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/observation_sprint11.rs",
+      "assertion_macros": 10,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/sprint11.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/sprint11.rs",
+      "assertion_macros": 56,
+      "test_functions": 6
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/sprint12_bundle_lake.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/sprint12_bundle_lake.rs",
+      "assertion_macros": 5,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/sprint12_lake.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/sprint12_lake.rs",
+      "assertion_macros": 14,
+      "test_functions": 1
+    },
+    {
+      "from": "crates/ontobase-runtime/tests/week14/stream_sprint11.rs",
+      "to": "crates/ontobase-cli-sdk/tests/week14/stream_sprint11.rs",
+      "assertion_macros": 76,
+      "test_functions": 7
+    }
+  ],
+  "totals": {
+    "files": 15,
+    "assertion_macros": 375,
+    "test_functions": 31
+  },
+  "packaged_review_host_sha256": "4632de085afb0826c4b0f95f9b88d0c7c0504480e89e7e6cf9d44a355522718c"
+}

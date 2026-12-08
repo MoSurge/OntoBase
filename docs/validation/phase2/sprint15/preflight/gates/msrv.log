@@ -1,0 +1,84 @@
+started_utc=2026-12-06T15:08:16.631933+00:00
+source=eca77b31858b80e72f190968f5de510be74b5d76
+platform=Windows-11-10.0.26300-SP0
+CARGO_TARGET_DIR=<repo>/target/s15-workspace/msrv
+$ cargo +1.90.0 build --locked --workspace
+    Blocking waiting for file lock on build directory
+   Compiling windows-sys v0.61.2
+   Compiling smallvec v1.16.6
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer v2.4.0
+   Compiling ontobase-id v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-id)
+   Compiling parking_lot v0.12.5
+   Compiling idna_adapter v1.2.2
+   Compiling dashmap v6.2.1
+   Compiling idna v1.1.0
+   Compiling ontobase-traits v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-traits)
+   Compiling url v2.5.9
+   Compiling regalloc2 v0.12.2
+   Compiling egglog-concurrency v3.0.0
+   Compiling winapi-util v0.1.11
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling same-file v1.0.6
+   Compiling walkdir v2.5.1
+   Compiling tokio v1.54.1
+   Compiling tempfile v3.24.0
+   Compiling anstyle-query v1.1.5
+   Compiling anstyle-wincon v3.0.11
+   Compiling cranelift-codegen v0.123.24
+   Compiling anstream v1.0.0
+   Compiling tantivy v0.27.0
+   Compiling clap_builder v4.6.10
+   Compiling object_store v0.13.2
+   Compiling datafusion-common-runtime v54.2.0
+   Compiling clap v4.6.10
+   Compiling egglog-reports v3.0.0
+   Compiling anybytes v0.20.3
+   Compiling termcolor v1.4.1
+   Compiling datafusion-common v54.2.0
+   Compiling egglog-union-find v3.0.0
+   Compiling egglog-core-relations v3.0.0
+   Compiling datafusion-expr-common v54.2.0
+   Compiling ontobase-segment v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-segment)
+   Compiling datafusion-physical-expr-common v54.2.0
+   Compiling datafusion-functions-aggregate-common v54.2.0
+   Compiling datafusion-functions-window-common v54.2.0
+   Compiling datafusion-expr v54.2.0
+   Compiling wasmprinter v0.236.1
+   Compiling ontobase-metamodel v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-metamodel)
+   Compiling httparse v1.10.1
+   Compiling datafusion-execution v54.2.0
+   Compiling datafusion-functions v54.2.0
+   Compiling datafusion-physical-expr v54.2.0
+   Compiling wasmtime-environ v36.0.24
+   Compiling cranelift-frontend v0.123.24
+   Compiling cranelift-native v0.123.24
+   Compiling egglog-bridge v3.0.0
+   Compiling http-body v1.1.0
+   Compiling datafusion-physical-plan v54.2.0
+   Compiling datafusion-physical-expr-adapter v54.2.0
+   Compiling lsm-tree v3.1.10
+   Compiling egglog v3.0.0
+   Compiling wasmtime-internal-cranelift v36.0.24
+   Compiling datafusion-session v54.2.0
+   Compiling datafusion-datasource v54.2.0
+   Compiling datafusion-catalog v54.2.0
+   Compiling wasmtime-internal-unwinder v36.0.24
+   Compiling atomic-waker v1.1.2
+   Compiling httpdate v1.0.3
+   Compiling hyper v1.13.0
+   Compiling wasmtime v36.0.24
+   Compiling fjall v3.1.13
+   Compiling ontobase-memory v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-memory)
+   Compiling ontobase-kbox v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-storage-local)
+   Compiling hyper-util v0.1.21
+   Compiling http-body-util v0.1.5
+   Compiling ontobase-reasoner v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-reasoner)
+   Compiling ontobase-python v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-python)
+   Compiling ontobase-query v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-query)
+   Compiling ontobase-runtime v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.2.0 (D:\MoSurge\OntoBase\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 14m 18s
+exit=0 elapsed_seconds=858.846

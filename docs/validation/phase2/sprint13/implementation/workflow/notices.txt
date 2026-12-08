@@ -1,0 +1,5 @@
+2026-12-06T05:03:24.797775+00:00 1952a6ef282af802f2958d77f31407019adf0301
+$ C:\Python313\python.exe release/notices.py --status release-candidate --output target/s13-implementation/notice-gate-1952a6e
+    Blocking waiting for file lock on package cache
+421 locked registry packages; 209 distinct notice texts; Rust library notices included
+exit=0
