@@ -1,5 +1,11 @@
 # OntoBase release notes
 
+## v0.3.1 (2026-12-09)
+
+- Retry GitHub API reads for a bounded time after creating a release draft, uploading assets and publishing the release. Metadata and digest conflicts still fail immediately.
+- Update the English and Chinese READMEs with PyPI installation instructions and a five-minute check that uses the manifest from the same GitHub Release as the CLI and wheel.
+- Switch the wheel release target from TestPyPI to production PyPI (`pypi.org`) through the existing protected workflow.
+
 ## v0.3.0 (2026-12-07)
 
 - Import and export bounded profiles of N-Triples, Turtle and JSON-LD 1.1. Independent RDF assertions preserve lexical form, datatype, provenance and valid time through reasoning, branch copies and bundle recovery. Import uses the host's write, SHACL and managed-slot checks.

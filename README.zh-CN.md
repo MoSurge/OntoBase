@@ -82,17 +82,26 @@
 
 ## 快速开始
 
-### 5 分钟端到端体验（预编译二进制 + Python Wheel）
+### 安装 Python SDK
 
-v0.3.0 候选面向 Windows x64、Linux x86_64（glibc 2.28+）及常规 CPython 3.11–3.15。准备候选制品和匹配的清单，在源码目录验证当前平台的 CLI 与 wheel。
+从 v0.3.1 起，可在 Windows x64 或 Linux x86_64（glibc 2.28+）上使用常规 CPython 3.11–3.15，从 PyPI 安装内嵌引擎。
 
 ```shell
-python quickstart/verify.py --artifacts dist/v0.3 --manifest release/v0.3/manifest.json
+pip install ontobase
+```
+
+### 5 分钟端到端体验（预编译二进制 + Python Wheel）
+
+在仓库根目录先下载 GitHub 最新正式版的制品清单，再校验同一版本的 CLI 与 wheel。使用 Windows PowerShell 时，请将第一条命令中的 `curl` 写成 `curl.exe`。
+
+```shell
+curl -fLO https://github.com/MoSurge/OntoBase/releases/latest/download/manifest.json
+python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/releases/latest/download --manifest manifest.json
 ```
 
 脚本先核对 SHA-256，再用新建环境安装引擎，运行建模、推理、MCP、行动审批及幂等重放，最后检查冷湖交付与移除源实例后的段包恢复。
 
-[中文 Quickstart](quickstart/README.zh-CN.md) · [v0.2 正式制品清单](release/v0.2/manifest.json) · [升级与恢复边界](docs/migration-v0.3.zh-CN.md)
+[中文 Quickstart](quickstart/README.zh-CN.md) · [最新正式版制品](https://github.com/MoSurge/OntoBase/releases/latest) · [升级与恢复边界](docs/migration-v0.3.zh-CN.md)
 
 ### Agent 接入示例
 
