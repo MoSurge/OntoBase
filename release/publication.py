@@ -8,6 +8,7 @@ import re
 import shutil
 import tempfile
 import subprocess
+import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -153,8 +154,10 @@ def github(args):
     hashes = handoff(args)
     tag = "v" + args.version
     repo = os.environ["GITHUB_REPOSITORY"]
+
     def gh(*argv):
         return subprocess.check_output(["gh", *argv], text=True).strip()
+
     def get():
         result = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/{tag}"], text=True, capture_output=True)
         if result.returncode == 0:
@@ -166,38 +169,56 @@ def github(args):
                 raise ValueError("Multiple release drafts for the same tag")
             return drafts[0] if drafts else None
         raise RuntimeError(result.stderr)
+
     def verify(rel):
-        if rel["tag_name"] != tag or rel["prerelease"] or rel["body"].replace("\r\n", "\n").strip() != release_notes(args.version):
+        if (rel.get("tag_name") != tag or rel.get("prerelease") is not False
+                or not isinstance(rel.get("draft"), bool) or not isinstance(rel.get("body"), str)
+                or rel["body"].replace("\r\n", "\n").strip() != release_notes(args.version)):
             raise ValueError("Existing release metadata differs")
         names = set()
         for asset in rel["assets"]:
-            name = asset["name"]
-            if name not in hashes or name in names or asset["state"] != "uploaded" or asset["digest"] != "sha256:" + hashes[name]:
+            name = asset.get("name")
+            if (name not in hashes or name in names or asset.get("state") != "uploaded"
+                    or asset.get("digest") != "sha256:" + hashes[name]):
                 raise ValueError(f"Unexpected existing GitHub asset: {name}")
             names.add(name)
         return names
+
+    def read_after_write(operation, *, require_all=False, require_public=False):
+        # Only visibility can lag. Validate every visible record before deciding to wait.
+        for attempt in range(10):
+            if attempt:
+                time.sleep(1)
+            rel = get()
+            if rel is None:
+                continue
+            names = verify(rel)
+            if require_all and names != hashes.keys():
+                continue
+            if require_public and rel["draft"]:
+                continue
+            return rel, names
+        raise RuntimeError(f"GitHub release {tag} did not reflect {operation} after 10 reads")
+
     verify_remote_tag(repo, tag, args.commit)
     rel = get()
-    if not rel:
+    if rel is None:
         with tempfile.TemporaryDirectory() as temp:
             notes = Path(temp) / "notes.md"
             notes.write_text(release_notes(args.version) + "\n", encoding="utf-8")
             gh("release", "create", tag, "--repo", repo, "--verify-tag", "--draft", "--title", tag, "--notes-file", str(notes))
-        rel = get()
-    existing = verify(rel)
+        rel, existing = read_after_write("draft creation")
+    else:
+        existing = verify(rel)
     if existing != hashes.keys():
         if not rel["draft"]:
             raise ValueError("Published release is incomplete")
         gh("release", "upload", tag, "--repo", repo, *(str(args.folder / n) for n in sorted(hashes.keys() - existing)))
-    rel = get()
-    if verify(rel) != hashes.keys():
-        raise ValueError("Incomplete GitHub upload")
+        rel, _ = read_after_write("asset upload", require_all=True)
     if rel["draft"]:
         gh("release", "edit", tag, "--repo", repo, "--draft=false", "--latest")
-    final = get()
-    if final["draft"] or verify(final) != hashes.keys():
-        raise ValueError("Release publication confirmation failed")
-    print(final["html_url"])
+        rel, _ = read_after_write("publication", require_all=True, require_public=True)
+    print(rel["html_url"])
 
 
 if __name__ == "__main__":

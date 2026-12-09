@@ -1,5 +1,6 @@
 """Offline regression tests for release admission, digest binding and retries."""
 import argparse
+from contextlib import contextmanager
 import copy
 import hashlib
 import json
@@ -8,12 +9,12 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import yaml
 
 from check_workflow import WorkflowLoader, validate
-from publication import METADATA, ROOT, check_ref, compare_tested, git, handoff, platform_digest, prepare_pypi
+from publication import METADATA, ROOT, check_ref, compare_tested, git, github, handoff, platform_digest, prepare_pypi
 
 
 class ReleaseContracts(unittest.TestCase):
@@ -44,8 +45,79 @@ class ReleaseContracts(unittest.TestCase):
         self.args = argparse.Namespace(folder=self.folder, version=self.version, commit=self.commit,
                                        status="released", expected=None, channel="testpypi", pending=self.directory / "pending")
         with patch("publication.output") as output:
-            handoff(self.args)
+            self.release_hashes = handoff(self.args)
             self.args.expected = output.call_args.args[1]
+
+    def release(self, count=9, *, draft=True):
+        assets = [{"name": name, "state": "uploaded", "digest": "sha256:" + digest}
+                  for name, digest in self.release_hashes.items()]
+        return {"tag_name": "v" + self.version, "draft": draft, "prerelease": False,
+                "body": "Release notes", "assets": assets[:count], "html_url": "https://example.invalid/release"}
+
+    @contextmanager
+    def github_api(self, initial, **after_write):
+        """Each write changes the sequence of visible snapshots. The last one persists."""
+        visible = [initial]
+        writes = []
+
+        def read(argv, **kwargs):
+            release = visible.pop(0) if len(visible) > 1 else visible[0]
+            if release is None:
+                return subprocess.CompletedProcess(argv, 1, "", "gh: Not Found (HTTP 404)")
+            return subprocess.CompletedProcess(argv, 0, json.dumps(release), "")
+
+        def command(argv, **kwargs):
+            if argv[:2] == ["gh", "api"]:
+                return "[[]]"  # No matching draft in the paginated release list.
+            self.assertEqual(argv[:2], ["gh", "release"])
+            writes.append(argv[2])
+            visible[:] = after_write[argv[2]]
+            return ""
+
+        with (patch("publication.output"),
+              patch("publication.release_notes", return_value="Release notes"),
+              patch("publication.subprocess.run", side_effect=read) as reads,
+              patch("publication.subprocess.check_output", side_effect=command),
+              patch("publication.time.sleep") as sleep):
+            yield reads, sleep
+        self.assertEqual(writes, list(after_write))
+
+    def test_github_waits_for_created_draft(self):
+        with self.github_api(None, create=[None, self.release(0)], upload=[self.release()],
+                             edit=[self.release(draft=False)]) as (_, sleep):
+            github(self.args)
+            sleep.assert_called_once_with(1)
+
+    def test_github_waits_for_all_uploaded_assets(self):
+        with self.github_api(self.release(1), upload=[self.release(8), self.release()],
+                             edit=[self.release(draft=False)]) as (_, sleep):
+            github(self.args)
+            sleep.assert_called_once_with(1)
+
+    def test_github_waits_for_published_release(self):
+        snapshots = [self.release(), self.release(8, draft=False), self.release(draft=False)]
+        with self.github_api(self.release(), edit=snapshots) as (_, sleep):
+            github(self.args)
+            self.assertEqual(sleep.call_args_list, [call(1), call(1)])
+
+    def test_github_invisible_draft_times_out_after_ten_reads(self):
+        with self.github_api(None, create=[None]) as (reads, sleep):
+            with self.assertRaises(RuntimeError):
+                github(self.args)
+            self.assertEqual(reads.call_count, 11)  # Initial lookup plus ten after create.
+            self.assertEqual(sleep.call_args_list, [call(1)] * 9)
+
+    def test_github_rejects_tampered_partial_upload_without_retry(self):
+        for field, value in [("digest", "sha256:" + "0" * 64), ("name", "extra"), ("body", "changed")]:
+            with self.subTest(field=field):
+                partial = self.release(1)
+                target = partial if field == "body" else partial["assets"][0]
+                target[field] = value
+                with self.github_api(self.release(0), upload=[partial, self.release()]) as (reads, sleep):
+                    with self.assertRaises(ValueError):
+                        github(self.args)
+                    self.assertEqual(reads.call_count, 2)
+                    sleep.assert_not_called()
 
     def test_changed_sidecar_rejected_at_handoff(self):
         (self.folder / "sbom.cdx.json").write_text("changed bytes")
