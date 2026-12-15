@@ -84,6 +84,8 @@
 
 ### 安装 Python SDK
 
+**0.4.0 正在本地评审。** 当前源码增加可选授权视图缓存、SPARQL 索引、整链证据选择、可吊销的归档固定句柄，以及高召回与精确稠密检索。详见[升级与恢复](docs/migration-v0.4.zh-CN.md)和[性能与正确性实测](docs/validation/phase2/sprint16/product/README.md)。下方命令使用已经公开的发行包。
+
 从 v0.3.1 起，可在 Windows x64 或 Linux x86_64（glibc 2.28+）上使用常规 CPython 3.11–3.15，从 PyPI 安装内嵌引擎。
 
 ```shell

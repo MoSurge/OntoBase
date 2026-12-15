@@ -84,6 +84,8 @@ Ontology technology has evolved across Semantic Web stores, semantic metric laye
 
 ### Install the Python SDK
 
+**0.4.0 is under local review.** This checkout adds optional authorized-view caching, indexed SPARQL, whole-chain evidence selection, revocable archive pins and high-recall or exact dense searches. See [upgrade and recovery](docs/migration-v0.4.md) and [performance and correctness results](docs/validation/phase2/sprint16/product/README.md). The commands below use published packages.
+
 Starting with v0.3.1, install the embedded engine from PyPI on Windows x64 or Linux x86_64 (glibc 2.28+) with standard CPython 3.11–3.15.
 
 ```shell

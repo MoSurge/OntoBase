@@ -1,5 +1,16 @@
 # OntoBase release notes
 
+## v0.4.0 (2026-12-16)
+
+Local review build. Public packages and binaries remain at the last released version.
+
+- Add opt-in, quota-limited reuse for authorized views and point-in-time SPARQL indexes. The default governance policy and the ten-second SPARQL default remain in place.
+- Use visible adjacency indexes and bounded whole-chain evidence retrieval. Schema hints are optional. Results from the new selection API are feasible trees.
+- Add short-lived, revocable lake pins and explicit high-recall and exact dense vector modes. Existing OSEG rev 3 segments remain readable.
+- Expose the native build version as `ontobase.__version__` and keep the existing six-plugin assembly compatible.
+
+[Upgrade and recovery](docs/migration-v0.4.md) · [Local validation](docs/validation/phase2/sprint16/product/README.md) · [SBOM](release/v0.4/sbom.cdx.json)
+
 ## v0.3.1 (2026-12-09)
 
 - Retry GitHub API reads for a bounded time after creating a release draft, uploading assets and publishing the release. Metadata and digest conflicts still fail immediately.
