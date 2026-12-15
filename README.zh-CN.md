@@ -84,12 +84,13 @@
 
 ### 安装 Python SDK
 
-**0.4.0 正在本地评审。** 当前源码增加可选授权视图缓存、SPARQL 索引、整链证据选择、可吊销的归档固定句柄，以及高召回与精确稠密检索。详见[升级与恢复](docs/migration-v0.4.zh-CN.md)和[性能与正确性实测](docs/validation/phase2/sprint16/product/README.md)。下方命令使用已经公开的发行包。
+**OntoBase v0.4.0** 新增可选的授权视图缓存、SPARQL 索引和完整证据链检索。你还可以用可吊销的句柄固定冷湖归档，并为稠密向量检索选择高召回或精确模式。详见[性能与正确性实测](docs/validation/phase2/sprint16/product/README.md)。
 
-从 v0.3.1 起，可在 Windows x64 或 Linux x86_64（glibc 2.28+）上使用常规 CPython 3.11–3.15，从 PyPI 安装内嵌引擎。
+在 Windows x64 或 Linux x86_64（glibc 2.28+）上，使用常规 CPython 3.11–3.15 从 PyPI 安装内嵌引擎并检查原生模块版本。
 
 ```shell
-pip install ontobase
+python -m pip install ontobase==0.4.0
+python -c "import ontobase; print(ontobase.__version__)"
 ```
 
 ### 5 分钟端到端体验（预编译二进制 + Python Wheel）
@@ -103,7 +104,7 @@ python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/rele
 
 脚本先核对 SHA-256，再用新建环境安装引擎，运行建模、推理、MCP、行动审批及幂等重放，最后检查冷湖交付与移除源实例后的段包恢复。
 
-[中文 Quickstart](quickstart/README.zh-CN.md) · [最新正式版制品](https://github.com/MoSurge/OntoBase/releases/latest) · [升级与恢复边界](docs/migration-v0.3.zh-CN.md)
+[中文 Quickstart](quickstart/README.zh-CN.md) · [最新正式版制品](https://github.com/MoSurge/OntoBase/releases/latest) · [升级与恢复边界](docs/migration-v0.4.zh-CN.md)
 
 ### Agent 接入示例
 

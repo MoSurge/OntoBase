@@ -2,8 +2,6 @@
 
 ## v0.4.0 (2026-12-16)
 
-Local review build. Public packages and binaries remain at the last released version.
-
 - Add opt-in, quota-limited reuse for authorized views and point-in-time SPARQL indexes. The default governance policy and the ten-second SPARQL default remain in place.
 - Use visible adjacency indexes and bounded whole-chain evidence retrieval. Schema hints are optional. Results from the new selection API are feasible trees.
 - Add short-lived, revocable lake pins and explicit high-recall and exact dense vector modes. Existing OSEG rev 3 segments remain readable.
