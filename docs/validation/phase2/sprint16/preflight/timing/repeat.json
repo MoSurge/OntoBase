@@ -1,0 +1,2976 @@
+{
+ "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+ "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "python": "3.13.2 (tags/v3.13.2:4f8bb39, Feb  4 2025, 15:23:48) [MSC v.1942 64 bit (AMD64)]",
+ "dependencies": {
+  "libontobase_cli_sdk-30bb329038af4be4.rlib": "1bbfbd7d560f6adbb861e9c6906a6b32ef80540d4db7ec9ac03426a51a472669",
+  "libontobase_id-9881a54c68a54a11.rlib": "0cc189555c62adb63355595921a4a022e3cfc43755d9f096432713cb8efcbd6a",
+  "libontobase_metamodel-b45090699782ddd1.rlib": "e1dc8e60c0054e5f8f61bbcdce6c9ff2cb2a086d00a1a8ed0c994086b13a7e64",
+  "libontobase_query-76bd806975bb3af2.rlib": "da2e274cad272d5a8a7cc5c95d8ae76dac350dfa0a65d443a71a16797f6a2626",
+  "libontobase_traits-fe71331ef30e857f.rlib": "c701e9df4b5fb37be47fad761e3ba9c192b6ccd31ae4361f94a6d477f443c1bb",
+  "libserde_json-ff0e1c36d16862a9.rlib": "0d3d49c4120e85846ebc352b8363285e090254c7ba95bd44b65f9be8cd17831f",
+  "libfutures_util-3e99ea2bc80cf2b3.rlib": "f4f4af1a6de81bd3e661ad6abc0cb2606985f62b4fb27dcd8b5e4d4bbea73375",
+  "libtokio-cc804eb0dd047344.rlib": "f3e7b0cc9365ef27e24d8aee24046844457788d8409d7986e64bca7bacddd304"
+ },
+ "seed": 42,
+ "files": {
+  "timing.rs": "96568c7e046816e7575a7c1f4082671cc930213ba66e1359f59df3d41b909eaf",
+  "schema.json": "61e8c09b881a6957edd2ad813fba2c6563bcb60b5c099157bfeda87efc5085cf",
+  "default.ttl": "a339435fee983915044cdf9fa9dfd74e3cbe9fcaab3f8b2f24d2ccbaa4a54d67",
+  "private.ttl": "9ea1fcb0d2afb6f2f2a87049d1dd38ad5195b9fe8d3f4040a505e6fe57f061e5",
+  "point.rq": "aaa40ffff3e1382fb152ecb2816246806afbdc756db798fe2e162709b93c3954",
+  "read.rs": "eb092d66e9f5d1cdf6425eada45eb2550dd2b93b9847402db02e710eb5add733",
+  "c2rdf_fixture.py": "738a17eeaea69ca997e85313c27e190bd5d586eea7ae44901ef15a6ae87873ec"
+ },
+ "warmup": 2,
+ "measured": 10,
+ "p50_p95_ms": {
+  "d2-0-t42": {
+   "direct_drop_ns": [
+    29.455,
+    35.5635
+   ],
+   "direct_materialize_ns": [
+    131.2385,
+    136.4198
+   ],
+   "direct_open_ns": [
+    1.6743,
+    2.277
+   ],
+   "endpoints_ns": [
+    0.1192,
+    0.1572
+   ],
+   "gate_ns": [
+    0.0179,
+    0.0275
+   ],
+   "grants_ns": [
+    0.6399,
+    1.5085
+   ],
+   "lineage_ns": [
+    0.5064,
+    0.7291
+   ],
+   "member_roots_ns": [
+    0.1163,
+    0.1538
+   ],
+   "native_point_ns": [
+    168.0085,
+    277.0884
+   ],
+   "pin_ns": [
+    0.367,
+    0.6795
+   ],
+   "scope_scan_ns": [
+    0.2077,
+    0.4873
+   ],
+   "sparql_point_ns": [
+    205.6217,
+    237.3836
+   ],
+   "projection_0_ns": [
+    131.9021,
+    202.2628
+   ],
+   "projection_0_drop_ns": [
+    28.9263,
+    101.14
+   ],
+   "projection_2_ns": [
+    0.1907,
+    0.7001
+   ],
+   "projection_2_drop_ns": [
+    0.0021,
+    0.0086
+   ],
+   "projection_3_ns": [
+    133.2541,
+    178.1416
+   ],
+   "projection_3_drop_ns": [
+    28.7292,
+    39.7599
+   ],
+   "projection_7_ns": [
+    0.221,
+    0.3211
+   ],
+   "projection_7_drop_ns": [
+    0.0041,
+    0.0358
+   ]
+  },
+  "d2-90-t42": {
+   "direct_drop_ns": [
+    28.7385,
+    34.5097
+   ],
+   "direct_materialize_ns": [
+    131.0804,
+    140.1363
+   ],
+   "direct_open_ns": [
+    1.9151,
+    2.1457
+   ],
+   "endpoints_ns": [
+    0.1164,
+    0.1262
+   ],
+   "gate_ns": [
+    0.0169,
+    0.0262
+   ],
+   "grants_ns": [
+    0.6466,
+    0.7532
+   ],
+   "lineage_ns": [
+    0.5157,
+    0.5585
+   ],
+   "member_roots_ns": [
+    0.1092,
+    0.139
+   ],
+   "native_point_ns": [
+    163.9163,
+    254.6829
+   ],
+   "pin_ns": [
+    0.3434,
+    0.3766
+   ],
+   "scope_scan_ns": [
+    0.2404,
+    0.5234
+   ],
+   "sparql_point_ns": [
+    207.7967,
+    228.5189
+   ],
+   "projection_0_ns": [
+    132.0679,
+    193.089
+   ],
+   "projection_0_drop_ns": [
+    28.028,
+    38.9091
+   ],
+   "projection_2_ns": [
+    0.1861,
+    0.2847
+   ],
+   "projection_2_drop_ns": [
+    0.0031,
+    0.0308
+   ],
+   "projection_3_ns": [
+    131.8224,
+    134.6116
+   ],
+   "projection_3_drop_ns": [
+    29.9699,
+    34.7714
+   ],
+   "projection_7_ns": [
+    0.2515,
+    0.5021
+   ],
+   "projection_7_drop_ns": [
+    0.0053,
+    0.0081
+   ]
+  },
+  "c2-t6": {
+   "direct_drop_ns": [
+    0.4914,
+    1.5694
+   ],
+   "direct_materialize_ns": [
+    5.8759,
+    10.9787
+   ],
+   "direct_open_ns": [
+    24.0243,
+    41.2767
+   ],
+   "endpoints_ns": [
+    3.0419,
+    6.7545
+   ],
+   "gate_ns": [
+    0.0168,
+    0.0242
+   ],
+   "grants_ns": [
+    8.0369,
+    13.6543
+   ],
+   "lineage_ns": [
+    5.7745,
+    13.3042
+   ],
+   "member_roots_ns": [
+    3.5165,
+    8.3574
+   ],
+   "native_point_ns": [
+    0.0,
+    0.0
+   ],
+   "pin_ns": [
+    1.8227,
+    4.0648
+   ],
+   "scope_scan_ns": [
+    3.4529,
+    5.8604
+   ],
+   "sparql_point_ns": [
+    43.8704,
+    52.2661
+   ],
+   "projection_0_ns": [
+    3.6903,
+    6.7827
+   ],
+   "projection_0_drop_ns": [
+    0.1276,
+    0.3359
+   ],
+   "projection_3_ns": [
+    3.2769,
+    7.9683
+   ],
+   "projection_3_drop_ns": [
+    0.1815,
+    0.2757
+   ]
+  },
+  "c2-t10": {
+   "direct_drop_ns": [
+    0.3427,
+    0.4165
+   ],
+   "direct_materialize_ns": [
+    4.9276,
+    5.3719
+   ],
+   "direct_open_ns": [
+    20.1628,
+    25.6551
+   ],
+   "endpoints_ns": [
+    2.5298,
+    3.8167
+   ],
+   "gate_ns": [
+    0.0177,
+    0.0378
+   ],
+   "grants_ns": [
+    6.5797,
+    8.9463
+   ],
+   "lineage_ns": [
+    5.0275,
+    6.8611
+   ],
+   "member_roots_ns": [
+    2.983,
+    3.826
+   ],
+   "native_point_ns": [
+    0.0,
+    0.0
+   ],
+   "pin_ns": [
+    1.4826,
+    2.0569
+   ],
+   "scope_scan_ns": [
+    3.6866,
+    6.4694
+   ],
+   "sparql_point_ns": [
+    36.2399,
+    54.9294
+   ],
+   "projection_0_ns": [
+    2.8373,
+    3.8154
+   ],
+   "projection_0_drop_ns": [
+    0.1602,
+    0.2022
+   ],
+   "projection_3_ns": [
+    2.6526,
+    3.57
+   ],
+   "projection_3_drop_ns": [
+    0.0827,
+    0.1743
+   ]
+  }
+ },
+ "samples": {
+  "d2-0-t42": [
+   {
+    "iteration": 0,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 33073500,
+     "direct_materialize_ns": 135553600,
+     "direct_open_ns": 1749500,
+     "endpoints_ns": 132900,
+     "gate_ns": 37500,
+     "granted": 120,
+     "grants_ns": 850300,
+     "lineage_ns": 525000,
+     "member_roots_ns": 126900,
+     "native_point_ns": 186120500,
+     "pin_ns": 578100,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 30925600,
+       "ns": 135239200,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2300,
+       "ns": 217600,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 28792600,
+       "ns": 133054200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3600,
+       "ns": 233600,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 227000,
+     "sparql_point_ns": 218651900
+    }
+   },
+   {
+    "iteration": 1,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 35415600,
+     "direct_materialize_ns": 144202400,
+     "direct_open_ns": 1681200,
+     "endpoints_ns": 135100,
+     "gate_ns": 38900,
+     "granted": 120,
+     "grants_ns": 1519900,
+     "lineage_ns": 568400,
+     "member_roots_ns": 132200,
+     "native_point_ns": 173899600,
+     "pin_ns": 435500,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 36718600,
+       "ns": 161904500,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 4900,
+       "ns": 476500,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 31916400,
+       "ns": 225648000,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3500,
+       "ns": 235900,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 266000,
+     "sparql_point_ns": 235082000
+    }
+   },
+   {
+    "iteration": 2,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 33574400,
+     "direct_materialize_ns": 131073000,
+     "direct_open_ns": 1780900,
+     "endpoints_ns": 123000,
+     "gate_ns": 18300,
+     "granted": 120,
+     "grants_ns": 652300,
+     "lineage_ns": 519500,
+     "member_roots_ns": 122300,
+     "native_point_ns": 178961200,
+     "pin_ns": 367000,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 101140000,
+       "ns": 202262800,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 6100,
+       "ns": 700100,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 36211100,
+       "ns": 178141600,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 4100,
+       "ns": 263900,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 206900,
+     "sparql_point_ns": 220257800
+    }
+   },
+   {
+    "iteration": 3,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 35563500,
+     "direct_materialize_ns": 129258300,
+     "direct_open_ns": 2277000,
+     "endpoints_ns": 117200,
+     "gate_ns": 27500,
+     "granted": 120,
+     "grants_ns": 633700,
+     "lineage_ns": 506400,
+     "member_roots_ns": 109600,
+     "native_point_ns": 277088400,
+     "pin_ns": 377500,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 34331800,
+       "ns": 149321500,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 8600,
+       "ns": 289700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 39759900,
+       "ns": 173726500,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 5000,
+       "ns": 321100,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 218400,
+     "sparql_point_ns": 237383600
+    }
+   },
+   {
+    "iteration": 4,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 30481500,
+     "direct_materialize_ns": 131238500,
+     "direct_open_ns": 1662900,
+     "endpoints_ns": 118700,
+     "gate_ns": 18500,
+     "granted": 120,
+     "grants_ns": 635500,
+     "lineage_ns": 499300,
+     "member_roots_ns": 111600,
+     "native_point_ns": 165523500,
+     "pin_ns": 360800,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 29820100,
+       "ns": 131106300,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2000,
+       "ns": 183200,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 26338700,
+       "ns": 127897200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3100,
+       "ns": 204600,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 200800,
+     "sparql_point_ns": 201663800
+    }
+   },
+   {
+    "iteration": 5,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 28495000,
+     "direct_materialize_ns": 128281700,
+     "direct_open_ns": 1774500,
+     "endpoints_ns": 122000,
+     "gate_ns": 16100,
+     "granted": 120,
+     "grants_ns": 653900,
+     "lineage_ns": 520000,
+     "member_roots_ns": 114200,
+     "native_point_ns": 170459100,
+     "pin_ns": 375900,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 26042500,
+       "ns": 132948600,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 1900,
+       "ns": 188100,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 30122900,
+       "ns": 134056600,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 29100,
+       "ns": 252000,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 200900,
+     "sparql_point_ns": 206882600
+    }
+   },
+   {
+    "iteration": 6,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 32176100,
+     "direct_materialize_ns": 129965700,
+     "direct_open_ns": 1604000,
+     "endpoints_ns": 117200,
+     "gate_ns": 18200,
+     "granted": 120,
+     "grants_ns": 638600,
+     "lineage_ns": 501400,
+     "member_roots_ns": 119300,
+     "native_point_ns": 159366900,
+     "pin_ns": 360700,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 28926300,
+       "ns": 142926200,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 6600,
+       "ns": 219800,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 27710800,
+       "ns": 130960100,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 35800,
+       "ns": 239700,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 214700,
+     "sparql_point_ns": 205143700
+    }
+   },
+   {
+    "iteration": 7,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 32969100,
+     "direct_materialize_ns": 136350900,
+     "direct_open_ns": 1646800,
+     "endpoints_ns": 119800,
+     "gate_ns": 14700,
+     "granted": 120,
+     "grants_ns": 633600,
+     "lineage_ns": 499700,
+     "member_roots_ns": 112800,
+     "native_point_ns": 177480300,
+     "pin_ns": 369900,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 28322400,
+       "ns": 131902100,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 1900,
+       "ns": 196400,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 32273000,
+       "ns": 133254100,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 34400,
+       "ns": 217800,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 205700,
+     "sparql_point_ns": 231937400
+    }
+   },
+   {
+    "iteration": 8,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 28527900,
+     "direct_materialize_ns": 136419800,
+     "direct_open_ns": 1752500,
+     "endpoints_ns": 157200,
+     "gate_ns": 25600,
+     "granted": 120,
+     "grants_ns": 1508500,
+     "lineage_ns": 729100,
+     "member_roots_ns": 153800,
+     "native_point_ns": 167279000,
+     "pin_ns": 679500,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 29566500,
+       "ns": 131813800,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2100,
+       "ns": 206500,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 31138800,
+       "ns": 128654800,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3900,
+       "ns": 243300,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 487300,
+     "sparql_point_ns": 204949800
+    }
+   },
+   {
+    "iteration": 9,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 28131200,
+     "direct_materialize_ns": 132563100,
+     "direct_open_ns": 1707100,
+     "endpoints_ns": 119200,
+     "gate_ns": 17500,
+     "granted": 120,
+     "grants_ns": 639900,
+     "lineage_ns": 503200,
+     "member_roots_ns": 116300,
+     "native_point_ns": 167370600,
+     "pin_ns": 366200,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 28180300,
+       "ns": 131374100,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2100,
+       "ns": 188500,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 28729200,
+       "ns": 135709900,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3100,
+       "ns": 207900,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 207700,
+     "sparql_point_ns": 213352000
+    }
+   },
+   {
+    "iteration": 10,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 29335800,
+     "direct_materialize_ns": 134727900,
+     "direct_open_ns": 1642500,
+     "endpoints_ns": 121800,
+     "gate_ns": 15700,
+     "granted": 120,
+     "grants_ns": 744000,
+     "lineage_ns": 517000,
+     "member_roots_ns": 117100,
+     "native_point_ns": 168008500,
+     "pin_ns": 362000,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 29632600,
+       "ns": 132172700,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2000,
+       "ns": 190700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 28140800,
+       "ns": 134161100,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 4300,
+       "ns": 221000,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 309600,
+     "sparql_point_ns": 205621700
+    }
+   },
+   {
+    "iteration": 11,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 29455000,
+     "direct_materialize_ns": 131624400,
+     "direct_open_ns": 1674300,
+     "endpoints_ns": 118900,
+     "gate_ns": 17900,
+     "granted": 120,
+     "grants_ns": 653700,
+     "lineage_ns": 510300,
+     "member_roots_ns": 117800,
+     "native_point_ns": 169568000,
+     "pin_ns": 423600,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 23178700,
+       "ns": 128557000,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2100,
+       "ns": 186900,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 27552000,
+       "ns": 118116400,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3400,
+       "ns": 207500,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 219100,
+     "sparql_point_ns": 196166700
+    }
+   }
+  ],
+  "d2-90-t42": [
+   {
+    "iteration": 0,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 33089300,
+     "direct_materialize_ns": 136147000,
+     "direct_open_ns": 1912800,
+     "endpoints_ns": 131900,
+     "gate_ns": 34200,
+     "granted": 120,
+     "grants_ns": 718000,
+     "lineage_ns": 538100,
+     "member_roots_ns": 165400,
+     "native_point_ns": 165037800,
+     "pin_ns": 562800,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 29045300,
+       "ns": 132736800,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2500,
+       "ns": 222800,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 39016100,
+       "ns": 154390100,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 4700,
+       "ns": 357300,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 256800,
+     "sparql_point_ns": 207042500
+    }
+   },
+   {
+    "iteration": 1,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 30264500,
+     "direct_materialize_ns": 138117900,
+     "direct_open_ns": 2033200,
+     "endpoints_ns": 119400,
+     "gate_ns": 18300,
+     "granted": 120,
+     "grants_ns": 720200,
+     "lineage_ns": 554000,
+     "member_roots_ns": 121000,
+     "native_point_ns": 171693800,
+     "pin_ns": 372400,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 39391200,
+       "ns": 148885100,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 3800,
+       "ns": 389500,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 34092300,
+       "ns": 158263600,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3400,
+       "ns": 252200,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 238200,
+     "sparql_point_ns": 215280000
+    }
+   },
+   {
+    "iteration": 2,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 31367300,
+     "direct_materialize_ns": 126093300,
+     "direct_open_ns": 1765400,
+     "endpoints_ns": 120000,
+     "gate_ns": 22100,
+     "granted": 120,
+     "grants_ns": 681600,
+     "lineage_ns": 546200,
+     "member_roots_ns": 121500,
+     "native_point_ns": 169086600,
+     "pin_ns": 365700,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 38909100,
+       "ns": 193089000,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2400,
+       "ns": 284700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 34771400,
+       "ns": 134586200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 5800,
+       "ns": 245500,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 342100,
+     "sparql_point_ns": 207796700
+    }
+   },
+   {
+    "iteration": 3,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 31418000,
+     "direct_materialize_ns": 135797700,
+     "direct_open_ns": 2030500,
+     "endpoints_ns": 116300,
+     "gate_ns": 26200,
+     "granted": 120,
+     "grants_ns": 663100,
+     "lineage_ns": 514100,
+     "member_roots_ns": 120900,
+     "native_point_ns": 254682900,
+     "pin_ns": 364200,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 28028000,
+       "ns": 131697300,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 1900,
+       "ns": 201700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 31228600,
+       "ns": 132351400,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 5900,
+       "ns": 287900,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 245700,
+     "sparql_point_ns": 228518900
+    }
+   },
+   {
+    "iteration": 4,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 31613100,
+     "direct_materialize_ns": 133943400,
+     "direct_open_ns": 2145700,
+     "endpoints_ns": 119500,
+     "gate_ns": 18200,
+     "granted": 120,
+     "grants_ns": 753200,
+     "lineage_ns": 558500,
+     "member_roots_ns": 139000,
+     "native_point_ns": 166114000,
+     "pin_ns": 376600,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 29629000,
+       "ns": 134317100,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 30700,
+       "ns": 193300,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 27218400,
+       "ns": 133416200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 8100,
+       "ns": 237200,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 240400,
+     "sparql_point_ns": 211855800
+    }
+   },
+   {
+    "iteration": 5,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 28221900,
+     "direct_materialize_ns": 131080400,
+     "direct_open_ns": 1675100,
+     "endpoints_ns": 115100,
+     "gate_ns": 15500,
+     "granted": 120,
+     "grants_ns": 645600,
+     "lineage_ns": 515700,
+     "member_roots_ns": 115600,
+     "native_point_ns": 157615300,
+     "pin_ns": 332900,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 32269200,
+       "ns": 133925500,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 9900,
+       "ns": 186100,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 29969900,
+       "ns": 134611600,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3100,
+       "ns": 218300,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 235900,
+     "sparql_point_ns": 213376200
+    }
+   },
+   {
+    "iteration": 6,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 27565200,
+     "direct_materialize_ns": 126480600,
+     "direct_open_ns": 1791200,
+     "endpoints_ns": 116500,
+     "gate_ns": 14600,
+     "granted": 120,
+     "grants_ns": 646600,
+     "lineage_ns": 511100,
+     "member_roots_ns": 107600,
+     "native_point_ns": 163916300,
+     "pin_ns": 347100,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 29086100,
+       "ns": 130024800,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 30800,
+       "ns": 179700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 33713400,
+       "ns": 132632200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3100,
+       "ns": 224300,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 244100,
+     "sparql_point_ns": 204100900
+    }
+   },
+   {
+    "iteration": 7,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 34509700,
+     "direct_materialize_ns": 140136300,
+     "direct_open_ns": 1973700,
+     "endpoints_ns": 115400,
+     "gate_ns": 15500,
+     "granted": 120,
+     "grants_ns": 631100,
+     "lineage_ns": 508400,
+     "member_roots_ns": 107500,
+     "native_point_ns": 164778800,
+     "pin_ns": 328900,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 27998000,
+       "ns": 129692900,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 3400,
+       "ns": 178700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 31321600,
+       "ns": 131822400,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3300,
+       "ns": 251500,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 231300,
+     "sparql_point_ns": 202630500
+    }
+   },
+   {
+    "iteration": 8,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 29061700,
+     "direct_materialize_ns": 132782300,
+     "direct_open_ns": 2065900,
+     "endpoints_ns": 116400,
+     "gate_ns": 15600,
+     "granted": 120,
+     "grants_ns": 638200,
+     "lineage_ns": 515700,
+     "member_roots_ns": 106100,
+     "native_point_ns": 164771900,
+     "pin_ns": 343400,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 32548600,
+       "ns": 139222500,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 5300,
+       "ns": 243200,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 30684800,
+       "ns": 131446300,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 7600,
+       "ns": 272100,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 239900,
+     "sparql_point_ns": 211553200
+    }
+   },
+   {
+    "iteration": 9,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 28738500,
+     "direct_materialize_ns": 121878400,
+     "direct_open_ns": 1916900,
+     "endpoints_ns": 115300,
+     "gate_ns": 16900,
+     "granted": 120,
+     "grants_ns": 643200,
+     "lineage_ns": 508100,
+     "member_roots_ns": 107600,
+     "native_point_ns": 162024100,
+     "pin_ns": 335500,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 23002200,
+       "ns": 132080200,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 2700,
+       "ns": 177700,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 24528400,
+       "ns": 122154200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 5300,
+       "ns": 478000,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 235400,
+     "sparql_point_ns": 209642400
+    }
+   },
+   {
+    "iteration": 10,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 23402600,
+     "direct_materialize_ns": 133610200,
+     "direct_open_ns": 1675900,
+     "endpoints_ns": 126200,
+     "gate_ns": 18000,
+     "granted": 120,
+     "grants_ns": 712900,
+     "lineage_ns": 550900,
+     "member_roots_ns": 111200,
+     "native_point_ns": 162168000,
+     "pin_ns": 352600,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 22881700,
+       "ns": 132067900,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 3000,
+       "ns": 193500,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 28216300,
+       "ns": 121235200,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 3000,
+       "ns": 502100,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 284000,
+     "sparql_point_ns": 194362200
+    }
+   },
+   {
+    "iteration": 11,
+    "measurement": {
+     "candidates": 120,
+     "direct_drop_ns": 23304800,
+     "direct_materialize_ns": 121916000,
+     "direct_open_ns": 1915100,
+     "endpoints_ns": 116700,
+     "gate_ns": 22300,
+     "granted": 120,
+     "grants_ns": 702600,
+     "lineage_ns": 522700,
+     "member_roots_ns": 109200,
+     "native_point_ns": 155115200,
+     "pin_ns": 326600,
+     "point": 42,
+     "projection": [
+      {
+       "counts": [
+        120,
+        130,
+        10
+       ],
+       "drop_ns": 24694200,
+       "ns": 131898600,
+       "p": 0,
+       "trees": 11686
+      },
+      {
+       "counts": [
+        120,
+        2,
+        0
+       ],
+       "drop_ns": 3100,
+       "ns": 178800,
+       "p": 2,
+       "trees": 0
+      },
+      {
+       "counts": [
+        120,
+        12,
+        9
+       ],
+       "drop_ns": 25088300,
+       "ns": 124328400,
+       "p": 3,
+       "trees": 11685
+      },
+      {
+       "counts": [
+        120,
+        1,
+        1
+       ],
+       "drop_ns": 5500,
+       "ns": 387800,
+       "p": 7,
+       "trees": 1
+      }
+     ],
+     "scope_scan_ns": 523400,
+     "sparql_point_ns": 195901800
+    }
+   }
+  ],
+  "c2-t6": [
+   {
+    "iteration": 0,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 439300,
+     "direct_materialize_ns": 5985400,
+     "direct_open_ns": 23492400,
+     "endpoints_ns": 3154800,
+     "gate_ns": 14300,
+     "granted": 2040,
+     "grants_ns": 8563500,
+     "lineage_ns": 5592500,
+     "member_roots_ns": 3524600,
+     "native_point_ns": 0,
+     "pin_ns": 1804000,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 168300,
+       "ns": 3504700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 150100,
+       "ns": 3249100,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3747600,
+     "sparql_point_ns": 41461100
+    }
+   },
+   {
+    "iteration": 1,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 513900,
+     "direct_materialize_ns": 6278400,
+     "direct_open_ns": 24208600,
+     "endpoints_ns": 3112300,
+     "gate_ns": 16200,
+     "granted": 2040,
+     "grants_ns": 7847200,
+     "lineage_ns": 5771000,
+     "member_roots_ns": 3995900,
+     "native_point_ns": 0,
+     "pin_ns": 1817900,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 111500,
+       "ns": 3394400,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 151700,
+       "ns": 3513900,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3306200,
+     "sparql_point_ns": 41826500
+    }
+   },
+   {
+    "iteration": 2,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 480000,
+     "direct_materialize_ns": 5757000,
+     "direct_open_ns": 24024300,
+     "endpoints_ns": 3325000,
+     "gate_ns": 15600,
+     "granted": 2040,
+     "grants_ns": 8036900,
+     "lineage_ns": 5829400,
+     "member_roots_ns": 3429400,
+     "native_point_ns": 0,
+     "pin_ns": 1779900,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 127600,
+       "ns": 3967400,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 108600,
+       "ns": 3425600,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3751500,
+     "sparql_point_ns": 40048400
+    }
+   },
+   {
+    "iteration": 3,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 403200,
+     "direct_materialize_ns": 5464000,
+     "direct_open_ns": 23751600,
+     "endpoints_ns": 3115300,
+     "gate_ns": 13100,
+     "granted": 2040,
+     "grants_ns": 8905600,
+     "lineage_ns": 5617100,
+     "member_roots_ns": 3438800,
+     "native_point_ns": 0,
+     "pin_ns": 1768600,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 97400,
+       "ns": 3513700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 93600,
+       "ns": 3276900,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3595000,
+     "sparql_point_ns": 40189900
+    }
+   },
+   {
+    "iteration": 4,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 538900,
+     "direct_materialize_ns": 6805200,
+     "direct_open_ns": 25286100,
+     "endpoints_ns": 3072400,
+     "gate_ns": 13500,
+     "granted": 2040,
+     "grants_ns": 7922200,
+     "lineage_ns": 5774500,
+     "member_roots_ns": 3395000,
+     "native_point_ns": 0,
+     "pin_ns": 1716100,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 120300,
+       "ns": 3488700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 100100,
+       "ns": 3143800,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3409300,
+     "sparql_point_ns": 43880300
+    }
+   },
+   {
+    "iteration": 5,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 559300,
+     "direct_materialize_ns": 6230400,
+     "direct_open_ns": 24788500,
+     "endpoints_ns": 3041900,
+     "gate_ns": 16800,
+     "granted": 2040,
+     "grants_ns": 9136300,
+     "lineage_ns": 6623700,
+     "member_roots_ns": 3582800,
+     "native_point_ns": 0,
+     "pin_ns": 1822700,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 140900,
+       "ns": 4344900,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 232500,
+       "ns": 3858500,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3576700,
+     "sparql_point_ns": 52266100
+    }
+   },
+   {
+    "iteration": 6,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 711600,
+     "direct_materialize_ns": 5875900,
+     "direct_open_ns": 24069200,
+     "endpoints_ns": 3030800,
+     "gate_ns": 19800,
+     "granted": 2040,
+     "grants_ns": 8964000,
+     "lineage_ns": 9868200,
+     "member_roots_ns": 6420300,
+     "native_point_ns": 0,
+     "pin_ns": 1855800,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 210300,
+       "ns": 3690300,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 200600,
+       "ns": 4073600,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3395900,
+     "sparql_point_ns": 43870400
+    }
+   },
+   {
+    "iteration": 7,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 452100,
+     "direct_materialize_ns": 6235500,
+     "direct_open_ns": 24006200,
+     "endpoints_ns": 3038000,
+     "gate_ns": 19100,
+     "granted": 2040,
+     "grants_ns": 8368600,
+     "lineage_ns": 6601100,
+     "member_roots_ns": 3572900,
+     "native_point_ns": 0,
+     "pin_ns": 1853100,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 207800,
+       "ns": 3580700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 208100,
+       "ns": 3989700,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3452900,
+     "sparql_point_ns": 46220600
+    }
+   },
+   {
+    "iteration": 8,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 491400,
+     "direct_materialize_ns": 6206200,
+     "direct_open_ns": 26985300,
+     "endpoints_ns": 3036300,
+     "gate_ns": 17800,
+     "granted": 2040,
+     "grants_ns": 7899300,
+     "lineage_ns": 5764900,
+     "member_roots_ns": 3516500,
+     "native_point_ns": 0,
+     "pin_ns": 1911700,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 72000,
+       "ns": 3955900,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 181500,
+       "ns": 3178400,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3411500,
+     "sparql_point_ns": 41222100
+    }
+   },
+   {
+    "iteration": 9,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 1569400,
+     "direct_materialize_ns": 10978700,
+     "direct_open_ns": 41276700,
+     "endpoints_ns": 6754500,
+     "gate_ns": 24200,
+     "granted": 2040,
+     "grants_ns": 13654300,
+     "lineage_ns": 13304200,
+     "member_roots_ns": 8357400,
+     "native_point_ns": 0,
+     "pin_ns": 4064800,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 335900,
+       "ns": 6782700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 275700,
+       "ns": 7968300,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 5860400,
+     "sparql_point_ns": 50399300
+    }
+   },
+   {
+    "iteration": 10,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 420600,
+     "direct_materialize_ns": 5630400,
+     "direct_open_ns": 23469600,
+     "endpoints_ns": 2998700,
+     "gate_ns": 17700,
+     "granted": 2040,
+     "grants_ns": 7379700,
+     "lineage_ns": 5567400,
+     "member_roots_ns": 3315800,
+     "native_point_ns": 0,
+     "pin_ns": 1768300,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 176900,
+       "ns": 3189400,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 51000,
+       "ns": 2909400,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3269400,
+     "sparql_point_ns": 50579400
+    }
+   },
+   {
+    "iteration": 11,
+    "measurement": {
+     "candidates": 2040,
+     "direct_drop_ns": 587200,
+     "direct_materialize_ns": 5546000,
+     "direct_open_ns": 23726900,
+     "endpoints_ns": 3053900,
+     "gate_ns": 16000,
+     "granted": 2040,
+     "grants_ns": 8025800,
+     "lineage_ns": 5542800,
+     "member_roots_ns": 3946500,
+     "native_point_ns": 0,
+     "pin_ns": 2134000,
+     "point": 6,
+     "projection": [
+      {
+       "counts": [
+        2040,
+        2040,
+        0
+       ],
+       "drop_ns": 74900,
+       "ns": 4276400,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        2040,
+        1000,
+        0
+       ],
+       "drop_ns": 192300,
+       "ns": 2909000,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3772700,
+     "sparql_point_ns": 41354100
+    }
+   }
+  ],
+  "c2-t10": [
+   {
+    "iteration": 0,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 374600,
+     "direct_materialize_ns": 4848500,
+     "direct_open_ns": 20187400,
+     "endpoints_ns": 2480900,
+     "gate_ns": 13900,
+     "granted": 1680,
+     "grants_ns": 6268900,
+     "lineage_ns": 4721700,
+     "member_roots_ns": 3063200,
+     "native_point_ns": 0,
+     "pin_ns": 1420100,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 99900,
+       "ns": 3088700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 82000,
+       "ns": 2794800,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3379100,
+     "sparql_point_ns": 33470700
+    }
+   },
+   {
+    "iteration": 1,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 366900,
+     "direct_materialize_ns": 5751600,
+     "direct_open_ns": 21582200,
+     "endpoints_ns": 3022900,
+     "gate_ns": 15600,
+     "granted": 1680,
+     "grants_ns": 6384800,
+     "lineage_ns": 4893500,
+     "member_roots_ns": 2866400,
+     "native_point_ns": 0,
+     "pin_ns": 1565500,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 120200,
+       "ns": 3669600,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 151000,
+       "ns": 3775000,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 4066900,
+     "sparql_point_ns": 34737100
+    }
+   },
+   {
+    "iteration": 2,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 342700,
+     "direct_materialize_ns": 4940300,
+     "direct_open_ns": 20162800,
+     "endpoints_ns": 2553200,
+     "gate_ns": 16200,
+     "granted": 1680,
+     "grants_ns": 6170600,
+     "lineage_ns": 5027500,
+     "member_roots_ns": 3565500,
+     "native_point_ns": 0,
+     "pin_ns": 2056900,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 49000,
+       "ns": 2831000,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 41400,
+       "ns": 2573800,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 4011000,
+     "sparql_point_ns": 33527800
+    }
+   },
+   {
+    "iteration": 3,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 313600,
+     "direct_materialize_ns": 5348000,
+     "direct_open_ns": 20019900,
+     "endpoints_ns": 2491800,
+     "gate_ns": 14600,
+     "granted": 1680,
+     "grants_ns": 6579700,
+     "lineage_ns": 5165500,
+     "member_roots_ns": 2837300,
+     "native_point_ns": 0,
+     "pin_ns": 1544700,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 98900,
+       "ns": 2861200,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 116300,
+       "ns": 2671700,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3497300,
+     "sparql_point_ns": 33849800
+    }
+   },
+   {
+    "iteration": 4,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 416500,
+     "direct_materialize_ns": 4936200,
+     "direct_open_ns": 23343900,
+     "endpoints_ns": 2697400,
+     "gate_ns": 17400,
+     "granted": 1680,
+     "grants_ns": 6740400,
+     "lineage_ns": 5283800,
+     "member_roots_ns": 3201100,
+     "native_point_ns": 0,
+     "pin_ns": 1530900,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 90600,
+       "ns": 2786500,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 82700,
+       "ns": 2685000,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3680600,
+     "sparql_point_ns": 38455600
+    }
+   },
+   {
+    "iteration": 5,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 302300,
+     "direct_materialize_ns": 5014500,
+     "direct_open_ns": 21779000,
+     "endpoints_ns": 2529800,
+     "gate_ns": 37800,
+     "granted": 1680,
+     "grants_ns": 8328100,
+     "lineage_ns": 6861100,
+     "member_roots_ns": 3746500,
+     "native_point_ns": 0,
+     "pin_ns": 1482600,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 175800,
+       "ns": 3041100,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 134700,
+       "ns": 3226000,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 4058900,
+     "sparql_point_ns": 39680600
+    }
+   },
+   {
+    "iteration": 6,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 384000,
+     "direct_materialize_ns": 4854800,
+     "direct_open_ns": 20412300,
+     "endpoints_ns": 3195300,
+     "gate_ns": 23900,
+     "granted": 1680,
+     "grants_ns": 6552000,
+     "lineage_ns": 4996200,
+     "member_roots_ns": 2983000,
+     "native_point_ns": 0,
+     "pin_ns": 1589700,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 166100,
+       "ns": 2857000,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 122900,
+       "ns": 2563300,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 4091000,
+     "sparql_point_ns": 36591200
+    }
+   },
+   {
+    "iteration": 7,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 352900,
+     "direct_materialize_ns": 5371900,
+     "direct_open_ns": 25655100,
+     "endpoints_ns": 2536900,
+     "gate_ns": 19500,
+     "granted": 1680,
+     "grants_ns": 7636600,
+     "lineage_ns": 6226000,
+     "member_roots_ns": 2989700,
+     "native_point_ns": 0,
+     "pin_ns": 1459800,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 202200,
+       "ns": 3815400,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 130400,
+       "ns": 2802400,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3429300,
+     "sparql_point_ns": 36239900
+    }
+   },
+   {
+    "iteration": 8,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 346900,
+     "direct_materialize_ns": 4801900,
+     "direct_open_ns": 19978100,
+     "endpoints_ns": 2515100,
+     "gate_ns": 17700,
+     "granted": 1680,
+     "grants_ns": 6998700,
+     "lineage_ns": 4594300,
+     "member_roots_ns": 2937000,
+     "native_point_ns": 0,
+     "pin_ns": 1366000,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 152800,
+       "ns": 2837300,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 38600,
+       "ns": 2477300,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3680800,
+     "sparql_point_ns": 54929400
+    }
+   },
+   {
+    "iteration": 9,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 312900,
+     "direct_materialize_ns": 4805600,
+     "direct_open_ns": 19959200,
+     "endpoints_ns": 3816700,
+     "gate_ns": 20300,
+     "granted": 1680,
+     "grants_ns": 8946300,
+     "lineage_ns": 6342800,
+     "member_roots_ns": 3826000,
+     "native_point_ns": 0,
+     "pin_ns": 1733800,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 192600,
+       "ns": 3254300,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 174300,
+       "ns": 3570000,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 6469400,
+     "sparql_point_ns": 38114200
+    }
+   },
+   {
+    "iteration": 10,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 404300,
+     "direct_materialize_ns": 4746600,
+     "direct_open_ns": 19620200,
+     "endpoints_ns": 2525500,
+     "gate_ns": 15900,
+     "granted": 1680,
+     "grants_ns": 6568200,
+     "lineage_ns": 4597400,
+     "member_roots_ns": 2782900,
+     "native_point_ns": 0,
+     "pin_ns": 1440700,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 160200,
+       "ns": 2773700,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 38700,
+       "ns": 2467200,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3686600,
+     "sparql_point_ns": 33899000
+    }
+   },
+   {
+    "iteration": 11,
+    "measurement": {
+     "candidates": 1680,
+     "direct_drop_ns": 295400,
+     "direct_materialize_ns": 4927600,
+     "direct_open_ns": 20715600,
+     "endpoints_ns": 2479700,
+     "gate_ns": 20600,
+     "granted": 1680,
+     "grants_ns": 6255200,
+     "lineage_ns": 4815400,
+     "member_roots_ns": 2766000,
+     "native_point_ns": 0,
+     "pin_ns": 1388400,
+     "point": 10,
+     "projection": [
+      {
+       "counts": [
+        1680,
+        1680,
+        0
+       ],
+       "drop_ns": 185300,
+       "ns": 2800500,
+       "p": 0,
+       "trees": 0
+      },
+      {
+       "counts": [
+        1680,
+        640,
+        0
+       ],
+       "drop_ns": 42200,
+       "ns": 2652600,
+       "p": 3,
+       "trees": 0
+      }
+     ],
+     "scope_scan_ns": 3887000,
+     "sparql_point_ns": 33368000
+    }
+   }
+  ]
+ }
+}
