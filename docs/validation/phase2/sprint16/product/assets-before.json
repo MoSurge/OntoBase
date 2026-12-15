@@ -1,0 +1,50 @@
+{
+  "trees": {
+    "Archive/OntoBase-paper-assets/sprint10": {
+      "files": 7345,
+      "bytes": 2317143104,
+      "sha256": "28eb199d6c2eb826be2c4953f1c2152e77ff439fe0ed18283f2fc68c66aaa120"
+    },
+    "Archive/OntoBase-paper-assets/sprint15-qa": {
+      "files": 5,
+      "bytes": 1121932648,
+      "sha256": "3738fb2a7e8686fe30696c987db6680709dde638f7eaea9f15e8d69f975cd455"
+    },
+    "OntoBase/target/phase1": {
+      "files": 38,
+      "bytes": 1126569045,
+      "sha256": "12fdeea3cf9dc3f0d72dc08834d2cd6027f2001621e0579fb3693283d82a1ddc"
+    },
+    "OntoBase/target/s12-fixtures": {
+      "files": 500,
+      "bytes": 782433312,
+      "sha256": "1ded2791e6a98728f9d9c1180a31e3d3ae1ee146bc524cff9a9f06d564c32a1c"
+    },
+    "OntoBase/target/release": {
+      "files": 11660,
+      "bytes": 8328936455,
+      "sha256": "dea476106dc306df08772f363862ceb09ac10c3757ce767410a351aba2885d9d"
+    },
+    "OntoBase/dist/v0.2": {
+      "files": 9,
+      "bytes": 125590478,
+      "sha256": "14ca6264d793e026948e988d9c0a2d01835aabe4ec6f82e9f9031f1a0cfce008"
+    },
+    "OntoBase/dist/v0.3": {
+      "files": 9,
+      "bytes": 147068152,
+      "sha256": "854b03b3c657b1390a09daec239d10b9355a086cf981b409f9dcbc00243dd853"
+    },
+    "Archive/OntoBase-paper-experiments/baremetal-stage1": {
+      "files": 2286,
+      "bytes": 539234737,
+      "sha256": "c8a78831a9aa1d17af897acfbfb2ec4970ef886880177ef5adf7e757360e1a46"
+    },
+    "Archive/OntoBase-paper-experiments/baremetal-stage2": {
+      "files": 265,
+      "bytes": 104425079,
+      "sha256": "3cdda817cf4938b67060cfde0d5f0d557f7a63f7c182a63a3b57f3eee44a3b82"
+    }
+  },
+  "sprint10": "03f2e95f3a38666b016fdaf816bdbf5e4fe084b17dfac9575e3f66f303211485"
+}

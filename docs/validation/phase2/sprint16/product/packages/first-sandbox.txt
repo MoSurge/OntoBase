@@ -1,0 +1,47 @@
+$ cargo +1.90.0 package --locked --offline --workspace --exclude ontobase-python
+   Packaging ontobase-id v0.4.0 (<repo>\crates\ontobase-id)
+    Packaged 14 files, 67.6KiB (19.5KiB compressed)
+   Packaging ontobase-traits v0.4.0 (<repo>\crates\ontobase-traits)
+    Packaged 23 files, 130.3KiB (34.4KiB compressed)
+   Packaging ontobase-metamodel v0.4.0 (<repo>\crates\ontobase-metamodel)
+    Packaged 18 files, 147.3KiB (38.2KiB compressed)
+   Packaging ontobase-segment v0.4.0 (<repo>\crates\ontobase-segment)
+    Packaged 48 files, 515.0KiB (131.5KiB compressed)
+   Packaging ontobase-storage-local v0.4.0 (<repo>\crates\ontobase-storage-local)
+    Packaged 70 files, 904.8KiB (202.7KiB compressed)
+   Packaging ontobase-kbox v0.4.0 (<repo>\crates\ontobase-kbox)
+    Packaged 15 files, 155.7KiB (40.7KiB compressed)
+   Packaging ontobase-memory v0.4.0 (<repo>\crates\ontobase-memory)
+    Packaged 11 files, 38.2KiB (12.2KiB compressed)
+   Packaging ontobase-query v0.4.0 (<repo>\crates\ontobase-query)
+    Packaged 32 files, 383.5KiB (95.5KiB compressed)
+   Packaging ontobase-reasoner v0.4.0 (<repo>\crates\ontobase-reasoner)
+    Packaged 52 files, 634.3KiB (144.7KiB compressed)
+   Packaging ontobase-runtime v0.4.0 (<repo>\crates\ontobase-runtime)
+    Packaged 39 files, 541.9KiB (122.1KiB compressed)
+   Packaging ontobase-cli-sdk v0.4.0 (<repo>\crates\ontobase-cli-sdk)
+    Packaged 90 files, 1.1MiB (248.5KiB compressed)
+   Verifying ontobase-id v0.4.0 (<repo>\crates\ontobase-id)
+    Blocking waiting for file lock on build directory
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v2.0.18
+   Compiling thiserror v2.0.18
+   Compiling ontobase-id v0.4.0 (<repo>\target\s16-build\package\ontobase-id-0.4.0)
+    Finished `dev` profile [unoptimized] target(s) in 18.01s
+   Verifying ontobase-traits v0.4.0 (<repo>\crates\ontobase-traits)
+   Unpacking ontobase-id v0.4.0 (registry `<repo>\target\s16-build\package\tmp-registry`)
+error: failed to verify package tarball
+
+Caused by:
+  failed to download `ontobase-id v0.4.0`
+
+Caused by:
+  unable to get packages from source
+
+Caused by:
+  no hash listed for ontobase-id v0.4.0
+note: this is an unexpected cargo internal error
+note: we would appreciate a bug report: https://github.com/rust-lang/cargo/issues/
+note: cargo 1.90.0 (840b83a10 2025-07-30)
+exit=101
+archive=b2fb40ff300322bf219ebe0e9e35dc30d47311df9d5d464aebcd568c6cc95e90 index=b2fb40ff300322bf219ebe0e9e35dc30d47311df9d5d464aebcd568c6cc95e90

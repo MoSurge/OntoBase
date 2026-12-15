@@ -1,0 +1,10 @@
+Processing <repo>\target\s16-tmp\wheel\ontobase-0.3.1-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.3.1
+static point 120750.0 ns
+static two_hop 115250.0 ns
+static path 177450.0 ns
+temporal point 143950.0 ns
+temporal two_hop 123700.0 ns
+temporal path 150750.0 ns
+exit=0

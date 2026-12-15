@@ -1,0 +1,3 @@
+Package order: ontobase-id, ontobase-traits, ontobase-memory, ontobase-metamodel, ontobase-segment, ontobase-storage-local, ontobase-kbox, ontobase-query, ontobase-reasoner, ontobase-runtime, ontobase-cli-sdk
+11 archives built, extracted and compiled with all targets. ontobase-python: publish=false
+exit=0

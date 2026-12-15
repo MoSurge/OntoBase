@@ -1,0 +1,11 @@
+   Compiling ontobase-cli-sdk v0.3.1 (<repo>\crates\ontobase-cli-sdk)
+    Finished `test` profile [unoptimized] target(s) in 21.25s
+     Running tests\rdf_noninterference.rs (target\s16-build\debug\deps\rdf_noninterference-01202041481aa91a.exe)
+
+running 2 tests
+history_first_fill=1 real_hit=1 new_generation_fill=1 expired_denied=1 surviving_epoch_fill=1
+overlay_removed=1 proposed_removed=1 retained=2/2 valid_end_excluded=true persisted_epoch_unchanged=true
+test cache_isolation::retired_manifest_and_changed_incarnation_never_hit_the_warm_slot ... ok
+test cache_isolation::what_if_and_proposed_members_do_not_replace_real_projection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 2.09s

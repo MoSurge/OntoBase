@@ -1,0 +1,15 @@
+Begin synthetic-multi
+synthetic-multi sigma=0.5% Recall@10=1.00000 P95=1.522ms speedup=0.932x
+synthetic-multi sigma=1% Recall@10=1.00000 P95=2.744ms speedup=0.880x
+synthetic-multi sigma=5% Recall@10=1.00000 P95=3.407ms speedup=3.257x
+synthetic-multi sigma=25% Recall@10=1.00000 P95=14.881ms speedup=3.451x
+synthetic-multi sigma=100% Recall@10=0.97891 P95=33.027ms speedup=6.051x
+synthetic-multi exit 0
+Begin real-multi
+real-multi sigma=0.5% Recall@10=1.00000 P95=4.465ms speedup=0.998x
+real-multi sigma=1% Recall@10=1.00000 P95=9.933ms speedup=1.089x
+real-multi sigma=5% Recall@10=0.97656 P95=14.926ms speedup=2.787x
+real-multi sigma=25% Recall@10=0.97266 P95=35.847ms speedup=5.396x
+real-multi sigma=100% Recall@10=0.97031 P95=128.495ms speedup=5.936x
+real-multi exit 0
+exit=0

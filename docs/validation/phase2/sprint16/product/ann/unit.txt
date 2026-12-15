@@ -1,0 +1,54 @@
+Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.3.1 (<workspace>\crates\ontobase-segment)
+    Finished `release` profile [optimized] target(s) in 17m 17s
+     Running unittests src\lib.rs (target\s16-build\release\deps\ontobase_segment-ce382a0bf72e2d17.exe)
+
+running 44 tests
+test tests::sprint3_graph_fixture_keeps_identity_liveness_both_directions_and_taint ... ok
+test tests::writer_rejects_ambiguous_edges_foreign_tenants_and_duplicate_nodes ... ok
+test text::tests::mounted_files_retain_original_slice_address_and_owner ... ok
+test vector::compatibility::open_and_query_original_fixed_degree_multifield_segment ... ok
+test vector::micro::tests::full_validation_rejects_noncanonical_centroid_scale_and_peak ... ok
+test search::slots::tests::dense_modes_apply_one_budget_and_global_ties_after_visibility_and_l0_suppression ... ok
+test tests::aligned_directory_is_checked_without_reading_modality_payloads ... ok
+test tests::deterministic_bidirectional_csr_preserves_order_degree_and_full_edge_metadata ... ok
+test tests::directory_rejects_invalid_capability_combinations_offsets_and_duplicates ... ok
+test tests::manifest_requires_matching_cross_segment_projections_and_node_liveness ... ok
+test tests::self_consistent_hashes_cannot_hide_invalid_cross_codes_rows_or_identity ... ok
+test vector::micro::tests::prototype_preserves_corrected_rotated_inner_product_in_padded_space ... ok
+test text::tests::empty_index_preserves_empty_visible_corpus ... ok
+test vector::tests::recall_tests::filtered_recall_1m_1024d ... ignored, release acceptance, four physical OSEG shards and one million vectors
+test vector::tests::recall_tests::filtered_recall_250k_1024d ... ignored, development check on one 250k OSEG using release acceptance thresholds
+test vector::navigation::tests::graph_retains_near_neighbors_and_short_multiscale_paths ... ok
+test vector::routing::tests::routing_trailer_checks_lengths_scale_and_permutation ... ok
+test vector::search::tests::beam_converges_before_the_visit_limit_on_both_graph_routes ... ok
+test vector::search::tests::disconnected_mask_uses_bounded_restarts ... ok
+test vector::search::tests::partial_routing_still_returns_k_distinct_rows_under_tight_budgets ... ok
+test vector::tests::multiple_fields_historical_rows_exact_mask_and_structural_validation ... ok
+test vector::tests::nibble_tests::nibble_lut_8192d_fits_the_compact_query_budget ... ok
+test vector::tests::quantized_distances_agree_bit_for_bit_for_four_code_widths_and_tail_lanes ... ok
+test tests::optional_groups_round_trip_share_the_original_bytes_and_retain_owners ... ok
+test text::tests::document_bindings_reject_mismatched_uuid_source_or_ordinal ... ok
+test text::tests::visible_cold_postings_and_hot_text_share_bm25_statistics ... ok
+test vector::tests::nibble_tests::nibble_scalar_and_dispatched_batches_match_an_independent_integer_oracle ... ok
+test vector::v3::tests::muvera_profile_preserves_original_definitions_and_enforces_request_limits ... ok
+test vector::v3::tests::explicit_dense_search_obeys_mask_ties_and_both_hard_budgets ... ok
+test vector::v3::tests::nibble_batch_candidates_preserve_sparse_mask_tail_scores_and_ties ... ok
+test vector::tests::acorn_crosses_an_invisible_bridge_and_honors_work_limits ... ok
+test vector::v3::tests::opposite_nonzero_tokens_produce_exactly_zero_fde_and_finite_estimates ... ok
+test vector::v3::tests::nine_planes_handle_zero_and_maximum_dimension_without_overflow ... ok
+test vector::v3::tests::reject_mixed_capabilities_and_digest_correct_misbinding ... ok
+test vector::v3::tests::asymmetric_projection_fills_empty_buckets_from_first_nearest_original_token ... ok
+test vector::v3::tests::binary_edges_and_bit_order_agree_with_independent_sets ... ok
+test vector::v3::tests::packed_planes_and_metric_estimates_match_scalar_across_odd_dimensions ... ok
+test vector::v3::tests::slot_bytes_are_canonical_and_full_precision_reranks_distinct_metrics ... ok
+test vector::tests::selectivity_counts_distinct_visible_nodes_in_the_segment ... ok
+test vector::v3::tests::measured_reads_match_the_accounted_code_prototype_edge_and_raw_budgets ... ok
+test vector::v3::tests::wide_fde_preserves_every_original_coefficient_and_scalar_reduction ... ok
+test vector::tests::nibble_tests::nibble_maximum_dimension_preserves_wide_signed_subset_sums ... ok
+test vector::tests::recall_tests::uniform_unclustered_vectors_obey_sparse_masks_and_search_budgets ... ok
+test vector::tests::recall_tests::filtered_recall_10k_128d ... ok
+
+test result: ok. 42 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+exit=0

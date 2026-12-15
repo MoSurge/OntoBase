@@ -1,0 +1,19 @@
+$ <python> -I -m venv --without-pip <isolated>\env
+
+exit_code=0 seconds=0.293
+$ <python> -m pip --python <isolated>\env\Scripts\python.exe install --no-deps --no-index --no-cache-dir <repo>\dist\v0.2\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Processing <repo>\dist\v0.2\ontobase-0.2.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.2.0
+
+exit_code=0 seconds=12.772
+$ <isolated>\env\Scripts\python.exe -I <isolated>\workload.py seed --frozen <isolated>\frozen-fixtures --host <repo>\target\s16-lake\upgrade\hosts\old\upgrade-fixture-host.exe --cli <isolated>\ontobase-x86_64-pc-windows-msvc.exe --root <repo>\target\s16-lake\upgrade\db\mounted --out <repo>\target\s16-lake\upgrade\db\fixture.json --metadata <repo>\target\s16-lake\upgrade\db\fixture.json
+
+exit_code=0 seconds=9.172
+$ <isolated>\env\Scripts\python.exe -I <isolated>\workload.py read --frozen <isolated>\frozen-fixtures --host <repo>\target\s16-lake\upgrade\hosts\old\upgrade-fixture-host.exe --cli <isolated>\ontobase-x86_64-pc-windows-msvc.exe --root <repo>\target\s16-lake\upgrade\db\mounted --out <repo>\docs\validation\phase2\sprint16\product\upgrade\prepare-read.json --metadata <repo>\target\s16-lake\upgrade\db\fixture.json
+
+exit_code=0 seconds=9.036
+$ <isolated>\env\Scripts\python.exe -I <isolated>\workload.py restored --frozen <isolated>\frozen-fixtures --host <repo>\target\s16-lake\upgrade\hosts\old\upgrade-fixture-host.exe --cli <isolated>\ontobase-x86_64-pc-windows-msvc.exe --root <isolated>\restored --out <repo>\docs\validation\phase2\sprint16\product\upgrade\prepare-restored.json --metadata <repo>\target\s16-lake\upgrade\db\fixture.json
+
+exit_code=0 seconds=12.083
+groups=U1..U6 platform=windows-x86_64 mode=prepare asset_checksums=4 exit=0
