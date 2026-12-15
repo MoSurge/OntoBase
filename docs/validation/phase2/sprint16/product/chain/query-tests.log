@@ -1,0 +1,21 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.4.0 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.4.0 (<repo>\crates\ontobase-storage-local)
+   Compiling ontobase-query v0.4.0 (<repo>\crates\ontobase-query)
+    Finished `release` profile [optimized] target(s) in 4m 15s
+     Running unittests src\lib.rs (target\s16-build\release\deps\ontobase_query-45e0bf02bce21935.exe)
+
+running 9 tests
+test retrieval::pcst::sorted_frontier_preserves_heap_order_when_costs_diverge ... ok
+test session::retrieval::tests::visible_incidence_collisions_only_add_exact_probes ... ok
+test retrieval::tests::evidence_goals_preserve_entire_paths_and_charge_shared_edges_once ... ok
+test retrieval::tests::evidence_direction_type_and_budget_limits_are_checked ... ok
+test retrieval::tests::evidence_two_distinct_alternatives_per_terminal ... ok
+test retrieval::tests::personalized_distribution_matches_independent_dense_power_iteration ... ok
+test retrieval::tests::rooted_token_budget_matches_independent_edge_powerset ... ok
+test retrieval::tests::large_steiner_tree_obeys_certified_star_bound ... ok
+test retrieval::tests::large_tree_quality_against_independent_rooted_knapsack ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+exit=0

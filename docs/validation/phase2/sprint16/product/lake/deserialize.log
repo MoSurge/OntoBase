@@ -1,0 +1,38 @@
+fn main() { let _: Result<String, _> = serde_json::from_str("{}"); }
+$ rustc +1.90.0 --edition=2024 --emit=metadata --out-dir target\s16-lake -L dependency=target\s16-build\release\deps --extern ontobase_runtime=target\s16-build\release\deps\libontobase_runtime-6454fc24229423d8.rlib --extern serde_json=target\s16-build\release\deps\libserde_json-ff0e1c36d16862a9.rlib -
+
+exit_code=0
+fn main() { let _: Result<ontobase_runtime::PinnedLakeArchive<u64>, _> = serde_json::from_str("{}"); }
+$ rustc +1.90.0 --edition=2024 --emit=metadata --out-dir target\s16-lake -L dependency=target\s16-build\release\deps --extern ontobase_runtime=target\s16-build\release\deps\libontobase_runtime-6454fc24229423d8.rlib --extern serde_json=target\s16-build\release\deps\libserde_json-ff0e1c36d16862a9.rlib -
+error[E0277]: the trait bound `PinnedLakeArchive<u64>: serde::Deserialize<'de>` is not satisfied
+    --> <anon>:1:74
+     |
+   1 | fn main() { let _: Result<ontobase_runtime::PinnedLakeArchive<u64>, _> = serde_json::from_str("{}"); }
+     |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `serde_core::de::Deserialize<'_>` is not implemented for `PinnedLakeArchive<u64>`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `PinnedLakeArchive<u64>` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+               `&'a Path` implements `serde_core::de::Deserialize<'de>`
+               `&'a [u8]` implements `serde_core::de::Deserialize<'de>`
+               `&'a str` implements `serde_core::de::Deserialize<'de>`
+               `()` implements `serde_core::de::Deserialize<'de>`
+               `(T,)` implements `serde_core::de::Deserialize<'de>`
+               `(T0, T1)` implements `serde_core::de::Deserialize<'de>`
+               `(T0, T1, T2)` implements `serde_core::de::Deserialize<'de>`
+               `(T0, T1, T2, T3)` implements `serde_core::de::Deserialize<'de>`
+             and 347 others
+note: required by a bound in `serde_json::from_str`
+    --> <cargo>\registry\src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.157\src\de.rs:2831:8
+     |
+2829 | pub fn from_str<'a, T>(s: &'a str) -> Result<T>
+     |        -------- required by a bound in this function
+2830 | where
+2831 |     T: de::Deserialize<'a>,
+     |        ^^^^^^^^^^^^^^^^^^^ required by this bound in `from_str`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+
+exit_code=1

@@ -84,10 +84,13 @@ Ontology technology has evolved across Semantic Web stores, semantic metric laye
 
 ### Install the Python SDK
 
-Starting with v0.3.1, install the embedded engine from PyPI on Windows x64 or Linux x86_64 (glibc 2.28+) with standard CPython 3.11–3.15.
+**OntoBase v0.4.0** adds opt-in caching for authorized views, indexed SPARQL queries and retrieval of complete evidence chains. You can also pin a lake archive with a revocable handle and choose high-recall or exact dense vector search. See the [performance and correctness results](docs/validation/phase2/sprint16/product/README.md).
+
+On Windows x64 or Linux x86_64 (glibc 2.28+), use standard CPython 3.11–3.15 to install the embedded engine from PyPI and check its native version.
 
 ```shell
-pip install ontobase
+python -m pip install ontobase==0.4.0
+python -c "import ontobase; print(ontobase.__version__)"
 ```
 
 ### 5-Minute Verified Demo (Prebuilt Binary + Python Wheel)
@@ -101,7 +104,7 @@ python quickstart/verify.py --artifacts https://github.com/MoSurge/OntoBase/rele
 
 The verifier checks SHA-256, installs the engine in a fresh environment, exercises modeling, reasoning, MCP and guarded action replay, and checks the lake export and bundle restore after removing the source.
 
-[Quickstart](quickstart/README.md) · [Latest release assets](https://github.com/MoSurge/OntoBase/releases/latest) · [Upgrade and recovery](docs/migration-v0.3.md)
+[Quickstart](quickstart/README.md) · [Latest release assets](https://github.com/MoSurge/OntoBase/releases/latest) · [Upgrade and recovery](docs/migration-v0.4.md)
 
 ### Agent integration examples
 

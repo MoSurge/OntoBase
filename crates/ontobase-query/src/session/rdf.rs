@@ -342,7 +342,7 @@ impl RdfQuerySession {
     ) -> Result<RdfQueryRows> {
         let mut budget = self.budget.take().ok_or(Error::PermissionDenied)?;
         budget.timeout = self.timeout.saturating_sub(self.started.elapsed());
-        let read = self.evaluate(proposed, predicates, budget);
+        let read = self.evaluate(proposed, predicates, budget, None);
         let (rows, remaining, _) =
             tokio::time::timeout(budget.timeout, read)
                 .await
@@ -359,6 +359,7 @@ impl RdfQuerySession {
         proposed: &[RdfMemberChange],
         predicates: &BTreeSet<PredId>,
         mut budget: ReasoningBudget,
+        cached: Option<Arc<dyn QueryEntailment>>,
     ) -> Result<(RdfQueryRows, ReasoningBudget, Arc<dyn QueryEntailment>)> {
         let started = Instant::now();
         let timeout = budget.timeout;
@@ -381,21 +382,25 @@ impl RdfQuerySession {
             self.edit(&mut roots, proposed, &mut budget, cap).await?;
         }
         budget.timeout = timeout.saturating_sub(started.elapsed());
-        let view = match self.view {
-            GovernanceView::AuthorizedDomain => {
-                self.reasoner
-                    .pin_authorized_roots(&self.manifest, &self.ctx, roots, budget)
-                    .await?
-            }
-            GovernanceView::Global => {
-                self.reasoner
-                    .pin_global_rdf(&self.manifest, &self.ctx, roots, proposed, budget)
-                    .await?
-            }
-            _ => {
-                return Err(Error::Unsupported {
-                    operation: "RDF governance view",
-                });
+        let view = if let Some(hit) = cached {
+            hit
+        } else {
+            match self.view {
+                GovernanceView::AuthorizedDomain => {
+                    self.reasoner
+                        .pin_authorized_roots(&self.manifest, &self.ctx, roots, budget)
+                        .await?
+                }
+                GovernanceView::Global => {
+                    self.reasoner
+                        .pin_global_rdf(&self.manifest, &self.ctx, roots, proposed, budget)
+                        .await?
+                }
+                _ => {
+                    return Err(Error::Unsupported {
+                        operation: "RDF governance view",
+                    });
+                }
             }
         };
         if view.branch() != &self.manifest.branch
@@ -413,6 +418,7 @@ impl RdfQuerySession {
 
     pub(super) async fn native_domain(
         &self,
+        cached: Option<Arc<dyn QueryEntailment>>,
     ) -> Result<(
         SemanticSnapshot,
         RdfQueryRows,
@@ -422,7 +428,7 @@ impl RdfQuerySession {
         let remaining = self.remaining_budget()?;
         let (rows, left, pinned) = tokio::time::timeout(
             remaining.timeout,
-            self.evaluate(&[], &BTreeSet::new(), remaining),
+            self.evaluate(&[], &BTreeSet::new(), remaining, cached),
         )
         .await
         .map_err(|_| Error::Timeout {

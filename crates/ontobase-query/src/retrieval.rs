@@ -9,7 +9,10 @@ mod tests;
 use crate::join::JoinReservation;
 use datafusion_execution::memory_pool::{MemoryConsumer, MemoryPool, MemoryReservation};
 use ontobase_traits::*;
-pub use pcst::{ContextTree, PcstStatus, TOKENIZER, count_tokens};
+pub use pcst::{
+    ContextTree, DirectedPredicate, EvidenceGoal, EvidenceTree, PcstStatus, RetrievalPlanV2,
+    TOKENIZER, count_tokens,
+};
 pub use ppr::{PprOptions, PprRanking};
 use std::{collections::BTreeMap, sync::Arc, time::Instant};
 
@@ -78,6 +81,7 @@ pub(crate) struct Node {
 }
 pub(crate) struct Edge {
     pub(crate) ends: [usize; 2],
+    pub(crate) predicate: PredId,
     pub(crate) line: String,
 }
 

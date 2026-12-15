@@ -387,15 +387,25 @@ async fn exchange(
     if !inferred {
         return Ok(out);
     }
+    // Keep original order among slices of the same conclusion. Each proof
+    // previously searched every visible conclusion, including unrelated IDs.
+    let mut by_head = std::collections::HashMap::<_, Vec<_>>::new();
+    if !rows.proofs.is_empty() {
+        for row in &rows.closure {
+            by_head.entry(row.handle.id).or_default().push(row);
+        }
+    }
     let mut proof_number = 0usize;
     for p in &rows.proofs {
         if !p.explanation.complete || p.confidence.len() != p.explanation.proofs.len() {
             return Err(bind_err(ORIGIN, "incomplete authorized proof set"));
         }
         for (proof, score) in p.explanation.proofs.iter().zip(p.confidence.iter()) {
-            let extra = rows
-                .closure
-                .iter()
+            let extra = by_head
+                .get(&p.head)
+                .into_iter()
+                .flatten()
+                .copied()
                 .find(|f| {
                     f.handle.id == p.head
                         && f.subject == p.triple.subject
@@ -585,44 +595,125 @@ pub async fn sparql_bounded_with_view(
     limit: ReasoningBudget,
     view: ontobase_query::GovernanceView,
 ) -> Result<serde_json::Value> {
-    let started = Instant::now();
-    let q = language::parse(source)?;
-    if q.max_path_depth() > limit.max_depth {
-        return Err(Error::ReasoningBudget {
-            epoch: ctx.snapshot.commit,
-            rule: None,
-            stratum: None,
-            resource: "SPARQL path depth",
-            limit: limit.max_depth,
-            used: q.max_path_depth(),
-        }
-        .into());
-    }
-    let point = ctx.snapshot.valid_at;
-    let mut data = exchange(db, ctx, true, false, limit, view).await?;
-    let graph = data
-        .graph
-        .iter()
-        .map(|v| v.triple.clone())
-        .collect::<Vec<_>>();
-    let labels = rdf::canonical_labels(&graph)?;
-    for v in &mut data.graph {
-        for t in [&mut v.triple.subject, &mut v.triple.object] {
-            if let Term::Blank(n) = t {
-                *n = labels
-                    .get(n)
-                    .cloned()
-                    .ok_or_else(|| bind_err(ORIGIN, "missing blank node mapping"))?;
-            }
+    sparql_with_options(db, ctx, source, limit, view, Default::default()).await
+}
+#[derive(Clone, Copy, Debug)]
+pub struct SparqlExecutionOptions {
+    pub timeout: std::time::Duration,
+}
+impl Default for SparqlExecutionOptions {
+    fn default() -> Self {
+        Self {
+            timeout: std::time::Duration::from_secs(10),
         }
     }
-    let mut options = ontobase_query::join::JoinOptions::default();
-    options.timeout = options
+}
+struct PointIndex {
+    index: std::sync::Arc<language::IndexedRdfGraph>,
+    remaining: ReasoningBudget,
+}
+pub async fn sparql_with_options(
+    db: &Embedded,
+    ctx: AuthContext,
+    source: &str,
+    mut limit: ReasoningBudget,
+    view: ontobase_query::GovernanceView,
+    execution: SparqlExecutionOptions,
+) -> Result<serde_json::Value> {
+    if execution.timeout.is_zero() || execution.timeout > std::time::Duration::from_secs(60) {
+        return Err(bind_err(
+            ORIGIN,
+            "SPARQL timeout must be positive and at most 60 seconds",
+        ));
+    }
+    let deadline = execution
         .timeout
         .min(limit.timeout)
-        .saturating_sub(started.elapsed());
-    options.max_visits = options.max_visits.min(data.remaining.max_candidates);
-    options.max_bytes = options.max_bytes.min(data.remaining.max_bytes);
-    options.max_rows = options.max_rows.min(data.remaining.max_derived);
-    Ok(language::evaluate(&q, &data.graph, point, options)?)
+        .min(ReasoningBudget::default().timeout);
+    let expired = || Error::Timeout {
+        operation: "SPARQL",
+        timeout: deadline,
+    };
+    let start = Instant::now();
+    let job = async {
+        check_ctx(db, &ctx)?;
+        let started = Instant::now();
+        let q = language::parse(source)?;
+        if q.max_path_depth() > limit.max_depth {
+            return Err(Error::ReasoningBudget {
+                epoch: ctx.snapshot.commit,
+                rule: None,
+                stratum: None,
+                resource: "SPARQL path depth",
+                limit: limit.max_depth,
+                used: q.max_path_depth(),
+            }
+            .into());
+        }
+        let point = ctx.snapshot.valid_at;
+        let ticket = if point.is_some() {
+            db.sparql_ticket(&ctx, view, limit)
+                .await?
+                .filter(|t| t.mode() == ontobase_query::CacheMode::Projection)
+        } else {
+            None
+        };
+        let held = match &ticket {
+            Some(t) => t.lookup::<PointIndex>()?,
+            None => None,
+        };
+        let (facts, remaining, mut graph_cache) = if let Some(hit) = held.as_ref() {
+            (Vec::new(), hit.remaining, Some(hit.index.clone()))
+        } else {
+            limit.timeout = deadline.checked_sub(start.elapsed()).ok_or_else(expired)?;
+            let mut data = exchange(db, ctx, true, false, limit, view).await?;
+            let graph = data
+                .graph
+                .iter()
+                .map(|v| v.triple.clone())
+                .collect::<Vec<_>>();
+            let labels = rdf::canonical_labels(&graph)?;
+            for v in &mut data.graph {
+                for t in [&mut v.triple.subject, &mut v.triple.object] {
+                    if let Term::Blank(n) = t {
+                        *n = labels
+                            .get(n)
+                            .cloned()
+                            .ok_or_else(|| bind_err(ORIGIN, "missing blank node mapping"))?;
+                    }
+                }
+            }
+            (data.graph, data.remaining, None)
+        };
+        let defaults = ontobase_query::join::JoinOptions::default();
+        let options = ontobase_query::join::JoinOptions {
+            timeout: deadline
+                .checked_sub(started.elapsed())
+                .ok_or_else(expired)?,
+            max_visits: defaults.max_visits.min(remaining.max_candidates),
+            max_bytes: defaults.max_bytes.min(remaining.max_bytes),
+            max_rows: defaults.max_rows.min(remaining.max_derived),
+            ..defaults
+        };
+        let out = language::evaluate_indexed(&q, &facts, point, options, &mut graph_cache)?;
+        if start.elapsed() >= deadline {
+            return Err(expired().into());
+        }
+        if let Some(t) = &ticket {
+            t.check()?;
+            if held.is_none()
+                && let Some(index) = graph_cache
+            {
+                let charge = index.weight();
+                t.retain(PointIndex { index, remaining }, charge)?;
+            }
+        }
+        Ok(out)
+    };
+    tokio::runtime::Handle::try_current().map_err(|_| Error::Unsupported {
+        operation: "SPARQL requires a Tokio timer",
+    })?;
+    tokio::time::timeout(deadline, job)
+        .await
+        .map_err(|_| expired())?
 }

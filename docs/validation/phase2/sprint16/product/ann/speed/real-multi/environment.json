@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-12-15T16:14:12.612436+00:00",
+  "profile": "sprint10-release",
+  "root_seed": 42,
+  "cargo_profile": "release",
+  "git_head_at_measurement": "33a6295e9542b3b6c582a65d2bb4f4a4b243fe9b",
+  "uncommitted_source_at_measurement": false,
+  "source_sha256": "a09c3f822140d901c634c00def2e37edfcf67eaa83988d73ca8472ff484f7ff3",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "logical_cpus": 16,
+  "ram_bytes": 34071240704,
+  "accelerator": "CPU",
+  "cargo_build_jobs": null,
+  "rustflags": "",
+  "rss_method": "Kernel PeakWorkingSetSize of test process, sampled every 20 ms and at exit",
+  "timing": "wall clock; Rust compilation excluded from test process timing",
+  "power_policy": "鐢垫簮鏂规 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (骞宠　)",
+  "temperature": "not sampled",
+  "search_threads": 1,
+  "muvera_override": null,
+  "muvera_budget_override": null,
+  "input_sha256": {
+    "real/masks.u32": "ee0b1c0620d292c5d9e9583f9738ca4422feb9ccfc6491e40ae5d4286d1aa990",
+    "real/multi-doc.f32": "9b519a1ababa031de092060f3e83cf786df3a535a2231f690e7a3d1e5088a1ca",
+    "real/multi-doc.idx": "9d99a6da26877dce3e38fbb28d38f8d88ad5a0b6fde0d305066f23f75c31ce3c",
+    "real/multi-query.f32": "b595c22522f83fe96efbdd2451d93f82d426055fcc504387254d21cb5ccc5dcd",
+    "real/multi-query.idx": "229b9b27e30e7b40f9fc8495a2022ecfd707a1cb37b9d9bef72eaa784146b4ee",
+    "real/multi-truth.f64": "45321c6fc43f651c5ef7da937afdd1808108fd3ed1564ec17ace1da9feb56917"
+  },
+  "measured_slots": {
+    "real-multi": {
+      "muvera": [
+        16,
+        4,
+        32,
+        172,
+        170,
+        1536
+      ],
+      "budget": [
+        8192,
+        65536,
+        1536
+      ],
+      "persisted_slot_digest": "6ec2059e8f42915576c03f8a17a4c944d1503a3a857148684e91237a1202ff5f"
+    }
+  }
+}

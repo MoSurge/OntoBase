@@ -1,0 +1,14 @@
+    Blocking waiting for file lock on artifact directory
+    Checking ontobase-runtime v0.3.1 (<repo>\crates\ontobase-runtime)
+    Checking ontobase-cli-sdk v0.3.1 (<repo>\crates\ontobase-cli-sdk)
+    Checking ontobase-reasoner v0.3.1 (<repo>\crates\ontobase-reasoner)
+    Checking ontobase-id v0.3.1 (<repo>\crates\ontobase-id)
+    Checking ontobase-kbox v0.3.1 (<repo>\crates\ontobase-kbox)
+    Checking ontobase-query v0.3.1 (<repo>\crates\ontobase-query)
+    Checking ontobase-storage-local v0.3.1 (<repo>\crates\ontobase-storage-local)
+    Checking ontobase-metamodel v0.3.1 (<repo>\crates\ontobase-metamodel)
+    Checking ontobase-segment v0.3.1 (<repo>\crates\ontobase-segment)
+    Checking ontobase-memory v0.3.1 (<repo>\crates\ontobase-memory)
+    Checking ontobase-python v0.3.1 (<repo>\crates\ontobase-python)
+    Finished `dev` profile [unoptimized] target(s) in 4m 08s
+exit=0

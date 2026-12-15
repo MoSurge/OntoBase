@@ -1,0 +1,10 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.4.0 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-query v0.4.0 (<repo>\crates\ontobase-query)
+   Compiling ontobase-kbox v0.4.0 (<repo>\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.4.0 (<repo>\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.4.0 (<repo>\crates\ontobase-runtime)
+   Compiling ontobase-cli-sdk v0.4.0 (<repo>\crates\ontobase-cli-sdk)
+   Compiling upgrade-fixture-host v0.1.0 (<repo>\target\s16-lake\upgrade\hosts\candidate)
+    Finished `dev` profile [unoptimized] target(s) in 1m 59s
+exit_code=0

@@ -4,7 +4,7 @@ import inspect
 import sys
 from pathlib import Path
 
-from ontobase import _native
+from ontobase import __version__, _native
 
 
 def parameters(node):
@@ -29,6 +29,10 @@ def parameters(node):
 
 
 def check(stub):
+    versions = [node for node in ast.parse(stub).body if isinstance(node, ast.AnnAssign)
+                and isinstance(node.target, ast.Name) and node.target.id == "__version__"]
+    assert len(versions) == 1 and ast.unparse(versions[0].annotation) == "str"
+    assert isinstance(_native.__version__, str) and _native.__version__ == __version__
     definitions = {node.name: node for node in ast.parse(stub).body
                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
                    and not node.name.startswith("_")}
@@ -73,7 +77,7 @@ if __name__ == "__main__":
     text = (module.parent / "_native.pyi").read_text(encoding="utf-8")
     classes, calls = check(text)
     for old, new in (("message: str", "payload: str"), ("def cancel(", "def revoked("),
-                     ("class Database:", "class Other:")):
+                     ("class Database:", "class Other:"), ("__version__: str", "__version__: int")):
         assert old in text
         try:
             check(text.replace(old, new, 1))
@@ -81,4 +85,4 @@ if __name__ == "__main__":
             pass
         else:
             raise AssertionError(f"unchecked signature or export drift: {old}")
-    print(f"native exports={classes} constructors_and_methods={calls} drift_rejected=3/3 origin_negative=2/2")
+    print(f"native exports={classes} constructors_and_methods={calls} drift_rejected=4/4 origin_negative=2/2")

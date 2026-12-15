@@ -1,0 +1,3 @@
+421 locked registry packages; 209 distinct notice texts; Rust library notices included
+421 registry packages, 12 workspace members, 209 notice texts
+exit=0

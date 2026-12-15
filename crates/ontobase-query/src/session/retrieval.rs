@@ -4,7 +4,10 @@ use crate::retrieval::{Edge, Node, RetrievalGraph, RetrievalRequest, invalid, li
 use datafusion_execution::memory_pool::MemoryPool;
 use ontobase_id::Value;
 use serde_json::{Value as Json, json};
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+
+#[cfg(test)]
+mod tests;
 
 fn number(n: NodeId) -> u64 {
     u64::from_be_bytes(n.to_be_bytes())
@@ -91,6 +94,7 @@ impl QuerySession {
     }
     /// Build the canonical authorized graph at one business instant.
     pub async fn retrieve(&self, request: &RetrievalRequest) -> Result<RetrievalGraph> {
+        self.check_cached()?;
         let at =
             self.context().snapshot.valid_at.ok_or_else(|| {
                 invalid("valid_at", "retrieval requires a common business instant")
@@ -108,12 +112,14 @@ impl QuerySession {
             source: Box::new(source),
         })?;
         let walk = Walk::new(self, request, at, &limits)?;
-        tokio::time::timeout(limits.remaining_time(), walk.run(pool))
+        let graph = tokio::time::timeout(limits.remaining_time(), walk.run(pool))
             .await
             .map_err(|_| Error::Timeout {
                 operation: "retrieve authorized graph",
                 timeout: budget.timeout,
-            })?
+            })??;
+        self.check_cached()?;
+        Ok(graph)
     }
 }
 
@@ -128,6 +134,77 @@ enum Role {
 struct NodeRecords {
     passages: BTreeSet<String>,
     anchors: BTreeSet<String>,
+}
+
+/// Negative prefilter on *visible* endpoints. Adjacent bits are forward
+/// and reverse presence. Predicates colliding modulo 32 only cost an extra
+/// lookup in the exact index; neither masks nor hash iteration rank nodes.
+struct Presence {
+    masks: HashMap<NodeId, u64>,
+    empty_cost: usize,
+    _scratch: JoinReservation,
+}
+impl Presence {
+    fn bit(predicate: PredId) -> u64 {
+        1 << (2 * (predicate.get() % 32))
+    }
+
+    fn new(
+        graph: &ReadGraph,
+        request: &RetrievalRequest,
+        limits: &JoinContext,
+    ) -> Result<Option<Self>> {
+        let ReadGraph::Domain(domain) = graph else {
+            return Ok(None);
+        };
+        if request.edge_predicates.len() < 4
+            || !request.ontology_predicates.is_empty()
+            || !request.passage_predicates.is_empty()
+            || !request.seed_evidence_predicates.is_empty()
+            || request.seeds.is_empty()
+        {
+            return Ok(None);
+        }
+        let rows = domain.stated();
+        // Never displace the original walk. For a pure Stated-edge request,
+        // each row adds at most two endpoint reservations (2 * 384), one
+        // edge (288 + 2 * <=128 decimal JSON bytes), and two scan buffers.
+        // One 1024-byte witness scratch is live at any time. Seeds already
+        // have their own reservation. Skip the hint unless *all* would fit.
+        let bytes = rows.len().saturating_mul(128);
+        let required = rows
+            .len()
+            .saturating_mul(2048 + 2 * size_of::<FactRecord>())
+            .saturating_add(1024)
+            .saturating_add(bytes);
+        if required > limits.remaining_bytes() || rows.len() > limits.remaining_visits() {
+            return Ok(None);
+        }
+        let Ok(scratch) = limits.reserve(bytes) else {
+            return Ok(None);
+        };
+        let mut masks = HashMap::with_capacity(rows.len().saturating_mul(2));
+        for (i, row) in rows.iter().enumerate() {
+            if i % 256 == 0 {
+                limits.check()?;
+            }
+            if row.handle.kind != FactKind::Stated {
+                return Ok(None);
+            }
+            if let Ok(o) = <[u8; 8]>::try_from(row.object.as_bytes())
+                && let Ok(peer) = NodeId::from_be_bytes(o)
+            {
+                let bit = Self::bit(row.predicate);
+                *masks.entry(row.subject).or_insert(0) |= bit;
+                *masks.entry(peer).or_insert(0) |= bit << 1;
+            }
+        }
+        Ok(Some(Self {
+            masks,
+            empty_cost: rows.len().saturating_add(1),
+            _scratch: scratch,
+        }))
+    }
 }
 
 struct Walk<'a> {
@@ -203,8 +280,19 @@ impl<'a> Walk<'a> {
             relation: QueryRelation::Ontology,
         };
         let r = self.request;
+        let presence = if self.queue.is_empty() {
+            None
+        } else {
+            Presence::new(&physical.read.graph, r, self.limits)?
+        };
         while let Some((focus, depth)) = self.queue.pop_front() {
             self.limits.visit(1)?;
+            let (mask, debit) = presence.as_ref().map_or((u64::MAX, 0), |p| {
+                (
+                    p.masks.get(&focus).copied().unwrap_or_default(),
+                    p.empty_cost,
+                )
+            });
             for (source, predicates, role) in [
                 (&physical, &r.edge_predicates, Role::Edge),
                 (&logical, &r.ontology_predicates, Role::Edge),
@@ -214,28 +302,117 @@ impl<'a> Walk<'a> {
                 if role == Role::SeedEvidence && !self.weights.contains_key(&focus) {
                     continue;
                 }
+                let mut unused = 0usize;
                 for &predicate in predicates {
-                    let outgoing = Probe {
-                        subject: Some(focus),
-                        object: None,
-                        predicate,
-                        direction: ProbeDirection::Outgoing,
-                    };
-                    self.probe(source, outgoing, role, depth).await?;
+                    let bit = Presence::bit(predicate);
+                    if mask & bit == 0 {
+                        unused = unused.saturating_add(debit);
+                    } else {
+                        let outgoing = Probe {
+                            subject: Some(focus),
+                            object: None,
+                            predicate,
+                            direction: ProbeDirection::Outgoing,
+                        };
+                        self.probe_or_skip(source, outgoing, role, depth, &mut unused)
+                            .await?;
+                    }
                     if role == Role::Edge {
+                        if mask & (bit << 1) == 0 {
+                            unused = unused.saturating_add(debit);
+                            continue;
+                        }
                         let incoming = Probe {
                             subject: None,
                             object: Some(EncodedValue::node(focus)),
                             predicate,
                             direction: ProbeDirection::Incoming,
                         };
-                        self.probe(source, incoming, role, depth).await?;
+                        self.probe_or_skip(source, incoming, role, depth, &mut unused)
+                            .await?;
                     }
+                }
+                if unused > 0 {
+                    self.limits.visit(unused)?;
                 }
             }
         }
+        drop(presence);
         self.limits.check()?;
         self.finish(pool)
+    }
+    async fn probe_or_skip(
+        &mut self,
+        source: &SessionRelation,
+        probe: Probe,
+        role: Role,
+        depth: usize,
+        unused: &mut usize,
+    ) -> Result<()> {
+        if let ReadGraph::Domain(d) = &*source.read.graph {
+            if role == Role::Edge && matches!(source.relation, QueryRelation::Graph) {
+                // One-sided probes into the visible, node-only Stated graph.
+                // Borrow singleton rows in place. Nontrivial postings still go
+                // through the canonical sort and stream to keep the visit order.
+                let rows = d.stated();
+                match d.graph_posting(probe) {
+                    [] => {
+                        *unused = unused.saturating_add(1).saturating_add(rows.len());
+                        return Ok(());
+                    }
+                    &[i] if rows[i].handle.kind == FactKind::Stated => {
+                        let visits = std::mem::take(unused);
+                        self.limits.visit(visits.saturating_add(2 + i))?;
+                        let _buffer = self.limits.reserve(2 * size_of::<FactRecord>())?;
+                        self.limits.visit(rows.len() - i)?;
+                        self.stated_edge(&rows[i], depth)?;
+                        return Ok(());
+                    }
+                    _ => {}
+                }
+            } else if let Some(n) = d.empty_cost(source.relation, probe) {
+                *unused = unused.saturating_add(1).saturating_add(n);
+                return Ok(());
+            }
+        }
+        if *unused > 0 {
+            self.limits.visit(std::mem::take(unused))?;
+        }
+        self.probe(source, probe, role, depth).await
+    }
+    fn stated_edge(&mut self, row: &FactRecord, depth: usize) -> Result<()> {
+        let Value::Node(peer) = row
+            .object
+            .decode(None)
+            .map_err(|_| invalid("retrieval value", "invalid object"))?
+        else {
+            return Ok(());
+        };
+        let _scratch = self.limits.reserve(1024)?;
+        if !row.valid.contains(self.at) {
+            return Err(Error::PermissionDenied);
+        }
+        self.trust = self.trust.combine(row.handle.trust);
+        // The complete record contains only integers. Preserve the canonical
+        // order and decimal encodings of the ordinary JSON witness.
+        let line = format!(
+            "{{\"edge\":[{},{},{}],\"proof\":{{\"stated\":{},\"trust\":{}}}}}\n",
+            number(row.subject),
+            row.predicate.get(),
+            number(peer),
+            u64::from_be_bytes(row.handle.id.to_be_bytes()),
+            row.handle.trust as u8
+        );
+        self.edge(row, peer, line, depth)?;
+        self.limit_nodes()
+    }
+    fn limit_nodes(&self) -> Result<()> {
+        limit(
+            self.session.context().snapshot.commit,
+            "retrieval nodes",
+            self.nodes.len(),
+            self.request.max_nodes,
+        )
     }
     async fn probe(
         &mut self,
@@ -248,6 +425,10 @@ impl<'a> Walk<'a> {
         let mut rows = source.scan(probe, self.limits).await?;
         while let Some(row) = rows.try_next().await? {
             self.limits.visit(1)?;
+            if role == Role::Edge && row.handle.kind == FactKind::Stated {
+                self.stated_edge(&row, depth)?;
+                continue;
+            }
             let value = row
                 .object
                 .decode(None)
@@ -268,7 +449,12 @@ impl<'a> Walk<'a> {
             };
             self.trust = self.trust.combine(trust);
             match (role, value) {
-                (Role::Edge, Value::Node(peer)) => self.edge(&row, peer, proof, depth)?,
+                (Role::Edge, Value::Node(peer)) => {
+                    let line = json!({"edge":[number(row.subject),row.predicate.get(),number(peer)],"proof":proof})
+                        .to_string()
+                        + "\n";
+                    self.edge(&row, peer, line, depth)?;
+                }
                 (Role::Passage, Value::ShortStr(text)) => {
                     self.passage(&row, text, proof, &mut scratch)?
                 }
@@ -287,12 +473,7 @@ impl<'a> Walk<'a> {
                 }
                 _ => return Err(invalid("retrieval row", "incompatible predicate value")),
             }
-            limit(
-                self.session.context().snapshot.commit,
-                "retrieval nodes",
-                self.nodes.len(),
-                self.request.max_nodes,
-            )?;
+            self.limit_nodes()?;
         }
         Ok(())
     }
@@ -322,12 +503,9 @@ impl<'a> Walk<'a> {
         }
         Ok(())
     }
-    fn edge(&mut self, row: &FactRecord, peer: NodeId, proof: Json, depth: usize) -> Result<()> {
+    fn edge(&mut self, row: &FactRecord, peer: NodeId, line: String, depth: usize) -> Result<()> {
         use std::collections::btree_map::Entry;
         let key = (row.subject, row.predicate, peer);
-        let line = json!({"edge":[number(key.0),key.1.get(),number(key.2)],"proof":proof})
-            .to_string()
-            + "\n";
         match self.edges.entry(key) {
             Entry::Vacant(e) => {
                 self.held
@@ -371,6 +549,16 @@ impl<'a> Walk<'a> {
         for (id, docs) in self.nodes {
             self.limits.check()?;
             ids.insert(id, nodes.len());
+            if docs.passages.is_empty() && docs.anchors.is_empty() {
+                nodes.push(Node {
+                    id,
+                    line: format!(
+                        "{{\"node\":{},\"passages\":[],\"seed_evidence\":[]}}\n",
+                        number(id)
+                    ),
+                });
+                continue;
+            }
             let texts = docs.passages.into_iter().collect::<Vec<_>>().join(",");
             let anchors = docs.anchors.into_iter().collect::<Vec<_>>().join(",");
             nodes.push(Node {
@@ -385,13 +573,17 @@ impl<'a> Walk<'a> {
         }
         let mut adjacency = vec![vec![]; nodes.len()];
         let mut edges = Vec::with_capacity(self.edges.len());
-        for ((s, _, o), line) in self.edges {
+        for ((s, predicate, o), line) in self.edges {
             let (a, b) = (ids[&s], ids[&o]);
             adjacency[a].push((b, edges.len()));
             if a != b {
                 adjacency[b].push((a, edges.len()));
             }
-            edges.push(Edge { ends: [a, b], line });
+            edges.push(Edge {
+                ends: [a, b],
+                predicate,
+                line,
+            });
         }
         self.weights.retain(|id, _| ids.contains_key(id));
         Ok(RetrievalGraph {

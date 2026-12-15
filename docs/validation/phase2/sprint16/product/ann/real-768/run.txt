@@ -1,0 +1,14 @@
+running 1 test
+request_budget=8192,65536,256 slot_digest=[03, 3a, f6, 23, 9a, 05, 3c, 3c, 34, 7b, aa, b9, 23, 53, 0f, a4, d9, a1, 88, 02, 21, 9f, 44, 78, 69, f5, 8e, 12, 98, 56, 85, 0c]
+model=768 docs=10000 build_s=1.638 coarse_bytes=5280000 raw_bytes=30720000 oseg_bytes=38740224 sections=[(272, 256), (273, 640000), (274, 5120000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]
+geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }
+model=768 per_mille=5 n=128
+model=768 per_mille=10 n=128
+model=768 per_mille=50 n=128
+model=768 per_mille=250 n=128
+model=768 per_mille=1000 n=128
+test multimodal_filtered_retrieval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.60s
+
+exit=0

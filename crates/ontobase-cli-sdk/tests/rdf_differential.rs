@@ -2,6 +2,7 @@
 #[path = "rdf_differential/contest.rs"]
 mod contest;
 
+mod view_rounds;
 use arrow::array::{Array, BinaryArray, Int64Array, UInt64Array};
 use futures_util::TryStreamExt;
 use ontobase_cli_sdk::{
@@ -511,6 +512,7 @@ fn q1_real_four_entry_temporal_matrix() {
                             if staff {
                                 ctx.policy_tags.insert("staff".into());
                             }
+                            view_rounds::prepare(&db,&ctx,view,Default::default()).await;
                             let session = db.session_with_view(ctx.clone(), view).await.unwrap();
                             for (i, f) in forms.iter().enumerate() {
                                 let mut oracle = Vec::new();

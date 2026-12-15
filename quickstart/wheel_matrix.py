@@ -56,12 +56,14 @@ def verify(args, log):
         run([py, "-I", "-m", "pip", "--isolated", "install", "--no-cache-dir", "--no-index",
              "--no-deps", "--only-binary", ":all:", wheel])
         run([py, "-I", "-c", "import sys, sysconfig, platform, pathlib, importlib.metadata as m; "
-             "from ontobase import _native; "
+             "import ontobase; from ontobase import _native; "
              "assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; "
              "assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); "
              "assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); "
-             "assert m.version('ontobase') == sys.argv[1]; "
+             "assert ontobase.__version__ == _native.__version__ == m.version('ontobase') == sys.argv[1]; "
+             "assert pathlib.Path(ontobase.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); "
              "assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); "
+             "print('package/native/metadata/build:', ontobase.__version__, _native.__version__, m.version('ontobase'), sys.argv[1]); "
              "print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))", args.version, args.minor or ""])
         if args.typing:
             if symlink_venv and not py.is_symlink():

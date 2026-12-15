@@ -1,0 +1,7 @@
+static point 48875200.0 ns
+static two_hop 50756300.0 ns
+static path 47971450.0 ns
+temporal point 39264450.0 ns
+temporal two_hop 35928100.0 ns
+temporal path 36844600.0 ns
+exit=0

@@ -2,6 +2,37 @@ use super::*;
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
+/// Opt-in dense/MRL search. No links are walked and the caller's score
+/// and raw-read limits are hard caps. The existing ANN API is unchanged.
+#[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
+pub enum DenseSearchOptions {
+    /// Score every eligible quantized row, then rank the shortlist by
+    /// original vectors. This removes navigation loss, not quantization loss.
+    HighRecall(SearchBudget),
+    /// Score every eligible original vector, including all MRL coordinates.
+    Exact(SearchBudget),
+}
+
+impl DenseSearchOptions {
+    pub(crate) fn shortlist(self, n: usize, k: usize) -> SegmentResult<usize> {
+        if k == 0 {
+            return Ok(0);
+        }
+        let budget = match self {
+            Self::HighRecall(b) | Self::Exact(b) => b,
+        };
+        if n > budget.max_scores || k.min(n) > budget.max_rerank {
+            return Err(Invalid("insufficient dense search budget"));
+        }
+        match self {
+            Self::Exact(_) if n > budget.max_rerank => Err(Invalid("exact raw-read budget")),
+            Self::Exact(_) => Ok(n),
+            Self::HighRecall(_) => Ok(n.min(budget.max_rerank)),
+        }
+    }
+}
+
 pub struct PreparedCoarse<'a> {
     spec: &'a SlotSpec,
     original: &'a FieldValue,
@@ -95,6 +126,71 @@ fn cost(metric: VectorMetric, value: f64) -> f64 {
     }
 }
 impl Slot {
+    /// Explicit scan modes for one revision-3 field. The bitmap must already
+    /// account for authorization, temporal visibility and newer L0 versions.
+    /// For a whole snapshot use SnapshotSearch::dense_with_options instead.
+    pub fn search_with_options(
+        &self,
+        query: &FieldValue,
+        mask: &RoaringBitmap,
+        k: usize,
+        options: DenseSearchOptions,
+    ) -> SegmentResult<SearchResult> {
+        if self.spec.format.modality() != Modality::Dense {
+            return Err(Invalid("dense or Matryoshka field required"));
+        }
+        let prepared = self.prepare(query)?;
+        let n = self.eligible_count(mask)?;
+        let limit = options.shortlist(n, k)?;
+        let rows = if limit == 0 {
+            Vec::new()
+        } else if limit == n {
+            mask.iter().map(|r| (r, 0.)).collect()
+        } else {
+            let coarse = PreparedCoarse::new(&self.spec, query)?;
+            self.dense_candidates(&coarse, mask, limit)?
+        };
+        let mut hits = rows;
+        for (row, score) in &mut hits {
+            *score = self.exact_prepared(*row, &prepared)?;
+        }
+        hits.sort_unstable_by(|a, b| {
+            cost(self.spec.metric, a.1)
+                .total_cmp(&cost(self.spec.metric, b.1))
+                .then(a.0.cmp(&b.0))
+        });
+        hits.truncate(k);
+        Ok(SearchResult {
+            route: SearchRoute::Direct,
+            scored: if k == 0 { 0 } else { n },
+            routing_scores: 0,
+            links: 0,
+            reranked: limit,
+            hits,
+        })
+    }
+
+    // Scores are normalized to ascending cost for cross-segment nomination.
+    pub(crate) fn dense_candidates(
+        &self,
+        query: &PreparedCoarse<'_>,
+        mask: &RoaringBitmap,
+        limit: usize,
+    ) -> SegmentResult<Vec<(u32, f64)>> {
+        if self.spec.digest() != query.spec.digest() {
+            return Err(Invalid("dense slot definition mismatch"));
+        }
+        self.eligible_count(mask)?;
+        self.dense
+            .as_ref()
+            .ok_or(Invalid("missing dense codes"))?
+            .quantized_candidates(
+                query.lut.as_ref().ok_or(Invalid("missing search LUT"))?,
+                mask,
+                limit,
+            )
+    }
+
     fn eligible_count(&self, mask: &RoaringBitmap) -> SegmentResult<usize> {
         if mask.max().is_some_and(|i| i as usize >= self.rows()) {
             return Err(Invalid("invalid slot row mask"));

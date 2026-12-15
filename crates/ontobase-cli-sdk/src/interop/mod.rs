@@ -13,8 +13,9 @@ mod import;
 mod read;
 pub use import::import_rdf;
 pub use read::{
-    export_rdf, export_rdf_bounded, export_rdf_bounded_with_view, export_rdf_with_view, sparql,
-    sparql_bounded, sparql_bounded_with_view, sparql_with_view,
+    SparqlExecutionOptions, export_rdf, export_rdf_bounded, export_rdf_bounded_with_view,
+    export_rdf_with_view, sparql, sparql_bounded, sparql_bounded_with_view, sparql_with_options,
+    sparql_with_view,
 };
 
 #[derive(Debug, thiserror::Error)]

@@ -43,6 +43,121 @@ fn slot(format: FieldFormat) -> SlotSpec {
 }
 
 #[test]
+fn explicit_dense_search_obeys_mask_ties_and_both_hard_budgets() {
+    let tenant = TenantId(1);
+    let nodes: Vec<_> = (0..97).map(|i| (node(i), true)).collect();
+    let graph = encode_segment(tenant, &nodes, &[]).unwrap();
+    let mask: RoaringBitmap = (0..97).step_by(2).collect();
+    let q = dense(&[1., 0., -0.75]);
+    for metric in [
+        VectorMetric::SquaredL2,
+        VectorMetric::Cosine,
+        VectorMetric::InnerProduct,
+    ] {
+        let spec = slot(FieldFormat::Matryoshka {
+            dim: 3,
+            prefix_dim: 2,
+            bit_width: 4,
+            metric,
+        });
+        let changes: Vec<_> = (0..97)
+            .map(|i| {
+                let v = if i % 2 == 1 {
+                    q.clone()
+                } else {
+                    dense(&[1., 0., (i % 10) as f32])
+                };
+                field(&spec, i, v)
+            })
+            .collect();
+        let rows = changes
+            .iter()
+            .enumerate()
+            .map(|(i, change)| SlotRow {
+                ordinal: LocalOrdinal(i as u32),
+                change,
+            })
+            .collect();
+        let bytes = attach_extensions(
+            &graph,
+            encode_slots(tenant, 97, &[SlotField { spec: &spec, rows }]).unwrap(),
+        )
+        .unwrap();
+        let reader = SegmentReader::open(&bytes).unwrap();
+        let index = SlotIndex::open(&reader).unwrap().unwrap();
+        let s = index.fields().next().unwrap();
+        let mut expected: Vec<_> = mask.iter().map(|r| (r, s.exact(r, &q).unwrap())).collect();
+        expected.sort_by(|a, b| {
+            if metric == VectorMetric::SquaredL2 {
+                a.1.total_cmp(&b.1)
+            } else {
+                b.1.total_cmp(&a.1)
+            }
+        });
+        let budget = SearchBudget {
+            max_scores: 49,
+            max_rerank: 49,
+            max_links: 0,
+        };
+        let short = SearchBudget {
+            max_rerank: 16,
+            ..budget
+        };
+        super::super::audit::take();
+        let hit = s
+            .search_with_options(&q, &mask, 10, DenseSearchOptions::HighRecall(short))
+            .unwrap();
+        let reads = super::super::audit::take();
+        assert_eq!(
+            (reads.codes, reads.raw, reads.edges, reads.centers),
+            (49, 16, 0, 0)
+        );
+        assert_eq!((hit.scored, hit.links, hit.reranked), (49, 0, 16));
+        assert!(hit.hits.iter().all(|(r, _)| mask.contains(*r) && *r < 32));
+        let exact = s
+            .search_with_options(&q, &mask, 10, DenseSearchOptions::Exact(budget))
+            .unwrap();
+        let reads = super::super::audit::take();
+        assert_eq!((reads.codes, reads.raw), (0, 49));
+        assert_eq!(exact.hits, expected[..10]);
+        assert!(
+            s.search_with_options(&q, &mask, 10, DenseSearchOptions::Exact(short))
+                .is_err()
+        );
+        for mode in [
+            DenseSearchOptions::HighRecall(SearchBudget {
+                max_scores: 48,
+                ..short
+            }),
+            DenseSearchOptions::Exact(SearchBudget {
+                max_scores: 48,
+                ..budget
+            }),
+        ] {
+            assert!(s.search_with_options(&q, &mask, 1, mode).is_err());
+            assert!(
+                s.search_with_options(&q, &mask, 0, mode)
+                    .unwrap()
+                    .hits
+                    .is_empty()
+            );
+            assert!(
+                s.search_with_options(&q, &RoaringBitmap::new(), 1, mode)
+                    .unwrap()
+                    .hits
+                    .is_empty()
+            );
+            assert!(
+                s.search_with_options(&q, &[97].into_iter().collect(), 1, mode)
+                    .is_err()
+            );
+        }
+        let reads = super::super::audit::take();
+        assert_eq!((reads.codes, reads.raw), (0, 0));
+    }
+}
+
+#[test]
 fn nibble_batch_candidates_preserve_sparse_mask_tail_scores_and_ties() {
     let tenant = TenantId(1);
     let nodes: Vec<_> = (0..97).map(|i| (node(i), true)).collect();

@@ -239,6 +239,17 @@ fn proof_tree(p: &ProofNode) -> Value {
         "valid_start_ns":p.valid.start().0.to_string(),"valid_end_ns":p.valid.end().map(|t|t.0.to_string()),"premises":children})
 }
 impl Binding {
+    /// Explicit process-local opt-in for this fixed embedded identity.
+    /// The transport request enums intentionally expose no cache administration.
+    pub async fn enable_view_cache(&self) -> ontobase_traits::Result<()> {
+        let ctx = self
+            .db
+            .context(&self.principal, &self.namespace, None, None)
+            .await?;
+        self.db
+            .enable_view_cache(0, &ctx, ontobase_query::CacheMode::Projection)
+    }
+
     pub async fn execute_w3c(
         &self,
         commit: u64,
