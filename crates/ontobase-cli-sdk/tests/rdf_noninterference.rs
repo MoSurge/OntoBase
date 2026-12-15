@@ -1,4 +1,6 @@
 //! Q5 compares the complete public wire bytes from two independent stores.
+#[path = "view_rounds/cache_isolation.rs"]
+mod cache_isolation;
 mod view_rounds;
 use ontobase_cli_sdk::{
     Embedded,

@@ -28,7 +28,9 @@ fn read(path: &Path, count: usize, l2: bool) -> Vec<Arc<[f32]>> {
     let bytes = fs::read(path).unwrap();
     assert_eq!(bytes.len(), count * D * 4);
     bytes
-        .chunks_exact(D * 4)
+        .as_chunks::<{ D * 4 }>()
+        .0
+        .iter()
         .map(|row| {
             let mut v: Vec<f32> = row
                 .as_chunks::<4>()
