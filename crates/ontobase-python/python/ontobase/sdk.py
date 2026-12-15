@@ -107,6 +107,11 @@ class OntoBase:
         self._running: set[_native.Cancellation] = set()
         self._closing = self._closed = False
 
+    def enable_view_cache(self) -> None:
+        """Opt in for the embedded namespace policy. Reopen to start uncached."""
+        with self._admit(_native.Cancellation()):
+            self._native.enable_view_cache()
+
     def __enter__(self) -> Self:
         return self
 

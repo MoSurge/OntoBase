@@ -85,6 +85,14 @@ impl Database {
             })
         })
     }
+    fn enable_view_cache(&self, py: Python<'_>) -> PyResult<()> {
+        let s = self.state()?;
+        py.detach(move || {
+            s.runtime
+                .block_on(s.engine.enable_view_cache())
+                .map_err(|e| PyRuntimeError::new_err(e.to_string()))
+        })
+    }
     fn external_origin(&self) -> PyResult<Origin> {
         self.make_origin(false)
     }
@@ -161,6 +169,7 @@ impl Database {
 }
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add_class::<Database>()?;
     module.add_class::<Cancellation>()?;
     module.add_class::<Origin>()

@@ -20,6 +20,14 @@ impl Default for Proof {
     }
 }
 impl Proof {
+    fn include_stored(&mut self, rhs: &index::Stored, m: &mut Meter) -> Result<()> {
+        m.work(rhs.witnesses.len() + 1)?;
+        m.allocate(rhs.witnesses.len().saturating_mul(128))?;
+        self.trust = self.trust.combine(rhs.trust);
+        self.witnesses.extend(rhs.witnesses.iter().cloned());
+        Ok(())
+    }
+
     fn include(&mut self, rhs: &Self, m: &mut Meter) -> Result<()> {
         m.work(rhs.witnesses.len() + 1)?;
         m.allocate(rhs.witnesses.len().saturating_mul(128))?;
@@ -109,7 +117,9 @@ impl Meter {
         Ok(())
     }
 }
-type Triples = BTreeMap<crate::rdf::Triple, Proof>;
+mod index;
+pub(crate) use index::IndexedRdfGraph;
+type Triples = IndexedRdfGraph;
 
 impl Group {
     fn scope(&self, mut supplied: BTreeSet<String>) -> Result<BTreeSet<String>> {
@@ -177,8 +187,17 @@ fn edge(
 ) -> Result<Vec<Row>> {
     m.probe()?;
     let mut result = Vec::new();
-    for (t, p) in graph {
-        m.work(1)?;
+    let (start, end) = if step.inverse { (o, s) } else { (s, o) };
+    let pred = match row.get(&step.pred) {
+        Some(Term::Iri(i)) => Some(i.as_str()),
+        Some(_) => {
+            m.work(graph.spo.len())?;
+            return Ok(result);
+        }
+        None => None,
+    };
+    let hits = graph.lookup(row.get(start), pred, row.get(end));
+    graph.scan(hits.iter().copied(), m, |t, p, m| {
         let (a, b) = if step.inverse {
             (&t.object, &t.subject)
         } else {
@@ -190,14 +209,15 @@ fn edge(
                 .get(&step.pred)
                 .is_some_and(|x| !matches!(x,Term::Iri(k) if *k==t.predicate))
         {
-            continue;
+            return Ok(());
         }
         let mut r = row.clone();
         if r.bind(s, a) && r.bind(o, b) && r.bind(&step.pred, &Term::Iri(t.predicate.clone())) {
-            r.proof.include(p, m)?;
+            r.proof.include_stored(p, m)?;
             m.push(&mut result, r)?;
         }
-    }
+        Ok(())
+    })?;
     Ok(result)
 }
 fn expand(p: &Pattern, graph: &Triples, row: &Row, m: &mut Meter) -> Result<Vec<Row>> {
@@ -243,13 +263,17 @@ fn expand(p: &Pattern, graph: &Triples, row: &Row, m: &mut Meter) -> Result<Vec<
             let mut anchor_proof = Proof::default();
             m.probe()?;
             let mut seen = false;
-            for (t, proof) in graph {
-                m.work(1)?;
-                if &t.subject == anchor || &t.object == anchor {
-                    anchor_proof.include(proof, m)?;
-                    seen = true;
-                }
-            }
+            let incident = graph
+                .lookup(Some(anchor), None, None)
+                .iter()
+                .chain(graph.lookup(None, None, Some(anchor)))
+                .copied()
+                .collect::<BTreeSet<_>>();
+            graph.scan(incident, m, |_, proof, m| {
+                anchor_proof.include_stored(proof, m)?;
+                seen = true;
+                Ok(())
+            })?;
             if !seen {
                 return Ok(Vec::new());
             }
@@ -261,11 +285,19 @@ fn expand(p: &Pattern, graph: &Triples, row: &Row, m: &mut Meter) -> Result<Vec<
             for depth in 1..=*max {
                 m.probe()?;
                 let mut next: BTreeMap<Term, Proof> = BTreeMap::new();
-                for (t, proof) in graph {
-                    m.work(1)?;
-                    if !matches!(&step.pred,Slot::Constant(Term::Iri(k)) if k==&t.predicate) {
-                        continue;
+                let mut ranks = Vec::new();
+                if let Slot::Constant(Term::Iri(pred)) = &step.pred {
+                    for key in wave.keys() {
+                        let hits = if step.inverse ^ reverse {
+                            graph.lookup(None, Some(pred), Some(key))
+                        } else {
+                            graph.lookup(Some(key), Some(pred), None)
+                        };
+                        ranks.extend_from_slice(hits);
                     }
+                }
+                ranks.sort_unstable();
+                graph.scan(ranks, m, |t, proof, m| {
                     let (a, b) = if step.inverse ^ reverse {
                         (&t.object, &t.subject)
                     } else {
@@ -275,9 +307,10 @@ fn expand(p: &Pattern, graph: &Triples, row: &Row, m: &mut Meter) -> Result<Vec<
                         m.allocate(128 + term_size(b))?;
                         let path = next.entry(b.clone()).or_default();
                         path.include(old, m)?;
-                        path.include(proof, m)?;
+                        path.include_stored(proof, m)?;
                     }
-                }
+                    Ok(())
+                })?;
                 if depth >= *min {
                     for (t, w) in &next {
                         endpoints.entry(t.clone()).or_default().include(w, m)?;
@@ -435,7 +468,7 @@ fn instant(query: &Query, graph: &Triples, m: &mut Meter) -> Result<BTreeMap<(An
                     m.probe()?;
                     if let Some(actual) = graph.get(&t) {
                         let proof = projected.entry(t).or_default();
-                        proof.include(actual, m)?;
+                        proof.include_stored(actual, m)?;
                         proof.include(&row.proof, m)?;
                     }
                 }
@@ -447,12 +480,23 @@ fn instant(query: &Query, graph: &Triples, m: &mut Meter) -> Result<BTreeMap<(An
     }
     Ok(out)
 }
-/// Evaluate independently at authorized interval boundaries and coalesce matching adjacent outputs.
+#[cfg(test)]
 pub(crate) fn evaluate(
     query: &Query,
     facts: &[Visible],
     point: Option<TimestampNs>,
     options: ontobase_query::join::JoinOptions,
+) -> Result<Value> {
+    evaluate_indexed(query, facts, point, options, &mut None)
+}
+/// Retain only a complete point slice. A history query holds at most one
+/// active slice and always uses the same authorized interval boundaries.
+pub(crate) fn evaluate_indexed(
+    query: &Query,
+    facts: &[Visible],
+    point: Option<TimestampNs>,
+    options: ontobase_query::join::JoinOptions,
+    cached: &mut Option<std::sync::Arc<IndexedRdfGraph>>,
 ) -> Result<Value> {
     let mut m = Meter {
         visits: options.max_visits,
@@ -465,6 +509,7 @@ pub(crate) fn evaluate(
             .ok_or_else(|| Diagnostic::execution("BudgetExceeded", "timeout"))?,
     };
     query.body.scope(BTreeSet::new())?;
+    let initial = (m.visits, m.bytes);
     let frame = point.map_or(ValidInterval::ALL, ValidInterval::at);
     let mut cuts = BTreeSet::from([frame.start()]);
     for f in facts {
@@ -485,22 +530,39 @@ pub(crate) fn evaluate(
             continue;
         }
         let end = cuts.peek().copied().or(frame.end());
-        let mut graph = Triples::new();
-        for f in facts {
-            m.work(1)?;
-            if !f.interval.contains(t) {
-                continue;
+        let graph = if let Some(graph) = cached.as_ref() {
+            // A point cache is admitted only after this identical budget has
+            // successfully paid both the interval cut and input witness scan.
+            m.work(graph.visits)?;
+            m.allocate(graph.bytes)?;
+            graph.clone()
+        } else {
+            let mut graph = BTreeMap::<crate::rdf::Triple, Proof>::new();
+            for f in facts {
+                m.work(1)?;
+                if !f.interval.contains(t) {
+                    continue;
+                }
+                m.allocate(
+                    128 + term_size(&f.triple.subject)
+                        + f.triple.predicate.len()
+                        + term_size(&f.triple.object)
+                        + 128 * f.witnesses.len(),
+                )?;
+                let proof = graph.entry(f.triple.clone()).or_default();
+                proof.witnesses.extend(f.witnesses.iter().cloned());
+                proof.trust = proof.trust.combine(f.trust);
             }
-            m.allocate(
-                128 + term_size(&f.triple.subject)
-                    + f.triple.predicate.len()
-                    + term_size(&f.triple.object)
-                    + 128 * f.witnesses.len(),
-            )?;
-            let proof = graph.entry(f.triple.clone()).or_default();
-            proof.witnesses.extend(f.witnesses.iter().cloned());
-            proof.trust = proof.trust.combine(f.trust);
-        }
+            let graph = std::sync::Arc::new(Triples::new(
+                graph,
+                initial.0 - m.visits,
+                initial.1 - m.bytes,
+            ));
+            if point.is_some() {
+                *cached = Some(graph.clone());
+            }
+            graph
+        };
         let mut next = BTreeMap::new();
         for (key, ()) in instant(query, &graph, &mut m)? {
             let i = if let Some(i) = previous.remove(&key) {

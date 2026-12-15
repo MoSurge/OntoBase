@@ -1,4 +1,5 @@
 //! Q5 compares the complete public wire bytes from two independent stores.
+mod view_rounds;
 use ontobase_cli_sdk::{
     Embedded,
     interop::{export_rdf_bounded_with_view, import_rdf, sparql_bounded_with_view},
@@ -307,6 +308,8 @@ fn authorized_domain_has_identical_results_across_physical_budget() {
                         .context("reader", "public", Some(e), time.map(TimestampNs))
                         .await
                         .unwrap();
+                    view_rounds::prepare(&a,&ctx,view,budget).await;
+                    view_rounds::prepare(&b,&ctx,view,budget).await;
                     for fmt in [Format::NTriples, Format::Turtle, Format::JsonLd] {
                         let left =
                             export_rdf_bounded_with_view(&a, ctx.clone(), fmt, true, budget, view)
@@ -411,5 +414,82 @@ fn authorized_domain_has_identical_results_across_physical_budget() {
                 "Q5 pairs={pairs} diff=0 hidden_flood={} request_candidate_limit={CAP}",
                 CAP + 1
             );
+        });
+}
+
+#[test]
+fn cache_epoch_rotation_and_short_deadline() {
+    use ontobase_cli_sdk::interop::{SparqlExecutionOptions, sparql_with_options};
+    use std::sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    };
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(async {
+            let dir = tempfile::tempdir().unwrap();
+            let [_, _, e] = seed(dir.path(), false).await;
+            let db = Embedded::open(dir.path(), TENANT, "main").await.unwrap();
+            let c = db
+                .context("reader", "public", Some(e), Some(TimestampNs(2)))
+                .await
+                .unwrap();
+            let view = GovernanceView::AuthorizedDomain;
+            let clock = Arc::new(AtomicU64::new(10));
+            let host = db.host();
+            host.enable_view_cache(0, &c, ontobase_query::CacheMode::Projection, clock.clone())
+                .unwrap();
+            let ask = |at| {
+                sparql_bounded_with_view(&db, at, QUERIES[1], ReasoningBudget::default(), view)
+            };
+            let control = ask(c.clone()).await.unwrap();
+            assert_eq!(control, ask(c.clone()).await.unwrap());
+            assert_eq!(host.view_cache_stats(0), (1, 1));
+            for timeout in [
+                Duration::ZERO,
+                Duration::from_secs(61),
+                Duration::from_nanos(1),
+            ] {
+                assert!(
+                    sparql_with_options(
+                        &db,
+                        c.clone(),
+                        QUERIES[0],
+                        Default::default(),
+                        view,
+                        SparqlExecutionOptions { timeout }
+                    )
+                    .await
+                    .is_err()
+                );
+            }
+            let h = NodeId::Entity(EntityId::new(TENANT.0, 123).unwrap());
+            let next = write(
+                &db,
+                vec![native(50000, h, 5, EncodedValue::int64(1), true, 0, None)],
+            )
+            .await;
+            db.wait(next, Duration::from_secs(30)).await.unwrap();
+            let mut new = c.clone();
+            new.snapshot.commit = next;
+            assert_eq!(control, ask(new.clone()).await.unwrap());
+            assert_eq!(host.view_cache_stats(0).1, 2);
+            let mut other = c.clone();
+            other.policy_tags.insert("secret".into());
+            let prior = host.view_cache_stats(0);
+            ask(other).await.unwrap();
+            assert_eq!(prior, host.view_cache_stats(0));
+            let session = db.session_with_view(new.clone(), view).await.unwrap();
+            assert_eq!(host.view_cache_stats(0).1, 3);
+            clock.fetch_add(1, Ordering::AcqRel);
+            assert!(matches!(
+                session.alias_facts(h).await,
+                Err(Error::PermissionDenied)
+            ));
+            let prior = host.view_cache_stats(0);
+            assert_eq!(control, ask(new).await.unwrap());
+            assert_eq!(prior, host.view_cache_stats(0));
         });
 }

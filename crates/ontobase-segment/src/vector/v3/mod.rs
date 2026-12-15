@@ -3,7 +3,7 @@ mod read;
 mod score;
 mod search;
 mod spec;
-pub use search::PreparedCoarse;
+pub use search::{DenseSearchOptions, PreparedCoarse};
 #[cfg(test)]
 mod tests;
 mod write;

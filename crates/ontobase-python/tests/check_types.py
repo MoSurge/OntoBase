@@ -10,7 +10,10 @@ import tempfile
 POSITIVE = """from pathlib import Path
 from typing import Any, assert_type
 from ontobase import OntoBase, AsyncOntoBase
-from ontobase import _native
+from ontobase import _native, __version__
+
+assert_type(__version__, str)
+assert_type(_native.__version__, str)
 
 def sync(db_path: Path) -> None:
     with OntoBase.open(db_path, tenant=3) as db:
@@ -50,10 +53,12 @@ db.snapshot().import_rdf("not bytes", format="nt", key="k")
 db.snapshot().export_rdf(format=42)
 db.snapshot().sparql(b"text")
 db.snapshot().sparql("ASK {}", consistency_view="invalid")
+bad_version: int = _native.__version__
 _native.Origin()
 """
+# Origin.__new__ returns Never. Keep its negative case last so mypy visits every assignment.
 # A failure on an unrelated import or an untyped library cannot satisfy these rows.
-EXPECTED = {2: "arg-type", 3: "arg-type", 4: "arg-type", 5: "call-arg", 6: "arg-type", 7: "arg-type", 8: "arg-type", 9: "arg-type", 10: "call-arg"}
+EXPECTED = {2: "arg-type", 3: "arg-type", 4: "arg-type", 5: "call-arg", 6: "arg-type", 7: "arg-type", 8: "arg-type", 9: "arg-type", 10: "assignment", 11: "call-arg"}
 
 
 def verify(python, expected_prefix):

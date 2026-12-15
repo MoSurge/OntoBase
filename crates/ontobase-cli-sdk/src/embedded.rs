@@ -433,6 +433,40 @@ impl Embedded {
             .unwrap_or_else(|e| e.into_inner())
             .clone()
     }
+    /// The built-in policy has no external grants. Schema replacement and
+    /// restoration construct fresh sessions, and therefore a new cache.
+    pub fn enable_view_cache(
+        &self,
+        slot: usize,
+        ctx: &AuthContext,
+        mode: ontobase_query::CacheMode,
+    ) -> Result<()> {
+        self.host().enable_view_cache(
+            slot,
+            ctx,
+            mode,
+            Arc::new(std::sync::atomic::AtomicU64::new(1)),
+        )
+    }
+    pub(crate) async fn sparql_ticket(
+        &self,
+        ctx: &AuthContext,
+        view: GovernanceView,
+        limit: ReasoningBudget,
+    ) -> Result<Option<ontobase_query::CacheTicket>> {
+        let ticket = self
+            .sessions()
+            .query
+            .cache_ticket(ctx, view, limit, [3, 0, 0, 0, 0, 0])
+            .await?;
+        if ticket.is_some() && view == GovernanceView::Global {
+            let model = self.model_at(Some(ctx.snapshot.commit)).await?;
+            if !model.rbox.functional.is_empty() || !model.tbox.disjoint_classes.is_empty() {
+                return Ok(None);
+            }
+        }
+        Ok(ticket)
+    }
     pub fn host(&self) -> Arc<OntoBase> {
         self.sessions().host.clone()
     }

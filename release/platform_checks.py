@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +93,10 @@ def main():
              "--notices", args.notices.resolve(), "--output", logs, "--engine-revision", args.revision], logs / "inventory.txt")
     manifest = json.loads((logs / "manifest.json").read_bytes())
     version = manifest["version"]
+    cargo = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+    python = tomllib.loads((ROOT / "crates/ontobase-python/pyproject.toml").read_text(encoding="utf-8"))
+    if not version == cargo["workspace"]["package"]["version"] == python["project"]["version"]:
+        raise ValueError("manifest, Cargo and Python versions must agree")
     files = {item["kind"]: assets / item["name"] for item in manifest["artifacts"]}
     cli, wheel = files["cli"], files["wheel"]
     if args.only in ("all", "audit"):
