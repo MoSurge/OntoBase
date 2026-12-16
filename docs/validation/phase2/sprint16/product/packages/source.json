@@ -1,0 +1,145 @@
+[
+  {
+    "name": "ontobase-id",
+    "file": "ontobase-id-0.4.0.crate",
+    "sha256": "b2fb40ff300322bf219ebe0e9e35dc30d47311df9d5d464aebcd568c6cc95e90",
+    "bytes": 19947,
+    "entries": 14,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-id"
+    }
+  },
+  {
+    "name": "ontobase-traits",
+    "file": "ontobase-traits-0.4.0.crate",
+    "sha256": "bae2f22d1f16fafb3052d172f491234e2c3f41f4b0eb0f6d1715332339a52b29",
+    "bytes": 35227,
+    "entries": 23,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-traits"
+    }
+  },
+  {
+    "name": "ontobase-memory",
+    "file": "ontobase-memory-0.4.0.crate",
+    "sha256": "4b7ffce2220a82b7d1f847f743f9f4ea64155bbe10454f98e8b3bd42b1697fcb",
+    "bytes": 12455,
+    "entries": 11,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-memory"
+    }
+  },
+  {
+    "name": "ontobase-metamodel",
+    "file": "ontobase-metamodel-0.4.0.crate",
+    "sha256": "3db1ef5a0daca9c54d7cb2859ae766a2773c1d714bc04c8f91632322ac770efe",
+    "bytes": 39151,
+    "entries": 18,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-metamodel"
+    }
+  },
+  {
+    "name": "ontobase-segment",
+    "file": "ontobase-segment-0.4.0.crate",
+    "sha256": "7ef30aa70b765b44f1a097251f4c8724d02f417298f2563163e406b3272f6ea5",
+    "bytes": 134696,
+    "entries": 48,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-segment"
+    }
+  },
+  {
+    "name": "ontobase-storage-local",
+    "file": "ontobase-storage-local-0.4.0.crate",
+    "sha256": "a51bf5895be5eb54c1d65bc4135e8a7b50f62d3c02e490937d4abbc5f9ddbb56",
+    "bytes": 207565,
+    "entries": 70,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-storage-local"
+    }
+  },
+  {
+    "name": "ontobase-kbox",
+    "file": "ontobase-kbox-0.4.0.crate",
+    "sha256": "8af7089d7d641ab50543ecb6639f87751add1aac717a5f7be883d3903d53fe35",
+    "bytes": 41659,
+    "entries": 15,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-kbox"
+    }
+  },
+  {
+    "name": "ontobase-query",
+    "file": "ontobase-query-0.4.0.crate",
+    "sha256": "e55f74c7f76e1bad1d911cd55557c70b1d0e4022d323d6266e75d108e8f6072f",
+    "bytes": 97838,
+    "entries": 32,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-query"
+    }
+  },
+  {
+    "name": "ontobase-reasoner",
+    "file": "ontobase-reasoner-0.4.0.crate",
+    "sha256": "410c0fe50a98b180907b83d8bddbfb1bf2507519eeb5e5edbcb959711741758e",
+    "bytes": 148176,
+    "entries": 52,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-reasoner"
+    }
+  },
+  {
+    "name": "ontobase-runtime",
+    "file": "ontobase-runtime-0.4.0.crate",
+    "sha256": "3ffc5ebcf5f2da8f24814496625ee3fe13a923fdbf167b3231b3eeec67cd627c",
+    "bytes": 125024,
+    "entries": 39,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-runtime"
+    }
+  },
+  {
+    "name": "ontobase-cli-sdk",
+    "file": "ontobase-cli-sdk-0.4.0.crate",
+    "sha256": "036bd3397505e0e7c8b8000e0c7e9cb5834f555e01adc19989b1312eb953ffcd",
+    "bytes": 254430,
+    "entries": 90,
+    "git": {
+      "git": {
+        "sha1": "e0f6b2b04c5c2104a8d99e70be4a9acfd90ee611"
+      },
+      "path_in_vcs": "crates/ontobase-cli-sdk"
+    }
+  }
+]

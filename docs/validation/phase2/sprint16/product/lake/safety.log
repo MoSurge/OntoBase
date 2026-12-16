@@ -1,0 +1,16 @@
+$ cargo +1.90.0 test --release --locked --offline -p ontobase-runtime --test pinned_lake -- --nocapture
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-segment v0.3.1 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-query v0.3.1 (<repo>\crates\ontobase-query)
+   Compiling ontobase-kbox v0.3.1 (<repo>\crates\ontobase-kbox)
+   Compiling ontobase-runtime v0.3.1 (<repo>\crates\ontobase-runtime)
+   Compiling ontobase-storage-local v0.3.1 (<repo>\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 11m 11s
+     Running tests\pinned_lake.rs (target\s16-build\release\deps\pinned_lake-9fe40ef2becbb81d.exe)
+
+running 1 test
+lake: expiry, rotation, None, empty, wrong catalog, quota, tampering, isolation and detached files verified
+test archive_rechecks_grants_expiry_integrity_and_quota ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.36s
+exit_code=0

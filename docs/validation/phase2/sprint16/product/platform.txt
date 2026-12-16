@@ -1,0 +1,27 @@
+2026-12-15T23:49:45.1206573+08:00
+Microsoft Windows 10.0.26300
+Intel64 Family 6 Model 186 Stepping 2, GenuineIntel
+13th Gen Intel(R) Core(TM) i5-13500H
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-pc-windows-msvc
+release: 1.90.0
+LLVM version: 20.1.8
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-msvc
+release: 1.100.1
+LLVM version: 23.1.5
+cargo-deny 0.22.2
+docker not found
+podman not found
+wsl available
+qemu-system-x86_64 not found
+wsl list exit=1 未安装适用于 Linux 的 Windows 子系统。可通过运行 “wsl.exe --install” 进行安装。
+
+
+有关详细信息，请访问 https://aka.ms/wslinstall

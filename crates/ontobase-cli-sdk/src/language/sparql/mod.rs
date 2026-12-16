@@ -173,4 +173,6 @@ pub(crate) struct Visible {
     pub witnesses: Vec<super::Witness>,
 }
 type Bindings = BTreeMap<String, Term>;
+#[cfg(test)]
 pub(crate) use evaluate::evaluate;
+pub(crate) use evaluate::{IndexedRdfGraph, evaluate_indexed};

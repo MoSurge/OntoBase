@@ -41,6 +41,7 @@ fn graph(n: usize, pairs: &[(usize, usize)], seed: &[(usize, f64)]) -> Retrieval
         }
         edges.push(Edge {
             ends: [a, b],
+            predicate: PredId::new(i as u32 + 1),
             line: format!(
                 "{{\"edge\":[\"{a:03}\",\"{b:03}\"],\"proof\":\"{}\"}}\n",
                 "x".repeat(i % 4)
@@ -302,4 +303,199 @@ fn large_tree_quality_against_independent_rooted_knapsack() {
         );
         assert!(quality >= 0.90);
     }
+}
+
+fn goal(ids: &[u32]) -> EvidenceGoal {
+    EvidenceGoal {
+        steps: ids
+            .iter()
+            .map(|&p| DirectedPredicate::Forward(PredId::new(p)))
+            .collect(),
+        terminal_type: None,
+    }
+}
+
+#[test]
+fn evidence_goals_preserve_entire_paths_and_charge_shared_edges_once() {
+    // A popular hub and a parallel predicate are both cheaper distractions.
+    let g = graph(
+        7,
+        &[
+            (0, 1),
+            (1, 2),
+            (0, 2),
+            (0, 2),
+            (2, 3),
+            (3, 4),
+            (3, 5),
+            (5, 6),
+        ],
+        &[(0, 1.), (1, 10.)],
+    );
+    let rank = g.ppr(Default::default()).unwrap();
+    let root = g.pcst(id(0), &rank, usize::MAX).unwrap();
+    let header = root.text.lines().next().unwrap().len() + 1;
+    let bytes = |nodes: &[usize], edges: &[usize]| {
+        header
+            + nodes.iter().map(|&n| g.nodes[n].line.len()).sum::<usize>()
+            + edges.iter().map(|&e| g.edges[e].line.len()).sum::<usize>()
+    };
+    let one = bytes(&[0, 2, 3, 4], &[3, 4, 5]);
+    let both = bytes(&[0, 2, 3, 4, 5], &[3, 4, 5, 6]);
+    let mut plan = RetrievalPlanV2 {
+        goals: vec![goal(&[4, 5, 6])],
+        ..Default::default()
+    };
+    let context = g.retrieve_evidence(id(0), &rank, one, &plan).unwrap();
+    assert_eq!(
+        context.chains,
+        vec![vec![
+            (id(0), PredId::new(4), id(2)),
+            (id(2), PredId::new(5), id(3)),
+            (id(3), PredId::new(6), id(4))
+        ]]
+    );
+    assert_eq!(context.context.nodes, vec![id(0), id(2), id(3), id(4)]);
+    assert_eq!(
+        context.context.valid,
+        Some(ValidInterval::at(TimestampNs(20)))
+    );
+    assert_eq!(context.context.tokens, one);
+    assert_eq!(context.context.status, PcstStatus::Feasible);
+    let under = g.retrieve_evidence(id(0), &rank, one - 1, &plan).unwrap();
+    assert!(under.chains.is_empty());
+    assert!(under.context.tokens < one);
+    plan.goals.extend([goal(&[4, 5, 7]), goal(&[4, 5, 6])]);
+    let context = g.retrieve_evidence(id(0), &rank, both, &plan).unwrap();
+    assert_eq!(context.chains.len(), 2);
+    assert_eq!(context.context.tokens, both);
+    assert_eq!(context.context.text.len(), both);
+    assert_eq!(context.context.text.matches("\"proof\"").count(), 4);
+    assert_eq!(
+        context.context.nodes,
+        vec![id(0), id(2), id(3), id(4), id(5)]
+    );
+    assert_eq!(
+        context.context.prize,
+        [0, 2, 3, 4, 5]
+            .into_iter()
+            .map(|i| (rank.mass[i] * pcst::PRIZE_SCALE as f64).round() as u64)
+            .sum::<u64>()
+    );
+    plan.goals.reverse();
+    assert_eq!(
+        context,
+        g.retrieve_evidence(id(0), &rank, both, &plan).unwrap()
+    );
+}
+
+#[test]
+fn evidence_direction_type_and_budget_limits_are_checked() {
+    let mut g = graph(
+        6,
+        &[(0, 1), (2, 1), (2, 3), (2, 4), (2, 5), (2, 0)],
+        &[(0, 1.)],
+    );
+    let rank = g.ppr(Default::default()).unwrap();
+    let mut req = goal(&[1, 2]);
+    req.terminal_type = Some((PredId::new(4), id(4)));
+    let mut plan = RetrievalPlanV2 {
+        goals: vec![req],
+        ..Default::default()
+    };
+    let ask = |g: &RetrievalGraph, p: &RetrievalPlanV2| g.retrieve_evidence(id(0), &rank, 2048, p);
+    assert!(ask(&g, &plan).unwrap().chains.is_empty());
+    plan.goals[0].steps[1] = DirectedPredicate::Reverse(PredId::new(2));
+    let result = ask(&g, &plan).unwrap();
+    assert_eq!(result.chains[0][2], (id(2), PredId::new(4), id(4)));
+    plan.goals[0].terminal_type = Some((PredId::new(4), id(5)));
+    assert!(ask(&g, &plan).unwrap().chains.is_empty());
+    plan.goals[0].terminal_type = Some((PredId::new(6), id(0)));
+    assert!(ask(&g, &plan).unwrap().chains.is_empty());
+    assert!(matches!(
+        ask(&graph(1, &[], &[]), &plan),
+        Err(Error::PermissionDenied)
+    ));
+    assert_eq!(
+        g.retrieve_evidence(id(99), &rank, 1024, &plan)
+            .unwrap()
+            .context
+            .status,
+        PcstStatus::NoLegalConnected
+    );
+    assert_eq!(
+        g.retrieve_evidence(id(0), &rank, 1, &plan)
+            .unwrap()
+            .context
+            .status,
+        PcstStatus::RootOverBudget
+    );
+    let old = g.pcst(id(0), &rank, 2048).unwrap();
+    let default = ask(&g, &RetrievalPlanV2::default()).unwrap();
+    assert_eq!(old.text, default.context.text);
+    assert!(default.chains.is_empty());
+    for (max_depth, beam_width) in [(0, 32), (9, 1), (4, 33), (4, 0), (2, 1)] {
+        assert!(matches!(
+            ask(
+                &g,
+                &RetrievalPlanV2 {
+                    max_depth,
+                    beam_width,
+                    ..plan.clone()
+                }
+            ),
+            Err(Error::InvalidInput { .. })
+        ));
+    }
+    for budget in [
+        ReasoningBudget {
+            max_depth: 3,
+            ..Default::default()
+        },
+        ReasoningBudget {
+            max_candidates: g.node_count() + 1,
+            ..Default::default()
+        },
+        ReasoningBudget {
+            max_bytes: 100,
+            ..Default::default()
+        },
+    ] {
+        g.budget = budget;
+        assert!(matches!(ask(&g, &plan), Err(Error::ReasoningBudget { .. })));
+    }
+    g.budget = ReasoningBudget {
+        timeout: std::time::Duration::ZERO,
+        ..Default::default()
+    };
+    assert!(matches!(ask(&g, &plan), Err(Error::Timeout { .. })));
+}
+
+#[test]
+fn evidence_two_distinct_alternatives_per_terminal() {
+    let mut g = graph(
+        5,
+        &[(0, 1), (0, 2), (0, 3), (1, 4), (2, 4), (3, 4)],
+        &[(0, 1.)],
+    );
+    for (i, edge) in g.edges.iter_mut().enumerate() {
+        edge.predicate = PredId::new(if i < 3 { 1 } else { 2 });
+    }
+    let rank = g.ppr(Default::default()).unwrap();
+    let plan = RetrievalPlanV2 {
+        goals: vec![goal(&[1, 2])],
+        ..Default::default()
+    };
+    let outcome = g.retrieve_evidence(id(0), &rank, 4096, &plan).unwrap();
+    assert_eq!(outcome.chains.len(), 1);
+    assert_eq!(outcome.chains[0].len(), 2);
+    assert_eq!(outcome.context.tokens, outcome.context.text.len());
+    assert_eq!(
+        outcome.context.text.matches("\"proof\"").count() + 1,
+        outcome.context.nodes.len()
+    );
+    assert_eq!(
+        outcome,
+        g.retrieve_evidence(id(0), &rank, 4096, &plan).unwrap()
+    );
 }

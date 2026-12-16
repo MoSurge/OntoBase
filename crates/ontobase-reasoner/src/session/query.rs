@@ -53,6 +53,7 @@ struct Pinned {
     grants: Option<BTreeMap<(FactId, Triple), Vec<ValidInterval>>>,
     state: Arc<Materialization>,
     program: Arc<Program>,
+    retained: Option<(usize, std::time::Duration)>,
     maximum: Budget,
 }
 
@@ -73,6 +74,7 @@ impl ReasoningSession {
             grants: None,
             state,
             program: self.program.clone(),
+            retained: None,
             maximum: remaining,
         }))
     }
@@ -150,6 +152,15 @@ impl ReasoningSession {
             grants: None,
             state: Arc::new(state),
             program: self.program.clone(),
+            // Reuse the materializer's per-source/member, identity, program,
+            // slice and support debits (including temporary work) as a conservative
+            // admission charge. Expanded explanations are NOT retained.
+            retained: Some((
+                budget
+                    .max_bytes
+                    .saturating_sub(replay.remaining()?.max_bytes),
+                self.budget.timeout,
+            )),
             maximum: replay.remaining()?,
         }))
     }
@@ -265,6 +276,7 @@ impl ReasoningSession {
             grants: Some(grants),
             state,
             program: self.program.clone(),
+            retained: None,
             maximum: work.remaining(),
         }))
     }
@@ -682,6 +694,34 @@ fn visible_heads(
 
 #[async_trait]
 impl QueryEntailment for Pinned {
+    fn authorized_pin_v1(&self) -> Option<ontobase_traits::AuthorizedPinV1> {
+        let (charge, timeout) = self.retained?;
+        let branch = self.branch.clone();
+        let scope = self.scope.clone()?;
+        let state = self.state.clone();
+        let program = self.program.clone();
+        // Replay numeric allowances only. The elapsed time of the request
+        // which built the pin has no bearing on a later reader.
+        let envelope = Budget {
+            timeout,
+            ..self.maximum
+        };
+        Some((
+            charge,
+            Arc::new(move |request| {
+                Arc::new(Pinned {
+                    branch: branch.clone(),
+                    scope: Some(scope.clone()),
+                    grants: None,
+                    state: state.clone(),
+                    program: program.clone(),
+                    retained: None,
+                    maximum: cap(envelope, request),
+                })
+            }),
+        ))
+    }
+
     async fn rdf_projection(
         &self,
         ctx: &AuthContext,

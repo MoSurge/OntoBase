@@ -1,0 +1,53 @@
+ontobase-0.4.0-cp310-abi3-win_amd64.whl sha256=8cff4e2aaa480189fd262428e5d8684d7be470a380adc71582304a6f38d79fa4
+ontobase.exe sha256=6919b18ec045340590666ac1e9a40ee85d9e18f37b9d716ce7fddaab1a18438e
+$ <checkout>\target\s16-tmp\py\cpython-3.14.11-windows-x86_64-none\python.exe -I -m venv <temp>\onto-abi3-ssnilrw4\env
+
+exit=0 seconds=49.179
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -I -m pip --isolated install --no-cache-dir --no-index --no-deps --only-binary :all: <checkout>\target\s16-tmp\v04\ontobase-0.4.0-cp310-abi3-win_amd64.whl
+Processing <checkout>\target\s16-tmp\v04\ontobase-0.4.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.4.0
+exit=0 seconds=7.540
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -I -c "import sys, sysconfig, platform, pathlib, importlib.metadata as m; import ontobase; from ontobase import _native; assert (3,11) <= sys.version_info[:2] <= (3,15) and sys.implementation.name == 'cpython'; assert not sys.argv[2] or tuple(map(int,sys.argv[2].split('.'))) == sys.version_info[:2]; assert sysconfig.get_platform().lower() in ('win-amd64','linux-x86_64'); assert not int(sysconfig.get_config_var('Py_GIL_DISABLED') or 0); assert ontobase.__version__ == _native.__version__ == m.version('ontobase') == sys.argv[1]; assert pathlib.Path(ontobase.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); assert pathlib.Path(_native.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print('package/native/metadata/build:', ontobase.__version__, _native.__version__, m.version('ontobase'), sys.argv[1]); print(sys.version, sysconfig.get_platform(), _native.__file__, m.version('ontobase'))" 0.4.0 3.14
+package/native/metadata/build: 0.4.0 0.4.0 0.4.0 0.4.0
+3.14.11 (main, Dec 11 2026, 14:20:04) [MSC v.1944 64 bit (AMD64)] win-amd64 <temp>\onto-abi3-ssnilrw4\env\Lib\site-packages\ontobase\_native.pyd 0.4.0
+exit=0 seconds=2.653
+typing launcher symlink=False
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -I <temp>\onto-abi3-ssnilrw4\typing_contract.py
+native exports=3 constructors_and_methods=11 drift_rejected=4/4 origin_negative=2/2
+exit=0 seconds=1.344
+$ <checkout>\target\s16-tmp\tools\Scripts\python.exe <checkout>\crates\ontobase-python\tests\check_types.py --python env\Scripts\python.exe --expect-prefix env
+mypy target=<temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe prefix=<temp>\onto-abi3-ssnilrw4\env
+positive   exit=0
+negative negative.py:2: error: Argument "tenant" to "open" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:3: error: Argument 1 to "wait_entailed" of "OntoBase" has incompatible type "str"; expected "int"  [arg-type]
+negative.py:4: error: Argument 2 to "query" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:5: error: Unexpected keyword argument "not_an_option" for "open" of "AsyncOntoBase"  [call-arg]
+negative.py:5: note: "open" defined in "ontobase.sdk"
+negative.py:6: error: Argument 1 to "import_rdf" of "Snapshot" has incompatible type "str"; expected "bytes"  [arg-type]
+negative.py:7: error: Argument "format" to "export_rdf" of "Snapshot" has incompatible type "int"; expected "str"  [arg-type]
+negative.py:8: error: Argument 1 to "sparql" of "Snapshot" has incompatible type "bytes"; expected "str"  [arg-type]
+negative.py:9: error: Argument "consistency_view" to "sparql" of "Snapshot" has incompatible type "Literal['invalid']"; expected "Literal['global', 'authorized_domain']"  [arg-type]
+negative.py:10: error: Incompatible types in assignment (expression has type "str", variable has type "int")  [assignment]
+negative.py:11: error: Too few arguments for "Origin"  [call-arg]
+  exit=1
+static consumer accepted; expected diagnostics 10/10
+exit=0 seconds=12.267
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -I <temp>\onto-abi3-ssnilrw4\w3c.py --cli <checkout>\target\s16-build\release\ontobase.exe
+RDF lexical variants=2 formats=3, old/new snapshots, sync/async and two authorization domains passed
+exit=0 seconds=9.803
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -E -s <temp>\onto-abi3-ssnilrw4\wheel_contract.py
+3.14.11 PASS: schema/SHACL, pinned PGQ=GQL, proof, ground, PPR/PCST, What-If, taint, clean Wasm receipt/retry/reopen, synchronous GIL release, asyncio cancellation
+exit=0 seconds=6.034
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -E -s <temp>\onto-abi3-ssnilrw4\published_cancellation.py --rdf
+rdf_cancel_before_publish=0_commits rdf_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+bundle_cancel_before_publish=0_commits bundle_cancel_after_publish=original_receipt reopened_receipt_replays=1 boundaries_passed=2/2
+exit=0 seconds=19.364
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -E -s <temp>\onto-abi3-ssnilrw4\archive_contract.py --cli <checkout>\target\s16-build\release\ontobase.exe
+published_tables=3 authorized_cli_python_receipts=2 restored_instances=2 source_removed=1 denied_exports=2 lake_deliveries=2 files_per_delivery=22 query_rows=1 differences=0
+exit=0 seconds=21.347
+$ <temp>\onto-abi3-ssnilrw4\env\Scripts\python.exe -I <temp>\onto-abi3-ssnilrw4\quickstart\phase1.py
+{"extraction": "created", "grammar": "llguidance", "model_slot_hits": 1, "memory_tiers": ["episodic", "procedural", "semantic"], "telemetry_samples": 12, "transitions": ["enter", "recover"], "replayed_sample": "duplicate", "lake_files": 22, "iceberg_v3": {"objects_shredded": {"snapshot": 28, "rows": 5}, "facts_stated": {"snapshot": 29, "rows": 11}, "facts_inferred": {"snapshot": 30, "rows": 1}}, "bundle_root": "835743e5ab12f6f8a5d610c5d1fd5152e0ec7b25def54528037fad99faa5452e", "removed_source": true, "compared_commits": [2, 9], "bounded_path_rows": [1, 2]}
+exit=0 seconds=12.042
+cell_exit=0
+exit=0

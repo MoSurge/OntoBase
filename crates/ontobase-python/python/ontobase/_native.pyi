@@ -1,6 +1,8 @@
 from os import PathLike as _PathLike
 from typing import Never as _Never, final as _final
 
+__version__: str
+
 
 @_final
 class Origin:
@@ -21,6 +23,7 @@ class Database:
         self, /, path: str | _PathLike[str], tenant: int,
         branch: str, principal: str, namespace: str,
     ) -> None: ...
+    def enable_view_cache(self, /) -> None: ...
     def external_origin(self, /) -> Origin: ...
     def independent_host_event(self, /) -> Origin: ...
     def install(self, /, bytes: bytes | bytearray | list[int]) -> str: ...

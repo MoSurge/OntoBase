@@ -1,0 +1,11 @@
+calibration locked 32
+nomic onnx/model.onnx 3046cea194c3e309904fc9df6539890df6eefdd200f4ef4deccce8d82aa7acb8
+nomic tokenizer.json d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
+nomic vocab.txt 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+nomic config.json 5b9a18bac1e0df08e736e84054b5aa59959a8e3f2972e4ea8abe7da2cbc3410f
+nomic special_tokens_map.json 5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a
+nomic tokenizer_config.json d7e0000bcc80134debd2222220427e6bf5fa20a669f40a0d0d1409cc18e0a9bc
+nomic-ai/nomic-embed-text-v1.5 cf11296044913bcb5232c8cf0a30f1b95132f37c fp32 onnxruntime 1.24.1 numpy 2.2.6 threads 1 inputs [('input_ids', ['batch_size', 'sequence_length']), ('token_type_ids', ['batch_size', 'sequence_length']), ('attention_mask', ['batch_size', 'sequence_length'])] outputs [('last_hidden_state', ['batch_size', 'sequence_length', 768])]
+mrl-query 16 / 128 0.8 s
+mrl-query idx 1032 0629241135d0e678fc19132006a62ea71a02eb106572a57948443a57e33e6e37
+mrl-query f32 393216 6290756a2162f0373339b3223ee7970361892f580362ed403a220b73db8d0d0a

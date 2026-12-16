@@ -1,0 +1,18 @@
+$ <python> -I -m venv --without-pip \\?\<tmp>\uoplxpwo5\env
+
+exit_code=0 seconds=0.285
+$ <python> -m pip --python \\?\<tmp>\uoplxpwo5\env\Scripts\python.exe install --no-deps --no-index --no-cache-dir <repo>\target\s16-tmp\v04\ontobase-0.4.0-cp310-abi3-win_amd64.whl
+Processing <repo>\target\s16-tmp\v04\ontobase-0.4.0-cp310-abi3-win_amd64.whl
+Installing collected packages: ontobase
+Successfully installed ontobase-0.4.0
+
+exit_code=0 seconds=10.198
+$ \\?\<tmp>\uoplxpwo5\env\Scripts\python.exe -I \\?\<tmp>\uoplxpwo5\workload.py read --frozen \\?\<tmp>\uoplxpwo5\frozen-fixtures --host <repo>\target\s16-lake\upgrade\hosts\candidate\upgrade-fixture-host.exe --cli \\?\<tmp>\uoplxpwo5\ontobase.exe --root <repo>\target\s16-lake\upgrade\db\mounted --out <repo>\docs\validation\phase2\sprint16\product\upgrade\candidate-read.json --metadata <repo>\target\s16-lake\upgrade\db\fixture.json
+
+exit_code=0 seconds=9.776
+read endpoints=16 differences=0
+$ \\?\<tmp>\uoplxpwo5\env\Scripts\python.exe -I \\?\<tmp>\uoplxpwo5\workload.py restored --frozen \\?\<tmp>\uoplxpwo5\frozen-fixtures --host <repo>\target\s16-lake\upgrade\hosts\candidate\upgrade-fixture-host.exe --cli \\?\<tmp>\uoplxpwo5\ontobase.exe --root \\?\<tmp>\uoplxpwo5\restored --out <repo>\docs\validation\phase2\sprint16\product\upgrade\candidate-restored.json --metadata <repo>\target\s16-lake\upgrade\db\fixture.json
+
+exit_code=0 seconds=32.995
+restored endpoints=14 differences=0
+groups=U1..U6 platform=windows-x86_64 mode=candidate asset_checksums=4 exit=0

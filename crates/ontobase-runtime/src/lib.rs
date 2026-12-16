@@ -7,7 +7,7 @@ mod evidence;
 pub mod extraction;
 pub mod grounding;
 mod lake;
-pub use lake::LakeFiles;
+pub use lake::{LakeFiles, PinnedLakeArchive};
 pub mod memory;
 pub mod memory_stream;
 pub use action_context::ActionContext;
@@ -47,6 +47,8 @@ impl OntoBaseBuilder {
         OntoBase {
             plugins: self,
             protected_security,
+            lake_bytes: Arc::default(),
+            views: Default::default(),
         }
     }
 }
@@ -55,6 +57,8 @@ impl OntoBaseBuilder {
 pub struct OntoBase {
     plugins: OntoBaseBuilder,
     protected_security: Arc<dyn SecurityEvaluator>,
+    lake_bytes: Arc<std::sync::atomic::AtomicU64>,
+    views: ontobase_query::ViewCache,
 }
 
 /// A reasoning failure leaves the already committed source available for retry.
@@ -65,6 +69,25 @@ pub struct ReasonedCommit {
 }
 
 impl OntoBase {
+    /// Reserve one private cache partition. Only a trusted host that invalidates
+    /// the generation on every change to the authorization contract may opt in.
+    pub fn enable_view_cache(
+        &self,
+        slot: usize,
+        ctx: &AuthContext,
+        mode: ontobase_query::CacheMode,
+        generation: Arc<std::sync::atomic::AtomicU64>,
+    ) -> Result<()> {
+        self.views.register(slot, ctx, mode, generation)
+    }
+    /// Drop the partition and invalidate any in-flight fills.
+    pub fn disable_view_cache(&self, slot: usize) {
+        self.views.unregister(slot);
+    }
+    /// Host instrumentation only. Never return these counters over a query API.
+    pub fn view_cache_stats(&self, slot: usize) -> (u64, u64) {
+        self.views.stats(slot)
+    }
     /// A reusable compiler and session factory over this instance's plugins.
     pub fn query_engine(
         &self,
@@ -79,7 +102,8 @@ impl OntoBase {
             p.federation.clone(),
             config,
         )?
-        .with_protected_security(self.protected_security.clone()))
+        .with_protected_security(self.protected_security.clone())
+        .with_view_cache(self.views.clone()))
     }
     /// Read the authorized _sys_conflicts relation at one business instant.
     pub async fn conflicts(

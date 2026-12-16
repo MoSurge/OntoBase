@@ -1,0 +1,3 @@
+Checking
+<checkout>\target\s16-tmp\v04\ontobase-0.4.0-cp310-abi3-win_amd64.whl: PASSED
+exit=0

@@ -1,12 +1,18 @@
 //! Pin an authenticated file set once. Chunks borrow immutable byte owners.
 use super::*;
+use ontobase_segment::lake::{LakeArchiveIndex, LakeArchiveProvider};
 use std::collections::BTreeMap;
 
+struct Side {
+    id: u64,
+    digest: [u8; 32],
+}
 struct Reader {
     publication: LakePublication,
     directory: Vec<LakeFile>,
     data: BTreeMap<[u8; 32], Bytes>,
     max_chunk: u32,
+    sides: BTreeMap<&'static str, Side>,
 }
 #[async_trait]
 impl LakeReader for Reader {
@@ -26,6 +32,92 @@ impl LakeReader for Reader {
     }
 }
 
+impl LakeArchiveIndex for Reader {
+    type Value = crate::warm::shred::WarmValue;
+
+    fn might_match(
+        &self,
+        table: &str,
+        field: i32,
+        overflow_predicate: Option<u32>,
+        value: &Self::Value,
+    ) -> Result<bool> {
+        let side = self
+            .sides
+            .get(table)
+            .ok_or_else(|| invalid("lake table", "unknown table"))?;
+        let Some(bytes) = self.data.get(&side.digest) else {
+            return Ok(true);
+        };
+        // SQL nulls are not indexed. Composite equality, numeric zero/NaN
+        // normalization and very large keys need exact evaluation. Never
+        // descend into a caller-provided collection in a pruning hint.
+        use crate::warm::shred::WarmValue as V;
+        match value {
+            V::Null | V::Object(_) | V::List(_) => return Ok(true),
+            V::F64(n) if !f64::from_bits(*n).is_normal() => return Ok(true),
+            V::Binary(v) if v.len() > 1 << 20 => return Ok(true),
+            V::Utf8(v) if v.len() > 1 << 20 => return Ok(true),
+            _ => {}
+        }
+        let (metadata, encoded) = data::variant(value).map_err(wire)?;
+        let mut key = (metadata.len() as u64).to_be_bytes().to_vec();
+        key.extend(metadata);
+        key.extend(encoded);
+        Ok(bloom::hint(
+            bytes,
+            blake3::Hash::from_bytes(side.digest),
+            side.id,
+            field,
+            overflow_predicate,
+            &key,
+        )
+        .unwrap_or(true))
+    }
+}
+
+#[async_trait]
+impl LakeArchiveProvider for LocalStorage {
+    type Value = crate::warm::shred::WarmValue;
+
+    async fn verified_archive(
+        &self,
+        source: &BranchVersion,
+        domain: [u8; 32],
+        limits: BundleLimits,
+    ) -> Result<Arc<dyn LakeArchiveIndex<Value = Self::Value>>> {
+        Ok(Arc::new(self.verified_reader(
+            source,
+            domain,
+            LakeLayout::Portable,
+            limits,
+        )?))
+    }
+}
+
+fn bounded_read(path: &Path, expected: u64) -> Result<Vec<u8>> {
+    use std::io::Read;
+    let file = fs::File::open(path).map_err(|e| backend("open pinned lake file", e))?;
+    let mut contents = Vec::new();
+    contents
+        .try_reserve_exact(usize::try_from(expected).map_err(|_| invalid("lake size", "overflow"))?)
+        .map_err(|_| invalid("lake size", "reservation failed"))?;
+    // A file replaced after stat may not consume more than its reservation.
+    let mut input = file.take(expected);
+    std::io::copy(&mut input, &mut contents).map_err(|e| backend("pin lake file", e))?;
+    let mut extra = [0];
+    if contents.len() as u64 != expected
+        || input
+            .into_inner()
+            .read(&mut extra)
+            .map_err(|e| backend("check lake file", e))?
+            != 0
+    {
+        return Err(corrupt("file changed during lake pin"));
+    }
+    Ok(contents)
+}
+
 impl LocalStorage {
     pub(crate) fn pin_lake_files(
         &self,
@@ -34,6 +126,17 @@ impl LocalStorage {
         layout: LakeLayout,
         limits: BundleLimits,
     ) -> Result<Arc<dyn LakeReader>> {
+        Ok(Arc::new(
+            self.verified_reader(source, domain, layout, limits)?,
+        ))
+    }
+    fn verified_reader(
+        &self,
+        source: &BranchVersion,
+        domain: [u8; 32],
+        layout: LakeLayout,
+        limits: BundleLimits,
+    ) -> Result<Reader> {
         let state = self.pinned_version(source)?;
         let branch = self.active_branch(&source.branch)?;
         if branch.version()?.generation != source.generation {
@@ -64,10 +167,18 @@ impl LocalStorage {
         {
             return Err(size_error());
         }
-        let names: Vec<String> = serde_json::from_slice(
-            &fs::read(dir.join("directory.json")).map_err(|e| backend("read lake inventory", e))?,
-        )
-        .map_err(|e| backend("read lake inventory", e))?;
+        let encoded_names = bounded_read(&dir.join("directory.json"), paths_size)?;
+        // A valid inventory is a flat list of safe ASCII names, each with two
+        // quotes. Refuse dense lists of tiny/empty strings before serde_json
+        // can allocate a vector far larger than the reserved object count.
+        if encoded_names.iter().filter(|&&b| b == b'"').count()
+            > limits.max_objects.saturating_mul(2)
+        {
+            return Err(size_error());
+        }
+        let names: Vec<String> = serde_json::from_slice(&encoded_names)
+            .map_err(|e| backend("read lake inventory", e))?;
+        drop(encoded_names);
         if names.len() > limits.max_objects {
             return Err(size_error());
         }
@@ -85,16 +196,16 @@ impl LocalStorage {
                 .checked_add(len)
                 .filter(|v| *v <= limits.max_bytes)
                 .ok_or_else(size_error)?;
-            let bytes = fs::read(path).map_err(|e| backend("pin lake file", e))?;
-            if len != bytes.len() as u64 {
-                return Err(corrupt("file changed during lake pin"));
-            }
+            let bytes = bounded_read(&path, len)?;
             files.insert(name, bytes.into());
         }
         if root(&files) != id {
             return Err(corrupt("lake directory content address mismatch"));
         }
         let index = validate(&files).map_err(wire)?;
+        if index["source"]["schema"] != source.schema.0 {
+            return Err(corrupt("lake schema mismatch"));
+        }
         verify_lake_domain(
             &raw,
             &key(&[], source.head, &domain),
@@ -103,6 +214,25 @@ impl LocalStorage {
                 .ok_or_else(|| corrupt("missing archive index"))?,
             source.branch.tenant,
         )?;
+        let mut sides = BTreeMap::new();
+        for (table, id) in
+            TABLES
+                .into_iter()
+                .zip([snaps.objects, snaps.stated_facts, snaps.inferred_facts])
+        {
+            // validate() has bound every digest, UUID, field and sequence to
+            // the authenticated index. Select only this generation's blobs.
+            let bytes = files
+                .get(&format!("{table}/metadata/{id}.puffin"))
+                .ok_or_else(|| corrupt("missing bound lake statistics"))?;
+            sides.insert(
+                table,
+                Side {
+                    id,
+                    digest: *blake3::hash(bytes).as_bytes(),
+                },
+            );
+        }
         if let LakeLayout::LocalFileUri(prefix) = layout {
             if !prefix.starts_with("file:///")
                 || prefix.len() > 8192
@@ -129,7 +259,7 @@ impl LocalStorage {
             });
             data.entry(digest).or_insert(bytes);
         }
-        Ok(Arc::new(Reader {
+        Ok(Reader {
             publication: LakePublication {
                 source: source.clone(),
                 snapshots: snaps,
@@ -138,6 +268,7 @@ impl LocalStorage {
             directory,
             data,
             max_chunk: limits.max_chunk_bytes,
-        }))
+            sides,
+        })
     }
 }

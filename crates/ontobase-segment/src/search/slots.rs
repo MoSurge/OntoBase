@@ -2,6 +2,9 @@
 use super::*;
 use std::cmp::Ordering;
 
+#[cfg(test)]
+mod tests;
+
 struct Eligible<'a> {
     witness: &'a FieldChange,
     original: Original<'a>,
@@ -12,6 +15,18 @@ enum Original<'a> {
     Hot(&'a FieldValue),
 }
 impl Original<'_> {
+    fn score(&self, format: FieldFormat, query: &FieldValue) -> Result<f64> {
+        match self {
+            Self::Slot(slot, i) => slot.exact(*i, query).map_err(physical),
+            Self::Legacy(field, i) => {
+                let FieldValue::Dense(q) = query else {
+                    return Err(corrupt("legacy binding is not dense"));
+                };
+                vector::squared_l2(q, &field.values(*i).map_err(physical)?).map_err(physical)
+            }
+            Self::Hot(value) => v3::exact_score_for(format, query, value).map_err(physical),
+        }
+    }
     fn items(&self) -> Result<u32> {
         match self {
             Self::Slot(slot, row) => slot.item_count(*row).map_err(physical),
@@ -108,6 +123,150 @@ fn nominate<'a>(
 }
 
 impl SnapshotSearch {
+    /// Opt-in dense/MRL scan over the authorized, version-resolved snapshot.
+    /// One score cap and one shortlist span all segments and L0. The exact
+    /// option evaluates every eligible version, retaining historical slices.
+    pub fn dense_with_options(
+        &self,
+        predicate: PredId,
+        model: u32,
+        format: FieldFormat,
+        query: &FieldValue,
+        k: usize,
+        options: v3::DenseSearchOptions,
+    ) -> Result<Vec<SearchHit>> {
+        let metric = match format {
+            FieldFormat::Dense { metric, .. } | FieldFormat::Matryoshka { metric, .. } => metric,
+            _ => {
+                return Err(invalid(
+                    "dense search",
+                    "dense or Matryoshka field required",
+                ));
+            }
+        };
+        v3::validate_query(format, query).map_err(query_error)?;
+        let key = (predicate, model, Modality::Dense);
+        let hot = self
+            .hot
+            .iter()
+            .filter(|f| (f.fact.predicate, f.model_id, f.format.modality()) == key);
+        let count = self
+            .parts
+            .iter()
+            .filter_map(|p| p.vector_mask.get(&key))
+            .try_fold(hot.clone().count(), |n, m| n.checked_add(m.len() as usize))
+            .ok_or_else(|| invalid("dense search", "population overflow"))?;
+        let limit = options.shortlist(count, k).map_err(query_error)?;
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let ascending = metric == VectorMetric::SquaredL2;
+        let spec = v3::SlotSpec::new(predicate, model, format, None).map_err(query_error)?;
+        let coarse = (limit < count)
+            .then(|| v3::PreparedCoarse::new(&spec, query))
+            .transpose()
+            .map_err(query_error)?;
+        let estimate = |v: &FieldValue| -> Result<f64> {
+            match &coarse {
+                None => Ok(0.),
+                Some(q) => {
+                    let x = q.estimate_hot(v).map_err(physical)?;
+                    Ok(if ascending { x } else { -x })
+                }
+            }
+        };
+        let mut rows = Vec::new();
+        for part in &self.parts {
+            let Some(mask) = part.vector_mask.get(&key).filter(|m| !m.is_empty()) else {
+                continue;
+            };
+            let fields = &part.fields.vectors[&key];
+            if let Some(slot) = part
+                .slots
+                .as_ref()
+                .and_then(|s| s.field(predicate, model, key.2))
+            {
+                if slot.spec.format != format {
+                    return Err(corrupt("snapshot slot format mismatch"));
+                }
+                // A global top-C row is necessarily in its local top-C.
+                // Slot ordinals and starts are in canonical witness order.
+                let local = if let Some(q) = &coarse {
+                    slot.dense_candidates(q, mask, limit).map_err(physical)?
+                } else {
+                    mask.iter().map(|i| (i, 0.)).collect()
+                };
+                for (i, cost) in local {
+                    rows.push((
+                        cost,
+                        Eligible {
+                            witness: &fields[i as usize],
+                            original: Original::Slot(slot, i),
+                        },
+                    ));
+                }
+            } else {
+                let legacy = part
+                    .vectors
+                    .as_ref()
+                    .and_then(|v| v.field(predicate, model))
+                    .ok_or_else(|| corrupt("missing dense field"))?;
+                for i in mask {
+                    let witness = &fields[i as usize];
+                    if witness.format != format {
+                        return Err(corrupt("legacy slot format mismatch"));
+                    }
+                    let cost = if coarse.is_some() {
+                        estimate(&FieldValue::Dense(
+                            legacy.values(i).map_err(physical)?.into(),
+                        ))?
+                    } else {
+                        0.
+                    };
+                    rows.push((
+                        cost,
+                        Eligible {
+                            witness,
+                            original: Original::Legacy(legacy, i),
+                        },
+                    ));
+                }
+            }
+        }
+        for f in hot {
+            if f.format != format {
+                return Err(corrupt("L0 slot format mismatch"));
+            }
+            let v = f
+                .value
+                .as_ref()
+                .ok_or_else(|| corrupt("missing L0 field"))?;
+            rows.push((
+                estimate(v)?,
+                Eligible {
+                    witness: f,
+                    original: Original::Hot(v),
+                },
+            ));
+        }
+        if rows.len() > limit {
+            let stable = |r: &Eligible<'_>| {
+                let f = &r.witness.fact;
+                (f.subject, f.valid.start(), f.handle.id)
+            };
+            rows.select_nth_unstable_by(limit, |(a, x), (b, y)| {
+                a.total_cmp(b).then_with(|| stable(x).cmp(&stable(y)))
+            });
+            rows.truncate(limit);
+        }
+        let mut hits = Vec::new();
+        for (_, row) in rows {
+            let score = row.original.score(row.witness.format, query)?;
+            self.visible.emit(&mut hits, row.witness, score);
+        }
+        Ok(ranked(hits, k, ascending))
+    }
+
     /// Apply a catalog type filter to a single already-authorized ranking.
     pub fn restrict_slot(
         &mut self,
@@ -379,18 +538,7 @@ impl SnapshotSearch {
                 remaining,
                 v3::component_work(format, query, items).map_err(query_error)?,
             )?;
-            let score = match row.original {
-                Original::Slot(slot, i) => slot.exact(i, query).map_err(physical)?,
-                Original::Legacy(field, i) => {
-                    let FieldValue::Dense(q) = query else {
-                        return Err(corrupt("legacy binding is not dense"));
-                    };
-                    vector::squared_l2(q, &field.values(i).map_err(physical)?).map_err(physical)?
-                }
-                Original::Hot(value) => {
-                    v3::exact_score_for(row.witness.format, query, value).map_err(physical)?
-                }
-            };
+            let score = row.original.score(row.witness.format, query)?;
             self.visible.emit(&mut hits, row.witness, score);
         }
         Ok(ranked(hits, usize::MAX, ascending))

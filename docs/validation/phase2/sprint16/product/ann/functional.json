@@ -1,0 +1,324 @@
+{
+  "real-multi": {
+    "observations": 640,
+    "reference_rounds": 5,
+    "mismatches": 0,
+    "metadata": [
+      "persisted_muvera=16,4,32,172,170,1536",
+      "request_budget=8192,65536,1536 slot_digest=[6e, c2, 05, 9e, 8f, 42, 91, 55, 76, c0, 3f, 8a, 17, a4, c9, 44, d1, 50, 3a, 3a, 85, 71, 48, 68, 4e, 91, 23, 7a, 12, 02, ff, 5f]",
+      "model=multi docs=10000 coarse_bytes=41120000 raw_bytes=625266688 oseg_bytes=672129920 sections=[(272, 256), (273, 640000), (274, 40960000), (275, 3395520), (276, 625266688), (277, 1170000), (278, 294976)]",
+      "geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 1536 }"
+    ],
+    "sha256_lf_tsv": "d4f06eac34687087f6b3cce81dcb01a8e1e90a492ffb2cca0776a319154737af",
+    "reference_gz_sha256": "31f7f17524b9cb1249edffff662cf8e255c1c709b4bf1d0a96167603eb37f54a",
+    "per_mille": {
+      "5": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 6400,
+        "links": 0,
+        "reranked": 6400,
+        "ann_raw_bytes": 400721920,
+        "brute_raw_bytes": 400721920,
+        "recall": 1.0
+      },
+      "10": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 12800,
+        "links": 0,
+        "reranked": 12800,
+        "ann_raw_bytes": 799297536,
+        "brute_raw_bytes": 799297536,
+        "recall": 1.0
+      },
+      "50": {
+        "matches": 1250,
+        "hits": 1280,
+        "scored": 64000,
+        "links": 0,
+        "reranked": 22016,
+        "ann_raw_bytes": 1328742912,
+        "brute_raw_bytes": 4006510080,
+        "recall": 0.9765625
+      },
+      "250": {
+        "matches": 1245,
+        "hits": 1280,
+        "scored": 320000,
+        "links": 0,
+        "reranked": 54400,
+        "ann_raw_bytes": 3215248384,
+        "brute_raw_bytes": 20018797568,
+        "recall": 0.97265625
+      },
+      "1000": {
+        "matches": 1242,
+        "hits": 1280,
+        "scored": 1048576,
+        "links": 1168676,
+        "reranked": 196608,
+        "ann_raw_bytes": 11621876224,
+        "brute_raw_bytes": 80034136064,
+        "recall": 0.9703125
+      }
+    }
+  },
+  "synthetic-multi": {
+    "observations": 640,
+    "reference_rounds": 5,
+    "mismatches": 0,
+    "metadata": [
+      "persisted_muvera=16,4,32,172,170,1536",
+      "request_budget=8192,65536,1536 slot_digest=[6e, c2, 05, 9e, 8f, 42, 91, 55, 76, c0, 3f, 8a, 17, a4, c9, 44, d1, 50, 3a, 3a, 85, 71, 48, 68, 4e, 91, 23, 7a, 12, 02, ff, 5f]",
+      "model=multi docs=20000 coarse_bytes=82240000 raw_bytes=324364800 oseg_bytes=417340672 sections=[(272, 256), (273, 1280000), (274, 81920000), (275, 6336896), (276, 324364800), (277, 2340000), (278, 294976)]",
+      "geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 1536 }"
+    ],
+    "sha256_lf_tsv": "d6402b735f7a50b001e631f3013ffe0196c119a846985bbd38a15afaf7514bf6",
+    "reference_gz_sha256": "5d2ba172db67d6c9d4796cc1fe75508a8e44cdcc03e50a999a70979de1284149",
+    "per_mille": {
+      "5": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 12800,
+        "links": 0,
+        "reranked": 12800,
+        "ann_raw_bytes": 208322048,
+        "brute_raw_bytes": 208322048,
+        "recall": 1.0
+      },
+      "10": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 25600,
+        "links": 0,
+        "reranked": 22016,
+        "ann_raw_bytes": 357883392,
+        "brute_raw_bytes": 415341056,
+        "recall": 1.0
+      },
+      "50": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 128000,
+        "links": 0,
+        "reranked": 22016,
+        "ann_raw_bytes": 358799360,
+        "brute_raw_bytes": 2078622720,
+        "recall": 1.0
+      },
+      "250": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 640000,
+        "links": 0,
+        "reranked": 108800,
+        "ann_raw_bytes": 1772435968,
+        "brute_raw_bytes": 10383992832,
+        "recall": 1.0
+      },
+      "1000": {
+        "matches": 1253,
+        "hits": 1280,
+        "scored": 1048576,
+        "links": 1061147,
+        "reranked": 196608,
+        "ann_raw_bytes": 3201428480,
+        "brute_raw_bytes": 41518694400,
+        "recall": 0.97890625
+      }
+    }
+  },
+  "real-768": {
+    "observations": 640,
+    "reference_rounds": 5,
+    "mismatches": 0,
+    "metadata": [
+      "request_budget=8192,65536,256 slot_digest=[03, 3a, f6, 23, 9a, 05, 3c, 3c, 34, 7b, aa, b9, 23, 53, 0f, a4, d9, a1, 88, 02, 21, 9f, 44, 78, 69, f5, 8e, 12, 98, 56, 85, 0c]",
+      "model=768 docs=10000 coarse_bytes=5280000 raw_bytes=30720000 oseg_bytes=38740224 sections=[(272, 256), (273, 640000), (274, 5120000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]",
+      "geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }"
+    ],
+    "sha256_lf_tsv": "ae7d00835d96f0fe1ba8735c0bd9be5b7b07ca41cd8af2425d2ff027c1eda177",
+    "reference_gz_sha256": "66bf6e68baae8ad066e603e83158a188be905fa4b0ceb3a9662c0f8f9c4f1946",
+    "per_mille": {
+      "5": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 6400,
+        "links": 0,
+        "reranked": 6400,
+        "ann_raw_bytes": 19660800,
+        "brute_raw_bytes": 19660800,
+        "recall": 1.0
+      },
+      "10": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 12800,
+        "links": 0,
+        "reranked": 12800,
+        "ann_raw_bytes": 39321600,
+        "brute_raw_bytes": 39321600,
+        "recall": 1.0
+      },
+      "50": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 64000,
+        "links": 0,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 196608000,
+        "recall": 1.0
+      },
+      "250": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 334080,
+        "links": 8388608,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 983040000,
+        "recall": 1.0
+      },
+      "1000": {
+        "matches": 1255,
+        "hits": 1280,
+        "scored": 908025,
+        "links": 2437932,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 3932160000,
+        "recall": 0.98046875
+      }
+    }
+  },
+  "real-256": {
+    "observations": 640,
+    "reference_rounds": 5,
+    "mismatches": 0,
+    "metadata": [
+      "request_budget=8192,65536,256 slot_digest=[90, 84, 57, 59, 59, 61, 5c, 4a, b0, e1, c8, 82, cc, 41, 14, f2, 90, 17, 34, fc, c8, 0c, 5d, 8c, 72, 1b, cf, cd, c4, ad, 08, 2c]",
+      "model=256 docs=10000 coarse_bytes=1440000 raw_bytes=30720000 oseg_bytes=34900224 sections=[(272, 256), (273, 640000), (274, 1280000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]",
+      "geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }"
+    ],
+    "sha256_lf_tsv": "8b1fafb2e8f7263b5883d959e8f6989f27efbe6abe4f69e2eeb16ebbb42dff2c",
+    "reference_gz_sha256": "66c1e62b3ac6288b8df9ffb7c671bafc6323efb9fd9e99414af0a0af0cf3f822",
+    "per_mille": {
+      "5": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 6400,
+        "links": 0,
+        "reranked": 6400,
+        "ann_raw_bytes": 19660800,
+        "brute_raw_bytes": 19660800,
+        "recall": 1.0
+      },
+      "10": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 12800,
+        "links": 0,
+        "reranked": 12800,
+        "ann_raw_bytes": 39321600,
+        "brute_raw_bytes": 39321600,
+        "recall": 1.0
+      },
+      "50": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 64000,
+        "links": 0,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 196608000,
+        "recall": 1.0
+      },
+      "250": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 334080,
+        "links": 8388608,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 983040000,
+        "recall": 1.0
+      },
+      "1000": {
+        "matches": 1255,
+        "hits": 1280,
+        "scored": 915862,
+        "links": 2442519,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 3932160000,
+        "recall": 0.98046875
+      }
+    }
+  },
+  "real-512": {
+    "observations": 640,
+    "reference_rounds": 5,
+    "mismatches": 0,
+    "metadata": [
+      "request_budget=8192,65536,256 slot_digest=[8c, c5, ec, cb, 53, dc, be, 7c, a1, 96, 4a, 4b, 12, 43, d4, 2f, a4, 4b, d6, f4, 7a, 80, 65, 24, 23, 84, ee, 2e, 49, c8, 3f, 8c]",
+      "model=512 docs=10000 coarse_bytes=2720000 raw_bytes=30720000 oseg_bytes=36180224 sections=[(272, 256), (273, 640000), (274, 2560000), (275, 687472), (276, 30720000), (277, 1170000), (278, 0)]",
+      "geometry=None budget=SearchBudget { max_scores: 8192, max_links: 65536, max_rerank: 256 }"
+    ],
+    "sha256_lf_tsv": "ee80495907517ca18443911d9e29ed86dcbb613f9dac410452f81b611d03bf86",
+    "reference_gz_sha256": "6eb9f25fe014801c5f47e65973272b76313dcae6173d8f6eb7604ededceeb84e",
+    "per_mille": {
+      "5": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 6400,
+        "links": 0,
+        "reranked": 6400,
+        "ann_raw_bytes": 19660800,
+        "brute_raw_bytes": 19660800,
+        "recall": 1.0
+      },
+      "10": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 12800,
+        "links": 0,
+        "reranked": 12800,
+        "ann_raw_bytes": 39321600,
+        "brute_raw_bytes": 39321600,
+        "recall": 1.0
+      },
+      "50": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 64000,
+        "links": 0,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 196608000,
+        "recall": 1.0
+      },
+      "250": {
+        "matches": 1280,
+        "hits": 1280,
+        "scored": 334080,
+        "links": 8388608,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 983040000,
+        "recall": 1.0
+      },
+      "1000": {
+        "matches": 1267,
+        "hits": 1280,
+        "scored": 904623,
+        "links": 2429279,
+        "reranked": 16384,
+        "ann_raw_bytes": 50331648,
+        "brute_raw_bytes": 3932160000,
+        "recall": 0.98984375
+      }
+    }
+  }
+}

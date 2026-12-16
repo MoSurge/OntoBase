@@ -1,0 +1,410 @@
+{
+  "E1": {
+    "pin_us": 7887.1,
+    "rows": 1,
+    "arms": {
+      "off-miss": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.2
+        ],
+        "total_us": [
+          171.2,
+          353.4
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-miss": {
+        "n": 120,
+        "probe_us": [
+          3051.3,
+          8714.0
+        ],
+        "total_us": [
+          3051.8,
+          8714.3
+        ],
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      "pinned-miss": {
+        "n": 120,
+        "probe_us": [
+          81.6,
+          130.4
+        ],
+        "total_us": [
+          81.7,
+          130.5
+        ],
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      "off-hit": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.1
+        ],
+        "total_us": [
+          130.9,
+          376.5
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-hit": {
+        "n": 120,
+        "probe_us": [
+          3378.7,
+          11783.4
+        ],
+        "total_us": [
+          3540.8,
+          12130.3
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "pinned-hit": {
+        "n": 120,
+        "probe_us": [
+          81.8,
+          135.7
+        ],
+        "total_us": [
+          230.0,
+          495.3
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      }
+    },
+    "detached": [
+      100,
+      100
+    ],
+    "amortized_us": {
+      "1": [
+        14171.3,
+        28494.2
+      ],
+      "10": [
+        1456.29,
+        3149.32
+      ],
+      "100": [
+        189.891,
+        400.017
+      ]
+    }
+  },
+  "E2": {
+    "pin_us": 9769.5,
+    "rows": 3,
+    "arms": {
+      "off-miss": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.2
+        ],
+        "total_us": [
+          199.0,
+          346.7
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-miss": {
+        "n": 120,
+        "probe_us": [
+          6053.6,
+          12764.4
+        ],
+        "total_us": [
+          6054.2,
+          12764.9
+        ],
+        "false_negative": 0,
+        "false_positive": 3
+      },
+      "pinned-miss": {
+        "n": 120,
+        "probe_us": [
+          93.0,
+          134.0
+        ],
+        "total_us": [
+          93.1,
+          140.6
+        ],
+        "false_negative": 0,
+        "false_positive": 3
+      },
+      "off-hit": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.2
+        ],
+        "total_us": [
+          172.1,
+          310.5
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-hit": {
+        "n": 120,
+        "probe_us": [
+          5753.6,
+          11046.9
+        ],
+        "total_us": [
+          5993.1,
+          11365.0
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "pinned-hit": {
+        "n": 120,
+        "probe_us": [
+          95.4,
+          136.2
+        ],
+        "total_us": [
+          273.8,
+          444.3
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      }
+    },
+    "detached": [
+      99,
+      100
+    ],
+    "amortized_us": {
+      "1": [
+        20314.9,
+        24578.6
+      ],
+      "10": [
+        1920.43,
+        4917.58
+      ],
+      "100": [
+        189.207,
+        396.874
+      ]
+    }
+  },
+  "E3": {
+    "pin_us": 15360.4,
+    "rows": 2,
+    "arms": {
+      "off-miss": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.2
+        ],
+        "total_us": [
+          166.2,
+          469.9
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-miss": {
+        "n": 120,
+        "probe_us": [
+          7796.3,
+          20298.8
+        ],
+        "total_us": [
+          7796.8,
+          20299.3
+        ],
+        "false_negative": 0,
+        "false_positive": 3
+      },
+      "pinned-miss": {
+        "n": 120,
+        "probe_us": [
+          60.4,
+          100.4
+        ],
+        "total_us": [
+          60.7,
+          136.8
+        ],
+        "false_negative": 0,
+        "false_positive": 3
+      },
+      "off-hit": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.1
+        ],
+        "total_us": [
+          146.4,
+          401.2
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-hit": {
+        "n": 120,
+        "probe_us": [
+          7725.0,
+          19647.8
+        ],
+        "total_us": [
+          7909.1,
+          19949.2
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "pinned-hit": {
+        "n": 120,
+        "probe_us": [
+          62.6,
+          114.6
+        ],
+        "total_us": [
+          197.1,
+          500.7
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      }
+    },
+    "detached": [
+      99,
+      100
+    ],
+    "amortized_us": {
+      "1": [
+        31866.3,
+        39512.2
+      ],
+      "10": [
+        2671.97,
+        3520.81
+      ],
+      "100": [
+        325.268,
+        656.208
+      ]
+    }
+  },
+  "E4_scaled": {
+    "pin_us": 34310.4,
+    "rows": 2050,
+    "arms": {
+      "off-miss": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.2
+        ],
+        "total_us": [
+          375.1,
+          1060.5
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-miss": {
+        "n": 120,
+        "probe_us": [
+          12794.3,
+          25154.6
+        ],
+        "total_us": [
+          12794.9,
+          25155.2
+        ],
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      "pinned-miss": {
+        "n": 120,
+        "probe_us": [
+          113.5,
+          164.8
+        ],
+        "total_us": [
+          113.5,
+          165.0
+        ],
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      "off-hit": {
+        "n": 120,
+        "probe_us": [
+          0.1,
+          0.2
+        ],
+        "total_us": [
+          341.0,
+          573.0
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "public-hit": {
+        "n": 120,
+        "probe_us": [
+          13172.6,
+          24077.9
+        ],
+        "total_us": [
+          13643.5,
+          24582.9
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      },
+      "pinned-hit": {
+        "n": 120,
+        "probe_us": [
+          108.4,
+          158.4
+        ],
+        "total_us": [
+          430.3,
+          738.1
+        ],
+        "false_negative": 0,
+        "false_positive": null
+      }
+    },
+    "detached": [
+      100,
+      100
+    ],
+    "amortized_us": {
+      "1": [
+        39544.4,
+        45391.1
+      ],
+      "10": [
+        3640.04,
+        5028.83
+      ],
+      "100": [
+        345.666,
+        529.768
+      ]
+    }
+  }
+}

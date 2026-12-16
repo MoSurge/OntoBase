@@ -1,0 +1,99 @@
+Blocking waiting for file lock on build directory
+   Compiling serde_core v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling blake3 v1.8.8
+   Compiling hashbrown v0.16.1
+   Compiling parking_lot_core v0.9.12
+   Compiling indexmap v2.14.2
+   Compiling twox-hash v2.1.5
+   Compiling futures-executor v0.3.33
+   Compiling dashmap v6.2.1
+   Compiling quick_cache v0.6.24
+   Compiling num-integer v0.1.47
+   Compiling half v2.7.1
+   Compiling chrono v0.4.45
+   Compiling num-complex v0.4.6
+   Compiling atoi v2.0.0
+   Compiling ordered-float v5.5.1
+   Compiling ordered-float v3.9.2
+   Compiling lsm-tree v3.1.10
+   Compiling num-bigint v0.4.8
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.228
+   Compiling deranged v0.5.9
+   Compiling uuid v1.29.3
+   Compiling erased-serde v0.4.11
+   Compiling thrift v0.23.0
+   Compiling sketches-ddsketch v0.4.2
+   Compiling serde-tuple-vec-map v1.0.1
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling time v0.3.55
+   Compiling arrow-schema v58.4.2
+   Compiling tantivy-query-grammar v0.27.0
+   Compiling typetag v0.2.22
+   Compiling tantivy-common v0.27.0
+   Compiling arrow-buffer v58.4.2
+   Compiling tantivy-stacker v0.27.0
+   Compiling tantivy-sstable v0.27.0
+   Compiling arrow-data v58.4.2
+   Compiling ontobase-id v0.3.1 (<workspace>\crates\ontobase-id)
+   Compiling arrow-array v58.4.2
+   Compiling tantivy-columnar v0.27.0
+   Compiling ontobase-traits v0.3.1 (<workspace>\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.3.1 (<workspace>\crates\ontobase-metamodel)
+   Compiling arrow-select v58.4.2
+   Compiling arrow-arith v58.4.2
+   Compiling arrow-row v58.4.2
+   Compiling fjall v3.1.13
+   Compiling arrow-ord v58.4.2
+   Compiling arrow-cast v58.4.2
+   Compiling arrow-string v58.4.2
+   Compiling tantivy v0.27.0
+   Compiling arrow-ipc v58.4.2
+   Compiling parquet v58.4.2
+   Compiling arrow v58.4.2
+   Compiling parquet-variant v58.4.2
+   Compiling ontobase-segment v0.3.1 (<workspace>\crates\ontobase-segment)
+   Compiling ontobase-storage-local v0.3.1 (<workspace>\crates\ontobase-storage-local)
+    Finished `release` profile [optimized] target(s) in 21m 23s
+     Running tests\multimodal.rs (target\s16-build\release\deps\multimodal-2071194f05bcb078.exe)
+
+running 1 test
+mutations=3200 receipts=64 sealed=CommitEpoch(67) elapsed=1.7569502s
+mutations=6400 receipts=128 sealed=CommitEpoch(132) elapsed=2.1470889s
+mutations=9600 receipts=192 sealed=CommitEpoch(197) elapsed=2.4788145s
+mutations=12800 receipts=256 sealed=CommitEpoch(262) elapsed=2.8395119s
+mutations=16000 receipts=320 sealed=CommitEpoch(327) elapsed=3.2023853s
+mutations=19200 receipts=384 sealed=CommitEpoch(392) elapsed=3.5566423s
+mutations=22400 receipts=448 sealed=CommitEpoch(457) elapsed=3.8327582s
+mutations=25600 receipts=512 sealed=CommitEpoch(522) elapsed=4.1490525s
+mutations=28800 receipts=576 sealed=CommitEpoch(587) elapsed=4.740985s
+mutations=32000 receipts=640 sealed=CommitEpoch(652) elapsed=5.094659s
+mutations=35200 receipts=704 sealed=CommitEpoch(717) elapsed=5.4715284s
+mutations=38400 receipts=768 sealed=CommitEpoch(782) elapsed=5.9139911s
+mutations=41600 receipts=832 sealed=CommitEpoch(847) elapsed=6.2579613s
+mutations=44800 receipts=896 sealed=CommitEpoch(912) elapsed=6.6756978s
+mutations=48000 receipts=960 sealed=CommitEpoch(977) elapsed=7.1649331s
+mutations=51200 receipts=1024 sealed=CommitEpoch(1042) elapsed=7.6609835s
+mutations=54400 receipts=1088 sealed=CommitEpoch(1107) elapsed=8.1657547s
+mutations=57600 receipts=1152 sealed=CommitEpoch(1172) elapsed=8.4978073s
+mutations=60800 receipts=1216 sealed=CommitEpoch(1237) elapsed=8.8848872s
+mutations=64000 receipts=1280 sealed=CommitEpoch(1302) elapsed=9.2148284s
+mutations=67200 receipts=1344 sealed=CommitEpoch(1367) elapsed=9.4716028s
+mutations=70400 receipts=1408 sealed=CommitEpoch(1432) elapsed=10.0050613s
+mutations=73600 receipts=1472 sealed=CommitEpoch(1497) elapsed=10.4988259s
+mutations=76800 receipts=1536 sealed=CommitEpoch(1562) elapsed=10.9194597s
+mutations=80000 receipts=1600 sealed=CommitEpoch(1627) elapsed=11.3337958s
+mutations=83200 receipts=1664 sealed=CommitEpoch(1692) elapsed=11.6960772s
+mutations=86400 receipts=1728 sealed=CommitEpoch(1757) elapsed=12.0906427s
+mutations=89600 receipts=1792 sealed=CommitEpoch(1822) elapsed=12.4596962s
+mutations=92800 receipts=1856 sealed=CommitEpoch(1887) elapsed=12.7383986s
+mutations=96000 receipts=1920 sealed=CommitEpoch(1952) elapsed=13.3032053s
+mutations=99200 receipts=1984 sealed=CommitEpoch(2017) elapsed=13.7137203s
+mutations=100000 receipts=2000 sealed=CommitEpoch(2034) elapsed=14.060624s
+mutations=100000 inserts=50000 deletes=50000 writers=4 readers=2 writer_snapshots=2000 publications=33 logical_nodes=256 exhaustive_node_states=512000 mismatches=0 ghosts=0 elapsed=18.6725813s
+test hundred_thousand_concurrent_multimodal_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 19.62s
+
+exit=0

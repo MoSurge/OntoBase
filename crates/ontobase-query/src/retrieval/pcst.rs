@@ -1,6 +1,8 @@
 use super::*;
 use serde_json::json;
 use std::{cmp::Reverse, collections::BinaryHeap};
+mod chain;
+pub use chain::{DirectedPredicate, EvidenceGoal, EvidenceTree, RetrievalPlanV2};
 
 /// A lossless 256-symbol byte vocabulary. Includes whitespace, quoting,
 /// punctuation and multi-byte UTF-8 without model-dependent normalization.
@@ -71,6 +73,73 @@ impl Components {
             self.0[a] = b;
             true
         }
+    }
+}
+
+/// A uniform-cost layer is sorted only once. Each relaxation adds non-empty
+/// records, so it cannot change the layer being consumed. Fall back to the
+/// ordinary heap on the first mixed-cost frontier. Both queues yield the same
+/// ordered (distance, node) sequence and preserve equal-cost parent choice.
+#[derive(Default)]
+struct Frontier {
+    layer: Vec<usize>,
+    layer_cost: usize,
+    next: Vec<usize>,
+    next_cost: usize,
+    mixed: Option<BinaryHeap<Reverse<(usize, usize)>>>,
+}
+impl Frontier {
+    fn push(&mut self, cost: usize, node: usize) {
+        if let Some(heap) = &mut self.mixed {
+            heap.push(Reverse((cost, node)));
+        } else if self.next.is_empty() || self.next_cost == cost {
+            self.next_cost = cost;
+            self.next.push(node);
+        } else {
+            let mut heap = BinaryHeap::with_capacity(self.next.len() + 1);
+            for n in self.next.drain(..) {
+                heap.push(Reverse((self.next_cost, n)));
+            }
+            heap.push(Reverse((cost, node)));
+            self.mixed = Some(heap);
+        }
+    }
+    fn pop(&mut self) -> Option<(usize, usize)> {
+        if self.layer.is_empty() {
+            if let Some(heap) = &mut self.mixed {
+                return heap.pop().map(|Reverse(pair)| pair);
+            }
+            std::mem::swap(&mut self.layer, &mut self.next);
+            self.layer_cost = self.next_cost;
+            self.layer.sort_unstable_by(|a, b| b.cmp(a));
+        }
+        self.layer.pop().map(|node| (self.layer_cost, node))
+    }
+}
+
+#[test]
+fn sorted_frontier_preserves_heap_order_when_costs_diverge() {
+    for mixed_at in [0, 3, 7, 99] {
+        let mut heap = BinaryHeap::new();
+        let mut frontier = Frontier::default();
+        for i in [42, 3, 123, 1] {
+            frontier.push(0, i);
+            heap.push(Reverse((0, i)));
+        }
+        let mut counter = 0;
+        while let Some(Reverse((d, node))) = heap.pop() {
+            assert_eq!(frontier.pop(), Some((d, node)));
+            if counter < 32 {
+                for k in 1..=3 {
+                    let weight = if counter == mixed_at { k } else { 2 };
+                    let to = (node * 17 + k) % 47;
+                    frontier.push(d + weight, to);
+                    heap.push(Reverse((d + weight, to)));
+                }
+            }
+            counter += 1;
+        }
+        assert_eq!(frontier.pop(), None);
     }
 }
 
@@ -146,7 +215,7 @@ impl RetrievalGraph {
             cost,
             prize: prizes[start],
         };
-        let (mut selected, status) = if self.nodes.len() <= EXACT_NODES {
+        let (selected, status) = if self.nodes.len() <= EXACT_NODES {
             (
                 self.exact(base, &prizes, max_tokens, &mut meter)?,
                 PcstStatus::Optimal,
@@ -157,11 +226,23 @@ impl RetrievalGraph {
                 PcstStatus::Feasible,
             )
         };
+        self.serialize_tree(selected, status, &header, at, max_tokens, &mut meter)
+    }
+
+    fn serialize_tree(
+        &self,
+        mut selected: Selection,
+        status: PcstStatus,
+        header: &str,
+        at: TimestampNs,
+        max_tokens: usize,
+        meter: &mut Meter,
+    ) -> Result<ContextTree> {
         meter.memory.try_grow(selected.cost).map_err(pool_error)?;
         selected.nodes.sort_unstable();
         selected.edges.sort_unstable();
         let mut text = String::with_capacity(selected.cost);
-        text.push_str(&header);
+        text.push_str(header);
         for &n in &selected.nodes {
             text.push_str(&self.nodes[n].line);
         }
@@ -252,7 +333,9 @@ impl RetrievalGraph {
     ) -> Result<Selection> {
         let n = self.nodes.len();
         let mut chosen = vec![false; n];
-        chosen[base.nodes[0]] = true;
+        for &node in &base.nodes {
+            chosen[node] = true;
+        }
         let mut current = base.clone();
         let mut best = base;
         loop {
@@ -260,18 +343,19 @@ impl RetrievalGraph {
             let mut dist = vec![usize::MAX; n];
             let mut gain = vec![0u64; n];
             let mut parent = vec![None; n];
-            let mut heap = BinaryHeap::new();
+            let mut queue = Frontier::default();
             for &i in &current.nodes {
                 dist[i] = 0;
-                heap.push(Reverse((0usize, i)));
+                queue.push(0, i);
             }
-            while let Some(Reverse((d, from))) = heap.pop() {
-                meter.visit(1)?;
+            while let Some((d, from)) = queue.pop() {
                 if d != dist[from] {
+                    meter.visit(1)?;
                     continue;
                 }
+                // The same one pop and degree visits, batched before work.
+                meter.visit(1 + self.adjacency[from].len())?;
                 for &(to, e) in &self.adjacency[from] {
-                    meter.visit(1)?;
                     if chosen[to] {
                         continue;
                     }
@@ -282,7 +366,7 @@ impl RetrievalGraph {
                         dist[to] = cost;
                         gain[to] = gain[from] + prizes[to];
                         parent[to] = Some((from, e));
-                        heap.push(Reverse((cost, to)));
+                        queue.push(cost, to);
                     }
                 }
             }

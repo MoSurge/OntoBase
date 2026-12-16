@@ -1,0 +1,1095 @@
+{
+  "replay_environment": [
+    "Windows",
+    "AMD64",
+    "3.13.2",
+    "2.5.5"
+  ],
+  "inputs_sha256": {
+    "OntoBase-paper-assets/sprint10/real/mrl-doc.f32": "ee4f11b383192ac1e7efd7b4754393bb34d34621c7a2c54d8e82183bf8e6a1cc",
+    "OntoBase-paper-assets/sprint10/real/mrl-query.f32": "94332d1b38b923404b90a1c0cf56cac609865f411871c65bd1bf7cf6b729a9d6",
+    "OntoBase-paper-assets/sprint10/real/mrl-truth.f64": "4a953724c90a9d8795ea70064bd12076c6161934aac2a63773755eb7412d5a19",
+    "OntoBase-paper-assets/sprint10/real/masks.u32": "ee0b1c0620d292c5d9e9583f9738ca4422feb9ccfc6491e40ae5d4286d1aa990",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-r/multimodal/real-768.tsv.gz": "9110aa886f1fbaf209f331b56b464778b2fb93e9834cea7e7b582d31e431ef01",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-c/c1/main/ontobase/segments.json": "4a54fb2c273b60775ef455e62a3bec7898c2147715bdae3c586053577bbfd4a0",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-c/c1/main/ontobase/settings.json": "5f7c2ae3dc897e95e6afe3bf9b4fc689067cc4ecc1257aa48ad835fea398e59e",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-c/c1/main/ontobase/query.jsonl": "ebde08ec0a94afb4936dbc93e9c6372c25784f1ba8ee95633bdbd8e7f67d09e3",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-b/b3/real-768/1000-pre.stdout.txt": "a2c9a06961fbfc91606019266944e317af075526d8bb37784afdd9f094657541",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-b/b3/real-768/1000-post10.stdout.txt": "7e3e41c6c869a530171e0110bf3ef15551b8d68752c9d91c879527b759908fd0",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-b/b3/real-768/1000-post100.stdout.txt": "14cc5ed7e96d55f4cf797c048dd009644f51ca5daf490a6ca41f36a0f8bbfab4",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-b/b3/real-768/1000-post1000.stdout.txt": "aab2793885bacdadd03d39619a775578ad0f883b90f0e9782bdf7ef295841ed3",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-b/b3_filtered_ann.json": "106e64836f375a3f86e16ec4295e238108ba36653db7e542b42a307f44eedb42",
+    "OntoBase-paper-experiments/baremetal-stage1/results/suite-b/b4_stream_and_puffin.json": "5509d89393b06f24d54d43381b4262c0779cdd77824166b94c1d45e3cf7d1f91",
+    "OntoBase-paper-experiments/exp-b/results/b3_filtered_ann.json": "ff853272280840a60410f64dee57c7f9547cc2157534071d63d1167aab21b11c",
+    "OntoBase-paper-experiments/exp-b/results/b4_stream_and_puffin.json": "fe20f19b3a7a03c549e3c607b78df00eb71028ced762ce337e2b7e1d60264b78"
+  },
+  "archived_C1": {
+    "queries": 128,
+    "incomplete": 38,
+    "matched": 1236,
+    "denominator": 1280,
+    "missed_exact_rank_1_based": {
+      "1": 3,
+      "2": 5,
+      "3": 3,
+      "4": 6,
+      "5": 6,
+      "6": 2,
+      "7": 5,
+      "8": 5,
+      "9": 6,
+      "10": 3
+    },
+    "graph_kept_all_queries": 128,
+    "min_L2_gap_10_11": 8.6933988503346e-05,
+    "L2_order_truth_agrees": 128,
+    "vector_share": 0.9230250359843843,
+    "latency_ns": {
+      "vector_ns": [
+        2558470,
+        2805448
+      ],
+      "graph_ns": [
+        210914,
+        220729
+      ],
+      "ns": [
+        2778978,
+        3016442
+      ]
+    }
+  },
+  "archived_B3": {
+    "pre": {
+      "queries": 128,
+      "incomplete": 22,
+      "matched": 1255,
+      "denominator": 1280,
+      "missed_exact_rank_1_based": {
+        "1": 2,
+        "2": 5,
+        "3": 1,
+        "4": 3,
+        "5": 1,
+        "6": 3,
+        "7": 2,
+        "9": 6,
+        "10": 2
+      },
+      "top10_identical_to_pre": 128,
+      "ranges": {
+        "scored": [
+          6744,
+          7474
+        ],
+        "routing_scores": [
+          110,
+          110
+        ],
+        "links": [
+          18897,
+          19258
+        ],
+        "reranked": [
+          128,
+          128
+        ]
+      },
+      "hit_max_scores": 0,
+      "hit_max_links": 0,
+      "p95_ns": 1654034
+    },
+    "post10": {
+      "queries": 128,
+      "incomplete": 22,
+      "matched": 1255,
+      "denominator": 1280,
+      "missed_exact_rank_1_based": {
+        "1": 2,
+        "2": 5,
+        "3": 1,
+        "4": 3,
+        "5": 1,
+        "6": 3,
+        "7": 2,
+        "9": 6,
+        "10": 2
+      },
+      "top10_identical_to_pre": 128,
+      "ranges": {
+        "scored": [
+          6744,
+          7474
+        ],
+        "routing_scores": [
+          110,
+          110
+        ],
+        "links": [
+          18897,
+          19258
+        ],
+        "reranked": [
+          128,
+          128
+        ]
+      },
+      "hit_max_scores": 0,
+      "hit_max_links": 0,
+      "p95_ns": 1666012
+    },
+    "post100": {
+      "queries": 128,
+      "incomplete": 22,
+      "matched": 1255,
+      "denominator": 1280,
+      "missed_exact_rank_1_based": {
+        "1": 2,
+        "2": 5,
+        "3": 1,
+        "4": 3,
+        "5": 1,
+        "6": 3,
+        "7": 2,
+        "9": 6,
+        "10": 2
+      },
+      "top10_identical_to_pre": 128,
+      "ranges": {
+        "scored": [
+          6744,
+          7474
+        ],
+        "routing_scores": [
+          110,
+          110
+        ],
+        "links": [
+          18897,
+          19258
+        ],
+        "reranked": [
+          128,
+          128
+        ]
+      },
+      "hit_max_scores": 0,
+      "hit_max_links": 0,
+      "p95_ns": 1635164
+    },
+    "post1000": {
+      "queries": 128,
+      "incomplete": 10,
+      "matched": 1268,
+      "denominator": 1280,
+      "missed_exact_rank_1_based": {
+        "2": 2,
+        "3": 1,
+        "4": 2,
+        "5": 2,
+        "7": 1,
+        "9": 3,
+        "10": 1
+      },
+      "top10_identical_to_pre": 110,
+      "ranges": {
+        "scored": [
+          8192,
+          8192
+        ],
+        "routing_scores": [
+          110,
+          110
+        ],
+        "links": [
+          29499,
+          55984
+        ],
+        "reranked": [
+          1000,
+          1000
+        ]
+      },
+      "hit_max_scores": 128,
+      "hit_max_links": 0,
+      "p95_ns": 3946617
+    }
+  },
+  "miss_sets": {
+    "shared_C1_B3_pre": 4,
+    "B3_pre_recovered_post1000": 17,
+    "B3_pre_new_misses_post1000": 4
+  },
+  "code_scan_model_C1": {
+    "pairs": 1280000,
+    "max_gold_rank": 14,
+    "exhaustive_code_scan_losses_by_cap": {
+      "10": 29,
+      "32": 0,
+      "60": 0,
+      "128": 0
+    },
+    "misses_qid_doc_exactRank_codeRank": [
+      [
+        36,
+        8708,
+        10,
+        10
+      ],
+      [
+        40,
+        4510,
+        9,
+        9
+      ],
+      [
+        44,
+        1317,
+        5,
+        5
+      ],
+      [
+        44,
+        4436,
+        9,
+        9
+      ],
+      [
+        44,
+        4472,
+        2,
+        2
+      ],
+      [
+        44,
+        6685,
+        3,
+        3
+      ],
+      [
+        46,
+        6157,
+        5,
+        5
+      ],
+      [
+        50,
+        1594,
+        5,
+        4
+      ],
+      [
+        52,
+        9182,
+        2,
+        2
+      ],
+      [
+        53,
+        6157,
+        8,
+        8
+      ],
+      [
+        54,
+        2089,
+        2,
+        2
+      ],
+      [
+        58,
+        8159,
+        2,
+        2
+      ],
+      [
+        60,
+        6410,
+        1,
+        1
+      ],
+      [
+        65,
+        170,
+        6,
+        6
+      ],
+      [
+        67,
+        9753,
+        7,
+        7
+      ],
+      [
+        68,
+        1069,
+        5,
+        5
+      ],
+      [
+        69,
+        2310,
+        4,
+        4
+      ],
+      [
+        70,
+        3681,
+        4,
+        4
+      ],
+      [
+        72,
+        2687,
+        5,
+        5
+      ],
+      [
+        73,
+        2779,
+        9,
+        10
+      ],
+      [
+        74,
+        7686,
+        4,
+        6
+      ],
+      [
+        74,
+        8879,
+        3,
+        3
+      ],
+      [
+        80,
+        6157,
+        10,
+        10
+      ],
+      [
+        81,
+        4940,
+        7,
+        7
+      ],
+      [
+        94,
+        4195,
+        4,
+        4
+      ],
+      [
+        96,
+        7121,
+        7,
+        6
+      ],
+      [
+        98,
+        8431,
+        9,
+        9
+      ],
+      [
+        101,
+        9753,
+        8,
+        13
+      ],
+      [
+        106,
+        1686,
+        4,
+        5
+      ],
+      [
+        109,
+        8771,
+        7,
+        6
+      ],
+      [
+        116,
+        5155,
+        1,
+        1
+      ],
+      [
+        119,
+        798,
+        9,
+        9
+      ],
+      [
+        121,
+        4436,
+        6,
+        7
+      ],
+      [
+        126,
+        8319,
+        8,
+        8
+      ],
+      [
+        130,
+        9886,
+        8,
+        7
+      ],
+      [
+        137,
+        5873,
+        1,
+        1
+      ],
+      [
+        140,
+        6161,
+        7,
+        8
+      ],
+      [
+        141,
+        1524,
+        2,
+        2
+      ],
+      [
+        149,
+        162,
+        9,
+        10
+      ],
+      [
+        150,
+        1594,
+        4,
+        4
+      ],
+      [
+        154,
+        218,
+        5,
+        5
+      ],
+      [
+        154,
+        2687,
+        3,
+        3
+      ],
+      [
+        154,
+        8554,
+        10,
+        10
+      ],
+      [
+        158,
+        2055,
+        8,
+        9
+      ]
+    ]
+  },
+  "code_scan_model_B3": {
+    "pairs": 1280000,
+    "max_gold_rank": 14,
+    "exhaustive_code_scan_losses_by_cap": {
+      "10": 59,
+      "32": 0,
+      "60": 0,
+      "128": 0
+    },
+    "misses_qid_doc_exactRank_codeRank": [
+      [
+        33,
+        3509,
+        4,
+        4
+      ],
+      [
+        44,
+        4436,
+        9,
+        8
+      ],
+      [
+        53,
+        2663,
+        2,
+        2
+      ],
+      [
+        66,
+        9001,
+        9,
+        10
+      ],
+      [
+        70,
+        5057,
+        2,
+        2
+      ],
+      [
+        73,
+        2779,
+        9,
+        9
+      ],
+      [
+        73,
+        6939,
+        2,
+        2
+      ],
+      [
+        81,
+        4940,
+        7,
+        7
+      ],
+      [
+        81,
+        6542,
+        9,
+        9
+      ],
+      [
+        89,
+        7492,
+        6,
+        6
+      ],
+      [
+        107,
+        80,
+        6,
+        6
+      ],
+      [
+        113,
+        5302,
+        1,
+        1
+      ],
+      [
+        113,
+        6941,
+        2,
+        2
+      ],
+      [
+        118,
+        7572,
+        3,
+        3
+      ],
+      [
+        119,
+        7838,
+        10,
+        10
+      ],
+      [
+        124,
+        4409,
+        2,
+        2
+      ],
+      [
+        127,
+        8579,
+        7,
+        7
+      ],
+      [
+        129,
+        9899,
+        6,
+        5
+      ],
+      [
+        130,
+        8470,
+        1,
+        1
+      ],
+      [
+        137,
+        6852,
+        5,
+        4
+      ],
+      [
+        147,
+        9624,
+        9,
+        9
+      ],
+      [
+        149,
+        162,
+        9,
+        7
+      ],
+      [
+        151,
+        6774,
+        10,
+        12
+      ],
+      [
+        156,
+        5448,
+        4,
+        4
+      ],
+      [
+        159,
+        9063,
+        4,
+        4
+      ]
+    ]
+  },
+  "shortlists_equal_to_exhaustive_ordered_topC_and_checked_by_visible_rows": {
+    "50": [
+      640,
+      640
+    ],
+    "100": [
+      640,
+      640
+    ],
+    "500": [
+      640,
+      640
+    ],
+    "2500": [
+      640,
+      640
+    ],
+    "10000": [
+      35,
+      640
+    ]
+  },
+  "archived_B3_matches_denominator_p95us": {
+    "stage1": {
+      "real-768_pre": [
+        1255,
+        1280,
+        1654.034
+      ],
+      "real-768_post10": [
+        1255,
+        1280,
+        1666.012
+      ],
+      "real-768_post100": [
+        1255,
+        1280,
+        1635.164
+      ],
+      "real-768_post1000": [
+        1268,
+        1280,
+        3946.617
+      ],
+      "synthetic-1024_pre": [
+        1276,
+        1280,
+        292.024
+      ],
+      "synthetic-1024_post10": [
+        1276,
+        1280,
+        292.645
+      ],
+      "synthetic-1024_post100": [
+        1280,
+        1280,
+        601.015
+      ],
+      "synthetic-1024_post1000": [
+        1280,
+        1280,
+        2671.729
+      ]
+    },
+    "local": {
+      "real-768_pre": [
+        1255,
+        1280,
+        2614.7
+      ],
+      "real-768_post10": [
+        1255,
+        1280,
+        2965.9
+      ],
+      "real-768_post100": [
+        1255,
+        1280,
+        3066.9
+      ],
+      "real-768_post1000": [
+        1268,
+        1280,
+        5189.3
+      ],
+      "synthetic-1024_pre": [
+        1276,
+        1280,
+        534.6
+      ],
+      "synthetic-1024_post10": [
+        1276,
+        1280,
+        375.5
+      ],
+      "synthetic-1024_post100": [
+        1280,
+        1280,
+        900.0
+      ],
+      "synthetic-1024_post1000": [
+        1280,
+        1280,
+        2639.5
+      ]
+    }
+  },
+  "archived_B4_n_p95us_falsepositives_meanBytes": {
+    "stage1": {
+      "E1_hit": {
+        "public": [
+          120,
+          386.866,
+          null,
+          79894.0
+        ],
+        "pinned": [
+          120,
+          64.486,
+          null,
+          9364.0
+        ],
+        "off": [
+          120,
+          34.001,
+          null,
+          3586.0
+        ]
+      },
+      "E1_miss": {
+        "public": [
+          120,
+          356.241,
+          0,
+          76308.0
+        ],
+        "pinned": [
+          120,
+          52.799,
+          0,
+          5778.0
+        ],
+        "off": [
+          120,
+          35.943,
+          null,
+          3586.0
+        ]
+      },
+      "E2_hit": {
+        "public": [
+          120,
+          671.741,
+          null,
+          171568.0
+        ],
+        "pinned": [
+          120,
+          69.944,
+          null,
+          10028.0
+        ],
+        "off": [
+          120,
+          48.642,
+          null,
+          3824.0
+        ]
+      },
+      "E2_miss": {
+        "public": [
+          120,
+          623.719,
+          3,
+          167839.6
+        ],
+        "pinned": [
+          120,
+          71.235,
+          3,
+          6299.6
+        ],
+        "off": [
+          120,
+          50.665,
+          null,
+          3824.0
+        ]
+      },
+      "E3_hit": {
+        "public": [
+          120,
+          960.591,
+          null,
+          277974.0
+        ],
+        "pinned": [
+          120,
+          69.454,
+          null,
+          9959.0
+        ],
+        "off": [
+          120,
+          26.68,
+          null,
+          3755.0
+        ]
+      },
+      "E3_miss": {
+        "public": [
+          120,
+          926.71,
+          3,
+          274312.875
+        ],
+        "pinned": [
+          120,
+          50.405,
+          3,
+          6297.875
+        ],
+        "off": [
+          120,
+          29.834,
+          null,
+          3755.0
+        ]
+      },
+      "E4_scaled_hit": {
+        "public": [
+          120,
+          1447.196,
+          null,
+          1020058.0
+        ],
+        "pinned": [
+          120,
+          144.025,
+          null,
+          225930.0
+        ],
+        "off": [
+          120,
+          85.797,
+          null,
+          162373.0
+        ]
+      },
+      "E4_scaled_miss": {
+        "public": [
+          120,
+          1360.185,
+          0,
+          857685.0
+        ],
+        "pinned": [
+          120,
+          68.131,
+          0,
+          63557.0
+        ],
+        "off": [
+          120,
+          88.713,
+          null,
+          162373.0
+        ]
+      }
+    },
+    "local": {
+      "E1_hit": {
+        "public": [
+          120,
+          1912.7,
+          null,
+          79894.0
+        ],
+        "pinned": [
+          120,
+          203.5,
+          null,
+          9364.0
+        ],
+        "off": [
+          120,
+          119.7,
+          null,
+          3586.0
+        ]
+      },
+      "E1_miss": {
+        "public": [
+          120,
+          1912.7,
+          0,
+          76308.0
+        ],
+        "pinned": [
+          120,
+          114.7,
+          0,
+          5778.0
+        ],
+        "off": [
+          120,
+          111.4,
+          null,
+          3586.0
+        ]
+      },
+      "E2_hit": {
+        "public": [
+          120,
+          3157.9,
+          null,
+          171568.0
+        ],
+        "pinned": [
+          120,
+          194.7,
+          null,
+          10028.0
+        ],
+        "off": [
+          120,
+          106.3,
+          null,
+          3824.0
+        ]
+      },
+      "E2_miss": {
+        "public": [
+          120,
+          2830.7,
+          3,
+          167839.6
+        ],
+        "pinned": [
+          120,
+          105.5,
+          3,
+          6299.6
+        ],
+        "off": [
+          120,
+          110.0,
+          null,
+          3824.0
+        ]
+      },
+      "E3_hit": {
+        "public": [
+          120,
+          4587.6,
+          null,
+          277974.0
+        ],
+        "pinned": [
+          120,
+          255.4,
+          null,
+          9959.0
+        ],
+        "off": [
+          120,
+          117.3,
+          null,
+          3755.0
+        ]
+      },
+      "E3_miss": {
+        "public": [
+          120,
+          4404.8,
+          3,
+          274312.875
+        ],
+        "pinned": [
+          120,
+          140.8,
+          3,
+          6297.875
+        ],
+        "off": [
+          120,
+          131.8,
+          null,
+          3755.0
+        ]
+      },
+      "E4_scaled_hit": {
+        "public": [
+          120,
+          6267.3,
+          null,
+          1020058.0
+        ],
+        "pinned": [
+          120,
+          341.0,
+          null,
+          225930.0
+        ],
+        "off": [
+          120,
+          199.5,
+          null,
+          162373.0
+        ]
+      },
+      "E4_scaled_miss": {
+        "public": [
+          120,
+          6106.4,
+          0,
+          857685.0
+        ],
+        "pinned": [
+          120,
+          175.2,
+          0,
+          63557.0
+        ],
+        "off": [
+          120,
+          226.8,
+          null,
+          162373.0
+        ]
+      }
+    }
+  }
+}

@@ -1,7 +1,49 @@
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+type Posting<K> = std::collections::HashMap<(PredId, K), Vec<usize>>;
+#[derive(Default)]
+struct Adjacency {
+    out: Posting<NodeId>,
+    incoming: Posting<EncodedValue>,
+    all: Posting<()>,
+}
+impl Adjacency {
+    fn new(rows: &[FactRecord], graph: bool) -> Self {
+        let mut index = Self::default();
+        for (i, row) in rows.iter().enumerate() {
+            if graph && peer(row.object).is_none() {
+                continue;
+            }
+            index
+                .out
+                .entry((row.predicate, row.subject))
+                .or_default()
+                .push(i);
+            index
+                .incoming
+                .entry((row.predicate, row.object))
+                .or_default()
+                .push(i);
+            index.all.entry((row.predicate, ())).or_default().push(i);
+        }
+        index
+    }
+    fn posting(&self, p: Probe) -> &[usize] {
+        let indices = if let Some(s) = p.subject {
+            self.out.get(&(p.predicate, s))
+        } else if let Some(o) = p.object {
+            self.incoming.get(&(p.predicate, o))
+        } else {
+            self.all.get(&(p.predicate, ()))
+        };
+        indices.map_or(&[], Vec::as_slice)
+    }
+}
+
 pub(super) struct Domain {
+    physical: Adjacency,
+    logical: Adjacency,
     rows: RdfQueryRows,
     sources: BTreeMap<FactId, Vec<ValidInterval>>,
     nodes: BTreeSet<NodeId>,
@@ -19,7 +61,7 @@ fn peer(o: EncodedValue) -> Option<NodeId> {
 
 impl Domain {
     pub(super) fn new(
-        rows: RdfQueryRows,
+        mut rows: RdfQueryRows,
         ctx: AuthContext,
         budget: GraphBudget,
         left: &mut ReasoningBudget,
@@ -82,7 +124,16 @@ impl Domain {
                 operation: "index authorized graph",
                 timeout: left.timeout,
             })?;
+        // The native graph consumes visible statements and conclusions only.
+        // Detailed proofs remain available via the immutable pinned proof bag.
+        rows = RdfQueryRows {
+            stated: rows.stated,
+            closure: rows.closure,
+            ..Default::default()
+        };
         Ok(Self {
+            physical: Adjacency::new(&rows.stated, true),
+            logical: Adjacency::new(&rows.closure, false),
             rows,
             sources,
             nodes,
@@ -114,6 +165,21 @@ impl Domain {
             })
             .collect())
     }
+    fn index(&self, r: QueryRelation) -> &Adjacency {
+        match r {
+            QueryRelation::Graph => &self.physical,
+            QueryRelation::Ontology => &self.logical,
+        }
+    }
+    pub(super) fn graph_posting(&self, probe: Probe) -> &[usize] {
+        self.physical.posting(probe)
+    }
+    pub(super) fn empty_cost(&self, r: QueryRelation, p: Probe) -> Option<usize> {
+        self.index(r).posting(p).is_empty().then_some(match r {
+            QueryRelation::Graph => self.rows.stated.len(),
+            QueryRelation::Ontology => self.rows.closure.len(),
+        })
+    }
     pub(super) fn scan(
         &self,
         relation: QueryRelation,
@@ -126,8 +192,12 @@ impl Domain {
         };
         let mut held = limits.reserve(0)?;
         let mut result = Vec::new();
-        for row in rows {
-            limits.visit(1)?;
+        let posting = self.index(relation).posting(p);
+        let mut next = 0;
+        for &i in posting {
+            limits.visit(i + 1 - next)?;
+            next = i + 1;
+            let row = &rows[i];
             if p.predicate == row.predicate
                 && p.subject.is_none_or(|s| s == row.subject)
                 && p.object.is_none_or(|o| o == row.object)
@@ -136,6 +206,9 @@ impl Domain {
                 held.grow(2 * size_of::<FactRecord>())?;
                 result.push(row.clone());
             }
+        }
+        if next < rows.len() {
+            limits.visit(rows.len() - next)?;
         }
         result.sort_by_key(|r| (r.subject, r.object, r.valid.start(), r.handle.id));
         Ok(Box::pin(stream::iter(result).map(move |r| {

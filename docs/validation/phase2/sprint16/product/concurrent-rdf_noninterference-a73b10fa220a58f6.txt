@@ -1,0 +1,38 @@
+
+running 4 tests
+test authorized_domain_has_identical_results_across_physical_budget ... E=4 valid=None exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(0) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(2) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(4) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(5) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(7) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(8) exports=3 queries=9 pairs=12 diff=0
+E=4 valid=Some(10) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=None exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(0) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(2) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(4) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(5) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(7) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(8) exports=3 queries=9 pairs=12 diff=0
+E=5 valid=Some(10) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=None exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(0) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(2) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(4) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(5) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(7) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(8) exports=3 queries=9 pairs=12 diff=0
+E=6 valid=Some(10) exports=3 queries=9 pairs=12 diff=0
+hidden_blank_privileged=1 hidden_or_unknown_public_controls=4 expired_history_and_point_controls=12
+Q5 pairs=288 diff=0 hidden_flood=2049 request_candidate_limit=2048
+ok
+test cache_epoch_rotation_and_short_deadline ... ok
+test cache_isolation::retired_manifest_and_changed_incarnation_never_hit_the_warm_slot ... history_first_fill=1 real_hit=1 new_generation_fill=1 expired_denied=1 surviving_epoch_fill=1
+ok
+test cache_isolation::what_if_and_proposed_members_do_not_replace_real_projection ... overlay_removed=1 proposed_removed=1 retained=2/2 valid_end_excluded=true persisted_epoch_unchanged=true
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.94s
+
+exit=0

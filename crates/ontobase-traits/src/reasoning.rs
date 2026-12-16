@@ -157,10 +157,24 @@ pub struct ReasonedRows {
     pub visits: usize,
 }
 
+/// An owned charge, and a fresh reader factory over the immutable authorized
+/// state. The host may only request this on snapshots with identical budgets.
+pub type AuthorizedPinV1 = (
+    usize,
+    Arc<dyn Fn(crate::ReasoningBudget) -> Arc<dyn QueryEntailment> + Send + Sync>,
+);
+
 /// An immutable read session obtained from the injected scheduler. Row handles
 /// retain the physical witness across virtual L1 rewrites.
 #[async_trait]
 pub trait QueryEntailment: Send + Sync {
+    /// Optional cache admission evidence for a domain-local immutable pin.
+    /// Include the proof bag, support indexes and lexical backing storage.
+    /// Unknown or mutable views cannot be retained beyond a request.
+    fn authorized_pin_v1(&self) -> Option<AuthorizedPinV1> {
+        None
+    }
+
     /// Available only on the view returned by `pin_authorized_roots`.
     async fn rdf_projection(
         &self,

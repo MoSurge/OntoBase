@@ -1,0 +1,38 @@
+{
+  "B3-0": {
+    "current_bytes": 79589376,
+    "peak_bytes": 121458688,
+    "checked": 256,
+    "exit": 0
+  },
+  "B3-10000": {
+    "current_bytes": 79511552,
+    "peak_bytes": 121487360,
+    "checked": 256,
+    "exit": 0
+  },
+  "B3-32": {
+    "current_bytes": 79429632,
+    "peak_bytes": 121454592,
+    "checked": 256,
+    "exit": 0
+  },
+  "C1-0": {
+    "current_bytes": 80801792,
+    "peak_bytes": 124047360,
+    "checked": 256,
+    "exit": 0
+  },
+  "C1-10000": {
+    "current_bytes": 80633856,
+    "peak_bytes": 124112896,
+    "checked": 256,
+    "exit": 0
+  },
+  "C1-32": {
+    "current_bytes": 80703488,
+    "peak_bytes": 123981824,
+    "checked": 256,
+    "exit": 0
+  }
+}

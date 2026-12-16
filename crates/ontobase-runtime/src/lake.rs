@@ -3,12 +3,16 @@ use crate::OntoBase;
 use futures_util::TryStreamExt;
 use ontobase_id::Value;
 use ontobase_segment::graph::GraphBudget;
+use ontobase_segment::lake::{LakeArchiveIndex, LakeArchiveProvider};
 use ontobase_traits::*;
 use std::{
     collections::{BTreeMap, BTreeSet},
     ops::Bound,
-    sync::Arc,
-    time::Instant,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+    time::{Duration, Instant},
 };
 
 fn rules(tree: &ProofNode, out: &mut Vec<Arc<str>>) {
@@ -333,6 +337,194 @@ impl OntoBase {
                 max_bytes: budget.max_bytes,
             })
             .await
+    }
+}
+
+const LAKE_PIN_LIMIT: u64 = 256 << 20;
+const LAKE_PIN_TTL: Duration = Duration::from_secs(60);
+
+struct PinReservation {
+    counter: Arc<AtomicU64>,
+    bytes: u64,
+}
+impl Drop for PinReservation {
+    fn drop(&mut self) {
+        self.counter.fetch_sub(self.bytes, Ordering::AcqRel);
+    }
+}
+
+/// Process-local archive lease owned by the issuing host. All access requires
+/// the same historical context and fresh, nonempty current policy grants.
+///
+/// ```compile_fail,E0277
+/// use ontobase_runtime::PinnedLakeArchive;
+/// let _: Result<PinnedLakeArchive<u64>, _> = serde_json::from_str("{}");
+/// ```
+pub struct PinnedLakeArchive<V: Sync> {
+    host: OntoBase,
+    ctx: AuthContext,
+    domain: [u8; 32],
+    policy: Bytes,
+    generation: Arc<AtomicU64>,
+    issued: u64,
+    reader: Arc<dyn LakeArchiveIndex<Value = V>>,
+    expires: Instant,
+    _reservation: PinReservation,
+}
+
+impl<V: Sync> PinnedLakeArchive<V> {
+    async fn check(&self, ctx: &AuthContext) -> Result<()> {
+        if Instant::now() >= self.expires {
+            return Err(Error::LeaseExpired);
+        }
+        if self.generation.load(Ordering::Acquire) != self.issued
+            || ctx.snapshot != self.ctx.snapshot
+            || ctx.principal != self.ctx.principal
+            || ctx.namespace != self.ctx.namespace
+            || ctx.policy_tags != self.ctx.policy_tags
+        {
+            return Err(Error::PermissionDenied);
+        }
+        let (source, domain) = self.host.authorize_lake_now(ctx).await?;
+        if source != self.reader.publication().source
+            || domain != self.domain
+            || self
+                .host
+                .security()
+                .memory_access_domain(ctx)
+                .await?
+                .as_ref()
+                != Some(&self.policy)
+            || self.generation.load(Ordering::Acquire) != self.issued
+        {
+            return Err(Error::PermissionDenied);
+        }
+        if Instant::now() >= self.expires {
+            return Err(Error::LeaseExpired);
+        }
+        Ok(())
+    }
+
+    /// A positive result still requires a check against the same snapshot.
+    pub async fn might_match(
+        &self,
+        ctx: &AuthContext,
+        table: &str,
+        field: i32,
+        overflow_predicate: Option<u32>,
+        value: &V,
+    ) -> Result<bool> {
+        self.check(ctx).await?;
+        let result = self
+            .reader
+            .might_match(table, field, overflow_predicate, value)?;
+        self.check(ctx).await?;
+        Ok(result)
+    }
+}
+
+impl OntoBase {
+    /// Extend the injected catalog with its typed, immutable field codec.
+    /// The catalog must be the same allocation supplied to OntoBaseBuilder.
+    /// The trusted host increments the shared generation before changing any
+    /// grant (including revocation followed by regrant), without reusing a value.
+    /// The security evaluator must also expose a nonempty effective domain.
+    pub async fn pin_lake_archive<P: LakeArchiveProvider + 'static>(
+        &self,
+        ctx: &AuthContext,
+        catalog: &Arc<P>,
+        limits: BundleLimits,
+        ttl: Duration,
+        generation: Arc<AtomicU64>,
+    ) -> Result<PinnedLakeArchive<P::Value>> {
+        let plugin: Arc<dyn CatalogControlPlane> = catalog.clone();
+        if !Arc::ptr_eq(&plugin, &self.plugins.catalog) {
+            return Err(Error::PermissionDenied);
+        }
+        let invalid = || Error::InvalidInput {
+            field: "lake pin",
+            reason: "invalid lifetime or archive budget".into(),
+        };
+        if ttl.is_zero()
+            || ttl > LAKE_PIN_TTL
+            || limits.max_chunk_bytes == 0
+            || limits.max_objects == 0
+            || limits.max_bytes == 0
+        {
+            return Err(invalid());
+        }
+        let expires = Instant::now().checked_add(ttl).ok_or_else(invalid)?;
+        let issued = generation.load(Ordering::Acquire);
+        let (source, domain) = self.authorize_lake_now(ctx).await?;
+        let policy = self
+            .security()
+            .memory_access_domain(ctx)
+            .await?
+            .filter(|v| !v.is_empty())
+            .ok_or(Error::Unsupported {
+                operation: "rotating lake domain",
+            })?;
+        // Hold the full reservation for the lifetime of the handle. Include
+        // inventory/map overhead in addition to the portable byte budget.
+        let bytes = limits
+            .max_bytes
+            .saturating_add((limits.max_objects as u64).saturating_mul(1024))
+            .saturating_add(policy.len() as u64)
+            .saturating_add(4096);
+        let mut current = self.lake_bytes.load(Ordering::Acquire);
+        loop {
+            let next = current
+                .checked_add(bytes)
+                .filter(|total| *total <= LAKE_PIN_LIMIT)
+                .ok_or_else(invalid)?;
+            match self.lake_bytes.compare_exchange_weak(
+                current,
+                next,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => break,
+                Err(observed) => current = observed,
+            }
+        }
+        let reservation = PinReservation {
+            counter: self.lake_bytes.clone(),
+            bytes,
+        };
+        let reader = catalog.verified_archive(&source, domain, limits).await?;
+        let snapshot = self
+            .catalog()
+            .read_manifest(&source.branch, Some(source.head))
+            .await?;
+        if reader.publication().source != source
+            || snapshot.branch != source.branch
+            || snapshot.commit != source.head
+            || snapshot.schema != source.schema
+            || snapshot.lake.as_ref() != Some(&reader.publication().snapshots)
+            || reader.files().len() > limits.max_objects
+        {
+            return Err(Error::Fenced);
+        }
+        let mut total = 0u64;
+        for file in reader.files() {
+            total = total
+                .checked_add(file.length)
+                .filter(|v| *v <= limits.max_bytes)
+                .ok_or_else(invalid)?;
+        }
+        let pin = PinnedLakeArchive {
+            host: self.clone(),
+            ctx: ctx.clone(),
+            domain,
+            policy: Bytes::copy_from_slice(&policy),
+            generation,
+            issued,
+            reader,
+            expires,
+            _reservation: reservation,
+        };
+        pin.check(ctx).await?;
+        Ok(pin)
     }
 }
 /// Host-owned pinned, verified directory. Reading its chunks still needs a fresh authorization.

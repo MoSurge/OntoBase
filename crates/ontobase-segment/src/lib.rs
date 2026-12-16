@@ -4,6 +4,7 @@
 
 mod format;
 pub mod graph;
+pub mod lake;
 mod reader;
 pub mod record;
 pub mod search;

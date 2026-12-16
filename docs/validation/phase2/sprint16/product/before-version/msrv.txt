@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on build directory
+   Compiling ontobase-traits v0.3.1 (<repo>\crates\ontobase-traits)
+   Compiling ontobase-metamodel v0.3.1 (<repo>\crates\ontobase-metamodel)
+   Compiling ontobase-segment v0.3.1 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-memory v0.3.1 (<repo>\crates\ontobase-memory)
+   Compiling ontobase-reasoner v0.3.1 (<repo>\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.3.1 (<repo>\crates\ontobase-query)
+   Compiling ontobase-storage-local v0.3.1 (<repo>\crates\ontobase-storage-local)
+   Compiling ontobase-runtime v0.3.1 (<repo>\crates\ontobase-runtime)
+   Compiling ontobase-kbox v0.3.1 (<repo>\crates\ontobase-kbox)
+   Compiling ontobase-cli-sdk v0.3.1 (<repo>\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 9m 02s
+exit=0

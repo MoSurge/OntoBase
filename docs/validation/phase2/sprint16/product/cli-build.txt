@@ -1,0 +1,13 @@
+   Compiling ontobase-id v0.4.0 (<repo>\crates\ontobase-id)
+   Compiling ontobase-traits v0.4.0 (<repo>\crates\ontobase-traits)
+   Compiling ontobase-segment v0.4.0 (<repo>\crates\ontobase-segment)
+   Compiling ontobase-metamodel v0.4.0 (<repo>\crates\ontobase-metamodel)
+   Compiling ontobase-memory v0.4.0 (<repo>\crates\ontobase-memory)
+   Compiling ontobase-reasoner v0.4.0 (<repo>\crates\ontobase-reasoner)
+   Compiling ontobase-query v0.4.0 (<repo>\crates\ontobase-query)
+   Compiling ontobase-runtime v0.4.0 (<repo>\crates\ontobase-runtime)
+   Compiling ontobase-kbox v0.4.0 (<repo>\crates\ontobase-kbox)
+   Compiling ontobase-storage-local v0.4.0 (<repo>\crates\ontobase-storage-local)
+   Compiling ontobase-cli-sdk v0.4.0 (<repo>\crates\ontobase-cli-sdk)
+    Finished `release` profile [optimized] target(s) in 3m 43s
+exit=0

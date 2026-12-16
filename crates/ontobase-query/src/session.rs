@@ -14,6 +14,14 @@ use ontobase_segment::graph::GraphBudget;
 use ontobase_traits::*;
 use std::sync::Arc;
 
+pub mod cache;
+use cache::{CacheMode, Cached, ViewCache};
+struct NativeView {
+    manifest: SemanticSnapshot,
+    graph: Option<Arc<ReadGraph>>,
+    factory: AuthorizedPinV1,
+    remaining: ReasoningBudget,
+}
 mod governance;
 mod media_proofs;
 use governance::{Domain, ReadGraph};
@@ -22,6 +30,7 @@ pub use rdf::RdfQuerySession;
 mod retrieval;
 
 pub struct QueryEngine {
+    views: Option<ViewCache>,
     storage: Arc<dyn StorageBackend>,
     catalog: Arc<dyn CatalogControlPlane>,
     reasoner: Arc<dyn ReasoningScheduler>,
@@ -41,6 +50,7 @@ impl QueryEngine {
         config: PlannerConfig,
     ) -> Result<Self> {
         Ok(Self {
+            views: None,
             storage,
             catalog,
             reasoner,
@@ -53,6 +63,7 @@ impl QueryEngine {
     /// Bind the host's strict provenance authorizer to RDF and authorized-domain
     /// sessions. Native global sessions retain their v0.2 authorizer.
     pub fn with_protected_security(mut self, security: Arc<dyn SecurityEvaluator>) -> Self {
+        self.views = None;
         self.protected_security = Some(security);
         self
     }
@@ -79,36 +90,138 @@ impl QueryEngine {
         view: GovernanceView,
     ) -> Result<QuerySession> {
         if view == GovernanceView::AuthorizedDomain {
-            let rdf = self.open_rdf_with_view(ctx.clone(), budget, view).await?;
-            let (manifest, rows, mut left, pinned) = rdf.native_domain().await?;
-            let graph = ReadGraph::Domain(Box::new(Domain::new(
-                rows,
-                ctx.clone(),
-                graph_budget,
-                &mut left,
-            )?));
-            return Ok(QuerySession {
-                scope: PlanScope {
-                    branch: manifest.branch.clone(),
-                    schema: manifest.schema,
-                    rules: pinned.rules(),
-                },
-                manifest,
-                planner: self.planner.clone(),
-                security: self
-                    .protected_security
-                    .as_ref()
-                    .unwrap_or(&self.security)
-                    .clone(),
-                federation: self.federation.clone(),
-                reader: Arc::new(SessionRead {
-                    storage: self.storage.clone(),
-                    graph: Arc::new(graph),
-                    view: pinned,
-                    ctx,
-                    budget: left,
-                }),
-            });
+            let started = std::time::Instant::now();
+            let request = async {
+                let consistency = match mode {
+                    EntailmentRead::EventualSnapshot => [0, 0, 0],
+                    EntailmentRead::ReadMyWrites => [1, 0, 0],
+                    EntailmentRead::StrictInlineDelta {
+                        max_commits,
+                        max_changes,
+                    } => [2, max_commits, max_changes],
+                };
+                let key = [
+                    consistency[0],
+                    consistency[1],
+                    consistency[2],
+                    graph_budget.max_segments,
+                    graph_budget.max_nodes,
+                    graph_budget.max_edges,
+                ];
+                let ticket = self.cache_ticket(&ctx, view, budget, key).await?;
+                let cached = match ticket.as_ref() {
+                    Some(t) => t.lookup::<NativeView>()?,
+                    None => None,
+                };
+                let (manifest, pinned, graph, mut left, lease) = if let Some(hit) = cached.as_ref()
+                    && let Some(graph) = &hit.graph
+                {
+                    // Identical numeric budget was consumed by the original successful
+                    // execution. Replay all four debits, never the old wall clock.
+                    (
+                        hit.manifest.clone(),
+                        (hit.factory.1)(budget),
+                        graph.clone(),
+                        hit.remaining,
+                        cached.clone(),
+                    )
+                } else {
+                    let rdf = self.open_rdf_with_view(ctx.clone(), budget, view).await?;
+                    let (manifest, rows, mut left, pinned) = rdf
+                        .native_domain(cached.as_ref().map(|v| (v.factory.1)(budget)))
+                        .await?;
+                    let factory = if ticket.is_some() && cached.is_none() {
+                        pinned.authorized_pin_v1()
+                    } else {
+                        None
+                    };
+                    let n = rows.stated.len().saturating_add(rows.closure.len());
+                    let weight = rows.stated.iter().chain(&rows.closure).fold(
+                        16384usize
+                            .saturating_add(n.saturating_mul(2048))
+                            .saturating_add(factory.as_ref().map_or(0, |v| v.0)),
+                        |cost, f| {
+                            cost.saturating_add(f.handle.namespace.len())
+                                .saturating_add(
+                                    f.handle
+                                        .policy_tags
+                                        .iter()
+                                        .map(|t| 128 + t.len())
+                                        .sum::<usize>(),
+                                )
+                        },
+                    );
+                    let graph = Arc::new(ReadGraph::Domain(Box::new(Domain::new(
+                        rows,
+                        ctx.clone(),
+                        graph_budget,
+                        &mut left,
+                    )?)));
+                    let lease = if let Some(t) = &ticket
+                        && let Some(factory) = factory
+                        && started.elapsed() < budget.timeout
+                    {
+                        t.retain(
+                            NativeView {
+                                manifest: manifest.clone(),
+                                factory,
+                                graph: (t.mode() == CacheMode::Projection).then(|| graph.clone()),
+                                remaining: ReasoningBudget {
+                                    timeout: budget.timeout,
+                                    ..left
+                                },
+                            },
+                            weight,
+                        )?
+                    } else {
+                        cached.clone()
+                    };
+                    (manifest, pinned, graph, left, lease)
+                };
+                if let Some(t) = &ticket {
+                    t.check()?;
+                }
+                left.timeout =
+                    left.timeout
+                        .min(budget.timeout.checked_sub(started.elapsed()).ok_or(
+                            Error::Timeout {
+                                operation: "pin authorized query domain",
+                                timeout: budget.timeout,
+                            },
+                        )?);
+                Ok(QuerySession {
+                    scope: PlanScope {
+                        branch: manifest.branch.clone(),
+                        schema: manifest.schema,
+                        rules: pinned.rules(),
+                    },
+                    manifest,
+                    planner: self.planner.clone(),
+                    security: self
+                        .protected_security
+                        .as_ref()
+                        .unwrap_or(&self.security)
+                        .clone(),
+                    federation: self.federation.clone(),
+                    reader: Arc::new(SessionRead {
+                        storage: self.storage.clone(),
+                        graph,
+                        view: pinned,
+                        ctx,
+                        budget: left,
+                        _lease: lease,
+                    }),
+                })
+            };
+            tokio::runtime::Handle::try_current().map_err(|_| Error::Unsupported {
+                operation: "RDF query requires a Tokio timer",
+            })?;
+            return tokio::time::timeout(budget.timeout, request)
+                .await
+                .map_err(|_| Error::Timeout {
+                    operation: "pin authorized query domain",
+                    timeout: budget.timeout,
+                })?;
         }
         if view != GovernanceView::Global {
             return Err(Error::Unsupported {
@@ -209,6 +322,7 @@ impl QueryEngine {
                 security: self.security.clone(),
                 federation: self.federation.clone(),
                 reader: Arc::new(SessionRead {
+                    _lease: None,
                     storage: self.storage.clone(),
                     graph,
                     view,
@@ -247,6 +361,9 @@ pub struct QuerySession {
 }
 
 impl QuerySession {
+    pub(super) fn check_cached(&self) -> Result<()> {
+        self.reader.check_cached()
+    }
     /// Depth admitted by the host for graph traversal on this snapshot.
     pub fn max_traversal_depth(&self) -> usize {
         self.reader.budget.max_depth
@@ -256,6 +373,7 @@ impl QuerySession {
     pub async fn archive_stated(
         &self,
     ) -> Result<impl futures_util::Stream<Item = Result<FactRecord>> + Send + '_> {
+        self.check_cached()?;
         use std::ops::Bound::Unbounded;
         let read = &self.reader;
         if read.ctx.snapshot.valid_at.is_some() {
@@ -339,6 +457,7 @@ impl QuerySession {
     /// Point-in-time aliases. Every equality hop and member assertion must
     /// survive both endpoint grants before the reader can traverse the path.
     pub async fn alias_facts(&self, subject: NodeId) -> Result<Vec<AliasFact>> {
+        self.check_cached()?;
         let read = &self.reader;
         tokio::time::timeout(
             read.budget.timeout,
@@ -356,6 +475,7 @@ impl QuerySession {
         goal: ReasoningTriple,
         options: ExplainOptions,
     ) -> Result<Option<SnapshotExplanation>> {
+        self.check_cached()?;
         let read = &self.reader;
         tokio::time::timeout(
             read.budget.timeout,
@@ -375,6 +495,7 @@ impl QuerySession {
         all: bool,
         budget: ReasoningBudget,
     ) -> Result<Vec<FactRecord>> {
+        self.check_cached()?;
         let reader = &self.reader;
         let budget = ReasoningBudget {
             max_candidates: budget.max_candidates.min(reader.budget.max_candidates),
@@ -427,6 +548,8 @@ impl QuerySession {
         relation: QueryRelation,
         options: JoinOptions,
     ) -> DfResult<Arc<FreeJoinExec>> {
+        self.check_cached()
+            .map_err(|e| DataFusionError::External(Box::new(e)))?;
         if plan.scope() != &self.scope {
             return Err(DataFusionError::Plan(
                 "incompatible branch, schema or rules".into(),
@@ -460,6 +583,7 @@ impl QuerySession {
         registry: &FederationRegistry,
         mapping: &VirtualMappingId,
     ) -> Result<Arc<GovernedTable>> {
+        self.check_cached()?;
         registry
             .resolve(
                 &*self.federation,
@@ -473,6 +597,7 @@ impl QuerySession {
 }
 
 struct SessionRead {
+    _lease: Option<Arc<Cached<NativeView>>>,
     storage: Arc<dyn StorageBackend>,
     graph: Arc<ReadGraph>,
     view: Arc<dyn QueryEntailment>,
@@ -486,6 +611,12 @@ struct SessionRelation {
 }
 
 impl SessionRead {
+    fn check_cached(&self) -> Result<()> {
+        if let Some(lease) = &self._lease {
+            lease.check()?;
+        }
+        Ok(())
+    }
     fn budget(&self, limits: &JoinContext) -> ReasoningBudget {
         ReasoningBudget {
             max_candidates: self.budget.max_candidates.min(limits.remaining_visits()),
@@ -504,6 +635,7 @@ impl Relation for SessionRelation {
         }
     }
     async fn scan(&self, p: Probe, limits: &JoinContext) -> Result<RowStream> {
+        self.read.check_cached()?;
         let read = self.read.clone();
         let limits = limits.clone();
         let graph = match &*read.graph {

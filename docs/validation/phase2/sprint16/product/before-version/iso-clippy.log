@@ -1,0 +1,12 @@
+    Checking ontobase-id v0.3.1 (<repo>\crates\ontobase-id)
+    Checking ontobase-traits v0.3.1 (<repo>\crates\ontobase-traits)
+    Checking ontobase-segment v0.3.1 (<repo>\crates\ontobase-segment)
+    Checking ontobase-metamodel v0.3.1 (<repo>\crates\ontobase-metamodel)
+    Checking ontobase-memory v0.3.1 (<repo>\crates\ontobase-memory)
+    Checking ontobase-reasoner v0.3.1 (<repo>\crates\ontobase-reasoner)
+    Checking ontobase-query v0.3.1 (<repo>\crates\ontobase-query)
+    Checking ontobase-runtime v0.3.1 (<repo>\crates\ontobase-runtime)
+    Checking ontobase-kbox v0.3.1 (<repo>\crates\ontobase-kbox)
+    Checking ontobase-storage-local v0.3.1 (<repo>\crates\ontobase-storage-local)
+    Checking ontobase-cli-sdk v0.3.1 (<repo>\crates\ontobase-cli-sdk)
+    Finished `dev` profile [unoptimized] target(s) in 27.84s

@@ -1,0 +1,27 @@
+{
+  "candidate": "d47c8d90df2115566d3417f17d1f1ae8e0a1beae",
+  "registry": 421,
+  "frozen": {
+    "struct": 104,
+    "enum": 29,
+    "trait": 10,
+    "type": 5,
+    "const": 1,
+    "fn": 2,
+    "mod": 1
+  },
+  "methods": {
+    "ADR-023": 122,
+    "v0.2": 110,
+    "v0.3.1": 126
+  },
+  "builder_fields": 6,
+  "additional": {
+    "QueryEntailment.authorized_pin_v1": [
+      "fn authorized_pin_v1 (& self) -> Option < AuthorizedPinV1 >",
+      "{ None }"
+    ]
+  },
+  "changed": [],
+  "deny_diff": false
+}

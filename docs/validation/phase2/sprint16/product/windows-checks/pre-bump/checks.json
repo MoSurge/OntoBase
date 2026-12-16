@@ -1,0 +1,32 @@
+{
+  "version": "0.3.1",
+  "candidate": true,
+  "profile": "release",
+  "platform": "win_amd64",
+  "checks": {
+    "twine": 0,
+    "readme": 0,
+    "cp3.11": 0,
+    "cp3.12": 0,
+    "cp3.13": 0,
+    "cp3.14": 0,
+    "cp3.15": 0
+  },
+  "tools": {
+    "twine": "7.0.0",
+    "mypy": "2.4.1",
+    "readme-renderer": "44.0"
+  },
+  "artifacts": {
+    "ontobase.exe": {
+      "bytes": 50277888,
+      "sha256": "76f8929ad142b3901f5f7c69daff0c3451cff88d8f92a50f1acb5b6ff101e5e8"
+    },
+    "ontobase-0.3.1-cp310-abi3-win_amd64.whl": {
+      "bytes": 16220326,
+      "sha256": "2f2f51e11e08edb0967a079b824f6e8b44403ed23782f8ec486141f2ec950bce"
+    }
+  },
+  "record_checked": 8,
+  "matrix_sha256": "91432525107f47d3f213d7adf0fa842bc1827a82e72853680eaf6100b926bcd0"
+}
