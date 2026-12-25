@@ -291,9 +291,9 @@ impl Engine {
                 (Some(_), None) => self.predicates.remove(slot.triple, &slot),
                 _ => {}
             }
-            if !program.observes(slot.triple.predicate)
-                && !program.governs(slot.triple.predicate)
-                && !(program.has_constraints() && Some(slot.triple.predicate) == program.same_as())
+            if !(program.observes(slot.triple.predicate)
+                || program.governs(slot.triple.predicate)
+                || (program.has_constraints() && Some(slot.triple.predicate) == program.same_as()))
             {
                 if let Some(record) = next {
                     self.stated.insert(slot, record);

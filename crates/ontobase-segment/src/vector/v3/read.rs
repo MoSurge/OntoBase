@@ -122,7 +122,7 @@ impl SlotIndex {
                     }
                     let mut router = routing::Routing::open(count, nav.slice(adj..end))?;
                     if nav.len() > end {
-                        if !spec.fde.as_ref().is_some_and(|f| f.revision == 2)
+                        if spec.fde.as_ref().is_none_or(|f| f.revision != 2)
                             || spec.bits != 4
                             || spec.index_dim < 256
                         {

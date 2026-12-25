@@ -1,5 +1,9 @@
 # OntoBase release notes
 
+## v0.4.1 (2026-12-26)
+
+- Security fix for `ontobase-kbox`. Upgrade `wasmtime` from `36.0.24` to `36.0.25` to address [RUSTSEC-2026-0691](https://rustsec.org/advisories/RUSTSEC-2026-0691.html) and [RUSTSEC-2026-0693](https://rustsec.org/advisories/RUSTSEC-2026-0693.html).
+
 ## v0.4.0 (2026-12-16)
 
 - Add opt-in, quota-limited reuse for authorized views and point-in-time SPARQL indexes. The default governance policy and the ten-second SPARQL default remain in place.
