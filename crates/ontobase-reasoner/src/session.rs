@@ -143,7 +143,7 @@ impl Core {
         if cp.rules != self.program.fingerprint() || cp.schema != self.program.schema() {
             return Err(invalid("reasoning program", "incompatible checkpoint"));
         }
-        if !self.cache.as_ref().is_some_and(|s| s.epoch == epoch) {
+        if self.cache.as_ref().is_none_or(|s| s.epoch != epoch) {
             self.cache = Some(
                 Materialization::recover(
                     &*self.storage,
