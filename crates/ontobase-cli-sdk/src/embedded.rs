@@ -448,25 +448,6 @@ impl Embedded {
             Arc::new(std::sync::atomic::AtomicU64::new(1)),
         )
     }
-    pub(crate) async fn sparql_ticket(
-        &self,
-        ctx: &AuthContext,
-        view: GovernanceView,
-        limit: ReasoningBudget,
-    ) -> Result<Option<ontobase_query::CacheTicket>> {
-        let ticket = self
-            .sessions()
-            .query
-            .cache_ticket(ctx, view, limit, [3, 0, 0, 0, 0, 0])
-            .await?;
-        if ticket.is_some() && view == GovernanceView::Global {
-            let model = self.model_at(Some(ctx.snapshot.commit)).await?;
-            if !model.rbox.functional.is_empty() || !model.tbox.disjoint_classes.is_empty() {
-                return Ok(None);
-            }
-        }
-        Ok(ticket)
-    }
     pub fn host(&self) -> Arc<OntoBase> {
         self.sessions().host.clone()
     }
@@ -684,19 +665,7 @@ impl Embedded {
         ctx: AuthContext,
         budget: ReasoningBudget,
     ) -> Result<ontobase_query::RdfQuerySession> {
-        self.rdf_session_with_view(ctx, budget, GovernanceView::Global)
-            .await
-    }
-    pub(crate) async fn rdf_session_with_view(
-        &self,
-        ctx: AuthContext,
-        budget: ReasoningBudget,
-        view: GovernanceView,
-    ) -> Result<ontobase_query::RdfQuerySession> {
-        self.sessions()
-            .query
-            .open_rdf_with_view(ctx, budget, view)
-            .await
+        self.sessions().query.open_rdf(ctx, budget).await
     }
     pub async fn query(
         &self,

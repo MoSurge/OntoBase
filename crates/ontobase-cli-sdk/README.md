@@ -18,6 +18,17 @@ The protocol version is `2026-07-28`. The [transport contract tests](tests/mcp_c
 include requests for both transports and [tools.json](src/mcp/tools.json)
 contains the input and output schemas for all four tools.
 
+### SPARQL and RDF on an existing host
+
+For a host assembled with `OntoBaseBuilder`, call
+`ontobase_cli_sdk::interop::sparql_on_host(&host, ctx, source).await`.
+The default uses the global governance view. Use
+`sparql_on_host_with_options` to select a view, reasoning budget and deadline,
+or `export_rdf_on_host_with_view` to serialize the authorized graph.
+The context pins the branch and commit. The host's security evaluator must
+authorize RDF scope, including on a cache hit. Enabling a projection cache
+on the host lets eligible point-in-time queries reuse the same index.
+
 ### Extracting facts from a Passage
 
 Publish an ontology with an `extraction` mapping for its identity, source,

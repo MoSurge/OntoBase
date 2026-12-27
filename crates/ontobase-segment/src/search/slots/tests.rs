@@ -87,9 +87,55 @@ fn part(versions: Vec<FieldChange>, allowed: &[u32]) -> Part {
 }
 
 #[test]
+fn vector_only_addition_keeps_the_existing_text_layout_and_witnesses() {
+    let row = field(1, 0.);
+    let graph = encode_segment(TENANT, &[(row.fact.subject, true)], &[]).unwrap();
+    let docs = [ontobase_traits::FieldChange {
+        fact: row.fact.clone(),
+        model_id: 2,
+        format: ontobase_traits::FieldFormat::Text,
+        value: Some(ontobase_traits::FieldValue::Text("Keep this index".into())),
+    }];
+    let slots = BTreeMap::from([(
+        (P, 1, Modality::Dense),
+        v3::SlotSpec::new(P, 1, FORMAT, None).unwrap(),
+    )]);
+    let spec = crate::text::AnalyzerSpec {
+        profile: "exact".into(),
+        epoch: 1,
+    };
+    let custom = crate::search_fields::seal_with_analyzer(
+        graph.clone(),
+        &docs,
+        &spec,
+        tantivy::tokenizer::TextAnalyzer::from(tantivy::tokenizer::RawTokenizer::default()),
+    )
+    .unwrap();
+    let default = crate::search_fields::seal(graph, &docs).unwrap();
+    for (sealed, last) in [(default, 0x183), (custom, 0x184)] {
+        let extended =
+            crate::search_fields_v2::seal(sealed.clone(), std::slice::from_ref(&row), &slots)
+                .unwrap();
+        crate::verify(&extended).unwrap();
+        let before = SegmentReader::open(&sealed).unwrap();
+        let after = SegmentReader::open(&extended).unwrap();
+        assert!(v3::SlotIndex::open(&after).unwrap().is_some());
+        assert_eq!(after.extension(0x184).is_some(), last == 0x184);
+        for kind in 0x180..=last {
+            let original = before.extension(kind).unwrap();
+            let retained = after.extension(kind).unwrap();
+            assert_eq!(retained.kind, original.kind);
+            assert_eq!(retained.count, original.count);
+            assert_eq!(retained.bytes, original.bytes);
+        }
+    }
+}
+
+#[test]
 fn dense_modes_apply_one_budget_and_global_ties_after_visibility_and_l0_suppression() {
     // As in SnapshotSearch::open, row 1 was superseded by L0, row 2 is hidden.
     let pinned = SnapshotSearch {
+        analyzers: Default::default(),
         snapshot: SnapshotView {
             branch: BranchName {
                 tenant: TENANT,

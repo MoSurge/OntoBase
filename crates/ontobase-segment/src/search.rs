@@ -5,7 +5,10 @@ use crate::{
 };
 use media_v2::{FieldChange, FieldFormat, FieldValue, Modality, VectorMetric};
 use ontobase_traits::*;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 use vector::v3;
 
 #[derive(Debug, Clone)]
@@ -25,12 +28,15 @@ struct Part {
 }
 pub struct SnapshotSearch {
     pub snapshot: SnapshotView,
+    analyzers: Arc<text::TextAnalyzerRegistry>,
     parts: Vec<Part>,
     hot: Vec<FieldChange>,
     visible: HitIntervals,
 }
 
 mod slots;
+#[cfg(test)]
+mod text_tests;
 
 type SlotKey = (PredId, u32, Modality);
 type FieldKey = (NodeId, PredId, u32, Modality, TimestampNs);
@@ -218,6 +224,27 @@ impl SnapshotSearch {
         ctx: &AuthContext,
         budget: GraphBudget,
     ) -> Result<Self> {
+        Self::open_with_analyzers(
+            storage,
+            catalog,
+            security,
+            ctx,
+            budget,
+            Arc::new(text::TextAnalyzerRegistry::default()),
+        )
+        .await
+    }
+
+    /// Pin a registry for both sealed indexes and the snapshot's L0 fields.
+    /// Every sealed text profile and epoch must be registered when opening.
+    pub async fn open_with_analyzers(
+        storage: &dyn StorageBackend,
+        catalog: &dyn CatalogControlPlane,
+        security: &dyn SecurityEvaluator,
+        ctx: &AuthContext,
+        budget: GraphBudget,
+        registry: Arc<text::TextAnalyzerRegistry>,
+    ) -> Result<Self> {
         let view = &ctx.snapshot;
         let mut hit_intervals = match view.valid_at {
             Some(t) => HitIntervals::Point(t),
@@ -287,8 +314,8 @@ impl SnapshotSearch {
             }
             let fields = StoredFields::open(&r)?;
             let vectors = vector::VectorIndex::open(&r).map_err(physical)?;
-            let text = if r.header().capabilities & 8 != 0 {
-                Some(text::TextIndex::open(seg).map_err(text_error)?)
+            let text = if r.header().capabilities & crate::format::TEXT != 0 {
+                Some(text::TextIndex::open_with_registry(seg, &registry).map_err(text_error)?)
             } else {
                 None
             };
@@ -377,6 +404,7 @@ impl SnapshotSearch {
         Ok(Self {
             visible: hit_intervals,
             snapshot: view.clone(),
+            analyzers: registry,
             parts,
             hot,
         })
@@ -492,7 +520,42 @@ impl SnapshotSearch {
         query: &str,
         k: usize,
     ) -> Result<Vec<SearchHit>> {
-        let mut terms = text::tokenize(query);
+        self.text_with_analyzer(
+            predicate,
+            model,
+            query,
+            k,
+            &text::AnalyzerSpec::default_spec(),
+        )
+    }
+
+    /// Rank one visible text slot against global BM25 statistics. A sealed
+    /// contribution from a different profile or epoch invalidates the query,
+    /// even if none of its documents would match the terms.
+    pub fn text_with_analyzer(
+        &self,
+        predicate: PredId,
+        model: u32,
+        query: &str,
+        k: usize,
+        spec: &text::AnalyzerSpec,
+    ) -> Result<Vec<SearchHit>> {
+        let mut analyzer = self.analyzers.get(spec).map_err(text_error)?;
+        let in_slot = |f: &FieldChange| f.fact.predicate == predicate && f.model_id == model;
+        for p in &self.parts {
+            if let Some(idx) = &p.text
+                && idx.analyzer_spec() != spec
+                && p.text_mask
+                    .iter()
+                    .any(|row| in_slot(&p.fields.texts[row as usize]))
+            {
+                return Err(invalid(
+                    "text analyzer",
+                    "profile or epoch differs from a visible sealed text index",
+                ));
+            }
+        }
+        let mut terms = text::tokenize_with(&mut analyzer, query);
         terms.sort_unstable();
         terms.dedup();
         if terms.is_empty() || k == 0 {
@@ -502,12 +565,12 @@ impl SnapshotSearch {
         let mut matches = Vec::new();
         for p in &self.parts {
             let Some(idx) = &p.text else { continue };
+            if idx.analyzer_spec() != spec {
+                continue;
+            }
             let candidates = idx
                 .candidates(&terms, |row, _| {
-                    let f = &p.fields.texts[row as usize];
-                    p.text_mask.contains(row)
-                        && f.fact.predicate == predicate
-                        && f.model_id == model
+                    p.text_mask.contains(row) && in_slot(&p.fields.texts[row as usize])
                 })
                 .map_err(text_error)?;
             stats.merge(&candidates.stats).map_err(text_error)?;
@@ -517,12 +580,11 @@ impl SnapshotSearch {
         }
         let mut candidates = text::TextCandidates::new(terms.len());
         for (i, f) in self.hot.iter().enumerate() {
-            if f.fact.predicate == predicate
-                && f.model_id == model
+            if in_slot(f)
                 && let Some(FieldValue::Text(doc)) = &f.value
             {
                 candidates
-                    .push_hot(i as u32, doc, &terms)
+                    .push_hot_with_analyzer(i as u32, doc, &terms, &mut analyzer)
                     .map_err(text_error)?;
             }
         }

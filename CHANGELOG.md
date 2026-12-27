@@ -1,5 +1,10 @@
 # OntoBase release notes
 
+## v0.4.2 (2026-12-27)
+
+- Run SPARQL 1.2 queries and export RDF directly from an `OntoBase` host. The embedded APIs share the same authorization, governance views, deadlines and optional projection cache.
+- Register versioned Tantivy text analyzers for OSEG sealing and snapshot search. Hot and sealed rows share one BM25 corpus. Queries reject unknown or mismatched analyzer epochs. The default analyzer retains the v0.4.1 layout.
+
 ## v0.4.1 (2026-12-26)
 
 - Security fix for `ontobase-kbox`. Upgrade `wasmtime` from `36.0.24` to `36.0.25` to address [RUSTSEC-2026-0691](https://rustsec.org/advisories/RUSTSEC-2026-0691.html) and [RUSTSEC-2026-0693](https://rustsec.org/advisories/RUSTSEC-2026-0693.html).

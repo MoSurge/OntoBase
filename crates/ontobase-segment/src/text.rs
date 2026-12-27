@@ -1,6 +1,19 @@
 //! A committed Tantivy index mounted directly on immutable OSEG file slices.
+//!
+//! The default schema, capabilities and TD01/TM01 encodings are unchanged.
+//! Earlier writers embedded Tantivy's random UUIDs and unordered managed-file
+//! list. We canonicalize only those choices when sealing, so independent builds
+//! of the same inputs can be compared byte for byte. Readers accept either.
+mod analyzer;
+#[cfg(test)]
+mod analyzer_tests;
+mod seal;
+
+pub(crate) use analyzer::analyzer;
+pub use analyzer::{AnalyzerSpec, TextAnalyzerRegistry};
+
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     io,
     path::{Path, PathBuf},
     sync::Arc,
@@ -17,8 +30,8 @@ use tantivy::{
         error::{DeleteError, LockError, OpenReadError, OpenWriteError},
     },
     postings::Postings,
-    schema::{FAST, Field, IndexRecordOption, STORED, Schema, TEXT, Value},
-    tokenizer::{LowerCaser, RemoveLongFilter, SimpleTokenizer, TextAnalyzer, TokenStream},
+    schema::{FAST, Field, IndexRecordOption, STORED, Schema, TEXT, TextFieldIndexing, Value},
+    tokenizer::{MAX_TOKEN_LEN, TextAnalyzer, TokenStream},
 };
 use thiserror::Error;
 
@@ -170,26 +183,30 @@ impl Directory for SegmentDirectory {
     }
 }
 
-fn schema() -> (Schema, Field, Field) {
+fn schema(tokenizer_name: &str) -> (Schema, Field, Field) {
     let mut b = Schema::builder();
-    let body = b.add_text_field("body", TEXT | STORED);
+    let indexing = TextFieldIndexing::default()
+        .set_tokenizer(tokenizer_name)
+        .set_index_option(IndexRecordOption::WithFreqsAndPositions);
+    let body = b.add_text_field("body", TEXT.set_indexing_options(indexing) | STORED);
     let source = b.add_u64_field("source_row", FAST);
     (b.build(), body, source)
 }
 
-fn analyzer() -> TextAnalyzer {
-    TextAnalyzer::builder(SimpleTokenizer::default())
-        .filter(RemoveLongFilter::limit(40))
-        .filter(LowerCaser)
-        .build()
-}
-
 /// The default Tantivy analyzer shared by sealed and hot documents.
 pub fn tokenize(text: &str) -> Vec<String> {
+    tokenize_with(&mut analyzer(), text)
+}
+
+/// Return the tokens that Tantivy can index. Its postings writer drops terms
+/// above MAX_TOKEN_LEN even if a custom tokenizer emits them.
+pub fn tokenize_with(analyzer: &mut TextAnalyzer, text: &str) -> Vec<String> {
     let mut output = Vec::new();
-    analyzer()
-        .token_stream(text)
-        .process(&mut |token| output.push(token.text.clone()));
+    analyzer.token_stream(text).process(&mut |token| {
+        if token.text.len() <= MAX_TOKEN_LEN {
+            output.push(token.text.clone());
+        }
+    });
     output
 }
 fn read_index(index: &Index) -> Result<Searcher> {
@@ -206,75 +223,54 @@ pub fn build_text_blocks(
     node_count: u32,
     documents: &[(LocalOrdinal, &str)],
 ) -> Result<Vec<ExtensionBlock>> {
+    build_text_blocks_with_analyzer(
+        node_count,
+        documents,
+        &AnalyzerSpec::default_spec(),
+        analyzer(),
+    )
+}
+
+/// Seal with a caller-provided analyzer for a custom profile and epoch.
+/// The default identity always uses the built-in pipeline, even if passed a
+/// different analyzer, to preserve the implicit schema understood by old readers.
+pub fn build_text_blocks_with_analyzer(
+    node_count: u32,
+    documents: &[(LocalOrdinal, &str)],
+    spec: &AnalyzerSpec,
+    analyzer: TextAnalyzer,
+) -> Result<Vec<ExtensionBlock>> {
+    spec.validate()?;
     bounded_u32(documents.len())?;
-    let (schema, body, source) = schema();
+    let name = spec.tokenizer_name();
+    let (schema, body, source) = schema(&name);
     let dir = RamDirectory::create();
     let index = Index::create(dir.clone(), schema, Default::default())?;
+    if !spec.is_default() {
+        index.tokenizers().register(&name, analyzer);
+    }
+    let mut tokenizer = index.tokenizer_for_field(body)?;
     let mut writer = index.writer_with_num_threads::<TantivyDocument>(1, 20_000_000)?;
     writer.set_merge_policy(Box::new(tantivy::merge_policy::NoMergePolicy));
     let mut lengths = Vec::with_capacity(documents.len());
-    let mut tokenizer = analyzer();
     for (row, &(ordinal, text)) in documents.iter().enumerate() {
         if ordinal.0 >= node_count {
             return Err(Invalid("text ordinal outside segment"));
         }
         let mut count = 0usize;
-        tokenizer.token_stream(text).process(&mut |_| count += 1);
+        tokenizer.token_stream(text).process(&mut |token| {
+            count += usize::from(token.text.len() <= MAX_TOKEN_LEN);
+        });
         lengths.push(bounded_u32(count)?);
         writer.add_document(tantivy::doc!(body=>text,source=>row as u64))?;
     }
     writer.commit()?;
     writer.wait_merging_threads()?;
-    let mut paths: BTreeSet<_> = index.directory().list_managed_files().into_iter().collect();
-    paths.insert(PathBuf::from("meta.json"));
-    paths.insert(PathBuf::from(".managed.json"));
-    let mut directory = b"TD01".to_vec();
-    directory.extend(bounded_u32(paths.len())?.to_be_bytes());
-    let mut data = Vec::new();
-    for path in &paths {
-        let name = path.to_str().ok_or(Invalid("file name UTF-8"))?;
-        let file = dir.open_read(path)?.read_bytes()?;
-        directory.extend(bounded_u32(name.len())?.to_be_bytes());
-        directory.extend(name.as_bytes());
-        directory.extend((data.len() as u64).to_be_bytes());
-        directory.extend((file.len() as u64).to_be_bytes());
-        data.extend_from_slice(&file);
+    let mut blocks = seal::blocks(&index, &dir, &name, documents, &lengths)?;
+    if !spec.is_default() {
+        blocks.push(spec.encode()?);
     }
-    let searcher = read_index(&index)?;
-    let mut map = b"TM01".to_vec();
-    map.extend(bounded_u32(searcher.segment_readers().len())?.to_be_bytes());
-    for reader in searcher.segment_readers() {
-        map.extend(reader.segment_id().uuid_string().as_bytes());
-        map.extend(reader.max_doc().to_be_bytes());
-        let rows = reader.fast_fields().u64("source_row")?;
-        for doc in 0..reader.max_doc() {
-            let row = rows
-                .first(doc)
-                .and_then(|v| usize::try_from(v).ok())
-                .filter(|&row| row < documents.len())
-                .ok_or(Invalid("Tantivy source row"))?;
-            map.extend(bounded_u32(row)?.to_be_bytes());
-            map.extend(documents[row].0.0.to_be_bytes());
-            map.extend(lengths[row].to_be_bytes());
-        }
-    }
-    Ok(vec![
-        ExtensionBlock {
-            kind: ExtensionBlock::TEXT_DIRECTORY,
-            count: paths.len(),
-            bytes: directory.into(),
-        },
-        ExtensionBlock {
-            kind: ExtensionBlock::TEXT_FILES,
-            count: data.len(),
-            bytes: data.into(),
-        },
-        ExtensionBlock {
-            kind: ExtensionBlock::TEXT_DOC_MAP,
-            count: documents.len(),
-            bytes: map.into(),
-        },
-    ])
+    Ok(blocks)
 }
 
 #[derive(Clone, Copy)]
@@ -285,6 +281,7 @@ struct DocRow {
 }
 
 pub struct TextIndex {
+    spec: AnalyzerSpec,
     searcher: Searcher,
     body: Field,
     rows: Vec<Vec<DocRow>>,
@@ -292,20 +289,52 @@ pub struct TextIndex {
 }
 impl TextIndex {
     pub fn open(segment: &UnifiedSegment) -> Result<Self> {
+        Self::open_with_registry(segment, &TextAnalyzerRegistry::default())
+    }
+
+    /// Require a registered analyzer with precisely the identity used at seal.
+    pub fn open_with_registry(
+        segment: &UnifiedSegment,
+        registry: &TextAnalyzerRegistry,
+    ) -> Result<Self> {
+        Self::open_inner(segment, Some(registry))
+    }
+
+    /// Validate storage and document bindings without interpreting any terms.
+    /// Only the host performing a search can supply its analyzer registry.
+    pub(crate) fn open_for_validation(segment: &UnifiedSegment) -> Result<Self> {
+        Self::open_inner(segment, None)
+    }
+
+    fn open_inner(
+        segment: &UnifiedSegment,
+        registry: Option<&TextAnalyzerRegistry>,
+    ) -> Result<Self> {
         let segment_reader = SegmentReader::open(segment)?;
         let block = |kind| {
             segment_reader
                 .extension(kind)
                 .ok_or(Invalid("required text block missing"))
         };
+        let spec =
+            if segment_reader.header().capabilities & crate::format::TEXT_CUSTOM_ANALYZER != 0 {
+                AnalyzerSpec::decode(&block(ExtensionBlock::TEXT_ANALYZER)?)?
+            } else {
+                AnalyzerSpec::default_spec()
+            };
+        let tokenizer = registry.map(|registry| registry.get(&spec)).transpose()?;
         let dir = SegmentDirectory::mount(
             &block(ExtensionBlock::TEXT_DIRECTORY)?,
             &block(ExtensionBlock::TEXT_FILES)?,
         )?;
         let index = Index::open(dir)?;
-        let (expected, body, _) = schema();
+        let name = spec.tokenizer_name();
+        let (expected, body, _) = schema(&name);
         if index.schema() != expected {
             return Err(Invalid("unexpected Tantivy schema"));
+        }
+        if let Some(tokenizer) = tokenizer {
+            index.tokenizers().register(&name, tokenizer);
         }
         let searcher = read_index(&index)?;
         let map = block(ExtensionBlock::TEXT_DOC_MAP)?;
@@ -373,11 +402,15 @@ impl TextIndex {
             .collect::<Option<Vec<_>>>()
             .ok_or(Invalid("missing document identity"))?;
         Ok(Self {
+            spec,
             searcher,
             body,
             rows,
             addresses,
         })
+    }
+    pub fn analyzer_spec(&self) -> &AnalyzerSpec {
+        &self.spec
     }
     pub fn rows(&self) -> usize {
         self.addresses.len()
@@ -544,11 +577,21 @@ impl TextCandidates {
         }
     }
     pub fn push_hot(&mut self, source_row: u32, text: &str, terms: &[String]) -> Result<()> {
+        self.push_hot_with_analyzer(source_row, text, terms, &mut analyzer())
+    }
+    /// Accumulate an L0 document with the same pipeline used for query terms
+    /// and the sealed documents in this corpus.
+    pub fn push_hot_with_analyzer(
+        &mut self,
+        source_row: u32,
+        text: &str,
+        terms: &[String],
+        analyzer: &mut TextAnalyzer,
+    ) -> Result<()> {
         if terms.len() != self.stats.document_frequencies.len() {
             return Err(Invalid("query dimensions"));
         }
-        let mut tokenizer = analyzer();
-        let mut tokens = tokenizer.token_stream(text);
+        let mut tokens = analyzer.token_stream(text);
         let mut candidate = TextMatch {
             source_row,
             ordinal: None,
@@ -556,6 +599,9 @@ impl TextCandidates {
             term_frequencies: vec![0; terms.len()],
         };
         while tokens.advance() {
+            if tokens.token().text.len() > MAX_TOKEN_LEN {
+                continue;
+            }
             candidate.length = candidate
                 .length
                 .checked_add(1)

@@ -22,7 +22,8 @@ const ENTRY: usize = 64;
 const VERSION: u16 = 1;
 pub(crate) const GRAPH: u32 = 0x03;
 const VECTOR: u32 = 0x04;
-const TEXT: u32 = 0x08;
+pub(crate) const TEXT: u32 = 0x08;
+pub(crate) const TEXT_CUSTOM_ANALYZER: u32 = 0x20;
 pub(crate) const CROSS: u32 = 1 << 31;
 pub(crate) const ARC_WIDTH: usize = 24;
 pub(crate) const EDGE_WIDTH: usize = 72;
@@ -65,12 +66,15 @@ impl ExtensionBlock {
     pub const TEXT_DIRECTORY: u32 = 0x180;
     pub const TEXT_FILES: u32 = 0x181;
     pub const TEXT_DOC_MAP: u32 = 0x182;
+    /// TA01 metadata, present exactly when the custom analyzer bit is set.
+    pub const TEXT_ANALYZER: u32 = 0x184;
 }
 
 pub(crate) fn capability(kind: u32) -> Option<u32> {
     match kind {
         0x110..=0x116 => Some(VECTOR | 0x10),
         0x100..=0x17f => Some(VECTOR),
+        ExtensionBlock::TEXT_ANALYZER => Some(TEXT | TEXT_CUSTOM_ANALYZER),
         0x180..=0x1ff => Some(TEXT),
         _ => None,
     }
@@ -87,21 +91,23 @@ pub(crate) fn validate_groups(
     kinds: impl Iterator<Item = u32>,
 ) -> SegmentResult<()> {
     let extended = capabilities & 0x10 != 0;
+    let custom = capabilities & TEXT_CUSTOM_ANALYZER != 0;
     if capabilities & GRAPH != GRAPH
-        || capabilities & !(GRAPH | VECTOR | TEXT | 0x10) != 0
+        || capabilities & !(GRAPH | VECTOR | TEXT | 0x10 | TEXT_CUSTOM_ANALYZER) != 0
         || (extended && capabilities & VECTOR == 0)
+        || (custom && capabilities & TEXT == 0)
     {
         return Err(Invalid("unsupported capabilities"));
     }
-    // Sprint 3 authenticated opaque extension blocks even on graph-only files.
-    if capabilities == GRAPH {
-        return Ok(());
-    }
     let mut vector_parts = 0;
     let mut text_parts = 0;
+    let mut has_analyzer = false;
     let mut extended_parts = 0;
     for kind in kinds {
-        if capability(kind).is_some_and(|bits| capabilities & bits != bits) {
+        // Sprint 3 graph-only files can contain opaque extensions. Still check
+        // the analyzer bit against the directory for every segment below.
+        if capabilities != GRAPH && capability(kind).is_some_and(|bits| capabilities & bits != bits)
+        {
             return Err(Invalid("section without advertised capability"));
         }
         match kind {
@@ -111,10 +117,14 @@ pub(crate) fn validate_groups(
             }
             ExtensionBlock::VECTOR_META..=ExtensionBlock::VECTOR_F32 => vector_parts += 1,
             ExtensionBlock::TEXT_DIRECTORY..=ExtensionBlock::TEXT_DOC_MAP => text_parts += 1,
+            ExtensionBlock::TEXT_ANALYZER => has_analyzer = true,
             _ => {}
         }
     }
     // The directory validates strict kind ordering, so each part occurs at most once.
+    if custom != has_analyzer {
+        return Err(Invalid("text analyzer capability mismatch"));
+    }
     if (extended && extended_parts != 7)
         || (capabilities & VECTOR != 0 && !extended && vector_parts != 5)
         || (capabilities & TEXT != 0 && text_parts != 3)
