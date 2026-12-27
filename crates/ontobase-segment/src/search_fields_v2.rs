@@ -1,6 +1,6 @@
 //! Lossless field materialization for legacy full-graph sealing and incremental compaction.
 use crate::{
-    SegmentReader, attach_extensions, backend, corrupt, search_fields,
+    SegmentReader, attach_extensions, backend, corrupt, search_fields, text,
     vector::v3::{SlotField, SlotIndex, SlotRow, SlotSpec, encode_slots},
 };
 use ontobase_traits::{media_v2 as v2, *};
@@ -42,6 +42,23 @@ pub fn seal(
     rows: &[v2::FieldChange],
     specs: &BTreeMap<SlotKey, SlotSpec>,
 ) -> Result<UnifiedSegment> {
+    seal_with_analyzer(
+        graph,
+        rows,
+        specs,
+        &text::AnalyzerSpec::default_spec(),
+        text::analyzer(),
+    )
+}
+
+/// Use one versioned text analyzer alongside either legacy or revision 3 slots.
+pub fn seal_with_analyzer(
+    graph: UnifiedSegment,
+    rows: &[v2::FieldChange],
+    specs: &BTreeMap<SlotKey, SlotSpec>,
+    spec: &text::AnalyzerSpec,
+    analyzer: tantivy::tokenizer::TextAnalyzer,
+) -> Result<UnifiedSegment> {
     let mut legacy_layout = rows.iter().all(|f| FieldFormat::try_from(f.format).is_ok());
     if legacy_layout {
         // An imported dense/L2 slot may have a non-default rotation. Revision 2
@@ -61,7 +78,7 @@ pub fn seal(
             .cloned()
             .map(TryInto::try_into)
             .collect::<Result<Vec<_>>>()?;
-        return search_fields::seal(graph, &legacy);
+        return search_fields::seal_with_analyzer(graph, &legacy, spec, analyzer);
     }
     let nodes = SegmentReader::open(&graph).map_err(physical)?;
     let mut groups = BTreeMap::<SlotKey, Vec<SlotRow<'_>>>::new();
@@ -92,9 +109,12 @@ pub fn seal(
     }
     let blocks = encode_slots(nodes.header().tenant, graph.node_count, &slots).map_err(physical)?;
     let graph = if text.is_empty() {
+        // Vector-only additions may extend an existing sealed text index.
+        spec.validate()
+            .map_err(|e| backend("validate text analyzer", e))?;
         graph
     } else {
-        search_fields::seal(graph, &text)?
+        search_fields::seal_with_analyzer(graph, &text, spec, analyzer)?
     };
     attach_extensions(&graph, blocks).map_err(physical)
 }

@@ -1,8 +1,8 @@
 //! Search rows retain the original fact witness for each logical field version.
 //! A witness block stores no vector components or document body.
 use crate::{
-    ExtensionBlock, SegmentReader, attach_extensions, backend, corrupt, invalid, text, vector,
-    witness,
+    ExtensionBlock, SegmentReader, attach_extensions, backend, corrupt, format::TEXT, invalid,
+    text, vector, witness,
 };
 use ontobase_traits::*;
 use std::{collections::BTreeMap, sync::Arc};
@@ -57,7 +57,7 @@ impl StoredFields {
                     .push(field);
             }
         }
-        let texts = if caps & 8 != 0 {
+        let texts = if caps & TEXT != 0 {
             read_rows(r, TEXT_WITNESS)?
         } else {
             Vec::new()
@@ -116,6 +116,17 @@ impl StoredFields {
     }
 }
 
+// Storage admission checks schema, metadata and ACL bindings without running
+// an analyzer. Querying or rewriting still requires the exact registry entry.
+fn validate_text(segment: &UnifiedSegment, caps: u32) -> Result<Option<text::TextIndex>> {
+    if caps & TEXT == 0 {
+        return Ok(None);
+    }
+    text::TextIndex::open_for_validation(segment)
+        .map(Some)
+        .map_err(text_error)
+}
+
 pub(crate) fn validate(segment: &UnifiedSegment, r: &SegmentReader<'_>) -> Result<()> {
     if let Some(index) = vector::v3::SlotIndex::open(r).map_err(physical)? {
         index.validate(r).map_err(physical)?;
@@ -124,11 +135,8 @@ pub(crate) fn validate(segment: &UnifiedSegment, r: &SegmentReader<'_>) -> Resul
     if let Some(index) = &index {
         index.validate().map_err(physical)?;
     }
-    let text = if r.header().capabilities & 8 != 0 {
-        Some(text::TextIndex::open(segment).map_err(text_error)?)
-    } else {
-        None
-    };
+    let caps = r.header().capabilities;
+    let text = validate_text(segment, caps)?;
     // Index builders may authenticate standalone physical blocks. Publishing
     // or reading a field-bearing snapshot additionally requires the ACL rows.
     if r.extension(VECTOR_WITNESS).is_some() || r.extension(TEXT_WITNESS).is_some() {
@@ -161,11 +169,7 @@ pub fn vector_specs(segment: &UnifiedSegment) -> Result<Vec<vector::VectorSpec>>
     let r = SegmentReader::open(segment).map_err(physical)?;
     let fields = StoredFields::open(&r)?;
     let idx = vector::VectorIndex::open(&r).map_err(physical)?;
-    let text = if r.header().capabilities & 8 != 0 {
-        Some(text::TextIndex::open(segment).map_err(text_error)?)
-    } else {
-        None
-    };
+    let text = validate_text(segment, r.header().capabilities)?;
     fields.check(&r, idx.as_ref(), text.as_ref())?;
     Ok(idx
         .iter()
@@ -175,6 +179,23 @@ pub fn vector_specs(segment: &UnifiedSegment) -> Result<Vec<vector::VectorSpec>>
 }
 
 pub fn seal(graph: UnifiedSegment, fields: &[FieldChange]) -> Result<UnifiedSegment> {
+    seal_with_analyzer(
+        graph,
+        fields,
+        &text::AnalyzerSpec::default_spec(),
+        text::analyzer(),
+    )
+}
+
+/// Seal every text field with the same analyzer and retain its fact witness.
+/// Callers must bind the same implementation to this profile and epoch on read.
+pub fn seal_with_analyzer(
+    graph: UnifiedSegment,
+    fields: &[FieldChange],
+    spec: &text::AnalyzerSpec,
+    analyzer: tantivy::tokenizer::TextAnalyzer,
+) -> Result<UnifiedSegment> {
+    spec.validate().map_err(text_error)?;
     let r = SegmentReader::open(&graph).map_err(physical)?;
     if r.header().capabilities != 3 {
         return Err(invalid(
@@ -258,7 +279,10 @@ pub fn seal(graph: UnifiedSegment, fields: &[FieldChange]) -> Result<UnifiedSegm
             .iter()
             .map(|(ord, _, value)| (*ord, *value))
             .collect::<Vec<_>>();
-        blocks.extend(text::build_text_blocks(graph.node_count, &payloads).map_err(text_error)?);
+        let text_blocks =
+            text::build_text_blocks_with_analyzer(graph.node_count, &payloads, spec, analyzer)
+                .map_err(text_error)?;
+        blocks.extend(text_blocks);
         blocks.push(block(
             TEXT_WITNESS,
             r.header().tenant,
@@ -297,7 +321,7 @@ pub fn fields(segment: &UnifiedSegment) -> Result<Vec<FieldChange>> {
             out.push(field);
         }
     }
-    if r.header().capabilities & 8 != 0 {
+    if r.header().capabilities & TEXT != 0 {
         let idx = text::TextIndex::open(segment).map_err(text_error)?;
         if idx.rows() != stored.texts.len() {
             return Err(corrupt("text witness count"));

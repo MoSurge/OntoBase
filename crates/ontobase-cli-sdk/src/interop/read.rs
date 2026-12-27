@@ -5,6 +5,8 @@ use crate::language::{
 };
 use crate::rdf::profile::{Assertion, encode};
 use ontobase_id::Value;
+use ontobase_query::{CacheMode, CacheTicket, QueryEngine};
+use ontobase_runtime::OntoBase;
 use std::{collections::BTreeSet, time::Instant};
 
 fn witness(id: FactId) -> Witness {
@@ -180,7 +182,13 @@ impl Names {
         }
         Ok(Term::Blank(format!("n{}", crate::wire::node_hex(n))))
     }
-    async fn triple(&self, db: &Embedded, model: &Model<'_>, f: &FactRecord) -> Result<Triple> {
+    async fn triple(
+        &self,
+        host: &OntoBase,
+        branch: &BranchName,
+        model: &Model<'_>,
+        f: &FactRecord,
+    ) -> Result<Triple> {
         if let (Some(terms), Some(root)) = (
             self.stored.get(&f.handle.id),
             self.physical.get(&f.handle.id),
@@ -246,10 +254,9 @@ impl Names {
                 datatype("decimal", v)
             }
             (Datatype::Utf8, Value::ShortStr(s)) => datatype("string", s.to_string()),
-            (Datatype::Utf8, Value::DictRef(id)) => datatype(
-                "string",
-                db.host().storage().resolve_text(db.branch(), id).await?,
-            ),
+            (Datatype::Utf8, Value::DictRef(id)) => {
+                datatype("string", host.storage().resolve_text(branch, id).await?)
+            }
             _ => {
                 return Err(bind_err(
                     ORIGIN,
@@ -325,19 +332,55 @@ fn meta(f: &FactRecord, id: Term, source_epoch: CommitEpoch, stored: Option<&Sto
     }
 }
 
+async fn model_at(
+    host: &OntoBase,
+    branch: &BranchName,
+    commit: Option<CommitEpoch>,
+) -> Result<OntologyDefinition> {
+    let snap = host.catalog().read_manifest(branch, commit).await?;
+    if &snap.branch != branch
+        || commit.is_some_and(|epoch| snap.commit != epoch)
+        || snap.segment_checkpoint > snap.commit
+    {
+        return Err(Error::PermissionDenied.into());
+    }
+    let bytes = host
+        .catalog()
+        .read_ontology(branch.tenant, snap.schema)
+        .await?
+        .ok_or_else(|| crate::invalid("schema", "define an ontology before writing facts"))?;
+    if bytes.len() > 8 << 20 {
+        return Err(crate::invalid("schema", "projection budget exceeded").into());
+    }
+    let model = OntologyDefinition::from_bytes(&bytes)
+        .map_err(|_| crate::invalid("schema", "invalid pinned ontology"))?;
+    if model.epoch != snap.schema.0 {
+        return Err(Error::PermissionDenied.into());
+    }
+    Ok(model)
+}
+
+// Check scope before consulting the catalog or looking up a cached projection.
+// The query engine also checks protected evidence when it opens the snapshot.
+async fn authorized_query(host: &OntoBase, ctx: &AuthContext) -> Result<QueryEngine> {
+    host.security().authorize_rdf_scope(ctx).await?;
+    Ok(host.query_engine(Default::default())?)
+}
+
 async fn exchange(
-    db: &Embedded,
+    host: &OntoBase,
+    query: &QueryEngine,
     ctx: AuthContext,
     inferred: bool,
     portable: bool,
     limit: ReasoningBudget,
     view: ontobase_query::GovernanceView,
 ) -> Result<Exchange> {
-    check_ctx(db, &ctx)?;
     let epoch = ctx.snapshot.commit;
-    let schema = db.model_at(Some(epoch)).await?;
+    let branch = ctx.snapshot.branch.clone();
+    let schema = model_at(host, &branch, Some(epoch)).await?;
     let model = Model::new(&schema)?;
-    let mut session = db.rdf_session_with_view(ctx, limit, view).await?;
+    let mut session = query.open_rdf_with_view(ctx, limit, view).await?;
     let rows = session.materialize(&BTreeSet::new()).await?;
     let names = Names::new(&rows)?;
     let mut out = Exchange {
@@ -372,7 +415,7 @@ async fn exchange(
                 .or_default()
                 .push((f.valid, id.clone()));
             let a = Assertion {
-                triple: names.triple(db, &model, f).await?,
+                triple: names.triple(host, &branch, &model, f).await?,
                 metadata: Some(meta(f, id, epoch, names.stored.get(&f.handle.id))),
                 span: ORIGIN,
             };
@@ -427,7 +470,7 @@ async fn exchange(
                 m.premises = premise_refs(&proof.leaves, valid, &roots)?;
                 out.add(
                     Assertion {
-                        triple: names.triple(db, &model, &f).await?,
+                        triple: names.triple(host, &branch, &model, &f).await?,
                         metadata: Some(m),
                         span: ORIGIN,
                     },
@@ -461,7 +504,7 @@ async fn exchange(
             projection.premises = refs;
             out.add(
                 Assertion {
-                    triple: names.triple(db, &model, f).await?,
+                    triple: names.triple(host, &branch, &model, f).await?,
                     metadata: Some(projection),
                     span: ORIGIN,
                 },
@@ -539,8 +582,22 @@ pub async fn export_rdf_bounded_with_view(
     limit: ReasoningBudget,
     view: ontobase_query::GovernanceView,
 ) -> Result<Vec<u8>> {
+    check_ctx(db, &ctx)?;
+    export_rdf_on_host_with_view(&db.host(), ctx, format, inferred, limit, view).await
+}
+
+/// Export the authorized RDF snapshot through the supplied host's plugins.
+pub async fn export_rdf_on_host_with_view(
+    host: &OntoBase,
+    ctx: AuthContext,
+    format: Format,
+    inferred: bool,
+    limit: ReasoningBudget,
+    view: ontobase_query::GovernanceView,
+) -> Result<Vec<u8>> {
     let started = Instant::now();
-    let graph = exchange(db, ctx, inferred, true, limit, view).await?;
+    let query = authorized_query(host, &ctx).await?;
+    let graph = exchange(host, &query, ctx, inferred, true, limit, view).await?;
     let bytes = rdf::serialize(format, &encode(&graph.assertions)?)?;
     if bytes.len() > graph.remaining.max_bytes {
         return Err(Error::ReasoningBudget {
@@ -612,8 +669,63 @@ struct PointIndex {
     index: std::sync::Arc<language::IndexedRdfGraph>,
     remaining: ReasoningBudget,
 }
+
+async fn point_ticket(
+    host: &OntoBase,
+    query: &QueryEngine,
+    ctx: &AuthContext,
+    view: ontobase_query::GovernanceView,
+    limit: ReasoningBudget,
+) -> Result<Option<CacheTicket>> {
+    if ctx.snapshot.valid_at.is_none() {
+        return Ok(None);
+    }
+    let ticket = query
+        .cache_ticket(ctx, view, limit, [3, 0, 0, 0, 0, 0])
+        .await?
+        .filter(|t| t.mode() == CacheMode::Projection);
+    if ticket.is_some() && view == ontobase_query::GovernanceView::Global {
+        let model = model_at(host, &ctx.snapshot.branch, Some(ctx.snapshot.commit)).await?;
+        if !model.rbox.functional.is_empty() || !model.tbox.disjoint_classes.is_empty() {
+            return Ok(None);
+        }
+    }
+    Ok(ticket)
+}
+
 pub async fn sparql_with_options(
     db: &Embedded,
+    ctx: AuthContext,
+    source: &str,
+    limit: ReasoningBudget,
+    view: ontobase_query::GovernanceView,
+    execution: SparqlExecutionOptions,
+) -> Result<serde_json::Value> {
+    check_ctx(db, &ctx)?;
+    sparql_on_host_with_options(&db.host(), ctx, source, limit, view, execution).await
+}
+
+/// Execute SPARQL against the host's global view with the default budgets.
+pub async fn sparql_on_host(
+    host: &OntoBase,
+    ctx: AuthContext,
+    source: &str,
+) -> Result<serde_json::Value> {
+    sparql_on_host_with_options(
+        host,
+        ctx,
+        source,
+        budget(),
+        ontobase_query::GovernanceView::Global,
+        Default::default(),
+    )
+    .await
+}
+
+/// Execute SPARQL over the caller's pinned snapshot, honoring the host's
+/// authorization policy and any registered point-projection cache.
+pub async fn sparql_on_host_with_options(
+    host: &OntoBase,
     ctx: AuthContext,
     source: &str,
     mut limit: ReasoningBudget,
@@ -636,8 +748,7 @@ pub async fn sparql_with_options(
     };
     let start = Instant::now();
     let job = async {
-        check_ctx(db, &ctx)?;
-        let started = Instant::now();
+        let query = authorized_query(host, &ctx).await?;
         let q = language::parse(source)?;
         if q.max_path_depth() > limit.max_depth {
             return Err(Error::ReasoningBudget {
@@ -651,13 +762,7 @@ pub async fn sparql_with_options(
             .into());
         }
         let point = ctx.snapshot.valid_at;
-        let ticket = if point.is_some() {
-            db.sparql_ticket(&ctx, view, limit)
-                .await?
-                .filter(|t| t.mode() == ontobase_query::CacheMode::Projection)
-        } else {
-            None
-        };
+        let ticket = point_ticket(host, &query, &ctx, view, limit).await?;
         let held = match &ticket {
             Some(t) => t.lookup::<PointIndex>()?,
             None => None,
@@ -666,7 +771,7 @@ pub async fn sparql_with_options(
             (Vec::new(), hit.remaining, Some(hit.index.clone()))
         } else {
             limit.timeout = deadline.checked_sub(start.elapsed()).ok_or_else(expired)?;
-            let mut data = exchange(db, ctx, true, false, limit, view).await?;
+            let mut data = exchange(host, &query, ctx, true, false, limit, view).await?;
             let graph = data
                 .graph
                 .iter()
@@ -687,9 +792,7 @@ pub async fn sparql_with_options(
         };
         let defaults = ontobase_query::join::JoinOptions::default();
         let options = ontobase_query::join::JoinOptions {
-            timeout: deadline
-                .checked_sub(started.elapsed())
-                .ok_or_else(expired)?,
+            timeout: deadline.checked_sub(start.elapsed()).ok_or_else(expired)?,
             max_visits: defaults.max_visits.min(remaining.max_candidates),
             max_bytes: defaults.max_bytes.min(remaining.max_bytes),
             max_rows: defaults.max_rows.min(remaining.max_derived),
@@ -713,7 +816,12 @@ pub async fn sparql_with_options(
     tokio::runtime::Handle::try_current().map_err(|_| Error::Unsupported {
         operation: "SPARQL requires a Tokio timer",
     })?;
-    tokio::time::timeout(deadline, job)
+    let result = tokio::time::timeout(deadline, job)
         .await
-        .map_err(|_| expired())?
+        .map_err(|_| expired())?;
+    // A synchronous final poll can outlast Tokio's timer without yielding.
+    if start.elapsed() >= deadline {
+        return Err(expired().into());
+    }
+    result
 }

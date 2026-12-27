@@ -337,6 +337,113 @@ fn optional_groups_round_trip_share_the_original_bytes_and_retain_owners() {
 }
 
 #[test]
+fn analyzer_capability_and_metadata_must_agree_even_after_resigning() {
+    let base = sprint3_fixture();
+    let spec = text::AnalyzerSpec {
+        profile: "keyword".into(),
+        epoch: 7,
+    };
+    let blocks = text::build_text_blocks_with_analyzer(
+        2,
+        &[(LocalOrdinal(0), "One keyword")],
+        &spec,
+        tantivy::tokenizer::TextAnalyzer::from(tantivy::tokenizer::RawTokenizer::default()),
+    )
+    .unwrap();
+    let custom = attach_extensions(&base, blocks).unwrap();
+    verify(&custom).unwrap();
+    let reader = SegmentReader::open(&custom).unwrap();
+    assert_eq!(reader.header().capabilities, 0x2b);
+    assert_eq!(ExtensionBlock::TEXT_ANALYZER, 0x184);
+    let metadata = reader.extension(ExtensionBlock::TEXT_ANALYZER).unwrap();
+    assert_eq!(&metadata.bytes[..], b"TA01\0\0\0\x07keyword\0\0\0\x07");
+    assert!(reader.extension(0x183).is_none());
+    assert!(search_fields::vector_specs(&custom).is_err()); // missing ACL
+
+    let default = attach_extensions(
+        &base,
+        text::build_text_blocks(2, &[(LocalOrdinal(0), "One keyword")]).unwrap(),
+    )
+    .unwrap();
+    for (segment, flags) in [
+        (&base, 0x23_u32),
+        (&default, 0x2b),
+        (&custom, 0x0b),
+        (&custom, 3),
+    ] {
+        let mut raw = segment.contents.to_vec();
+        raw[12..16].copy_from_slice(&flags.to_be_bytes());
+        sign_directory(&mut raw);
+        assert!(inspect(&raw).is_err(), "caps={flags:#x}");
+        let forged = UnifiedSegment {
+            id: content_id(2, &raw),
+            contents: raw.into(),
+            node_count: 2,
+        };
+        assert!(SegmentReader::open(&forged).is_err(), "caps={flags:#x}");
+        assert!(text::TextIndex::open(&forged).is_err());
+        assert!(verify(&forged).is_err());
+    }
+}
+
+#[test]
+fn versioned_text_preserves_original_authorization_rows_in_both_layouts() {
+    let graph = encode_segment(TENANT, &[(node(1), true)], &[]).unwrap();
+    let fields = [FieldChange {
+        fact: edge(1, 1, 7, 2, 1),
+        model_id: 42,
+        format: FieldFormat::Text,
+        value: Some(FieldValue::Text("Text with a policy".into())),
+    }];
+    let legacy = search_fields::seal(graph.clone(), &fields).unwrap();
+    let explicit = search_fields::seal_with_analyzer(
+        graph.clone(),
+        &fields,
+        &text::AnalyzerSpec::default_spec(),
+        text::analyzer(),
+    )
+    .unwrap();
+    assert_eq!(legacy.contents, explicit.contents);
+    assert_eq!(legacy.id, explicit.id);
+    let old = SegmentReader::open(&legacy).unwrap();
+    assert_eq!(old.header().capabilities, 0x0b);
+    assert!(old.extension(0x184).is_none());
+    let original = old.extension(0x183).unwrap();
+    assert_eq!(original.bytes[0], 1); // inferred fact
+    let spec = text::AnalyzerSpec {
+        profile: "keyword".into(),
+        epoch: 7,
+    };
+    let custom = search_fields_v2::seal_with_analyzer(
+        graph,
+        &[fields[0].clone().into()],
+        &Default::default(),
+        &spec,
+        tantivy::tokenizer::TextAnalyzer::from(tantivy::tokenizer::RawTokenizer::default()),
+    )
+    .unwrap();
+    verify(&custom).unwrap();
+    let reader = SegmentReader::open(&custom).unwrap();
+    assert_eq!(reader.header().capabilities, 0x2b);
+    let witness = reader.extension(0x183).unwrap();
+    assert_eq!(witness.count, original.count);
+    assert_eq!(witness.bytes, original.bytes);
+    assert!(reader.extension(0x184).unwrap().bytes.starts_with(b"TA01"));
+    let stored = search_fields::StoredFields::open(&reader).unwrap();
+    assert!(search_fields::vector_specs(&custom).unwrap().is_empty());
+    assert_eq!(stored.texts[0].key(), fields[0].key());
+    assert_eq!(
+        stored.texts[0].fact.handle.policy_tags,
+        fields[0].fact.handle.policy_tags
+    );
+    assert_eq!(
+        stored.texts[0].fact.handle.trust,
+        TrustTier::ExternalUntrusted
+    );
+    assert!(search_fields::fields(&custom).is_err());
+}
+
+#[test]
 fn directory_rejects_invalid_capability_combinations_offsets_and_duplicates() {
     use crate::writer::attach_extensions;
     let base = sprint3_fixture();
