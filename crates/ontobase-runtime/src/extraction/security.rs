@@ -2,7 +2,7 @@
 //! including its segment ordinal, replacing L0 versions and historical grants.
 use super::GRAPH;
 use crate::evidence::Evidence;
-use ontobase_segment::search::SnapshotSearch;
+use ontobase_segment::{search::SnapshotSearch, text::TextAnalyzerRegistry};
 use ontobase_traits::*;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -96,22 +96,40 @@ pub fn source_security(
     catalog: Arc<dyn CatalogControlPlane>,
     inner: Arc<dyn SecurityEvaluator>,
 ) -> Arc<dyn SecurityEvaluator> {
-    Arc::new(SourceSecurity {
+    source_security_with_analyzers(
         storage,
         catalog,
         inner,
-        protected: false,
-    })
+        Arc::new(TextAnalyzerRegistry::default()),
+    )
 }
-pub(crate) fn protected_source_security(
+
+/// Check extraction roots with the same text analyzers used to seal their sources.
+pub fn source_security_with_analyzers(
     storage: Arc<dyn StorageBackend>,
     catalog: Arc<dyn CatalogControlPlane>,
     inner: Arc<dyn SecurityEvaluator>,
+    analyzers: Arc<TextAnalyzerRegistry>,
 ) -> Arc<dyn SecurityEvaluator> {
     Arc::new(SourceSecurity {
         storage,
         catalog,
         inner,
+        analyzers,
+        protected: false,
+    })
+}
+pub(crate) fn protected_source_security_with_analyzers(
+    storage: Arc<dyn StorageBackend>,
+    catalog: Arc<dyn CatalogControlPlane>,
+    inner: Arc<dyn SecurityEvaluator>,
+    analyzers: Arc<TextAnalyzerRegistry>,
+) -> Arc<dyn SecurityEvaluator> {
+    Arc::new(SourceSecurity {
+        storage,
+        catalog,
+        inner,
+        analyzers,
         protected: true,
     })
 }
@@ -119,6 +137,7 @@ struct SourceSecurity {
     storage: Arc<dyn StorageBackend>,
     catalog: Arc<dyn CatalogControlPlane>,
     inner: Arc<dyn SecurityEvaluator>,
+    analyzers: Arc<TextAnalyzerRegistry>,
     protected: bool,
 }
 impl SourceSecurity {
@@ -156,8 +175,15 @@ impl SourceSecurity {
         }
         // Only original Stated media rows qualify as roots. Extraction writes
         // cannot install media, so the graph terminates at this boundary.
-        let media =
-            SnapshotSearch::open(&*self.storage, &*self.catalog, &*self.inner, ctx, GRAPH).await?;
+        let media = SnapshotSearch::open_with_analyzers(
+            &*self.storage,
+            &*self.catalog,
+            &*self.inner,
+            ctx,
+            GRAPH,
+            self.analyzers.clone(),
+        )
+        .await?;
         if roots.iter().map(Vec::len).sum::<usize>() > GRAPH.max_edges {
             return Err(super::invalid(
                 "extraction authorization",

@@ -195,12 +195,13 @@ pub async fn ground_entities_with_slots(
         }
         bindings.push((input, anchor, format));
     }
-    let mut search = SnapshotSearch::open(
+    let mut search = SnapshotSearch::open_with_analyzers(
         host.storage(),
         host.catalog(),
         host.security(),
         ctx.context(),
         GRAPH,
+        host.text_analyzers().clone(),
     )
     .await?;
     // A backend may supply inferred media. Verify its authorized roots before
@@ -229,7 +230,7 @@ pub async fn ground_entities_with_slots(
                 if let Some(text) = query.text.as_deref() {
                     let physical = model_id(anchor)?;
                     ctx.include_evidence(search.text_corpus_trust(p, physical));
-                    search.text(p, physical, text, GRAPH.max_edges)?
+                    search.text_for_slot(p, physical, text, GRAPH.max_edges)?
                 } else {
                     continue;
                 }

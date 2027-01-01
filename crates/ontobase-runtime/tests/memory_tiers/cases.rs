@@ -2,7 +2,7 @@ use super::*;
 use ontobase_metamodel::{ActionContract, Datatype, Property, Risk};
 use ontobase_query::retrieval::RetrievalRequest;
 use ontobase_runtime::memory::*;
-use ontobase_segment::graph::GraphBudget;
+use ontobase_segment::{graph::GraphBudget, text::TextError};
 
 fn graph() -> GraphBudget {
     GraphBudget {
@@ -57,6 +57,60 @@ async fn ppr(db: &OntoBase, ctx: &AuthContext, passage: NodeId) {
             .any(|(n, score)| *n == passage && *score > 0.0)
     );
 }
+#[test]
+fn recall_episode_requires_the_sealed_analyzer_epoch() {
+    runtime().block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let (store, builder, mut ctx) =
+            builder_with_model(dir.path(), corpus::definition(), None).await;
+        let (spec, registry) = custom_analyzer(1);
+        let writer = builder.clone().build();
+        let v = store.branch_version(&ctx.snapshot.branch).await.unwrap();
+        ctx.snapshot.valid_at = Some(TimestampNs(0));
+        let episode = Episode {
+            generation: v.generation,
+            schema: v.schema,
+            session: "turn".into(),
+            event: "one".into(),
+            valid: ValidInterval::new(TimestampNs(0), None).unwrap(),
+            body_predicate: p(4),
+            model_id: 1,
+            text: "episode number one".into(),
+            links: vec![],
+            policy_tags: Arc::default(),
+        };
+        let receipt = writer.append_episode(&ctx, &episode, ctl()).await.unwrap();
+        ctx.snapshot.commit = receipt.commit;
+        let source = body(receipt);
+        let hot = ctx.clone();
+        let builder = seal_custom_text(&store, builder, &mut ctx, &spec, &registry).await;
+        let db = builder.clone().build_with_text_analyzers(registry);
+
+        // The episode has no derived lineage, so its media witness is checked
+        // by recall itself, independently of the extraction security wrapper.
+        let ids = [source.body];
+        let default = builder.clone().build();
+        // Compare the hot, default-sealed and custom-sealed projections.
+        for (host, view) in [(&default, &hot), (&writer, &ctx), (&db, &ctx)] {
+            let rows = host.recall_memory(view, &ids, rank()).await.unwrap();
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].fact.handle.id, source.body);
+            assert_eq!(rows[0].fact.subject, source.passage);
+            assert_eq!(rows[0].tier, MemoryTier::Episodic { model_id: 1 });
+            assert_eq!(rows[0].weight, 0.5);
+            assert!(rows[0].proofs.is_empty());
+        }
+        let (_, wrong_epoch) = custom_analyzer(2);
+        for host in [default, builder.build_with_text_analyzers(wrong_epoch)] {
+            assert!(matches!(
+                host.recall_memory(&ctx, &ids, rank()).await,
+                Err(Error::Backend { operation: "search full text", source })
+                    if matches!(source.downcast_ref::<TextError>(), Some(TextError::Invalid(_)))
+            ));
+        }
+    });
+}
+
 #[test]
 fn memory_tiers_permissions_decay_temporal_proofs_and_taint() {
     runtime().block_on(tier_contract());

@@ -1,6 +1,9 @@
 use super::*;
 use ontobase_cli_sdk::{Embedded, language::Dialect};
 
+#[path = "custom_analyzer.rs"]
+mod custom_analyzer;
+
 fn cls(n: u64) -> NodeId {
     NodeId::Concept(ConceptId::new(TENANT.0, n).unwrap())
 }

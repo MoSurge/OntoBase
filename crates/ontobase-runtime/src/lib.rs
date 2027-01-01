@@ -17,6 +17,7 @@ use std::sync::Arc;
 use ontobase_segment::{
     Direction,
     graph::{GraphBudget, SnapshotGraph},
+    text::TextAnalyzerRegistry,
 };
 use ontobase_traits::{
     ActionGateDecision, ActionInvocation, ActionOutcome, ActionRuntime, AuthContext,
@@ -36,16 +37,27 @@ pub struct OntoBaseBuilder {
 }
 
 impl OntoBaseBuilder {
-    pub fn build(mut self) -> OntoBase {
-        let protected_security = extraction::protected_source_security(
+    pub fn build(self) -> OntoBase {
+        self.build_with_text_analyzers(Arc::new(TextAnalyzerRegistry::default()))
+    }
+
+    /// Pin the same analyzer factories for searches and source authorization.
+    pub fn build_with_text_analyzers(mut self, analyzers: Arc<TextAnalyzerRegistry>) -> OntoBase {
+        let protected_security = extraction::protected_source_security_with_analyzers(
             self.storage.clone(),
             self.catalog.clone(),
             self.security.clone(),
+            analyzers.clone(),
         );
-        self.security =
-            extraction::source_security(self.storage.clone(), self.catalog.clone(), self.security);
+        self.security = extraction::source_security_with_analyzers(
+            self.storage.clone(),
+            self.catalog.clone(),
+            self.security,
+            analyzers.clone(),
+        );
         OntoBase {
             plugins: self,
+            analyzers,
             protected_security,
             lake_bytes: Arc::default(),
             views: Default::default(),
@@ -56,6 +68,7 @@ impl OntoBaseBuilder {
 #[derive(Clone)]
 pub struct OntoBase {
     plugins: OntoBaseBuilder,
+    analyzers: Arc<TextAnalyzerRegistry>,
     protected_security: Arc<dyn SecurityEvaluator>,
     lake_bytes: Arc<std::sync::atomic::AtomicU64>,
     views: ontobase_query::ViewCache,
@@ -69,6 +82,11 @@ pub struct ReasonedCommit {
 }
 
 impl OntoBase {
+    /// Registry shared by this host and both source security evaluators.
+    pub fn text_analyzers(&self) -> &Arc<TextAnalyzerRegistry> {
+        &self.analyzers
+    }
+
     /// Reserve one private cache partition. Only a trusted host that invalidates
     /// the generation on every change to the authorization contract may opt in.
     pub fn enable_view_cache(

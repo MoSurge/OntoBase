@@ -84,7 +84,7 @@ async fn evaluate(db: &Embedded, commit: CommitEpoch, q: Question) -> Result<Val
     }
     let host = db.host();
     let session = db.session(ctx.clone()).await?;
-    let search = SnapshotSearch::open(
+    let search = SnapshotSearch::open_with_analyzers(
         host.storage(),
         host.catalog(),
         host.security(),
@@ -94,6 +94,7 @@ async fn evaluate(db: &Embedded, commit: CommitEpoch, q: Question) -> Result<Val
             max_nodes: 4096,
             max_edges: 16384,
         },
+        host.text_analyzers().clone(),
     )
     .await?;
     let ranked = search.grounded_vectors(PredId::new(DENSE), MODEL, &q.embedding, 8 << 20)?;

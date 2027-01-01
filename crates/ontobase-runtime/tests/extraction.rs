@@ -2,9 +2,12 @@
 //! official grammar and the independently enforced write boundary.
 #[path = "chk08/corpus.rs"]
 mod corpus;
+#[path = "extraction/grounding.rs"]
+mod grounding;
 #[path = "memory_tiers/cases.rs"]
 mod sprint11;
 use futures_util::TryStreamExt;
+use grounding::{custom_analyzer, seal_custom_text};
 use ontobase_id::EntityId;
 use ontobase_reasoner::ReasoningSession;
 use ontobase_runtime::{OntoBase, OntoBaseBuilder, extraction::*};
@@ -162,6 +165,14 @@ async fn open_with_model(
     schema: ontobase_metamodel::OntologyDefinition,
     grant_rotation: Option<Arc<std::sync::atomic::AtomicU64>>,
 ) -> (Arc<LocalStorage>, OntoBase, AuthContext) {
+    let (store, builder, ctx) = builder_with_model(path, schema, grant_rotation).await;
+    (store, builder.build(), ctx)
+}
+async fn builder_with_model(
+    path: &Path,
+    schema: ontobase_metamodel::OntologyDefinition,
+    grant_rotation: Option<Arc<std::sync::atomic::AtomicU64>>,
+) -> (Arc<LocalStorage>, OntoBaseBuilder, AuthContext) {
     let store =
         Arc::new(LocalStorage::open(path, [p(2), p(3), p(4), p(20), p(21), p(22), p(23)]).unwrap());
     let branch = store.ensure_main(TENANT).unwrap();
@@ -192,15 +203,14 @@ async fn open_with_model(
         .await
         .unwrap(),
     );
-    let db = OntoBaseBuilder {
+    let builder = OntoBaseBuilder {
         storage: store.clone(),
         catalog: store.clone(),
         security: Arc::new(Guard { grant_rotation }),
         reasoner,
         action_runtime: Arc::new(Unused),
         federation: Arc::new(Unused),
-    }
-    .build();
+    };
     let head = store.read_manifest(&branch, None).await.unwrap();
     let ctx = AuthContext {
         snapshot: SnapshotView {
@@ -212,7 +222,7 @@ async fn open_with_model(
         namespace: "papers".into(),
         policy_tags: Default::default(),
     };
-    (store, db, ctx)
+    (store, builder, ctx)
 }
 async fn write(host: &OntoBase, ctx: &mut AuthContext, rows: Vec<FactRecord>, media: MediaBatch) {
     let e = host
