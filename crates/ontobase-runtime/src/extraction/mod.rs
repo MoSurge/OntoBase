@@ -16,9 +16,8 @@ use ontobase_metamodel::{
 };
 use ontobase_segment::{graph::GraphBudget, search::SnapshotSearch};
 use ontobase_traits::*;
-pub(crate) use security::protected_source_security;
-pub use security::source_security;
-pub(crate) use security::source_spans;
+pub(crate) use security::{protected_source_security_with_analyzers, source_spans};
+pub use security::{source_security, source_security_with_analyzers};
 use std::{
     collections::{BTreeMap, BTreeSet},
     future::poll_fn,
@@ -238,8 +237,15 @@ async fn source(
     if !matches!(ancestry.as_slice(),[roots] if roots.is_empty()) {
         return Err(Error::PermissionDenied);
     }
-    let view =
-        SnapshotSearch::open(host.storage(), host.catalog(), host.security(), ctx, GRAPH).await?;
+    let view = SnapshotSearch::open_with_analyzers(
+        host.storage(),
+        host.catalog(),
+        host.security(),
+        ctx,
+        GRAPH,
+        host.text_analyzers().clone(),
+    )
+    .await?;
     let found = view.source_witness(r.passage, r.body);
     let [body] = found.as_slice() else {
         return Err(Error::PermissionDenied);

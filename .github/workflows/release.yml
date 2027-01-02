@@ -103,7 +103,7 @@ jobs:
       - env:
           STATUS: ${{ needs.preflight.outputs.status }}
         run: python release/notices.py --status "$STATUS" --output target/ship/meta
-      - run: python release/sbom.py --reviewed-revision 6d8a6f0b944b3e772482a866606ba854e6b9ef2e --output target/ship/meta
+      - run: python release/sbom.py --reviewed-revision eea7b6cd5d435890b33c58eaae8eeb470466193e --output target/ship/meta
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

@@ -529,6 +529,29 @@ impl SnapshotSearch {
         )
     }
 
+    /// Search with the analyzer of the visible sealed rows in this slot.
+    /// An L0-only slot has no sealed specification and uses the default.
+    /// A mixed slot is rejected by the same check as an explicit query.
+    pub fn text_for_slot(
+        &self,
+        predicate: PredId,
+        model: u32,
+        query: &str,
+        k: usize,
+    ) -> Result<Vec<SearchHit>> {
+        for part in &self.parts {
+            if let Some(index) = &part.text
+                && part.text_mask.iter().any(|row| {
+                    let field = &part.fields.texts[row as usize];
+                    field.fact.predicate == predicate && field.model_id == model
+                })
+            {
+                return self.text_with_analyzer(predicate, model, query, k, index.analyzer_spec());
+            }
+        }
+        self.text(predicate, model, query, k)
+    }
+
     /// Rank one visible text slot against global BM25 statistics. A sealed
     /// contribution from a different profile or epoch invalidates the query,
     /// even if none of its documents would match the terms.

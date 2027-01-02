@@ -11,6 +11,8 @@ mod seal;
 
 pub(crate) use analyzer::analyzer;
 pub use analyzer::{AnalyzerSpec, TextAnalyzerRegistry};
+/// Tokenizer types compatible with this registry's analyzer factories.
+pub use tantivy::tokenizer;
 
 use std::{
     collections::BTreeMap,

@@ -114,9 +114,15 @@ impl OntoBase {
             .iter()
             .flat_map(|p| p.evidence.iter().copied())
             .collect();
-        let media =
-            SnapshotSearch::open(self.storage(), self.catalog(), self.security(), ctx, GRAPH)
-                .await?;
+        let media = SnapshotSearch::open_with_analyzers(
+            self.storage(),
+            self.catalog(),
+            self.security(),
+            ctx,
+            GRAPH,
+            self.text_analyzers().clone(),
+        )
+        .await?;
         let bodies = crate::extraction::source_spans(
             self.storage(),
             self.security(),

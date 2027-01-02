@@ -1,5 +1,9 @@
 # OntoBase release notes
 
+## v0.4.3 (2027-01-02)
+
+- Use `OntoBaseBuilder::build_with_text_analyzers` to share a registry across source authorization, extraction, entity grounding and memory recall. Grounding uses the analyzer of each visible sealed text slot. Missing registrations and mixed visible epochs still fail closed.
+
 ## v0.4.2 (2026-12-27)
 
 - Run SPARQL 1.2 queries and export RDF directly from an `OntoBase` host. The embedded APIs share the same authorization, governance views, deadlines and optional projection cache.

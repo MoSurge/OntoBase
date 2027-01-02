@@ -85,6 +85,15 @@ fn custom_bm25_matches_all_hot_scores_bit_for_bit() {
     };
     let actual = scores(&mixed);
     assert_eq!(actual, scores(&all_hot));
+    assert_eq!(
+        mixed
+            .text_for_slot(P, 1, "查询图谱", 10)
+            .unwrap()
+            .iter()
+            .map(|hit| (hit.fact.handle.id.sequence(), hit.score.to_bits()))
+            .collect::<Vec<_>>(),
+        actual
+    );
     let mut ids = actual.iter().map(|&(id, _)| id).collect::<Vec<_>>();
     ids.sort_unstable();
     assert_eq!(ids, [1, 3, 4]);
@@ -94,6 +103,28 @@ fn custom_bm25_matches_all_hot_scores_bit_for_bit() {
             .is_err()
     );
     assert!(mixed.text(P, 1, "查询", 10).is_err());
+}
+
+#[test]
+fn slot_search_ignores_other_models_and_filtered_rows() {
+    let mut other = field(1, "查询系统");
+    other.model_id = 2;
+    let cold = [
+        seal(&[other, field(2, "查询系统")], 2),
+        seal(&[field(3, "查询系统")], 1),
+    ];
+    let mut registry = TextAnalyzerRegistry::default();
+    registry.register(spec(1), bigrams).unwrap();
+    registry.register(spec(2), bigrams).unwrap();
+    let mut hot = field(4, "Query System");
+    hot.model_id = 3;
+    let mut view = View(&cold, &[hot]).open(Arc::new(registry)).unwrap();
+    view.restrict_fields(|f| f.handle.id.sequence() != 2);
+    for (model, query, id) in [(1, "查询", 3), (2, "查询", 1), (3, "query", 4)] {
+        let hits = view.text_for_slot(P, model, query, 10).unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].fact.handle.id.sequence(), id);
+    }
 }
 
 #[test]
@@ -109,6 +140,7 @@ fn unknown_and_mixed_epochs_fail_even_for_nonmatching_documents() {
     registry.register(spec(1), bigrams).unwrap();
     let registry = Arc::new(registry);
     let mixed = View(&cold, &[]).open(registry.clone()).unwrap();
+    assert!(mixed.text_for_slot(P, 1, "查询", 10).is_err());
     assert!(matches!(
         mixed.text_with_analyzer(P, 1, "查询", 10, &spec(1)),
         Err(Error::InvalidInput {
@@ -119,6 +151,7 @@ fn unknown_and_mixed_epochs_fail_even_for_nonmatching_documents() {
 
     // A superseded epoch-2 row no longer contributes to the visible corpus.
     let replaced = View(&cold, &[field(2, "查询接口")]).open(registry).unwrap();
+    assert_eq!(replaced.text_for_slot(P, 1, "查询", 10).unwrap().len(), 2);
     assert_eq!(
         replaced
             .text_with_analyzer(P, 1, "查询", 10, &spec(1))
